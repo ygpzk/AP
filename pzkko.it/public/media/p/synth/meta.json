@@ -1,0 +1,38 @@
+{
+ "key": "synth",
+ "cover": {
+  "w": 1280,
+  "h": 720
+ },
+ "video": {
+  "file": "film.mp4",
+  "poster": "film.webp",
+  "w": 1280,
+  "h": 720,
+  "seconds": 9
+ },
+ "shots": [
+  {
+   "file": "f1.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Una nota sola con l’onda quadra: l’oscilloscopio la disegna",
+   "en": "A single note on the square wave, drawn by the oscilloscope"
+  },
+  {
+   "file": "f2.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Un accordo di quattro note con l’onda sinusoidale",
+   "en": "A four-note chord on the sine wave"
+  },
+  {
+   "file": "f3.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "L’onda triangolare due ottave più giù, con un accordo tenuto",
+   "en": "The triangle wave two octaves down, holding a chord"
+  }
+ ],
+ "notes": "Catture vere del synth (games/synth/) in funzione il 28.11.2026, da ospite: note suonate dalla tastiera del computer, filtro, ottava e onde cambiati col mouse. L’audio del pc è muto, l’oscilloscopio mostra l’onda vera."
+}

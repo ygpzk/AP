@@ -13,7 +13,7 @@
 import * as pzk from '/games/pzk.js'
 import * as zaino from '/chat/zaino.js'
 import * as chat from '/chat/chat.js'
-import { icona, conIcone, esiste } from '/chat/icone.js'
+import { icona, conIcone, esiste, src as srcIcona } from '/chat/icone.js'
 import { COMANDI, PER_NOME, CATEGORIE } from '/chat/comandi/index.js'
 import { eventoCasuale, salutoIniziale } from '/chat/comandi/eventi.js'
 import { NEGOZIO, PER_ID } from '/chat/testi.js'
@@ -22,6 +22,17 @@ import { prezzoDi } from '/chat/mercato.js'
 const { fmt, pzkHtml, eurHtml, nome, importo, caso, rnd, tra, durata, analizza, dormi } = chat
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const RIDOTTO = matchMedia('(prefers-reduced-motion: reduce)')
+// il vestito della chat (28.11): dchat.css, qui accanto. Si aspetta che sia arrivato prima di montare il canale, così
+// non lo si vede nudo nemmeno un attimo (se non arriva, dopo un secondo e mezzo si parte lo stesso con la base di site.css)
+if (!document.querySelector('link[data-dchat-css]')) {
+  const stile = document.createElement('link')
+  stile.rel = 'stylesheet'
+  stile.href = new URL('./dchat.css', import.meta.url).pathname
+  stile.dataset.dchatCss = '1'
+  const arrivato = new Promise((r) => { stile.addEventListener('load', r); stile.addEventListener('error', r); setTimeout(r, 1500) })
+  document.head.append(stile)
+  await arrivato
+}
 const TINTE = { rosso: '#f23f43', verde: '#23a55a', oro: '#f0b232', ambra: '#e67e22', blu: '#5865f2', viola: '#9b59b6', grigio: '#80848e' }
 // la barra dei tavoli: ognuno parte qui in chat. su: le puntate fra cui scegliere dopo la cifra ([id, scritta, stile]);
 // cmd: il comando che fa già tutto da sé
@@ -56,10 +67,16 @@ function riga(classe, html) {
   inFondo()
   return el
 }
-export function utente(testo) {
+/** Quello che dice chi gioca. Un comando («/saldo 10») e un tasto premuto non sono messaggi: diventano la riga piccola
+ *  sopra la risposta del bot, come le interazioni di Discord («tu hai usato /saldo»). Il resto (una parola scritta per
+ *  rispondere al bot) resta un messaggio vero. */
+export function utente(testo, { tasto = false } = {}) {
   const m = /^(\/[^\s]+)(.*)$/s.exec(testo)
-  const corpo = m ? `<span class="dc__slashcmd">${esc(m[1])}</span>${esc(m[2])}` : conIcone(esc(testo))
-  return riga('dc__msg--tu', `<img class="dc__av" src="${esc(avatarMio())}" alt=""><div class="dc__body"><div class="dc__meta"><b>${esc(nome())}</b><time>${ora()}</time></div><div class="dc__txt">${corpo}</div></div>`)
+  if (m || tasto) {
+    const chi = nome(), cosa = m ? `<span class="dc__slashcmd">${esc(m[1])}</span>${esc(m[2])}` : `<span class="dc__premuto">${esc(testo)}</span>`
+    return riga('dc__msg--tu dc__msg--cmd', `<div class="dc__uso"><img class="dc__av-mini" src="${esc(avatarMio())}" alt=""><b>${esc(chi)}</b><span>${chi === 'tu' ? 'hai' : 'ha'} ${m ? 'usato' : 'premuto'}</span><span>${cosa}</span></div>`)
+  }
+  return riga('dc__msg--tu', `<img class="dc__av" src="${esc(avatarMio())}" alt=""><div class="dc__body"><div class="dc__meta"><b>${esc(nome())}</b><time>${ora()}</time></div><div class="dc__txt">${conIcone(esc(testo))}</div></div>`)
 }
 export function sistema(testo) { return riga('dc__msg--sis', `<div class="dc__sis">${conIcone(testo)}</div>`) }
 
@@ -98,7 +115,9 @@ function disegna(s, e) {
   const av = m.riga.querySelector('.dc__av')
   const src = `/art/chat-bot/${esiste(e.av ?? '') ? e.av : m.av ?? 'bot'}.webp`
   if (e.av && esiste(e.av)) m.av = e.av
-  if (av.getAttribute('src') !== src) av.src = src
+  // l'umore della chiocciola: la faccia cambia e si muove a modo suo, e la scheda lo sa (dchat.css: data-umore)
+  if (av.getAttribute('src') !== src) { av.src = src; av.classList.remove('umore'); void av.offsetWidth; av.classList.add('umore') }
+  m.riga.dataset.umore = s.dataset.umore = m.av
   inFondo()
 }
 export function scheda(e) {
@@ -133,9 +152,14 @@ export function aggiorna(s, e) {
 export function tempo(s, ms) {
   const barra = s.querySelector(':scope > .c-tempo'), i = barra.firstElementChild
   barra.hidden = false
+  // (28.11) un'animazione vera al posto della transizione: la scheda nasce nascosta mentre il bot «pensa», e una
+  // transizione su un pezzo nascosto non parte (la barra arrivava già vuota). Così il tempo corre anche da nascosta
+  for (const a of i.getAnimations()) a.cancel()
   i.style.transition = 'none'; i.style.width = '100%'
-  requestAnimationFrame(() => requestAnimationFrame(() => { i.style.transition = `width ${ms}ms linear`; i.style.width = '0%' }))
-  return () => { const w = getComputedStyle(i).width; i.style.transition = 'none'; i.style.width = w }
+  const giro = i.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: ms, easing: 'linear', fill: 'forwards' })
+  barra.classList.remove('stretta')
+  const stringe = setTimeout(() => barra.classList.add('stretta'), Math.max(0, ms * .7))
+  return () => { clearTimeout(stringe); giro.pause(); barra.classList.remove('stretta') }
 }
 /** I tasti sotto la scheda: → Promise dell'id premuto (null allo scadere). griglia: g3 | g5 (le celle di un minigioco). */
 export async function scegli(s, bottoni, ms = 0, { griglia = null, onPremuto = null } = {}) {
@@ -426,7 +450,7 @@ function ctxDi(args, testo) {
 export async function esegui(riga_, { muto = false, eti = null } = {}) {
   const { nome: n, args, testo } = analizza(riga_)
   if (!n) return
-  if (!muto) utente(eti ?? `/${riga_.replace(/^\/+/, '')}`)
+  if (!muto) utente(eti ?? `/${riga_.replace(/^\/+/, '')}`, { tasto: !!eti })
   const locale = PER_LOCALE.get(n)
   if (locale) { await locale.fai(args); stato(); return }
   const c = PER_NOME.get(n)
@@ -479,7 +503,7 @@ function suggerisci() {
   pop.innerHTML = trovati.map((c, i) => {
     const testa = c.cat !== cat ? `<div class="dc__cat">${esc(CATEGORIE.find((x) => x[0] === (cat = c.cat))?.[1] ?? c.cat ?? '')}</div>` : ''
     return `${testa}<button type="button" class="dc__cmd" role="option" data-i="${i}" aria-selected="${i === sel}"><span class="dc__cmd-ico">${c.icona && esiste(c.icona) ? icona(c.icona) : '<i>/</i>'}</span><span class="dc__cmd-txt"><span class="dc__cmd-riga"><b>/${esc(c.nomi[0])}</b>${argomenti(c) ? `<code>${esc(argomenti(c))}</code>` : ''}</span>${c.breve ? `<span class="dc__cmd-desc">${esc(c.breve)}</span>` : ''}</span></button>`
-  }).join('')
+  }).join('') + '<div class="dc__pop-pie" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd>scegli</span><span><kbd>Tab</kbd>completa</span><span><kbd>Invio</kbd>manda</span><span><kbd>Esc</kbd>chiudi</span></div>'
   pop.hidden = false
   pop.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest' })
 }
@@ -500,12 +524,47 @@ function manda() {
   if (aspettaTesto) { utente(t); aspettaTesto.risolvi(t); return }
   esegui(t)
 }
+// ── i soldi che si vedono muovere (28.11): quanto è entrato o uscito sotto il saldo, e le monete che volano dalla
+// chiocciola al saldo quando si incassa. Solo scena: i conti li fa la banca, qui si guarda il saldo prima e dopo ──
+let saldoPrima = null, contoPrima
+function vola(quante) {
+  const dc = radice?.querySelector('.dc'), da = [...lista.querySelectorAll('.dc__msg--bot > .dc__av')].pop(), a = radice?.querySelector('[data-saldo]')
+  if (RIDOTTO.matches || !dc || !da || !a || !esiste('pzk') || document.hidden) return
+  const R = dc.getBoundingClientRect(), A = da.getBoundingClientRect(), B = a.getBoundingClientRect()
+  const x0 = A.left + A.width / 2 - R.left, y0 = Math.min(Math.max(A.top + A.height / 2 - R.top, 120), R.height - 120), x1 = B.left + 17 - R.left, y1 = B.top + B.height / 2 - R.top
+  for (let i = 0; i < quante; i++) {
+    const m = document.createElement('img')
+    m.className = 'dc__moneta'; m.src = srcIcona('pzk'); m.alt = ''
+    dc.append(m)
+    const sx = (Math.random() - .5) * 150, sy = 30 + Math.random() * 70, giro = (Math.random() - .5) * 240
+    m.animate([
+      { transform: `translate(${x0}px, ${y0}px) scale(.3)`, opacity: 0 },
+      { transform: `translate(${x0 + sx}px, ${y0 - sy}px) scale(1.2) rotate(${giro}deg)`, opacity: 1, offset: .3, easing: 'cubic-bezier(.6, 0, .4, 1)' },
+      { transform: `translate(${x1}px, ${y1}px) scale(.6) rotate(${giro * 2}deg)`, opacity: 1, offset: .95 },
+      { transform: `translate(${x1}px, ${y1}px) scale(.2)`, opacity: 0 },
+    ], { duration: 820 + i * 35, delay: i * 60, easing: 'cubic-bezier(.2, .8, .3, 1)', fill: 'backwards' }).onfinish = () => m.remove()
+  }
+}
+function mosso(saldo, d) {
+  const testa = saldo.parentElement
+  for (const v of testa.querySelectorAll('.dc__delta')) v.remove()
+  const el = document.createElement('span')
+  el.className = `dc__delta ${d > 0 ? 'su' : 'giu'}`
+  el.textContent = `${d > 0 ? '+' : '−'}${fmt(Math.abs(d))}`
+  el.style.left = `${saldo.offsetLeft + saldo.offsetWidth / 2}px`
+  testa.append(el)
+  el.addEventListener('animationend', () => el.remove())
+  if (d > 0) vola(d >= 1000 ? 10 : d >= 100 ? 7 : d >= 20 ? 5 : 3)
+}
 function stato() {
   if (!radice) return
   const c = pzk.conto()
   const saldo = radice.querySelector('[data-saldo]'), n = fmt(pzk.saldo())
   if (saldo.dataset.n !== n) { // il saldo che cambia si fa notare un attimo
-    if (saldo.dataset.n && !RIDOTTO.matches) { saldo.classList.remove('batte'); void saldo.offsetWidth; saldo.classList.add('batte') }
+    const ora_ = Number(pzk.saldo()) || 0, d = saldoPrima == null || contoPrima !== (c?.nome ?? null) ? 0 : Math.round((ora_ - saldoPrima) * 10) / 10
+    saldoPrima = ora_; contoPrima = c?.nome ?? null
+    if (saldo.dataset.n && !RIDOTTO.matches) { const come = d < 0 ? 'cala' : 'batte'; saldo.classList.remove('batte', 'cala'); void saldo.offsetWidth; saldo.classList.add(come) }
+    if (saldo.dataset.n && d) mosso(saldo, d)
     saldo.dataset.n = n
     saldo.innerHTML = `${esiste('pzk') ? icona('pzk') : ''}<b>${n}</b>`
     saldo.title = `${n} $pzk`
@@ -519,6 +578,17 @@ function stato() {
   sal.classList.toggle('salva', !!c?.nome)
 }
 
+// i pezzi veri che galleggiano sulla striscia in cima al canale
+const STRISCIA = ['pzk', 'sette', 'carte', 'gemma', 'canna', 'trofeo', 'dadi', 'regalo']
+/** Una fila che scorre di lato (i tavoli, i tasti rapidi): sfuma dove continua, e col mouse la rotella la fa scorrere. */
+function orli(fila) {
+  const vedi = () => { const max = fila.scrollWidth - fila.clientWidth; fila.dataset.orlo = max < 4 ? 'no' : fila.scrollLeft < 4 ? 'inizio' : fila.scrollLeft > max - 4 ? 'fine' : 'mezzo' }
+  fila.addEventListener('scroll', vedi, { passive: true })
+  fila.addEventListener('wheel', (e) => { if (!e.deltaY || e.deltaX || fila.scrollWidth <= fila.clientWidth) return; e.preventDefault(); fila.scrollLeft += e.deltaY }, { passive: false })
+  if ('ResizeObserver' in window) new ResizeObserver(vedi).observe(fila)
+  vedi()
+}
+
 /** Monta la chat dentro `el`. `qui(cosa, { app })` apre il cercapersone 3D sopra la pagina (solo per «/telefono»). */
 export function monta(el, { qui: apri }) {
   if (radice) return
@@ -527,13 +597,17 @@ export function monta(el, { qui: apri }) {
   el.innerHTML = `<div class="dc">
     <header class="dc__head"><span class="dc__canale"><i>#</i>pzk-bot</span><span class="dc__topic" data-salva></span>
       <span class="dc__saldo" data-saldo></span><button type="button" class="btn btn--msg dc__conto" data-conto>Accedi</button></header>
-    <div class="dc__att" role="group" aria-label="i tavoli, qui in chat">${TAVOLI.map((g) => { const ic = g.icona ?? PER_NOME.get(g.id)?.icona; return `<button type="button" class="dc__act" data-tavolo="${g.id}">${ic && esiste(ic) ? icona(ic) : ''}<span>${esc(g.nome)}</span></button>` }).join('')}</div>
-    <div class="dc__list" role="log" aria-live="polite" tabindex="0"><div class="dc__inizio"><i>#</i><h3>Ti diamo il benvenuto in #pzk-bot!</h3><p>Questo è l’inizio del canale #pzk-bot: il bot dei $pzk, coi comandi veri del cercapersone. Tutto gira qui in chat.</p></div><div class="dc__giorno">${new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())}</div></div>
+    <div class="dc__att" role="group" aria-label="i tavoli, qui in chat"><span class="dc__att-eti" aria-hidden="true">tavoli</span>${TAVOLI.map((g) => { const ic = g.icona ?? PER_NOME.get(g.id)?.icona; return `<button type="button" class="dc__act" data-tavolo="${g.id}">${ic && esiste(ic) ? icona(ic) : ''}<span>${esc(g.nome)}</span></button>` }).join('')}</div>
+    <div class="dc__list" role="log" aria-live="polite" tabindex="0"><div class="dc__inizio"><div class="dc__striscia" aria-hidden="true">${STRISCIA.filter(esiste).map((p, i) => `<img src="${srcIcona(p)}" alt="" draggable="false" style="--i:${i};--y:${[14, 30, 8, 26, 18, 32, 10, 24][i % 8]}px;--r:${[-10, 8, -5, 12, -8, 6, -12, 9][i % 8]}deg">`).join('')}</div>
+      <span class="dc__inizio-chi"><img src="/art/chat-bot/bot-occhiolino.webp" alt="" draggable="false"><span class="dc__on"></span></span>
+      <h3>Ti diamo il benvenuto in #pzk-bot!</h3><p>Questo è l’inizio del canale #pzk-bot: il bot dei $pzk, coi comandi veri del cercapersone. Tutto gira qui in chat.</p>
+      <ul class="dc__fatti"><li>${esiste('quiz') ? icona('quiz') : ''}<b>${visibili().length}</b> comandi</li><li>${esiste('roulette') ? icona('roulette') : ''}<b>${TAVOLI.length}</b> tavoli</li><li>${esiste('regalo') ? icona('regalo') : ''}un premio al giorno</li></ul></div><div class="dc__giorno">${new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())}</div></div>
     <div class="dc__pop" role="listbox" hidden></div>
-    <form class="dc__form"><span class="dc__slash">/</span><input class="dc__input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" maxlength="120" placeholder="Messaggio #pzk-bot · scrivi / per i comandi" aria-label="scrivi un comando"><button type="submit" class="dc__invia" aria-label="invia">➤</button></form>
+    <form class="dc__form"><span class="dc__slash">/</span><input class="dc__input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" maxlength="120" placeholder="Messaggio #pzk-bot · scrivi / per i comandi" aria-label="scrivi un comando"><button type="submit" class="dc__invia" aria-label="invia"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.4 20.4 21.2 12.8a.9.9 0 0 0 0-1.6L3.4 3.6a.9.9 0 0 0-1.2 1.1L4.5 11l9 1-9 1-2.3 6.3a.9.9 0 0 0 1.2 1.1Z"/></svg></button></form>
     <div class="dc__rapidi">${[['giornaliero', ':regalo: premio'], ['lavora', ':rider: lavora'], ['pesca', ':canna: pesca'], ['saldo', ':pzk: saldo'], ['zaino', ':zaino: zaino'], ['negozio', 'negozio'], ['aiuto', ':quiz: aiuto']].filter(([c]) => PER_NOME.has(c)).map(([c, e]) => `<button type="button" class="c-b" data-cmd="${c}">${conIcone(e)}</button>`).join('')}</div>
   </div>`
   lista = el.querySelector('.dc__list'); campo = el.querySelector('.dc__input'); pop = el.querySelector('.dc__pop')
+  for (const fila of el.querySelectorAll('.dc__att, .dc__rapidi')) orli(fila)
   el.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); manda() })
   campo.addEventListener('input', () => { sel = 0; suggerisci() })
   campo.addEventListener('keydown', (e) => {

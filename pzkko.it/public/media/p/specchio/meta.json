@@ -1,0 +1,38 @@
+{
+ "key": "specchio",
+ "cover": {
+  "w": 1280,
+  "h": 720
+ },
+ "video": {
+  "file": "film.mp4",
+  "poster": "film.webp",
+  "w": 1280,
+  "h": 720,
+  "seconds": 9.3
+ },
+ "shots": [
+  {
+   "file": "f1.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Caleidoscopio: il piano piegato in sei spicchi",
+   "en": "Kaleidoscope: the plane folded into six wedges"
+  },
+  {
+   "file": "f2.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Termico: la luminanza diventa una scala di calore",
+   "en": "Thermal: luminance becomes a heat scale"
+  },
+  {
+   "file": "f3.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Contorni: un filtro di Sobel su ogni fotogramma",
+   "en": "Edges: a Sobel filter on every frame"
+  }
+ ],
+ "notes": "Catture vere dello Specchio (games/specchio/) in funzione il 28.11.2026, da ospite. La camera è quella finta di Edge: guarda un filmato fatto con i disegni del sito (la chiocciola, la ruota, la serranda), non una persona; gli effetti sono quelli veri dello shader, scelti coi loro tasti."
+}

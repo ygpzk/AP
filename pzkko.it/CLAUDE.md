@@ -88,3 +88,12 @@ degli eventi `provare:*` è in `design/da-provare-ux.md`: leggilo prima di tocca
 zona non sta in `src/site.css` (lì ci sono solo il blocco di struttura di DeepSeek e un blocco piccolo di Claude).
 I tempi (`--pz-scambio`, `--pz-respiro`, `--pz-appena`, `--pz-sfalsa`) li legge il motore dal CSS: si cambiano lì.
 Per provare: `?provare=fermo|veloce|azzera` e `window.provare` in console.
+
+## Le catture della scheda del progetto (28.11.2026)
+
+Ogni progetto, quando si apre la sua scheda dalla miniatura, mostra **un filmato e tre foto**: catture vere dell'app
+in funzione, tutte 16:9 (`film.mp4` + `film.webp`, `f1.webp` `f2.webp` `f3.webp` in `public/media/p/<chiave>/`). Le
+fa `node scripts/cattura.mjs <chiave>` con la scena `scripts/catture/<chiave>.mjs` (Edge senza finestra, clic e tasti
+veri, fotocamera e microfono finti); poi `npm run media`. Contratto e regole: `design/catture.md`. `cover.webp` non
+si rifà: la usa la miniatura viva. Per rifare le catture di un'app si ritocca la sua scena e si rilancia: niente
+immagini disegnate o montate a mano.

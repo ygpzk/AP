@@ -51,6 +51,14 @@ const icona = (gilda) => {
   return `https://cdn.discordapp.com/icons/${gilda.id}/${gilda.icon}.png?size=128`
 }
 
+// l'icona che si muove (28.11): solo se il server ne ha una animata.  La
+// scheda la mette sopra a quella ferma, e solo a chi non ha chiesto meno
+// movimento.
+const iconaAnimata = (gilda) => {
+  if (!gilda?.id || typeof gilda.icon !== 'string' || !gilda.icon.startsWith('a_')) return null
+  return `https://cdn.discordapp.com/icons/${gilda.id}/${gilda.icon}.webp?size=128&animated=true`
+}
+
 async function leggi(voce) {
   const r = await fetch(`${API}${voce.codice}?with_counts=true&with_expiration=true`, {
     headers: { accept: 'application/json', 'user-agent': UA },
@@ -69,6 +77,7 @@ async function leggi(voce) {
     id: g.id ?? null,
     invito: `https://discord.gg/${voce.codice}`,
     icona: icona(g),
+    iconaAnim: iconaAnimata(g),
     membri,
     online,
     boost: Number(g.premium_subscription_count) || 0,

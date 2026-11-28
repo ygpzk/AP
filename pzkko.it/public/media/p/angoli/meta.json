@@ -1,0 +1,38 @@
+{
+ "key": "angoli",
+ "cover": {
+  "w": 1280,
+  "h": 720
+ },
+ "video": {
+  "file": "film.mp4",
+  "poster": "film.webp",
+  "w": 1280,
+  "h": 720,
+  "seconds": 10.2
+ },
+ "shots": [
+  {
+   "file": "f1.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Due tentativi sbagliati e i loro indizi: più grande, più piccolo",
+   "en": "Two wrong tries and their hints: bigger, smaller"
+  },
+  {
+   "file": "f2.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "La pagella dopo un minuto: 31.905 punti, 18 angoli presi e tutti e quattro i timbri",
+   "en": "The report card after one minute: 31,905 points, 18 angles caught and all four stamps"
+  },
+  {
+   "file": "f3.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Le regole e i cinque passi, dal novizio al maestro, con un angolo d’esempio",
+   "en": "The rules and the five steps, novice to master, with a sample angle"
+  }
+ ],
+ "notes": "Catture vere di Angoli (games/angoli/) in funzione il 28.11.2026: una partita da un minuto al passo 10g giocata coi tasti veri; l’ampiezza è misurata sulla figura disegnata dal gioco."
+}

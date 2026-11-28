@@ -213,7 +213,14 @@ function assetUrl(act, key) {
   return null
 }
 // un cambio di vista con la dissolvenza del browser, dove c'è
-const swap = (fn) => (document.startViewTransition && !reduced ? document.startViewTransition(fn) : (fn(), null))
+const swap = (fn) => {
+  if (!document.startViewTransition || reduced) { fn(); return null }
+  const tr = document.startViewTransition(fn)
+  // una transizione interrotta da un'altra (clic veloce) rifiuta `finished`/`ready`: non è un errore da console
+  tr.finished?.catch(() => {})
+  tr.ready?.catch(() => {})
+  return tr
+}
 const emojiHtml = (e, size = 32) => (e ? (e.id && /^\d+$/.test(e.id) ? `<img src="${CDN}/emojis/${e.id}.${e.animated ? 'gif' : 'png'}?size=${size}" alt="${esc(e.name)}">` : esc(e.name)) : '')
 
 // ─── la scheda a sinistra ────────────────────────────────────────────────────
@@ -947,7 +954,7 @@ function openProject(key, { from = null, push = true } = {}) {
   closeMenus()
   closeSearch()
   const u = ui(), tx = projText(key), m = MEDIA[key]
-  const slides = m ? [...(m.video ? [{ video: m.video, img: m.cover }] : []), ...m.shots.map((s) => ({ img: s.src, w: s.w, h: s.h, cap: s }))] : []
+  const slides = m ? [...(m.video ? [{ video: m.video, img: m.video.poster || m.cover }] : []), ...m.shots.map((s) => ({ img: s.src, w: s.w, h: s.h, cap: s }))] : []
   if (m && !slides.length) slides.push({ img: m.cover, w: 1280, h: 720 })
   const root = document.createElement('div')
   root.className = 'pv'
@@ -1037,7 +1044,8 @@ function openProject(key, { from = null, push = true } = {}) {
     // la copertina della scheda diventa l'immagine grande della finestra
     from.style.viewTransitionName = 'pv-media'
     const tr = document.startViewTransition(() => { from.style.viewTransitionName = ''; root.classList.add('is-on'); stage.style.viewTransitionName = 'pv-media'; mount() })
-    tr.finished.finally(() => { stage.style.viewTransitionName = '' })
+    if (tr.finished) tr.finished.catch(() => {}).finally(() => { stage.style.viewTransitionName = '' })
+    tr.ready?.catch(() => {})
   } else {
     mount()
     requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('is-on')))

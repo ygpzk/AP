@@ -1,0 +1,38 @@
+{
+ "key": "synesthesia",
+ "cover": {
+  "w": 1280,
+  "h": 720
+ },
+ "video": {
+  "file": "film.mp4",
+  "poster": "film.webp",
+  "w": 1280,
+  "h": 720,
+  "seconds": 10.6
+ },
+ "shots": [
+  {
+   "file": "f1.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "«Ciò che si sente ma non si tocca»: la sezione del nome",
+   "en": "“What you feel but cannot touch”: the name section"
+  },
+  {
+   "file": "f2.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "La griglia dei capi: la card sotto il puntatore e il suo tasto",
+   "en": "The garment grid: the card under the cursor and its button"
+  },
+  {
+   "file": "f3.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Materiali e lavaggi: tintura, lavaggio, taglio e cucitura",
+   "en": "Materials and washes: dyeing, washing, cutting and sewing"
+  }
+ ],
+ "notes": "Catture vere di Synesthesia (synesthesia-five-omega.vercel.app) in funzione il 28.11.2026: il sito esterno vero, scorso a mano, con il puntatore che apre una card dei capi. Il sito è in anteprima e sta in rete: se l’indirizzo non risponde, la scena non parte."
+}
