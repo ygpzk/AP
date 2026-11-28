@@ -4,50 +4,35 @@
   "w": 1280,
   "h": 720
  },
- "video": null,
+ "video": {
+  "file": "film.mp4",
+  "poster": "film.webp",
+  "w": 1280,
+  "h": 720,
+  "seconds": 7.4
+ },
  "shots": [
   {
-   "file": "os-01.webp",
-   "w": 1280,
-   "h": 720,
-   "it": "Pulizia OS: il menù, nello stesso terminale di Matrici OS",
-   "en": "Pulizia OS: the menu, in the same terminal as Matrici OS"
+   "file": "f1.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "L'analisi: rigenerabili, moduli orfani, file mai nominati e doppi",
+   "en": "The scan: rebuildable folders, orphan modules, unnamed files and duplicates"
   },
   {
-   "file": "os-02.webp",
-   "w": 1280,
-   "h": 720,
-   "it": "Pulizia OS: l’analisi, che guarda e riferisce",
-   "en": "Pulizia OS: the analysis, which looks and reports"
+   "file": "f2.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Le dieci prove di sicurezza, tutte passate",
+   "en": "The ten safety tests, all passed"
   },
   {
-   "file": "os-03.webp",
-   "w": 1280,
-   "h": 720,
-   "it": "Pulizia OS: le dieci prove di sicurezza",
-   "en": "Pulizia OS: the ten safety tests"
-  },
-  {
-   "file": "01.webp",
-   "w": 1280,
-   "h": 720,
-   "it": "«pulizia»: guarda e riferisce, senza toccare niente",
-   "en": "“pulizia”: it looks and reports, touching nothing"
-  },
-  {
-   "file": "02.webp",
-   "w": 1280,
-   "h": 720,
-   "it": "«pulizia prove»: le otto prove di sicurezza",
-   "en": "“pulizia prove”: the eight safety tests"
-  },
-  {
-   "file": "03.webp",
-   "w": 1280,
-   "h": 720,
-   "it": "«pulizia aiuto»: tutti i comandi",
-   "en": "“pulizia aiuto”: every command"
+   "file": "f3.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "L'avvio: prima guardo, poi chiedo, e non butto via niente",
+   "en": "Boot: first I look, then I ask, and I throw nothing away"
   }
  ],
- "notes": "Finestra vera del Prompt dei comandi; il programma gira su un progettino di prova usa e getta."
+ "notes": "Catture vere di PuliziaOS.exe in funzione il 28.11.2026: l'exe copiato in una cartella temporanea, la finestra console vera (tema blu, Consolas) spostata fuori schermo e ripresa con PrintWindow, i tasti scritti nel suo buffer di input senza toccare la tastiera del pc. Il programma ha guardato un progettino inventato in una cartella temporanea (P:\\), senza toccare niente, e ha fatto le sue dieci prove su un altro progettino finto; suono spento. Le foto mostrano l'analisi, le prove e l'avvio; il filmato l'analisi che scorre e poi le prove che si scrivono."
 }

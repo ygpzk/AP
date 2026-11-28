@@ -6,12 +6,33 @@
  },
  "shots": [
   {
-   "file": "01.webp",
-   "w": 1280,
-   "h": 720,
-   "it": "Il cursore sul grafico: il cambio di quel momento",
-   "en": "The cursor on the chart: the rate at that moment"
+   "file": "f1.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Il cursore sulle 24 ore: il cambio di quel momento",
+   "en": "The cursor on the 24 hours: the rate at that moment"
+  },
+  {
+   "file": "f2.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "I numeri della borsa: le variazioni e i $pzk in giro",
+   "en": "The exchange figures: the changes and the $pzk in circulation"
+  },
+  {
+   "file": "f3.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Il portafoglio: i $pzk della sessione sui led",
+   "en": "The wallet: the session’s $pzk on the LEDs"
   }
  ],
- "notes": "Catture vere dell’app singola (telefono/schermo.js) in funzione il 19.11.2026, da ospite, contro la banca vera."
+ "notes": "Catture vere della Borsa $pzk (pzk os, app singola) in funzione il 28.11.2026, da ospite: il cambio è quello vero della banca in quel momento, il portafoglio ha i 1.000 $pzk finti della sessione.",
+ "video": {
+  "file": "film.mp4",
+  "poster": "film.webp",
+  "w": 1280,
+  "h": 720,
+  "seconds": 10.8
+ }
 }

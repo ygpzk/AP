@@ -79,8 +79,17 @@ pubblici di OLLARE, il server dove si fa il podcast: membri, presenze e boost.
 Non c'è un bot dentro il server: `api/community.mjs` legge solo l'invito
 pubblico (`with_counts=true`), tiene i conteggi in cache cinque minuti e non
 restituisce nomi, messaggi, canali vocali o presenze individuali. Il modulo
-`public/assets/community-tab.js` si carica solo quando la scheda si apre; la hero
-è `public/assets/community/hero.svg`, disegnata con Claude Code (Opus). La vecchia
+`public/assets/community-tab.js` si carica solo quando la scheda si apre e porta
+il suo foglio, `public/assets/community.css` (fuori da `src/site.css`).
+
+Dal 28.11 la scheda ha la faccia del server: in alto la sua immagine d'invito vera
+(la galassia viola col bicchiere doppio, in `public/media/ollare/` insieme a icona
+e stemma del tag LEAN), l'icona animata di Discord sopra a quella ferma, la scritta
+tempestata in Headbang, i titoli scritti come i canali (`➥ɴᴜᴍᴇʀɪ`). I numeri sono
+quattro cubetti di ghiaccio; il bicchiere si riempie con la presenza (online ÷
+membri) e i grillz hanno un dente per ognuno dei 14 boost del Tier 3. Nome del
+server e descrizione non arrivano liberi da Discord: la descrizione è scritta nel
+modulo, il nome si aggiorna solo finché comincia ancora per OLLARE. La vecchia
 pagina `/community/` è stata tolta: `/community` e `/community/` rimandano a
 `/#community` in `vercel.json` (e nel server di prova).
 
@@ -360,6 +369,17 @@ prima che pzkko uscisse dal repository (`a5e42f1`), rimessi agli stessi indirizz
   lavatrice sono schede (`virtualQui`, `storeQui`, `lavatriceQui`). Solo `/telefono`
   apre il cercapersone, sopra la pagina. I caratteri sono gg sans dappertutto e gg
   mono solo nel codice.
+  **Il vestito (28.11)** sta in `public/assets/dchat.css`, che `dchat.js` carica da
+  sé dopo `site.css` e aspetta prima di montare il canale (in `site.css` resta solo
+  la struttura; le regole nuove della chat vanno in `dchat.css`, tutte sotto `.dc`).
+  Resta un canale di Discord, ma coi pezzi veri: la striscia in cima con le icone a
+  pixel e la chiocciola, i comandi e i tasti premuti come riga piccola sopra la
+  risposta (`utente` → `.dc__msg--cmd`, «tu hai usato /saldo»), le schede col loro
+  colore e i campi a tasselli, la chiocciola che cambia faccia e si muove secondo
+  l'umore (`data-umore`), la slot, le carte, le mine e le parole vestite da giochi,
+  il saldo che dice quanto è entrato o uscito (`mosso`) e le monete che volano dalla
+  chiocciola al saldo (`vola`). La barra del tempo (`tempo`) è un'animazione vera:
+  prima era una transizione che su una scheda ancora nascosta non partiva.
 - **Parole e Trivia rifatti da zero in stile pzk (19.11).** `public/games/parole/` e
   `public/games/trivia/` sono due fogli col nastro come i tavoli (`games/foglio.css`: la
   finestra, la testata, il saldo, il tasto nero), aperti con `qui:parole` e `qui:trivia`.

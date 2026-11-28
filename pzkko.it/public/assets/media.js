@@ -1,711 +1,1026 @@
 // Generato da scripts/media.mjs (npm run media): non modificare a mano.
 // Le catture vere dei progetti in public/media/p/, con misure, didascalie e impronta del file.
 export const MEDIA = {
- "borsa": {
-  "cover": "/media/p/borsa/cover.webp?v=7396831c",
-  "video": null,
+ "angoli": {
+  "cover": "/media/p/angoli/cover.webp?v=33031bbe",
+  "video": {
+   "src": "/media/p/angoli/film.mp4?v=cf05d2dd",
+   "poster": "/media/p/angoli/film.webp?v=20a7c860",
+   "w": 1280,
+   "h": 720,
+   "seconds": 10.2
+  },
   "shots": [
    {
-    "src": "/media/p/borsa/01.webp?v=70c969b8",
-    "w": 1280,
-    "h": 720,
-    "it": "Il cursore sul grafico: il cambio di quel momento",
-    "en": "The cursor on the chart: the rate at that moment"
+    "src": "/media/p/angoli/f1.webp?v=376602c7",
+    "w": 1600,
+    "h": 900,
+    "it": "Due tentativi sbagliati e i loro indizi: più grande, più piccolo",
+    "en": "Two wrong tries and their hints: bigger, smaller"
+   },
+   {
+    "src": "/media/p/angoli/f2.webp?v=f45d2917",
+    "w": 1600,
+    "h": 900,
+    "it": "La pagella dopo un minuto: 31.905 punti, 18 angoli presi e tutti e quattro i timbri",
+    "en": "The report card after one minute: 31,905 points, 18 angles caught and all four stamps"
+   },
+   {
+    "src": "/media/p/angoli/f3.webp?v=0093bd19",
+    "w": 1600,
+    "h": 900,
+    "it": "Le regole e i cinque passi, dal novizio al maestro, con un angolo d’esempio",
+    "en": "The rules and the five steps, novice to master, with a sample angle"
+   }
+  ]
+ },
+ "batteria": {
+  "cover": "/media/p/batteria/cover.webp?v=00d8fc42",
+  "video": {
+   "src": "/media/p/batteria/film.mp4?v=e14cc639",
+   "poster": "/media/p/batteria/film.webp?v=7a44b2c0",
+   "w": 1280,
+   "h": 720,
+   "seconds": 9.2
+  },
+  "shots": [
+   {
+    "src": "/media/p/batteria/f1.webp?v=7a9bc22c",
+    "w": 1600,
+    "h": 900,
+    "it": "Un giro disegnato a mano: ogni passo si accende con un clic",
+    "en": "A hand-drawn pattern: every step lights up with a click"
+   },
+   {
+    "src": "/media/p/batteria/f2.webp?v=c94e6fc6",
+    "w": 1600,
+    "h": 900,
+    "it": "Il giro «break» con lo swing: il passo che suona si accende",
+    "en": "The “break” pattern with swing: the playing step lights up"
+   },
+   {
+    "src": "/media/p/batteria/f3.webp?v=099846f6",
+    "w": 1600,
+    "h": 900,
+    "it": "Il giro «house» pronto a partire, coi sei pezzi tutti sintetizzati",
+    "en": "The “house” pattern ready to go, with all six synthesized pieces"
+   }
+  ]
+ },
+ "borsa": {
+  "cover": "/media/p/borsa/cover.webp?v=7396831c",
+  "video": {
+   "src": "/media/p/borsa/film.mp4?v=d5e78278",
+   "poster": "/media/p/borsa/film.webp?v=24702eba",
+   "w": 1280,
+   "h": 720,
+   "seconds": 10.8
+  },
+  "shots": [
+   {
+    "src": "/media/p/borsa/f1.webp?v=898e3389",
+    "w": 1600,
+    "h": 900,
+    "it": "Il cursore sulle 24 ore: il cambio di quel momento",
+    "en": "The cursor on the 24 hours: the rate at that moment"
+   },
+   {
+    "src": "/media/p/borsa/f2.webp?v=f7a03312",
+    "w": 1600,
+    "h": 900,
+    "it": "I numeri della borsa: le variazioni e i $pzk in giro",
+    "en": "The exchange figures: the changes and the $pzk in circulation"
+   },
+   {
+    "src": "/media/p/borsa/f3.webp?v=f413efdb",
+    "w": 1600,
+    "h": 900,
+    "it": "Il portafoglio: i $pzk della sessione sui led",
+    "en": "The wallet: the session’s $pzk on the LEDs"
    }
   ]
  },
  "calcolatrice": {
   "cover": "/media/p/calcolatrice/cover.webp?v=a537fd8b",
-  "video": null,
+  "video": {
+   "src": "/media/p/calcolatrice/film.mp4?v=4b51f88a",
+   "poster": "/media/p/calcolatrice/film.webp?v=1dd5a768",
+   "w": 1280,
+   "h": 720,
+   "seconds": 9.3
+  },
   "shots": [
    {
-    "src": "/media/p/calcolatrice/01.webp?v=1b994dfb",
-    "w": 1280,
-    "h": 720,
-    "it": "La scientifica in stile Discord: ANS per un seno in gon, e sotto il risultato mentre scrivi",
-    "en": "The Discord-style scientific mode: ANS times a sine in gons, with the result shown as you type"
+    "src": "/media/p/calcolatrice/f1.webp?v=576dce1d",
+    "w": 1600,
+    "h": 900,
+    "it": "La base: il conto sopra, il risultato in grande",
+    "en": "Basic mode: the sum above, the result in large type"
    },
    {
-    "src": "/media/p/calcolatrice/02.webp?v=39362499",
-    "w": 1280,
-    "h": 720,
-    "it": "/calcola nella chat: il conto fatto lì, col tasto per aprire la calcolatrice",
-    "en": "/calcola in the chat: the sum done right there, with a button to open the calculator"
+    "src": "/media/p/calcolatrice/f2.webp?v=fd3dfbec",
+    "w": 1600,
+    "h": 900,
+    "it": "La scientifica: seni in gon, e sotto il risultato mentre scrivi",
+    "en": "Scientific mode: sines in gon, with the result showing as you type"
+   },
+   {
+    "src": "/media/p/calcolatrice/f3.webp?v=9513e716",
+    "w": 1600,
+    "h": 900,
+    "it": "La cronologia: gli ultimi risultati, un clic rimette il conto",
+    "en": "History: the latest results, one click brings a sum back"
+   }
+  ]
+ },
+ "compilatore": {
+  "cover": "/media/p/compilatore/cover.webp?v=7952be77",
+  "video": {
+   "src": "/media/p/compilatore/film.mp4?v=045743f4",
+   "poster": "/media/p/compilatore/film.webp?v=e088fcac",
+   "w": 1280,
+   "h": 720,
+   "seconds": 10.3
+  },
+  "shots": [
+   {
+    "src": "/media/p/compilatore/f1.webp?v=35e03bd6",
+    "w": 1600,
+    "h": 900,
+    "it": "L’editor: il codice C colorato, coi numeri di riga",
+    "en": "The editor: syntax-coloured C code with line numbers"
+   },
+   {
+    "src": "/media/p/compilatore/f2.webp?v=fb7dffd0",
+    "w": 1600,
+    "h": 900,
+    "it": "Il menu di codice C: esegui, l’input, gli esempi, l’ultimo output",
+    "en": "The C menu: run, input, examples, the last output"
+   },
+   {
+    "src": "/media/p/compilatore/f3.webp?v=a4c4afa3",
+    "w": 1600,
+    "h": 900,
+    "it": "L’output vero del compilatore: il risultato o l’errore",
+    "en": "The compiler’s real output: the result or the error"
    }
   ]
  },
  "conversioni": {
   "cover": "/media/p/conversioni/cover.webp?v=009313d5",
-  "video": null,
+  "video": {
+   "src": "/media/p/conversioni/film.mp4?v=cc1b54fa",
+   "poster": "/media/p/conversioni/film.webp?v=4e112c0e",
+   "w": 1280,
+   "h": 720,
+   "seconds": 10.7
+  },
   "shots": [
    {
-    "src": "/media/p/conversioni/01.webp?v=f17d9452",
-    "w": 1280,
-    "h": 720,
-    "it": "Un numero più lungo, nelle quattro basi",
-    "en": "A longer number, in the four bases"
+    "src": "/media/p/conversioni/f1.webp?v=68f40072",
+    "w": 1600,
+    "h": 900,
+    "it": "0xCAFE nelle quattro basi e su 16 bit, col bit del segno in rosso",
+    "en": "0xCAFE in the four bases and on 16 bits, with the sign bit in red"
+   },
+   {
+    "src": "/media/p/conversioni/f2.webp?v=06acdff3",
+    "w": 1600,
+    "h": 900,
+    "it": "Come si fa verso il decimale: ogni cifra per la sua potenza di 16",
+    "en": "How to get to decimal: each digit times its power of 16"
+   },
+   {
+    "src": "/media/p/conversioni/f3.webp?v=9f636218",
+    "w": 1600,
+    "h": 900,
+    "it": "−2026 in complemento a 2 su 64 bit",
+    "en": "−2026 in two’s complement on 64 bits"
+   }
+  ]
+ },
+ "cucina": {
+  "cover": "/media/p/cucina/cover.webp?v=8e268e33",
+  "video": {
+   "src": "/media/p/cucina/film.mp4?v=3d11efa8",
+   "poster": "/media/p/cucina/film.webp?v=90a9469f",
+   "w": 1280,
+   "h": 720,
+   "seconds": 9.8
+  },
+  "shots": [
+   {
+    "src": "/media/p/cucina/f1.webp?v=e2b9e1f5",
+    "w": 1600,
+    "h": 900,
+    "it": "Le ricette del Mincio: tortelli, risotto, sbrisolona e luccio",
+    "en": "The Mincio recipes: tortelli, risotto, sbrisolona and pike"
+   },
+   {
+    "src": "/media/p/cucina/f2.webp?v=19dae92a",
+    "w": 1600,
+    "h": 900,
+    "it": "La presentazione del passo: la nonna spiega il taglia e la riga da prendere",
+    "en": "The step intro: grandma explains the cutting and the dashed line"
+   },
+   {
+    "src": "/media/p/cucina/f3.webp?v=306b466d",
+    "w": 1600,
+    "h": 900,
+    "it": "Il taglia a metà: due righe tagliate, resta l’ultima da prendere",
+    "en": "Halfway through the cut: two lines done, the last one left"
+   }
+  ]
+ },
+ "dettatura": {
+  "cover": "/media/p/dettatura/cover.webp?v=fd495c5f",
+  "video": {
+   "src": "/media/p/dettatura/film.mp4?v=3395fa0b",
+   "poster": "/media/p/dettatura/film.webp?v=77ea9ff1",
+   "w": 1280,
+   "h": 720,
+   "seconds": 7.9
+  },
+  "shots": [
+   {
+    "src": "/media/p/dettatura/f1.webp?v=c5813985",
+    "w": 1600,
+    "h": 900,
+    "it": "Il testo scritto a mano nel foglio della dettatura",
+    "en": "Text typed by hand on the dictation sheet"
+   },
+   {
+    "src": "/media/p/dettatura/f2.webp?v=693a0a98",
+    "w": 1600,
+    "h": 900,
+    "it": "Senza riconoscimento vocale resta il foglio a mano: il fallback dell’app",
+    "en": "With no speech recognition the hand-written sheet remains: the app’s fallback"
+   },
+   {
+    "src": "/media/p/dettatura/f3.webp?v=47637621",
+    "w": 1600,
+    "h": 900,
+    "it": "La voce del sistema, la velocità e il tasto per leggere ad alta voce",
+    "en": "The system voice, the speed and the button to read aloud"
    }
   ]
  },
  "direttaos": {
   "cover": "/media/p/direttaos/cover.webp?v=4956331d",
   "video": {
-   "src": "/media/p/direttaos/loop.mp4?v=61b222f5",
-   "w": 960,
-   "h": 540,
-   "seconds": 9.8
+   "src": "/media/p/direttaos/film.mp4?v=e211c2f1",
+   "poster": "/media/p/direttaos/film.webp?v=b107863a",
+   "w": 1280,
+   "h": 720,
+   "seconds": 10.9
   },
   "shots": [
    {
-    "src": "/media/p/direttaos/01.webp?v=12481166",
-    "w": 1280,
-    "h": 720,
-    "it": "La regia: i pezzi, i «torno subito» e Giugnoh’s Cast (anteprima su fondo neutro, al posto della webcam)",
-    "en": "The control room: pieces, quick-away scenes and Giugnoh’s Cast (neutral preview backdrop instead of the webcam)"
+    "src": "/media/p/direttaos/f1.webp?v=81ad7fad",
+    "w": 1600,
+    "h": 900,
+    "it": "Quello che va in onda sopra la webcam: il nome, il meteo, i follower, le spie e la bandiera sul muro",
+    "en": "What goes on air over the webcam: the name, the weather, the followers, the status lights and the flag on the wall"
    },
    {
-    "src": "/media/p/direttaos/02.webp?v=96c65cf4",
-    "w": 1280,
-    "h": 720,
-    "it": "«Torno subito»: sistemo la postazione, in pixel art",
-    "en": "“Back in a minute”: tidying the desk, in pixel art"
+    "src": "/media/p/direttaos/f2.webp?v=23b4e14c",
+    "w": 1600,
+    "h": 900,
+    "it": "«Torno subito»: al telefono, in pixel art",
+    "en": "“Back in a minute”: on the phone, in pixel art"
    },
    {
-    "src": "/media/p/direttaos/03.webp?v=3bc0082d",
-    "w": 1280,
-    "h": 720,
-    "it": "La tv 4K di Giugnoh’s Cast, con la puntata in onda",
-    "en": "The 4K TV of Giugnoh’s Cast, with the episode on air"
-   },
-   {
-    "src": "/media/p/direttaos/04.webp?v=828ae677",
-    "w": 1280,
-    "h": 720,
-    "it": "«Torno subito»: nel bosco, con la nebbia e le lucciole",
-    "en": "“Back in a minute”: in the woods, with fog and fireflies"
-   },
-   {
-    "src": "/media/p/direttaos/05.webp?v=2cb4582d",
-    "w": 1280,
-    "h": 720,
-    "it": "Il nome animato: otto animazioni e il colore che cambia",
-    "en": "The animated name: eight animations and a colour that changes"
-   },
-   {
-    "src": "/media/p/direttaos/06.webp?v=90d81d77",
-    "w": 1280,
-    "h": 720,
-    "it": "Meteo, Adigeo e gli animali che camminano sotto",
-    "en": "Weather, Adigeo and the animals walking below"
-   },
-   {
-    "src": "/media/p/direttaos/07.webp?v=5a0b0e9d",
-    "w": 1280,
-    "h": 720,
-    "it": "La tastiera e il mouse veri, coi tasti premuti che si accendono",
-    "en": "The real keyboard and mouse, with pressed keys lighting up"
-   },
-   {
-    "src": "/media/p/direttaos/08.webp?v=da6bd0f6",
-    "w": 1280,
-    "h": 720,
-    "it": "Le spie di microfono, cuffie e telefono",
-    "en": "The microphone, headset and phone indicators"
+    "src": "/media/p/direttaos/f3.webp?v=83bfa58c",
+    "w": 1600,
+    "h": 900,
+    "it": "La tv di Giugnoh’s Cast, con l’argomento estratto a caso",
+    "en": "The Giugnoh’s Cast TV, with the randomly drawn topic"
    }
   ]
  },
  "email": {
   "cover": "/media/p/email/cover.webp?v=be2810ae",
-  "video": null,
+  "video": {
+   "src": "/media/p/email/film.mp4?v=056c7ece",
+   "poster": "/media/p/email/film.webp?v=606a384d",
+   "w": 1280,
+   "h": 720,
+   "seconds": 10.4
+  },
   "shots": [
    {
-    "src": "/media/p/email/os-01.webp?v=be2810ae",
-    "w": 1280,
-    "h": 720,
-    "it": "Posta OS: il menù, nello stesso terminale di Matrici OS",
-    "en": "Posta OS: the menu, in the same terminal as Matrici OS"
+    "src": "/media/p/email/f1.webp?v=cbe14187",
+    "w": 1600,
+    "h": 900,
+    "it": "Email pronta: il rapporto di quella scritta nel terminale",
+    "en": "Email ready: the report for the one typed in the terminal"
    },
    {
-    "src": "/media/p/email/os-02.webp?v=b5c75a58",
-    "w": 1280,
-    "h": 720,
-    "it": "Posta OS: una email nuova, il mittente",
-    "en": "Posta OS: a new email, choosing the sender"
+    "src": "/media/p/email/f2.webp?v=fd845cf6",
+    "w": 1600,
+    "h": 900,
+    "it": "L’anteprima nel browser col tasto «copia email formattata», tema carta",
+    "en": "The browser preview with the “copy formatted email” button, paper theme"
    },
    {
-    "src": "/media/p/email/01.webp?v=3a5adb05",
-    "w": 1280,
-    "h": 1582,
-    "it": "L’anteprima col pulsante «copia email»",
-    "en": "The preview with the “copy email” button"
-   },
-   {
-    "src": "/media/p/email/02.webp?v=b6e776ad",
-    "w": 1280,
-    "h": 1329,
-    "it": "L’email generata",
-    "en": "The generated email"
-   },
-   {
-    "src": "/media/p/email/03.webp?v=5eefffe2",
-    "w": 1280,
-    "h": 870,
-    "it": "Il rapporto della generazione",
-    "en": "The run report"
-   },
-   {
-    "src": "/media/p/email/04.webp?v=496a66b0",
-    "w": 1040,
-    "h": 585,
-    "it": "Il programma nel terminale",
-    "en": "The program in the terminal"
-   },
-   {
-    "src": "/media/p/email/05.webp?v=5ab57494",
-    "w": 780,
-    "h": 1688,
-    "it": "L’email sul telefono",
-    "en": "The email on a phone"
+    "src": "/media/p/email/f3.webp?v=9ca6f8fc",
+    "w": 1600,
+    "h": 900,
+    "it": "L’email nata dagli appunti scritti nel terminale, tema notte",
+    "en": "The email built from notes typed in the terminal, night theme"
    }
   ]
  },
  "giochini": {
   "cover": "/media/p/giochini/cover.webp?v=30f0cb6f",
   "video": {
-   "src": "/media/p/giochini/loop.mp4?v=98b9ba3a",
-   "w": 960,
-   "h": 540,
-   "seconds": 9
+   "src": "/media/p/giochini/film.mp4?v=b2fb28b5",
+   "poster": "/media/p/giochini/film.webp?v=6b827c13",
+   "w": 1280,
+   "h": 720,
+   "seconds": 10.9
   },
   "shots": [
    {
-    "src": "/media/p/giochini/01.webp?v=9d31bc28",
+    "src": "/media/p/giochini/f1.webp?v=a11ffe78",
     "w": 1600,
     "h": 900,
-    "it": "Roulette: le fiches sul tavolo prima del giro, la ruota è in 3D",
-    "en": "Roulette: chips on the table before the spin, the wheel is 3D"
+    "it": "Blackjack: tre caselle servite contro il banco, le carte sono in 3D",
+    "en": "Blackjack: three boxes dealt against the dealer, the cards are 3D"
    },
    {
-    "src": "/media/p/giochini/02.webp?v=d487ab82",
+    "src": "/media/p/giochini/f2.webp?v=f1256007",
     "w": 1600,
     "h": 900,
-    "it": "Blackjack: tre caselle giocate contro il banco, regole di Las Vegas",
-    "en": "Blackjack: three boxes played against the dealer, Las Vegas rules"
+    "it": "Mine: tre gemme trovate, incassare 36,5 $pzk o andare avanti",
+    "en": "Mines: three gems found, cash out 36.5 $pzk or keep going"
    },
    {
-    "src": "/media/p/giochini/03.webp?v=301b1e6d",
+    "src": "/media/p/giochini/f3.webp?v=982f3293",
     "w": 1600,
     "h": 900,
-    "it": "Mine: cinque gemme trovate, incassare 99,5 $pzk o andare avanti",
-    "en": "Mines: five gems found, cash out 99.5 $pzk or keep going"
-   },
-   {
-    "src": "/media/p/giochini/04.webp?v=2f9aecf4",
-    "w": 1600,
-    "h": 900,
-    "it": "Dado (sic bo): 3-3-5 sotto la campana di vetro, «11 grande» paga",
-    "en": "Dice (sic bo): 3-3-5 under the glass bell, “11 big” pays"
-   },
-   {
-    "src": "/media/p/giochini/05.webp?v=a27ad725",
-    "w": 1600,
-    "h": 900,
-    "it": "Testa o croce: è uscita testa, lascia o raddoppia",
-    "en": "Heads or tails: it came up heads, take it or double"
-   },
-   {
-    "src": "/media/p/giochini/06.webp?v=a5eb078e",
-    "w": 1600,
-    "h": 900,
-    "it": "Virtual: la partita in diretta sullo schermino a pixel, con le quote",
-    "en": "Virtual: the match live on the little pixel screen, with the odds"
-   },
-   {
-    "src": "/media/p/giochini/07.webp?v=80a16f00",
-    "w": 740,
-    "h": 1600,
-    "it": "Sul telefono la roulette va a tutto schermo",
-    "en": "On the phone the roulette goes full screen"
+    "it": "Testa o croce: è uscita croce, il banco si prende tutto",
+    "en": "Heads or tails: it came up tails, the house takes it all"
    }
   ]
  },
  "lezioni": {
   "cover": "/media/p/lezioni/cover.webp?v=717d5b3b",
   "video": {
-   "src": "/media/p/lezioni/loop.mp4?v=8a4fa5ec",
-   "w": 960,
-   "h": 540,
-   "seconds": 7.6
+   "src": "/media/p/lezioni/film.mp4?v=d62744ec",
+   "poster": "/media/p/lezioni/film.webp?v=666055c4",
+   "w": 1280,
+   "h": 720,
+   "seconds": 9.7
   },
   "shots": [
    {
-    "src": "/media/p/lezioni/01.webp?v=ff61ff15",
+    "src": "/media/p/lezioni/f1.webp?v=bd1a21d5",
     "w": 1600,
     "h": 900,
-    "it": "Cosa fa, e accanto gli appunti come escono",
-    "en": "What it does, next to the notes it produces"
+    "it": "Gli appunti di esempio: formule, grafici e il detto a voce",
+    "en": "A sample of the notes: formulas, graphs and what was said"
    },
    {
-    "src": "/media/p/lezioni/02.webp?v=7a68d110",
+    "src": "/media/p/lezioni/f2.webp?v=a7cf1a27",
     "w": 1600,
     "h": 900,
-    "it": "Come si usa, il file grezzo e i limiti, detti onestamente",
-    "en": "How to use it, the raw file and the limits, stated honestly"
+    "it": "La barra attaccata al bordo dello schermo, sempre in primo piano",
+    "en": "The bar stuck to the screen edge, always on top"
    },
    {
-    "src": "/media/p/lezioni/03.webp?v=13786485",
+    "src": "/media/p/lezioni/f3.webp?v=5b7cd96a",
     "w": 1600,
     "h": 900,
-    "it": "La barra sul bordo dello schermo, le formule e la privacy",
-    "en": "The bar on the screen edge, the formulas and privacy"
+    "it": "I limiti raccontati onestamente e la privacy",
+    "en": "The honestly stated limits and privacy"
+   }
+  ]
+ },
+ "livella": {
+  "cover": "/media/p/livella/cover.webp?v=6820b644",
+  "video": {
+   "src": "/media/p/livella/film.mp4?v=25670c3d",
+   "poster": "/media/p/livella/film.webp?v=38b8b640",
+   "w": 1280,
+   "h": 720,
+   "seconds": 10.9
+  },
+  "shots": [
+   {
+    "src": "/media/p/livella/f1.webp?v=db3b7dad",
+    "w": 1600,
+    "h": 900,
+    "it": "In bolla: la bolla è al centro e la scritta diventa verde",
+    "en": "Level: the bubble sits in the centre and the label turns green"
    },
    {
-    "src": "/media/p/lezioni/04.webp?v=12ab4f79",
-    "w": 960,
-    "h": 1185,
-    "it": "Una pagina di appunti prodotta dallo strumento (lezione di esempio, inventata)",
-    "en": "A page of notes made by the tool (a made-up sample lecture)"
+    "src": "/media/p/livella/f2.webp?v=df1023c0",
+    "w": 1600,
+    "h": 900,
+    "it": "Piano inclinato di ventiquattro gradi: la bolla si sposta a destra",
+    "en": "A twenty-four degree slope: the bubble moves right"
    },
    {
-    "src": "/media/p/lezioni/05.webp?v=3b3f6b87",
-    "w": 740,
-    "h": 1600,
-    "it": "La pagina sul telefono",
-    "en": "The page on the phone"
-   },
-   {
-    "src": "/media/p/lezioni/06.webp?v=133fafa2",
-    "w": 740,
-    "h": 1600,
-    "it": "Sul telefono: gli appunti e come si usa",
-    "en": "On the phone: the notes and how to use it"
+    "src": "/media/p/livella/f3.webp?v=bec53acd",
+    "w": 1600,
+    "h": 900,
+    "it": "Inclinato in avanti: la bolla scende e i numeri dicono di quanto",
+    "en": "Tilted forward: the bubble drops and the numbers say by how much"
    }
   ]
  },
  "matricios": {
   "cover": "/media/p/matricios/cover.webp?v=22309f11",
   "video": {
-   "src": "/media/p/matricios/loop.mp4?v=f8b74e9b",
-   "w": 960,
-   "h": 540,
-   "seconds": 8.9
+   "src": "/media/p/matricios/film.mp4?v=2ffd721d",
+   "poster": "/media/p/matricios/film.webp?v=9d8c9019",
+   "w": 1280,
+   "h": 720,
+   "seconds": 10.2
   },
   "shots": [
    {
-    "src": "/media/p/matricios/01.webp?v=dd8d91f1",
-    "w": 902,
-    "h": 720,
-    "it": "L’avvio: i controlli di sistema e l’accesso",
-    "en": "Boot: system checks and login"
-   },
-   {
-    "src": "/media/p/matricios/02.webp?v=d8a8be73",
-    "w": 902,
-    "h": 720,
-    "it": "Il menu principale",
-    "en": "The main menu"
-   },
-   {
-    "src": "/media/p/matricios/03.webp?v=3267a5cb",
-    "w": 902,
-    "h": 720,
+    "src": "/media/p/matricios/f1.webp?v=66d4045b",
+    "w": 1600,
+    "h": 900,
     "it": "Lezione 11: il prodotto righe per colonne",
     "en": "Lesson 11: row-by-column multiplication"
    },
    {
-    "src": "/media/p/matricios/04.webp?v=61dbd552",
-    "w": 902,
-    "h": 720,
-    "it": "Un esercizio risolto: risposta esatta, +10 XP",
-    "en": "A solved exercise: right answer, +10 XP"
+    "src": "/media/p/matricios/f2.webp?v=1a87aca2",
+    "w": 1600,
+    "h": 900,
+    "it": "I progressi nel terminale ambra: XP, rango e sezioni risolte",
+    "en": "Progress in the amber terminal: XP, rank and solved sections"
    },
    {
-    "src": "/media/p/matricios/05.webp?v=dee4238d",
-    "w": 902,
-    "h": 720,
-    "it": "I 100 esercizi nelle 10 sezioni",
-    "en": "The 100 exercises in 10 sections"
-   },
-   {
-    "src": "/media/p/matricios/06.webp?v=f9374e2b",
-    "w": 902,
-    "h": 720,
-    "it": "I progressi: XP, rango e sezioni completate",
-    "en": "Progress: XP, rank and completed sections"
-   },
-   {
-    "src": "/media/p/matricios/07.webp?v=9a9d76fd",
-    "w": 902,
-    "h": 720,
-    "it": "Il terminale ambra",
-    "en": "The amber terminal"
-   },
-   {
-    "src": "/media/p/matricios/08.webp?v=12c653c3",
-    "w": 902,
-    "h": 720,
-    "it": "Il terminale blu",
-    "en": "The blue terminal"
+    "src": "/media/p/matricios/f3.webp?v=2915ea57",
+    "w": 1600,
+    "h": 900,
+    "it": "Un esercizio risolto nel terminale blu: esatto, +10 XP",
+    "en": "A solved exercise in the blue terminal: correct, +10 XP"
    }
   ]
  },
  "miniera": {
   "cover": "/media/p/miniera/cover.webp?v=3a63aff8",
-  "video": null,
+  "video": {
+   "src": "/media/p/miniera/film.mp4?v=6fd45da8",
+   "poster": "/media/p/miniera/film.webp?v=a98eebff",
+   "w": 1280,
+   "h": 720,
+   "seconds": 9.4
+  },
   "shots": [
    {
-    "src": "/media/p/miniera/01.webp?v=9e8f2f4e",
-    "w": 1280,
-    "h": 720,
-    "it": "La postazione ancora vuota: dice cosa manca",
-    "en": "The rig still empty: it says what is missing"
+    "src": "/media/p/miniera/f1.webp?v=8990d1f2",
+    "w": 1600,
+    "h": 900,
+    "it": "Il gaming della cameretta, uno dei PC pronti, a schermo intero",
+    "en": "The bedroom gaming rig, one of the ready-made PCs, full screen"
    },
    {
-    "src": "/media/p/miniera/02.webp?v=238914e8",
-    "w": 1280,
-    "h": 720,
-    "it": "I pezzi, una categoria alla volta",
-    "en": "The parts, one category at a time"
+    "src": "/media/p/miniera/f2.webp?v=b941575d",
+    "w": 1600,
+    "h": 900,
+    "it": "I pezzi del muletto, uno per posto",
+    "en": "The parts of the starter PC, one per slot"
    },
    {
-    "src": "/media/p/miniera/03.webp?v=560fd782",
-    "w": 1280,
-    "h": 720,
-    "it": "I pc già pronti, con quanto producono",
-    "en": "The ready-made PCs, with what they make"
+    "src": "/media/p/miniera/f3.webp?v=7064e86b",
+    "w": 1600,
+    "h": 900,
+    "it": "La lumaca rtx 4090 nel negozio dei pezzi: nella scatola da scarpe non ci sta",
+    "en": "The snail rtx 4090 in the parts shop: it won’t fit in the shoebox case"
    }
   ]
  },
  "parole": {
   "cover": "/media/p/parole/cover.webp?v=fa10c167",
-  "video": null,
+  "video": {
+   "src": "/media/p/parole/film.mp4?v=963001d5",
+   "poster": "/media/p/parole/film.webp?v=c60abd59",
+   "w": 1280,
+   "h": 720,
+   "seconds": 9.1
+  },
   "shots": [
    {
-    "src": "/media/p/parole/01.webp?v=919945c6",
-    "w": 1280,
-    "h": 720,
-    "it": "Si sceglie quante lettere e la puntata",
-    "en": "Pick the word length and the stake"
-   },
-   {
-    "src": "/media/p/parole/02.webp?v=a4474a92",
-    "w": 1280,
-    "h": 720,
-    "it": "Il secondo tentativo, scritto e non ancora mandato",
-    "en": "The second guess, typed and not sent yet"
-   },
-   {
-    "src": "/media/p/parole/03.webp?v=fa10c167",
-    "w": 1280,
-    "h": 720,
+    "src": "/media/p/parole/f1.webp?v=ccfbc04c",
+    "w": 1600,
+    "h": 900,
     "it": "Presa al terzo: la banca paga ×4",
     "en": "Got it on the third try: the bank pays ×4"
    },
    {
-    "src": "/media/p/parole/04.webp?v=2478f718",
-    "w": 1280,
-    "h": 720,
-    "it": "La stessa partita nella chat",
-    "en": "The same game in the chat"
+    "src": "/media/p/parole/f2.webp?v=18031ba8",
+    "w": 1600,
+    "h": 900,
+    "it": "Sei lettere e 500 $pzk sul tavolo: il primo tentativo coi suoi colori, il secondo già scritto",
+    "en": "Six letters and 500 $pzk on the table: the first try with its colours, the second already typed"
    },
    {
-    "src": "/media/p/parole/05.webp?v=f52cfc19",
-    "w": 390,
-    "h": 844,
-    "it": "Sul telefono",
-    "en": "On a phone"
+    "src": "/media/p/parole/f3.webp?v=b35e8c83",
+    "w": 1600,
+    "h": 900,
+    "it": "La stessa partita finita: sei lettere prese al terzo, la puntata torna ×5",
+    "en": "The same game finished: six letters got on the third try, the stake comes back ×5"
+   }
+  ]
+ },
+ "plotter": {
+  "cover": "/media/p/plotter/cover.webp?v=58223f8c",
+  "video": {
+   "src": "/media/p/plotter/film.mp4?v=9f02f94c",
+   "poster": "/media/p/plotter/film.webp?v=d9fc3700",
+   "w": 1280,
+   "h": 720,
+   "seconds": 9
+  },
+  "shots": [
+   {
+    "src": "/media/p/plotter/f1.webp?v=cc19dccb",
+    "w": 1600,
+    "h": 900,
+    "it": "Armoniche: quattro pendoli per ogni curva",
+    "en": "Harmonics: four pendulums for each curve"
+   },
+   {
+    "src": "/media/p/plotter/f2.webp?v=28399777",
+    "w": 1600,
+    "h": 900,
+    "it": "Rose di Grandi sovrapposte, con l'inchiostro della sera",
+    "en": "Overlapping Grandi roses in the evening ink"
+   },
+   {
+    "src": "/media/p/plotter/f3.webp?v=df7c6635",
+    "w": 1600,
+    "h": 900,
+    "it": "Truchet: piastrelle grandi con due archi ciascuna",
+    "en": "Truchet: large tiles with two arcs each"
    }
   ]
  },
  "pulizia": {
   "cover": "/media/p/pulizia/cover.webp?v=f7b783cd",
-  "video": null,
+  "video": {
+   "src": "/media/p/pulizia/film.mp4?v=6d8ac0ee",
+   "poster": "/media/p/pulizia/film.webp?v=026e93bd",
+   "w": 1280,
+   "h": 720,
+   "seconds": 7.4
+  },
   "shots": [
    {
-    "src": "/media/p/pulizia/os-01.webp?v=f7b783cd",
-    "w": 1280,
-    "h": 720,
-    "it": "Pulizia OS: il menù, nello stesso terminale di Matrici OS",
-    "en": "Pulizia OS: the menu, in the same terminal as Matrici OS"
+    "src": "/media/p/pulizia/f1.webp?v=ba7a28b2",
+    "w": 1600,
+    "h": 900,
+    "it": "L'analisi: rigenerabili, moduli orfani, file mai nominati e doppi",
+    "en": "The scan: rebuildable folders, orphan modules, unnamed files and duplicates"
    },
    {
-    "src": "/media/p/pulizia/os-02.webp?v=3443cac8",
-    "w": 1280,
-    "h": 720,
-    "it": "Pulizia OS: l’analisi, che guarda e riferisce",
-    "en": "Pulizia OS: the analysis, which looks and reports"
+    "src": "/media/p/pulizia/f2.webp?v=8cd84324",
+    "w": 1600,
+    "h": 900,
+    "it": "Le dieci prove di sicurezza, tutte passate",
+    "en": "The ten safety tests, all passed"
    },
    {
-    "src": "/media/p/pulizia/os-03.webp?v=af50e842",
-    "w": 1280,
-    "h": 720,
-    "it": "Pulizia OS: le dieci prove di sicurezza",
-    "en": "Pulizia OS: the ten safety tests"
+    "src": "/media/p/pulizia/f3.webp?v=57467990",
+    "w": 1600,
+    "h": 900,
+    "it": "L'avvio: prima guardo, poi chiedo, e non butto via niente",
+    "en": "Boot: first I look, then I ask, and I throw nothing away"
+   }
+  ]
+ },
+ "pzkmaps": {
+  "cover": "/media/p/pzkmaps/cover.webp?v=29ba1c97",
+  "video": {
+   "src": "/media/p/pzkmaps/film.mp4?v=ea0cb072",
+   "poster": "/media/p/pzkmaps/film.webp?v=16e18669",
+   "w": 1280,
+   "h": 720,
+   "seconds": 8.2
+  },
+  "shots": [
+   {
+    "src": "/media/p/pzkmaps/f1.webp?v=224343c5",
+    "w": 1600,
+    "h": 900,
+    "it": "La provincia di Mestre: la strada da riconoscere e il disco dei dieci chilometri",
+    "en": "The Mestre area: a road to recognise and the ten-kilometre disc"
    },
    {
-    "src": "/media/p/pulizia/01.webp?v=24c5ffb6",
-    "w": 1280,
-    "h": 720,
-    "it": "«pulizia»: guarda e riferisce, senza toccare niente",
-    "en": "“pulizia”: it looks and reports, touching nothing"
+    "src": "/media/p/pzkmaps/f2.webp?v=3859363c",
+    "w": 1600,
+    "h": 900,
+    "it": "Lo spillo sulla mappa: conferma per vedere quanto ho sbagliato",
+    "en": "The pin on the map: confirm to see how far off I am"
    },
    {
-    "src": "/media/p/pulizia/02.webp?v=b82796a3",
-    "w": 1280,
-    "h": 720,
-    "it": "«pulizia prove»: le otto prove di sicurezza",
-    "en": "“pulizia prove”: the eight safety tests"
+    "src": "/media/p/pzkmaps/f3.webp?v=d00f99f7",
+    "w": 1600,
+    "h": 900,
+    "it": "Il piazzamento: 971 m dal punto vero, 2616 punti",
+    "en": "The placement: 971 m from the true spot, 2,616 points"
+   }
+  ]
+ },
+ "sabbia": {
+  "cover": "/media/p/sabbia/cover.webp?v=75dce84a",
+  "video": {
+   "src": "/media/p/sabbia/film.mp4?v=361a6de0",
+   "poster": "/media/p/sabbia/film.webp?v=bceb20a6",
+   "w": 1280,
+   "h": 720,
+   "seconds": 9.5
+  },
+  "shots": [
+   {
+    "src": "/media/p/sabbia/f1.webp?v=33225218",
+    "w": 1600,
+    "h": 900,
+    "it": "Dopo l'incendio piove: l'acqua scende sulle dune e riempie la pozza",
+    "en": "After the fire it rains: water runs down the dunes and fills the pool"
    },
    {
-    "src": "/media/p/pulizia/03.webp?v=44be2018",
-    "w": 1280,
-    "h": 720,
-    "it": "«pulizia aiuto»: tutti i comandi",
-    "en": "“pulizia aiuto”: every command"
+    "src": "/media/p/sabbia/f2.webp?v=1044bbae",
+    "w": 1600,
+    "h": 900,
+    "it": "Una clessidra di pietra: la sabbia passa dal collo",
+    "en": "A stone hourglass: the sand runs through the neck"
+   },
+   {
+    "src": "/media/p/sabbia/f3.webp?v=0d7b3e80",
+    "w": 1600,
+    "h": 900,
+    "it": "Il vulcano si è svegliato: il fuoco sale dal cratere e diventa fumo",
+    "en": "The volcano is awake: fire rises from the crater and turns to smoke"
    }
   ]
  },
  "serranda": {
   "cover": "/media/p/serranda/cover.webp?v=71dc0789",
   "video": {
-   "src": "/media/p/serranda/loop.mp4?v=86135941",
-   "w": 960,
-   "h": 540,
-   "seconds": 8.2
+   "src": "/media/p/serranda/film.mp4?v=a1642911",
+   "poster": "/media/p/serranda/film.webp?v=e1b091de",
+   "w": 1280,
+   "h": 720,
+   "seconds": 10.3
   },
   "shots": [
    {
-    "src": "/media/p/serranda/01.webp?v=d69cc38f",
+    "src": "/media/p/serranda/f1.webp?v=c49b0eb0",
     "w": 1600,
-    "h": 1000,
-    "it": "Di giorno: l’insegna e la prima fila di volantini, uno per sito",
-    "en": "By day: the sign and the first row of flyers, one per site"
+    "h": 900,
+    "it": "I volantini dei social appesi alla saracinesca, di giorno",
+    "en": "The social flyers on the shutter, by day"
    },
    {
-    "src": "/media/p/serranda/02.webp?v=1c46d98c",
+    "src": "/media/p/serranda/f2.webp?v=4d2c31ec",
     "w": 1600,
-    "h": 1000,
-    "it": "I social: ogni volantino ha i tagliandi da strappare col contatto",
-    "en": "The socials: every flyer has tear-off tabs with the contact"
+    "h": 900,
+    "it": "La petizione si stacca dal muro e si apre",
+    "en": "The petition peels off the wall and opens"
    },
    {
-    "src": "/media/p/serranda/03.webp?v=c8ed8673",
+    "src": "/media/p/serranda/f3.webp?v=55fe5c52",
     "w": 1600,
-    "h": 1000,
-    "it": "I giochi e gli strumenti: roulette, dado, blackjack, mine, moneta, pzk$meeting",
-    "en": "Games and tools: roulette, dice, blackjack, mines, coin, pzk$meeting"
-   },
+    "h": 900,
+    "it": "Di notte l’insegna si accende e i fari passano sul muro",
+    "en": "At night the sign lights up and headlights sweep the wall"
+   }
+  ]
+ },
+ "specchio": {
+  "cover": "/media/p/specchio/cover.webp?v=eaec8085",
+  "video": {
+   "src": "/media/p/specchio/film.mp4?v=6b994e87",
+   "poster": "/media/p/specchio/film.webp?v=8d13e657",
+   "w": 1280,
+   "h": 720,
+   "seconds": 9.3
+  },
+  "shots": [
    {
-    "src": "/media/p/serranda/04.webp?v=16102370",
-    "w": 1440,
-    "h": 810,
-    "it": "Di notte il muro si scurisce e resta la luce dei lampioni",
-    "en": "At night the wall goes dark, lit only by the street lamps"
-   },
-   {
-    "src": "/media/p/serranda/05.webp?v=b29fdedb",
+    "src": "/media/p/specchio/f1.webp?v=d5af786d",
     "w": 1600,
-    "h": 735,
-    "it": "Il muro in 3D (three.js): la facciata, l’insegna a scatola, la lampada e le ombre del sole",
-    "en": "The wall in 3D (three.js): the façade, the box sign, the lamp and real sun shadows"
+    "h": 900,
+    "it": "Caleidoscopio: il piano piegato in sei spicchi",
+    "en": "Kaleidoscope: the plane folded into six wedges"
    },
    {
-    "src": "/media/p/serranda/06.webp?v=842e68d3",
+    "src": "/media/p/specchio/f2.webp?v=2d926026",
     "w": 1600,
-    "h": 735,
-    "it": "Il 3D di sera: le lettere al neon accese e il cono del lampione",
-    "en": "The 3D scene in the evening: neon letters on and the street-lamp cone"
+    "h": 900,
+    "it": "Termico: la luminanza diventa una scala di calore",
+    "en": "Thermal: luminance becomes a heat scale"
    },
    {
-    "src": "/media/p/serranda/07.webp?v=714e4bc6",
-    "w": 740,
-    "h": 1600,
-    "it": "Sul telefono: due volantini per riga",
-    "en": "On the phone: two flyers per row"
+    "src": "/media/p/specchio/f3.webp?v=aa92d054",
+    "w": 1600,
+    "h": 900,
+    "it": "Contorni: un filtro di Sobel su ogni fotogramma",
+    "en": "Edges: a Sobel filter on every frame"
+   }
+  ]
+ },
+ "spettro": {
+  "cover": "/media/p/spettro/cover.webp?v=69716075",
+  "video": {
+   "src": "/media/p/spettro/film.mp4?v=30cd31fc",
+   "poster": "/media/p/spettro/film.webp?v=b9b6cdd5",
+   "w": 1280,
+   "h": 720,
+   "seconds": 9.5
+  },
+  "shots": [
+   {
+    "src": "/media/p/spettro/f1.webp?v=b527ee16",
+    "w": 1600,
+    "h": 900,
+    "it": "Le barre seguono il giro di accordi e l’app scrive la nota più forte",
+    "en": "The bars follow the chord progression and the app writes the strongest note"
    },
    {
-    "src": "/media/p/serranda/08.webp?v=402d304c",
-    "w": 740,
-    "h": 1600,
-    "it": "Sul telefono, i volantini dei giochi",
-    "en": "On the phone, the game flyers"
+    "src": "/media/p/spettro/f2.webp?v=01008b4a",
+    "w": 1600,
+    "h": 900,
+    "it": "Una nota sola: l’app scrive «la» e la frequenza",
+    "en": "A single note: the app writes “la” and its frequency"
+   },
+   {
+    "src": "/media/p/spettro/f3.webp?v=4d7f5c81",
+    "w": 1600,
+    "h": 900,
+    "it": "Il fruscio accende tutte le frequenze insieme",
+    "en": "Noise lights every frequency at once"
+   }
+  ]
+ },
+ "synesthesia": {
+  "cover": "/media/p/synesthesia/cover.webp?v=a726ee76",
+  "video": {
+   "src": "/media/p/synesthesia/film.mp4?v=2b5e7f79",
+   "poster": "/media/p/synesthesia/film.webp?v=185ebb13",
+   "w": 1280,
+   "h": 720,
+   "seconds": 10.6
+  },
+  "shots": [
+   {
+    "src": "/media/p/synesthesia/f1.webp?v=8af0fa22",
+    "w": 1600,
+    "h": 900,
+    "it": "«Ciò che si sente ma non si tocca»: la sezione del nome",
+    "en": "“What you feel but cannot touch”: the name section"
+   },
+   {
+    "src": "/media/p/synesthesia/f2.webp?v=19efe583",
+    "w": 1600,
+    "h": 900,
+    "it": "La griglia dei capi: la card sotto il puntatore e il suo tasto",
+    "en": "The garment grid: the card under the cursor and its button"
+   },
+   {
+    "src": "/media/p/synesthesia/f3.webp?v=a7e8fe6a",
+    "w": 1600,
+    "h": 900,
+    "it": "Materiali e lavaggi: tintura, lavaggio, taglio e cucitura",
+    "en": "Materials and washes: dyeing, washing, cutting and sewing"
+   }
+  ]
+ },
+ "synth": {
+  "cover": "/media/p/synth/cover.webp?v=93df76ba",
+  "video": {
+   "src": "/media/p/synth/film.mp4?v=2595eeeb",
+   "poster": "/media/p/synth/film.webp?v=eccb49a7",
+   "w": 1280,
+   "h": 720,
+   "seconds": 9
+  },
+  "shots": [
+   {
+    "src": "/media/p/synth/f1.webp?v=7b9870af",
+    "w": 1600,
+    "h": 900,
+    "it": "Una nota sola con l’onda quadra: l’oscilloscopio la disegna",
+    "en": "A single note on the square wave, drawn by the oscilloscope"
+   },
+   {
+    "src": "/media/p/synth/f2.webp?v=f9286d5b",
+    "w": 1600,
+    "h": 900,
+    "it": "Un accordo di quattro note con l’onda sinusoidale",
+    "en": "A four-note chord on the sine wave"
+   },
+   {
+    "src": "/media/p/synth/f3.webp?v=f1351da8",
+    "w": 1600,
+    "h": 900,
+    "it": "L’onda triangolare due ottave più giù, con un accordo tenuto",
+    "en": "The triangle wave two octaves down, holding a chord"
+   }
+  ]
+ },
+ "tavolozza": {
+  "cover": "/media/p/tavolozza/cover.webp?v=3201b85f",
+  "video": {
+   "src": "/media/p/tavolozza/film.mp4?v=d8506705",
+   "poster": "/media/p/tavolozza/film.webp?v=581d3356",
+   "w": 1280,
+   "h": 720,
+   "seconds": 9.1
+  },
+  "shots": [
+   {
+    "src": "/media/p/tavolozza/f1.webp?v=e41f61e6",
+    "w": 1600,
+    "h": 900,
+    "it": "Una triade da un blu battuto a mano: cinque colori coi codici OKLCH e il contrasto WCAG",
+    "en": "A triad from a hand-typed blue: five colours with OKLCH codes and WCAG contrast"
+   },
+   {
+    "src": "/media/p/tavolozza/f2.webp?v=cf5af203",
+    "w": 1600,
+    "h": 900,
+    "it": "Una tetrade vista con la deuteranopia simulata",
+    "en": "A tetrad seen through simulated deuteranopia"
+   },
+   {
+    "src": "/media/p/tavolozza/f3.webp?v=ad567627",
+    "w": 1600,
+    "h": 900,
+    "it": "Monocroma su un verde con la cromia abbassata, e le variabili CSS copiate",
+    "en": "Monochrome on a green with chroma lowered, and the CSS variables copied"
+   }
+  ]
+ },
+ "theremin": {
+  "cover": "/media/p/theremin/cover.webp?v=167d13b7",
+  "video": {
+   "src": "/media/p/theremin/film.mp4?v=a02749cf",
+   "poster": "/media/p/theremin/film.webp?v=e02a8252",
+   "w": 1280,
+   "h": 720,
+   "seconds": 9.6
+  },
+  "shots": [
+   {
+    "src": "/media/p/theremin/f1.webp?v=8d313e26",
+    "w": 1600,
+    "h": 900,
+    "it": "Una nota acuta e forte, con la scia sul campo",
+    "en": "A high, loud note, with its trail on the field"
+   },
+   {
+    "src": "/media/p/theremin/f2.webp?v=e5f16dc3",
+    "w": 1600,
+    "h": 900,
+    "it": "La scala cromatica col dente di sega: una nota grave, suonata piano",
+    "en": "The chromatic scale on the sawtooth: a low note, played softly"
+   },
+   {
+    "src": "/media/p/theremin/f3.webp?v=4e555664",
+    "w": 1600,
+    "h": 900,
+    "it": "Coi sensori di movimento: inclinando il telefono si sceglie la nota",
+    "en": "With the motion sensors: tilting the phone picks the note"
    }
   ]
  },
  "trivia": {
   "cover": "/media/p/trivia/cover.webp?v=c40ab4c5",
-  "video": null,
+  "video": {
+   "src": "/media/p/trivia/film.mp4?v=f682371c",
+   "poster": "/media/p/trivia/film.webp?v=4bbfcfe0",
+   "w": 1280,
+   "h": 720,
+   "seconds": 8.9
+  },
   "shots": [
    {
-    "src": "/media/p/trivia/01.webp?v=4412c3c9",
-    "w": 1280,
-    "h": 720,
-    "it": "La scelta dell’argomento",
-    "en": "Choosing the topic"
+    "src": "/media/p/trivia/f1.webp?v=d78efbc9",
+    "w": 1600,
+    "h": 900,
+    "it": "L’ultima domanda di scienza (difficile, 80 $pzk): giusta, e sono otto su otto",
+    "en": "The last science question (hard, 80 $pzk): right, and that makes eight out of eight"
    },
    {
-    "src": "/media/p/trivia/02.webp?v=68b67377",
-    "w": 1280,
-    "h": 720,
-    "it": "Una domanda, col tempo che cala",
-    "en": "A question, with the timer running down"
+    "src": "/media/p/trivia/f2.webp?v=0cecd3e3",
+    "w": 1600,
+    "h": 900,
+    "it": "Il giro delle foto: «Che cos’è nella foto?», e la risposta giusta in verde",
+    "en": "The picture round: “What is in the photo?”, with the right answer in green"
    },
    {
-    "src": "/media/p/trivia/03.webp?v=e840a631",
-    "w": 1280,
-    "h": 720,
-    "it": "Vero o falso: risposta giusta, pagata",
-    "en": "True or false: right answer, paid"
+    "src": "/media/p/trivia/f3.webp?v=6610d39e",
+    "w": 1600,
+    "h": 900,
+    "it": "La pagella: 8 su 8, 877 $pzk guadagnati col bonus della partita perfetta",
+    "en": "The report card: 8 out of 8, 877 $pzk earned with the perfect-game bonus"
+   }
+  ]
+ },
+ "virtual": {
+  "cover": "/media/p/virtual/cover.webp?v=95ef0fb0",
+  "video": {
+   "src": "/media/p/virtual/film.mp4?v=f4406dd0",
+   "poster": "/media/p/virtual/film.webp?v=7938fe8b",
+   "w": 1280,
+   "h": 720,
+   "seconds": 10.9
+  },
+  "shots": [
+   {
+    "src": "/media/p/virtual/f1.webp?v=b04e70c9",
+    "w": 1600,
+    "h": 900,
+    "it": "Il campo di Sassolino–Lazzio prima del fischio, con le quote 3,56 · 3,81 · 1,92",
+    "en": "The Sassolino–Lazzio pitch before kick-off, with the odds at 3.56 · 3.81 · 1.92"
    },
    {
-    "src": "/media/p/trivia/04.webp?v=c40ab4c5",
-    "w": 1280,
-    "h": 720,
-    "it": "Una domanda con la foto",
-    "en": "A photo question"
+    "src": "/media/p/virtual/f2.webp?v=07fdec38",
+    "w": 1600,
+    "h": 900,
+    "it": "La schedina compilata: 3 giocate per 15 $pzk, 24 se vanno tutte",
+    "en": "The slip filled in: 3 bets for 15 $pzk, 24 if they all land"
    },
    {
-    "src": "/media/p/trivia/05.webp?v=eef824e1",
-    "w": 1280,
-    "h": 720,
-    "it": "La pagella a fine partita",
-    "en": "The report card at the end"
-   },
-   {
-    "src": "/media/p/trivia/06.webp?v=cbd64e5f",
-    "w": 390,
-    "h": 844,
-    "it": "Sul telefono",
-    "en": "On a phone"
+    "src": "/media/p/virtual/f3.webp?v=84884374",
+    "w": 1600,
+    "h": 900,
+    "it": "Il finale 1–0: una giocata vince, 5,5 $pzk",
+    "en": "Full time 1–0: one bet lands, 5.5 $pzk"
    }
   ]
  },
  "wrapped": {
   "cover": "/media/p/wrapped/cover.webp?v=84e5157e",
-  "video": null,
+  "video": {
+   "src": "/media/p/wrapped/film.mp4?v=cb6289d4",
+   "poster": "/media/p/wrapped/film.webp?v=aad539f5",
+   "w": 1280,
+   "h": 720,
+   "seconds": 10.2
+  },
   "shots": [
    {
-    "src": "/media/p/wrapped/01.webp?v=01ee9842",
-    "w": 780,
-    "h": 1688,
-    "it": "La copertina: 51.748 messaggi",
-    "en": "The cover: 51,748 messages"
+    "src": "/media/p/wrapped/f1.webp?v=111a1a68",
+    "w": 1600,
+    "h": 900,
+    "it": "Lo script nel terminale: analizza la chat inventata e scrive i dati",
+    "en": "The script in the terminal: it analyses the made-up chat and writes the data"
    },
    {
-    "src": "/media/p/wrapped/02.webp?v=bfcc53e4",
-    "w": 780,
-    "h": 1688,
-    "it": "Quanto abbiamo scritto davvero",
-    "en": "How much we really wrote"
+    "src": "/media/p/wrapped/f2.webp?v=4430a6f3",
+    "w": 1600,
+    "h": 900,
+    "it": "Chi scrive di più: marta, nadia e luca in testa",
+    "en": "Who writes the most: marta, nadia and luca on top"
    },
    {
-    "src": "/media/p/wrapped/03.webp?v=1145bc73",
-    "w": 780,
-    "h": 1688,
-    "it": "Tradotto in pagine e minuti",
-    "en": "Translated into pages and minutes"
-   },
-   {
-    "src": "/media/p/wrapped/04.webp?v=2619707c",
-    "w": 780,
-    "h": 1688,
-    "it": "Quattro anni, mese per mese",
-    "en": "Four years, month by month"
-   },
-   {
-    "src": "/media/p/wrapped/05.webp?v=7c14630e",
-    "w": 780,
-    "h": 1688,
-    "it": "Anno per anno",
-    "en": "Year by year"
-   },
-   {
-    "src": "/media/p/wrapped/06.webp?v=130c8713",
-    "w": 780,
-    "h": 1688,
-    "it": "Il mese record",
-    "en": "The record month"
-   },
-   {
-    "src": "/media/p/wrapped/07.webp?v=01ac8c2a",
-    "w": 1300,
-    "h": 400,
-    "it": "Lo script nel terminale, su una chat inventata",
-    "en": "The script in the terminal, on a made-up chat"
-   },
-   {
-    "src": "/media/p/wrapped/08.webp?v=6f0c60c4",
-    "w": 1280,
-    "h": 720,
-    "it": "La pagina sul computer",
-    "en": "The page on a computer"
+    "src": "/media/p/wrapped/f3.webp?v=e7004842",
+    "w": 1600,
+    "h": 900,
+    "it": "Marzo 2025: il mese della gita, 1.322 messaggi",
+    "en": "March 2025: the trip month, 1,322 messages"
    }
   ]
  },
  "zero": {
   "cover": "/media/p/zero/cover.webp?v=05726f43",
   "video": {
-   "src": "/media/p/zero/loop.mp4?v=924a601b",
-   "w": 960,
-   "h": 540,
-   "seconds": 7.5
+   "src": "/media/p/zero/film.mp4?v=e560b088",
+   "poster": "/media/p/zero/film.webp?v=c34a8e65",
+   "w": 1280,
+   "h": 720,
+   "seconds": 8.6
   },
   "shots": [
    {
-    "src": "/media/p/zero/01.webp?v=ceaa3795",
+    "src": "/media/p/zero/f1.webp?v=b8bc7157",
     "w": 1600,
     "h": 900,
-    "it": "Il menu di pzk os: chat, profilo, account, shop, pzkstore…",
-    "en": "The pzk os menu: chat, profile, account, shop, pzkstore…"
+    "it": "La guida al primo accesso: la croce, OK e INDIETRO, anche dalla tastiera",
+    "en": "The first-run guide: the cross, OK and BACK, from the keyboard too"
    },
    {
-    "src": "/media/p/zero/02.webp?v=e952d6a9",
+    "src": "/media/p/zero/f2.webp?v=917edcb0",
     "w": 1600,
     "h": 900,
-    "it": "Codice C: l’editor con i colori sull’lcd",
-    "en": "C code: the editor with syntax colours on the LCD"
+    "it": "Da ospite il cercapersone chiede il conto: si entra con un codice via email",
+    "en": "As a guest the pager asks for an account: you get in with a code by email"
    },
    {
-    "src": "/media/p/zero/03.webp?v=6df1cf81",
+    "src": "/media/p/zero/f3.webp?v=5c07ba22",
     "w": 1600,
     "h": 900,
-    "it": "bin·hex: il numero in decimale, binario, ottale ed esadecimale",
-    "en": "bin·hex: the number in decimal, binary, octal and hex"
-   },
-   {
-    "src": "/media/p/zero/04.webp?v=dc4cd9f2",
-    "w": 1600,
-    "h": 900,
-    "it": "Virtual sul cercapersone: la presentazione della partita a tutto schermo",
-    "en": "Virtual on the pager: the full-screen match intro"
-   },
-   {
-    "src": "/media/p/zero/05.webp?v=0fe4663c",
-    "w": 1600,
-    "h": 900,
-    "it": "Il profilo: il cartellino col livello e l’esperienza",
-    "en": "The profile: the name tag with level and XP"
-   },
-   {
-    "src": "/media/p/zero/06.webp?v=7de2efc8",
-    "w": 1600,
-    "h": 900,
-    "it": "Lo shop: le offerte del giorno, con lo sconto e il tempo che scade",
-    "en": "The shop: today’s deals, with discount and countdown"
-   },
-   {
-    "src": "/media/p/zero/07.webp?v=e35e4a3f",
-    "w": 1600,
-    "h": 900,
-    "it": "La guida al primo avvio: i tasti del cercapersone e quelli del computer",
-    "en": "The first-run guide: the pager keys and the computer keys"
-   },
-   {
-    "src": "/media/p/zero/08.webp?v=f22db170",
-    "w": 740,
-    "h": 1600,
-    "it": "Sul telefono lo schermo prende tutta la larghezza",
-    "en": "On the phone the screen takes the full width"
+    "it": "La calcolatrice: 1250 × 1250 = 1.562.500, con la cronologia",
+    "en": "The calculator: 1250 × 1250 = 1,562,500, with the history"
    }
   ]
  }

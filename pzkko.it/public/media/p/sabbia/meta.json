@@ -1,0 +1,38 @@
+{
+ "key": "sabbia",
+ "cover": {
+  "w": 1280,
+  "h": 720
+ },
+ "video": {
+  "file": "film.mp4",
+  "poster": "film.webp",
+  "w": 1280,
+  "h": 720,
+  "seconds": 9.5
+ },
+ "shots": [
+  {
+   "file": "f1.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Dopo l'incendio piove: l'acqua scende sulle dune e riempie la pozza",
+   "en": "After the fire it rains: water runs down the dunes and fills the pool"
+  },
+  {
+   "file": "f2.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Una clessidra di pietra: la sabbia passa dal collo",
+   "en": "A stone hourglass: the sand runs through the neck"
+  },
+  {
+   "file": "f3.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Il vulcano si è svegliato: il fuoco sale dal cratere e diventa fumo",
+   "en": "The volcano is awake: fire rises from the crater and turns to smoke"
+  }
+ ],
+ "notes": "Catture vere di Sabbia (games/sabbia/) in funzione il 28.11.2026, da ospite: materiali scelti coi loro tasti e disegnati col puntatore, la fisica è quella dell'automa."
+}

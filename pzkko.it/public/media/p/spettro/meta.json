@@ -1,0 +1,38 @@
+{
+ "key": "spettro",
+ "cover": {
+  "w": 1280,
+  "h": 720
+ },
+ "video": {
+  "file": "film.mp4",
+  "poster": "film.webp",
+  "w": 1280,
+  "h": 720,
+  "seconds": 9.5
+ },
+ "shots": [
+  {
+   "file": "f1.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Le barre seguono il giro di accordi e l’app scrive la nota più forte",
+   "en": "The bars follow the chord progression and the app writes the strongest note"
+  },
+  {
+   "file": "f2.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Una nota sola: l’app scrive «la» e la frequenza",
+   "en": "A single note: the app writes “la” and its frequency"
+  },
+  {
+   "file": "f3.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Il fruscio accende tutte le frequenze insieme",
+   "en": "Noise lights every frequency at once"
+  }
+ ],
+ "notes": "Catture vere dello spettro (games/spettro/) in funzione il 28.11.2026, da ospite. Il microfono è quello finto del browser: ascolta un suono preparato apposta (quattro accordi arpeggiati con la batteria, una nota sola, un fruscio). Barre, picchi, nota, decibel e accordo li calcola l’app dal vivo."
+}

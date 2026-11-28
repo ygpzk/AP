@@ -1,6 +1,7 @@
 // pzkko.it: scrive public/assets/media.js dalle cartelle di public/media/p/.
-// Ogni cartella è un progetto e contiene le sue catture vere: cover.webp (1280 × 720),
-// 01.webp, 02.webp… (la galleria), loop.mp4 (facoltativo) e meta.json con misure e didascalie.
+// Ogni cartella è un progetto e contiene le sue catture vere: cover.webp (1280 × 720, la usa la miniatura viva),
+// film.mp4 + film.webp (il filmato e il suo primo fotogramma), f1.webp f2.webp f3.webp (le tre foto) e meta.json con
+// misure e didascalie. Le fa scripts/cattura.mjs (vedi design/catture.md).
 // Uso: npm run media
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { createHash } from 'node:crypto'
@@ -22,7 +23,8 @@ for (const key of existsSync(dir) ? readdirSync(dir).sort() : []) {
   if (!has('cover.webp')) continue
   out[key] = {
     cover: url(key, 'cover.webp'),
-    video: meta.video && has(meta.video.file) ? { src: url(key, meta.video.file), w: meta.video.w, h: meta.video.h, seconds: meta.video.seconds } : null,
+    // (28.11) `poster`: il primo fotogramma del filmato nuovo (film.webp); la cover resta alla miniatura viva
+    video: meta.video && has(meta.video.file) ? { src: url(key, meta.video.file), ...(has(meta.video.poster) && { poster: url(key, meta.video.poster) }), w: meta.video.w, h: meta.video.h, seconds: meta.video.seconds } : null,
     shots: (meta.shots || []).filter((s) => has(s.file)).map((s) => ({ src: url(key, s.file), w: s.w, h: s.h, it: s.it || '', en: s.en || '' })),
   }
 }

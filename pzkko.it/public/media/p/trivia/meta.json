@@ -6,47 +6,33 @@
  },
  "shots": [
   {
-   "file": "01.webp",
-   "w": 1280,
-   "h": 720,
-   "it": "La scelta dell’argomento",
-   "en": "Choosing the topic"
+   "file": "f1.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "L’ultima domanda di scienza (difficile, 80 $pzk): giusta, e sono otto su otto",
+   "en": "The last science question (hard, 80 $pzk): right, and that makes eight out of eight"
   },
   {
-   "file": "02.webp",
-   "w": 1280,
-   "h": 720,
-   "it": "Una domanda, col tempo che cala",
-   "en": "A question, with the timer running down"
+   "file": "f2.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Il giro delle foto: «Che cos’è nella foto?», e la risposta giusta in verde",
+   "en": "The picture round: “What is in the photo?”, with the right answer in green"
   },
   {
-   "file": "03.webp",
-   "w": 1280,
-   "h": 720,
-   "it": "Vero o falso: risposta giusta, pagata",
-   "en": "True or false: right answer, paid"
-  },
-  {
-   "file": "04.webp",
-   "w": 1280,
-   "h": 720,
-   "it": "Una domanda con la foto",
-   "en": "A photo question"
-  },
-  {
-   "file": "05.webp",
-   "w": 1280,
-   "h": 720,
-   "it": "La pagella a fine partita",
-   "en": "The report card at the end"
-  },
-  {
-   "file": "06.webp",
-   "w": 390,
-   "h": 844,
-   "it": "Sul telefono",
-   "en": "On a phone"
+   "file": "f3.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "La pagella: 8 su 8, 877 $pzk guadagnati col bonus della partita perfetta",
+   "en": "The report card: 8 out of 8, 877 $pzk earned with the perfect-game bonus"
   }
  ],
- "notes": "Catture vere del gioco nuovo (19.11.2026) in funzione, contro la banca vera."
+ "notes": "Catture vere di Trivia (games/trivia/) in funzione il 28.11.2026, da ospite: una partita di scienza giocata fino alla pagella e una domanda del giro delle foto, con le risposte date coi clic e pagate dalla banca.",
+ "video": {
+  "file": "film.mp4",
+  "poster": "film.webp",
+  "w": 1280,
+  "h": 720,
+  "seconds": 8.9
+ }
 }

@@ -6,19 +6,33 @@
  },
  "shots": [
   {
-   "file": "01.webp",
-   "w": 1280,
-   "h": 720,
-   "it": "La scientifica in stile Discord: ANS per un seno in gon, e sotto il risultato mentre scrivi",
-   "en": "The Discord-style scientific mode: ANS times a sine in gons, with the result shown as you type"
+   "file": "f1.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "La base: il conto sopra, il risultato in grande",
+   "en": "Basic mode: the sum above, the result in large type"
   },
   {
-   "file": "02.webp",
-   "w": 1280,
-   "h": 720,
-   "it": "/calcola nella chat: il conto fatto lì, col tasto per aprire la calcolatrice",
-   "en": "/calcola in the chat: the sum done right there, with a button to open the calculator"
+   "file": "f2.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "La scientifica: seni in gon, e sotto il risultato mentre scrivi",
+   "en": "Scientific mode: sines in gon, with the result showing as you type"
+  },
+  {
+   "file": "f3.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "La cronologia: gli ultimi risultati, un clic rimette il conto",
+   "en": "History: the latest results, one click brings a sum back"
   }
  ],
- "notes": "Catture vere della calcolatrice in stile Discord (games/calcolatrice/) in funzione il 20.11.2026, da ospite, col tema chiaro."
+ "notes": "Catture vere della calcolatrice (games/calcolatrice/) in funzione il 28.11.2026, da ospite: i conti sono battuti davvero sui suoi tasti e dalla tastiera, i risultati sono i suoi.",
+ "video": {
+  "file": "film.mp4",
+  "poster": "film.webp",
+  "w": 1280,
+  "h": 720,
+  "seconds": 9.3
+ }
 }

@@ -1,0 +1,38 @@
+{
+ "key": "theremin",
+ "cover": {
+  "w": 1280,
+  "h": 720
+ },
+ "video": {
+  "file": "film.mp4",
+  "poster": "film.webp",
+  "w": 1280,
+  "h": 720,
+  "seconds": 9.6
+ },
+ "shots": [
+  {
+   "file": "f1.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Una nota acuta e forte, con la scia sul campo",
+   "en": "A high, loud note, with its trail on the field"
+  },
+  {
+   "file": "f2.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "La scala cromatica col dente di sega: una nota grave, suonata piano",
+   "en": "The chromatic scale on the sawtooth: a low note, played softly"
+  },
+  {
+   "file": "f3.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Coi sensori di movimento: inclinando il telefono si sceglie la nota",
+   "en": "With the motion sensors: tilting the phone picks the note"
+  }
+ ],
+ "notes": "Catture vere del theremin (games/theremin/) in funzione il 28.11.2026, da ospite: il puntatore tenuto premuto e mosso sul campo, scala e timbro cambiati coi loro tasti; nella terza foto suonano i sensori di movimento, con l’inclinazione del telefono simulata dal browser. L’audio del pc è muto."
+}

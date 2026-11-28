@@ -1,0 +1,38 @@
+{
+ "key": "batteria",
+ "cover": {
+  "w": 1280,
+  "h": 720
+ },
+ "video": {
+  "file": "film.mp4",
+  "poster": "film.webp",
+  "w": 1280,
+  "h": 720,
+  "seconds": 9.2
+ },
+ "shots": [
+  {
+   "file": "f1.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Un giro disegnato a mano: ogni passo si accende con un clic",
+   "en": "A hand-drawn pattern: every step lights up with a click"
+  },
+  {
+   "file": "f2.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Il giro «break» con lo swing: il passo che suona si accende",
+   "en": "The “break” pattern with swing: the playing step lights up"
+  },
+  {
+   "file": "f3.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Il giro «house» pronto a partire, coi sei pezzi tutti sintetizzati",
+   "en": "The “house” pattern ready to go, with all six synthesized pieces"
+  }
+ ],
+ "notes": "Catture vere della batteria (games/batteria/) in funzione il 28.11.2026, da ospite: passi accesi a uno a uno col mouse, giri pronti e cursori veri, il passo che suona si accende. L’audio del pc è muto."
+}

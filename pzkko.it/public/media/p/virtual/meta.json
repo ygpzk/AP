@@ -1,0 +1,38 @@
+{
+ "key": "virtual",
+ "cover": {
+  "w": 1280,
+  "h": 720
+ },
+ "video": {
+  "file": "film.mp4",
+  "poster": "film.webp",
+  "w": 1280,
+  "h": 720,
+  "seconds": 10.9
+ },
+ "shots": [
+  {
+   "file": "f1.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Il campo di Sassolino–Lazzio prima del fischio, con le quote 3,56 · 3,81 · 1,92",
+   "en": "The Sassolino–Lazzio pitch before kick-off, with the odds at 3.56 · 3.81 · 1.92"
+  },
+  {
+   "file": "f2.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "La schedina compilata: 3 giocate per 15 $pzk, 24 se vanno tutte",
+   "en": "The slip filled in: 3 bets for 15 $pzk, 24 if they all land"
+  },
+  {
+   "file": "f3.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Il finale 1–0: una giocata vince, 5,5 $pzk",
+   "en": "Full time 1–0: one bet lands, 5.5 $pzk"
+  }
+ ],
+ "notes": "Catture vere di Virtual (games/virtual/) in funzione il 28.11.2026, da ospite: tre giocate vere sulla partita del ciclo (fiche e quote cliccate, quote bloccate dalla banca), il filmato di un'azione della diretta scelta dalla cronaca della banca e il finale con la schedina pagata. Le attese sono quelle del ciclo di cinque minuti."
+}

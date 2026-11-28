@@ -1,0 +1,38 @@
+{
+ "key": "livella",
+ "cover": {
+  "w": 1280,
+  "h": 720
+ },
+ "video": {
+  "file": "film.mp4",
+  "poster": "film.webp",
+  "w": 1280,
+  "h": 720,
+  "seconds": 10.9
+ },
+ "shots": [
+  {
+   "file": "f1.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "In bolla: la bolla è al centro e la scritta diventa verde",
+   "en": "Level: the bubble sits in the centre and the label turns green"
+  },
+  {
+   "file": "f2.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Piano inclinato di ventiquattro gradi: la bolla si sposta a destra",
+   "en": "A twenty-four degree slope: the bubble moves right"
+  },
+  {
+   "file": "f3.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Inclinato in avanti: la bolla scende e i numeri dicono di quanto",
+   "en": "Tilted forward: the bubble drops and the numbers say by how much"
+  }
+ ],
+ "notes": "Catture vere della Livella (games/livella/) in funzione il 28.11.2026, da ospite. Non c'è un telefono: l'inclinazione arriva dai sensori emulati del browser (DeviceOrientation), mossa a piccoli passi; bolla, numeri e scritte sono quelli che l'app calcola. La bussola resta ferma perché il browser qui non dà il nord."
+}

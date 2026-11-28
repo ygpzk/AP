@@ -6,40 +6,33 @@
  },
  "shots": [
   {
-   "file": "01.webp",
-   "w": 1280,
-   "h": 720,
-   "it": "Si sceglie quante lettere e la puntata",
-   "en": "Pick the word length and the stake"
-  },
-  {
-   "file": "02.webp",
-   "w": 1280,
-   "h": 720,
-   "it": "Il secondo tentativo, scritto e non ancora mandato",
-   "en": "The second guess, typed and not sent yet"
-  },
-  {
-   "file": "03.webp",
-   "w": 1280,
-   "h": 720,
+   "file": "f1.webp",
+   "w": 1600,
+   "h": 900,
    "it": "Presa al terzo: la banca paga ×4",
    "en": "Got it on the third try: the bank pays ×4"
   },
   {
-   "file": "04.webp",
-   "w": 1280,
-   "h": 720,
-   "it": "La stessa partita nella chat",
-   "en": "The same game in the chat"
+   "file": "f2.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Sei lettere e 500 $pzk sul tavolo: il primo tentativo coi suoi colori, il secondo già scritto",
+   "en": "Six letters and 500 $pzk on the table: the first try with its colours, the second already typed"
   },
   {
-   "file": "05.webp",
-   "w": 390,
-   "h": 844,
-   "it": "Sul telefono",
-   "en": "On a phone"
+   "file": "f3.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "La stessa partita finita: sei lettere prese al terzo, la puntata torna ×5",
+   "en": "The same game finished: six letters got on the third try, the stake comes back ×5"
   }
  ],
- "notes": "Catture vere del gioco nuovo (19.11.2026) in funzione, contro la banca vera."
+ "notes": "Catture vere di Parole (games/parole/) in funzione il 28.11.2026, da ospite con 1.000 $pzk finti: due partite vere contro la banca (la parola segreta la tiene lei), giocate dalla tastiera guardando i colori usciti.",
+ "video": {
+  "file": "film.mp4",
+  "poster": "film.webp",
+  "w": 1280,
+  "h": 720,
+  "seconds": 9.1
+ }
 }
