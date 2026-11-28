@@ -181,7 +181,7 @@ body { font-family: "gg sans", "Noto Sans", "Segoe UI", sans-serif; color: var(-
 @keyframes rotella-su { from { transform: translateY(8px); opacity: 1; } to { transform: translateY(-26px); opacity: 0; } }
 @keyframes rotella-giu { from { transform: translateY(-26px); opacity: 1; } to { transform: translateY(8px); opacity: 0; } }
 .tasti > .t-pad { display: grid; place-items: center; }
-.t-pad .dualsense { width: 440px; filter: drop-shadow(0 14px 16px rgba(0, 0, 0, .5)); }
+.t-pad .dualsense { width: auto; height: 100%; max-width: 100%; filter: drop-shadow(0 14px 16px rgba(0, 0, 0, .5)); }
 
 /* ── le pubblicità ── */
 .adv { position: relative; width: 540px; height: 152px; }

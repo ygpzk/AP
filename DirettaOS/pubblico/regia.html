@@ -701,7 +701,7 @@ dialog.imp[open] { display: grid; grid-template-columns: 214px minmax(0, 1fr); }
     <p class="nota">Attiva le piattaforme da mostrare e inserisci il conteggio (Invio). Twitch si aggiorna da solo ogni 10 min; campo vuoto = valore automatico.</p></div>
   <div data-suo="tasti">
     <div class="box"><div class="pezzo-r" role="switch" tabindex="0" aria-checked="false" id="tutti-tasti"><div class="testo"><b>Layout completo</b><small>off: solo input di gioco (WASD, QERF, Tab, Shift, Ctrl, spazio, frecce, mouse)</small></div><div class="leva"></div></div></div>
-    <div class="avviso">Con il layout completo va on air ogni tasto premuto, password comprese: disattivalo prima di digitarne una.</div>
+    <div class="avviso" id="avviso-tasti">Con il layout completo va on air ogni tasto premuto, password comprese: disattivalo prima di digitarne una.</div>
   </div>
   <div data-suo="meteo">
     <div class="scelta" id="meteo-prova"></div>
@@ -826,8 +826,8 @@ dialog.imp[open] { display: grid; grid-template-columns: 214px minmax(0, 1fr); }
       <h4>Sensori</h4>
       <p class="nota" id="lente-sensori" style="margin-top:0"></p>
       <h4>Calibrazione</h4>
-      <div class="riga"><button data-impara="05">L’ottica attuale è 0,5×</button><button data-impara="10">L’ottica attuale è 1,0×</button></div>
-      <p class="nota">Da usare se il rilevamento automatico sbaglia: associa la camera attiva in Camo all’ottica indicata.</p>
+      <div class="riga"><button data-impara="05">L’ottica attuale è 0,5×</button><button data-impara="10">L’ottica attuale è 1,0×</button><button data-impara="dimentica">Dimentica calibrazione</button></div>
+      <p class="nota">Da usare se il rilevamento automatico sbaglia: associa la camera attiva in Camo all’ottica indicata. L’immagine della webcam, quando è sicura, ha l’ultima parola: se dice un’altra lente, la corregge da sola. «Dimentica calibrazione» riparte dal preset di Camo.</p>
     </section>
     <section data-imp-p="rif" hidden>
       <h3>Fotogramma di riferimento</h3>
@@ -1187,7 +1187,7 @@ const quando = (t) => { if (!t) return ''; const m = Math.round((Date.now() - t)
 
 // ── i clic ──
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-pezzo], [data-tutti], [data-modo], [data-impara], [data-copia], [data-letto], [data-rb], [data-meteo], [data-pod], [data-scegli], [data-vai], [data-cast], #tutti-tasti, #tutti-posto, #segue, #grandezze')
+  const t = e.target.closest('[data-pezzo], [data-tutti], [data-modo], [data-impara], [data-foto-ora], [data-copia], [data-letto], [data-rb], [data-meteo], [data-pod], [data-scegli], [data-vai], [data-cast], #tutti-tasti, #tutti-posto, #segue, #grandezze')
   if (!t) return
   if (t.dataset.copia) { navigator.clipboard.writeText(t.dataset.copia).then(() => { t.textContent = 'copiato'; t.classList.add('fatto'); setTimeout(() => { t.textContent = 'copia'; t.classList.remove('fatto') }, 1400) }); return }
   if (t.dataset.cast) fai({ tipo: 'podcast', cosa: t.dataset.cast })
@@ -1198,6 +1198,7 @@ document.addEventListener('click', (e) => {
   else if (t.dataset.tutti) fai({ tipo: 'tutti', su: t.dataset.tutti === '1' })
   else if (t.dataset.modo) fai({ tipo: 'lente', modo: t.dataset.modo })
   else if (t.dataset.impara) fai({ tipo: 'impara', lente: t.dataset.impara })
+  else if (t.dataset.fotoOra) fotoOra()
   else if (t.dataset.letto) fai({ tipo: 'lettoSposta', min: +t.dataset.letto })
   else if (t.dataset.rb) fai({ tipo: 'redbull', d: +t.dataset.rb })
   else if (t.dataset.meteo !== undefined) fai({ tipo: 'meteoProva', cosa: t.dataset.meteo || null })
@@ -1254,6 +1255,9 @@ function applica(s) {
   for (const b of document.querySelectorAll('[data-modo]')) b.setAttribute('aria-pressed', b.dataset.modo === s.lenteModo)
   for (const b of document.querySelectorAll('#meteo-prova button')) b.setAttribute('aria-pressed', (b.dataset.meteo || null) === s.meteoProva)
   $('#tutti-tasti').setAttribute('aria-checked', !!s.tastiTutti)
+  $('#avviso-tasti').hidden = !s.tastiTutti
+  const tastiDice = $('#tutti-tasti small')
+  if (tastiDice) tastiDice.textContent = s.tastiTutti ? 'on: tutti i tasti, password comprese' : 'off: solo input di gioco (WASD, QERF, Tab, Shift, Ctrl, spazio, frecce, mouse)'
   $('#cam').textContent = s.camLibera ? 'Riacquisisci camera' : 'Rilascia camera'
   $('#cam').classList.toggle('libera', !!s.camLibera)
   $('#gpu').textContent = s.gpuLeggero ? 'GPU ridotta · on' : 'GPU ridotta'
@@ -1277,7 +1281,15 @@ function applica(s) {
   $('#rb-n').textContent = $('#v-rb').textContent = s.redbull?.n ?? 0
   const sl = s.sensori.lente
   $('#lente-dice').innerHTML = `attiva: <b>${L_[s.lente]}</b>`
-  $('#lente-sensori').innerHTML = `Preset di Camo <b>${L_[sl.file] ?? 'non letto'}</b> · analisi immagine <b>${L_[sl.immagine] ?? 'incerta'}</b>${sl.somiglia ? ` (similarità 0,5× ${sl.somiglia['05']} · 1,0× ${sl.somiglia['10']})` : ''} · sensori PC <b>${s.sensori.pc ? 'attivi' : 'fermi'}</b> · controller <b>${s.sensori.pad ?? 'nessuno'}</b>`
+  const lenteRitardo = sl.immagine && sl.file && sl.immagine !== sl.file
+  const rifVecchio = !!stato.fotoCambiata?.[s.lente]
+  // se la foto di riferimento dell'ottica in uso è vecchia, il confronto a immagine può sbagliare:
+  // la riga di stato lo dice e offre di rifare il fotogramma, invece di proporre una lente a caso.
+  aiutoLente = rifVecchio
+    ? `<b>Riferimento ${L_[s.lente] ?? ''} vecchio</b>: l’analisi della lente può sbagliare. <button class="piccolo" data-foto-ora="1" title="Acquisisce un fotogramma pulito per l’ottica in uso">Acquisisci ora</button>`
+    : null
+  aiuto()
+  $('#lente-sensori').innerHTML = `Lente in uso <b>${L_[s.lente] ?? 'incerta'}</b> · preset di Camo <b>${L_[sl.file] ?? 'non letto'}</b>${lenteRitardo ? ' <b>(in ritardo)</b>' : ''} · immagine <b>${L_[sl.immagine] ?? 'incerta'}</b>${rifVecchio ? ' <b>(riferimento vecchio: non comanda)</b>' : ''}${sl.somiglia ? ` (0,5× ${sl.somiglia['05']} · 1,0× ${sl.somiglia['10']})` : ''} · sensori PC <b>${s.sensori.pc ? 'attivi' : 'fermi'}</b> · controller <b>${s.sensori.pad ?? 'nessuno'}</b>`
   $('#spie').innerHTML = [['mic', 'Microfono'], ['cuffie', 'Cuffie'], ['iphone', 'Webcam iPhone']].map(([k, n]) => `<div class="${s.spie[k].ok ? 'ok' : ''}"><i></i><b>${n}</b><small>${pulito(s.spie[k].nome) || (k === 'iphone' ? (s.spie[k].ok ? 'collegato, Camo aperto' : 'scollegato, Camo chiuso o immagine nera') : 'non trovato')}</small>${k === 'mic' ? '<div class="mic-barra"><b id="mic-barra"></b></div>' : ''}</div>`).join('')
   lettoConta(); castMostra(); tvMostra(); bandieraMostra(); railMostra(); ondaMostra()
   // i muri che ho appena mandato sono arrivati: l'anteprima torna a seguire il server
@@ -1307,6 +1319,16 @@ function fotoDice() {
   $('#foto-dice').innerHTML = `Ottica ${L_[L()]}: <b>${t ? quando(t) : 'assente'}</b>${stato.fotoCambiata?.[L()] ? ' · <b style="color:var(--giallo)">inquadratura cambiata: acquisiscilo di nuovo</b>' : ''}`
 }
 setInterval(fotoDice, 30000)
+// «Acquisisci ora» dalla riga di stato: stesso lavoro del tasto in Configurazione, senza aprire la scheda
+async function fotoOra() {
+  aiutoTempo = 'Acquisisco un fotogramma pulito per l’ottica in uso…'; aiuto()
+  let r = null
+  try { r = await (await fetch('/api/foto', { method: 'POST' })).json() } catch {}
+  aiutoTempo = r?.ok ? 'Fotogramma acquisito: l’analisi della lente riparte' : `Acquisizione fallita: <b>${pulito(r?.dice ?? 'il server non risponde')}</b>`
+  clearTimeout(aiutoTempoFra)
+  aiutoTempoFra = setTimeout(() => { aiutoTempo = null; aiuto() }, 5000)
+  aiuto()
+}
 $('#foto-scatta').addEventListener('click', async () => {
   const b = $('#foto-scatta')
   b.disabled = true; fotoFa = 'scatta'; $('#foto-dice').textContent = 'Acquisizione…'
@@ -1409,7 +1431,9 @@ setInterval(() => { if (!presa && !document.hidden && (dentroAnt || scelto)) { f
 cornice.addEventListener('load', () => setTimeout(() => { forme(); sagome() }, 600))
 
 const AIUTO = '<b>Clic</b>: seleziona · <b>trascina</b>: sposta · <b>rotella</b>: scala · <b>Shift + rotella</b>: rotazione · <b>doppio clic</b>: posizione predefinita'
-function aiuto(h) { $('#aiuto').innerHTML = h ?? AIUTO }
+let aiutoLente = null // (l'avviso del riferimento vecchio vince sulla riga di aiuto, finché c'è)
+let aiutoTempo = null, aiutoTempoFra = null // (un messaggio di passaggio, per qualche secondo)
+function aiuto(h) { $('#aiuto').innerHTML = aiutoTempo ?? aiutoLente ?? h ?? AIUTO }
 aiuto()
 
 // ── il muro sotto un punto: prima quello dove sta già, poi il più vicino al telefono ──
@@ -1593,7 +1617,7 @@ mano.addEventListener('dblclick', (e) => {
 // la tastiera: le frecce spostano il pezzo scelto, Esc lo lascia, Ctrl+Z annulla
 let frecceFra = null, frecce = null
 document.addEventListener('keydown', (e) => {
-  if (e.target?.matches?.('input, select, textarea') || $('#imp').open) return
+  if (e.target?.matches?.('input, select, textarea') || $('#imp').open || $('#dx').open) return
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); annulla(); return }
   if (e.key === 'Escape') { scegli(null); return }
   const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]

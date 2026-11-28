@@ -856,8 +856,10 @@ un'ombra e il colore di muro, legno e luce attorno resta quello vero.
   (`%APPDATA%\Reincubate\Camo\Presets\DEFAULT.config`, `built-in_video:5` è il grandangolo) e
   l'immagine della webcam virtuale «Camo», letta da ffmpeg una volta al secondo a 64 × 36 e
   confrontata con le due foto di riferimento. Comanda l'immagine quando è sicura (tre letture
-  uguali di fila), altrimenti il file. Dalla regia si può forzare la lente o insegnare al
-  sensore quella di adesso. Se cambi stanza o inquadratura, rifai le due foto.
+  uguali di fila), altrimenti il file. Se una delle due foto è vecchia (`fotoCambiata`), l'immagine
+  non vota più: comanda il preset di Camo, la regia lo dice nella riga di stato e offre
+  **Acquisisci ora**. Dalla regia si può forzare la lente o insegnare al sensore quella di adesso.
+  Se cambi stanza o inquadratura, rifai le due foto.
 - **Tasti, mouse e controller** (`sensori.cs` → `cache/sensori.exe`; `sensori.ps1` è il ripiego). I tasti arrivano da Windows anche a finestra
   non in primo piano; il controller da `Windows.Gaming.Input` (DualSense e DualShock 4, via
   cavo o Bluetooth); la rotella del mouse da un gancio di Windows (`W`). Passano alle pagine

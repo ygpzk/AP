@@ -464,14 +464,14 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 // ── mandare i muri al server ──
 function inizio() { prima = JSON.stringify(M) }
-function manda() {
+function manda(forza = false) {
   const ora = JSON.stringify(M)
   if (prima !== null && prima !== ora) { storia.push({ L, M: prima }); if (storia.length > 80) storia.shift() }
   prima = null
   if (stato) M.foto = stato.foto?.[L] ?? 0
   mioFino = Date.now() + 2500
   fai({ tipo: 'muri', lente: L, dati: M }).then((r) => { if (!r.ok) dice('<b>il server non ha preso i muri</b>: è acceso?') })
-  pannello()
+  pannello(forza)
 }
 function annulla() {
   const u = storia.pop()
@@ -692,7 +692,7 @@ function togliMuro(id) {
   for (const [p, q] of Object.entries(M.pezzi)) if (q.muro === id) delete M.pezzi[p]
   if (M.ancora === id) M.ancora = M.pareti[0]?.id ?? null
   if (sel === id) sel = null
-  spingi(); manda(); disegna()
+  spingi(); manda(true); disegna() // (la riga col fuoco sparisce: la lista si rifà comunque)
 }
 $('#copia').addEventListener('click', () => {
   const altra = L === '05' ? '10' : '05', A = stato?.muri?.[altra]
@@ -710,9 +710,12 @@ $('#copia').addEventListener('click', () => {
 $('#annulla').addEventListener('click', annulla)
 
 // ── il pannello ──
-function pannello() {
+function pannello(forza = false) {
   if (!M || !stato) return
-  if (document.activeElement?.closest?.('#muri, #pezzi')) return // (mentre scrivi, non ti cambio il campo sotto le dita)
+  const attivo = document.activeElement
+  // (salta l'aggiornamento solo mentre scrivi in un campo: un bottone premuto non deve fermare la lista.
+  //  «forza» serve a chi toglie la riga che ha il fuoco: lì il campo sparisce comunque.)
+  if (!forza && attivo && /^(INPUT|SELECT|TEXTAREA)$/.test(attivo.tagName) && attivo.closest('#muri, #pezzi')) return
   $('#muri-lente').textContent = `· ${LENTI[L]}`
   for (const b of document.querySelectorAll('#lenti button')) b.setAttribute('aria-pressed', String(b.dataset.lente === L))
   $('#muri').innerHTML = M.pareti.length ? M.pareti.map((m) => {
@@ -747,11 +750,22 @@ function fotoDice() {
 }
 setInterval(fotoDice, 30000)
 
+// «togli» risponde già al pointerdown: se il campo del nome era in modifica, il blur non fa
+// ricostruire la lista sotto il dito e il primo clic non si perde.
+$('#muri').addEventListener('pointerdown', (e) => {
+  const r = e.target.closest('.muro-r')
+  if (r && e.target.closest('.via')) {
+    e.preventDefault()
+    const attivo = document.activeElement
+    if (attivo && attivo !== document.body && typeof attivo.blur === 'function') attivo.blur()
+    togliMuro(r.dataset.id)
+  }
+})
 $('#muri').addEventListener('click', (e) => {
   const r = e.target.closest('.muro-r')
   if (!r) return
-  if (e.target.closest('.via')) return togliMuro(r.dataset.id)
-  if (sel !== r.dataset.id) { sel = r.dataset.id; disegna(); for (const x of document.querySelectorAll('.muro-r')) x.classList.toggle('scelto', x === r) }
+  if (e.target.closest('.via')) { if (r.isConnected) togliMuro(r.dataset.id) } // (tastiera: Invio o Spazio sul bottone)
+  else if (sel !== r.dataset.id) { sel = r.dataset.id; disegna(); for (const x of document.querySelectorAll('.muro-r')) x.classList.toggle('scelto', x === r) }
 })
 $('#muri').addEventListener('change', (e) => {
   const r = e.target.closest('.muro-r'), m = r && M.pareti.find((x) => x.id === r.dataset.id)

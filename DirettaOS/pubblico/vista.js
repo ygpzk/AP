@@ -875,7 +875,11 @@ async function elencaCamere() {
     : '<option value="">Nessuna webcam</option>'
   const scelta = lista.find((d) => d.deviceId === attiva)?.deviceId || lista[0]?.deviceId || ''
   sel.value = scelta
-  if (!st.cam && scelta) { st.cam = scelta; salva() }
+  // la webcam salvata può non esserci più (o il browser cambia gli ID): l'elenco deve mostrare
+  // quella che si userà davvero, non una scelta vecchia rimasta nel localStorage.
+  const cameraSalvata = !!st.cam && lista.some((d) => d.deviceId === st.cam)
+  // (prima del permesso l'elenco può essere incompleto: si salva solo la webcam che sta davvero mandando)
+  if (stream && scelta !== st.cam && (!st.cam || !cameraSalvata)) { st.cam = scelta; salva() }
 }
 
 async function usaStream(s) {

@@ -49,6 +49,12 @@ function scenaPulita(v, giu = 0) {
   return giu || JSON.stringify(o).length <= 1500 ? o : undefined
 }
 const PEZZI = ['cornice', 'nome', 'spie', 'conto', 'meteo', 'tasti', 'social', 'meme', 'adv', 'adigeo', 'redbull', 'puff', ...VIA, ...PC, ...CAST, ...SCENE, 'bandiera', 'cavi', 'esterna']
+// CameraID che Camo scrive per le due ottiche dell'iPhone: queste le conosce già la regola, non servono
+// calibrazioni imparate (anzi, una calibrazione sbagliata qui è quella che faceva vedere la lente sbagliata).
+const lenteNota = (id) => typeof id !== 'string' ? null : /built-in_video:5(\D|$)/.test(id) ? '05' : /built-in_video:0(\D|$)/.test(id) ? '10' : null
+// (le calibrazioni imparate restano solo per le camere che la regola non conosce: un valore rovinato non deve
+//  rompere i posti dei pezzi)
+const imparaPuliti = (m) => Object.fromEntries(Object.entries(m && typeof m === 'object' ? m : {}).filter(([id, v]) => typeof id === 'string' && id.length <= 120 && ['05', '10'].includes(v) && !lenteNota(id)).slice(0, 40))
 // (i pezzi del pc si accendono da soli, uno per uno: «tutti» non li tocca)
 const DA_SOLI = [...PC, ...CAST, ...SCENE, 'esterna'] // (e le scene, il podcast e la vista esterna: si accendono dai loro tasti)
 let macchina = null // i pezzi del pc (macchina.mjs): app aperte, cpu, gpu, ram, ssd, hdd, temperatura, wi-fi
@@ -59,9 +65,10 @@ const salvato = json(FILE_STATO, {})
 if (salvato.attivi && 'logo' in salvato.attivi && !('nome' in salvato.attivi)) salvato.attivi.nome = salvato.attivi.logo // (il logo è diventato il nome)
 // la giornata delle Red Bull comincia alle sei di mattina: quelle bevute prima di andare a letto contano per il giorno prima
 const giornata = () => new Date(Date.now() - 6 * 3600e3).toLocaleDateString('sv-SE')
+const fotoSalvate = { '05': fotoAlle('05'), 10: fotoAlle('10') }
 const stato = {
   attivi: Object.fromEntries(PEZZI.map((p) => [p, salvato.attivi?.[p] ?? ['cornice', 'nome', 'spie', 'conto', 'meteo', 'tasti', 'social', 'meme', 'adigeo', 'redbull', 'puff'].includes(p)])),
-  lenteModo: salvato.lenteModo ?? 'auto', // auto | 05 | 10
+  lenteModo: ['auto', '05', '10'].includes(salvato.lenteModo) ? salvato.lenteModo : 'auto', // auto | 05 | 10
   lente: '10',
   letto: salvato.letto ?? CONF.letto ?? '02:35',
   tastiTutti: salvato.tastiTutti ?? true, // la tastiera intera fa vedere tutto quello che si preme; spento: solo i tasti da gioco
@@ -69,7 +76,7 @@ const stato = {
   meteo: null,
   spie: { mic: { ok: false, nome: '' }, cuffie: { ok: false, nome: '' }, iphone: { ok: false } },
   sensori: { pc: false, lente: { file: null, immagine: null, id: null }, pad: null, camo: null },
-  impara: salvato.impara ?? {}, // CameraID di Camo → 05 | 10, per le lenti che la regola non conosce
+  impara: imparaPuliti(salvato.impara), // CameraID di Camo → 05 | 10, per le lenti che la regola non conosce
   posti: { '05': {}, '10': {}, ...salvato.posti }, // i posti spostati a mano dalla regia: lente → pezzo → [x, y, scala]
   redbull: salvato.redbull?.giorno === giornata() ? salvato.redbull : { giorno: giornata(), n: 0, ultima: null },
   meteoProva: null, // dalla regia: fa vedere un altro tempo (sole, pioggia, neve…) per provare
@@ -80,8 +87,15 @@ const stato = {
   reti: SOCIALS.map(({ key, name, handle, icon }) => ({ rete: key, nome: handle, etichetta: name, icona: icon })), // tutti i social di pzkko.it
   socialSi: salvato.socialSi ?? { instagram: true, tiktok: true, youtube: true, twitch: true }, // rete → in onda (spuntati in regia)
   social: salvato.social ?? {}, // rete → { n, alle, auto, vero }: vero è l'ultimo numero dato da Twitch
-  foto: { '05': fotoAlle('05'), 10: fotoAlle('10') }, // quando è stata fatta la foto della stanza di ogni lente
-  fotoCambiata: { '05': false, 10: false }, // la foto da sola non l'ha rifatta: l'inquadratura non è più quella (va scattata dalla regia)
+  foto: fotoSalvate, // quando è stata fatta la foto della stanza di ogni lente
+  // la foto da sola non l'ha rifatta: l'inquadratura non è più quella (va scattata dalla regia). Si salva:
+  // dopo un riavvio il sensore a immagine non deve tornare a fidarsi di un riferimento vecchio. Se non c'è
+  // nulla di salvato, una foto di più di sei ore fa è già «da rifare» (meglio il preset che un voto sbagliato).
+  fotoCambiata: Object.fromEntries(['05', '10'].map((L) => {
+    const s = salvato.fotoCambiata?.[L]
+    const vecchia = !fotoSalvate[L] || Date.now() - fotoSalvate[L] > 6 * 3600e3
+    return [L, s === true || vecchia]
+  })),
   // la foto di inizio per la copertura dei muri: quando premi «Acquisisci ora» ne tiene una copia pulita accanto a
   // quella della luce (riferimenti/<lente>-inizio.jpg). Il rinnovo automatico di ogni mezz'ora non la tocca: è la
   // base con cui si confronta il colore attorno ai pezzi. 0 = non l'hai mai fatta (si usa la foto della stanza).
@@ -144,7 +158,7 @@ function viaTorna() { // sei tornato: si riaccendono quelli di prima
 // riavvio si perdevano posti, muri, follower e tutto il resto. All'uscita si salva subito (salvaSubito).
 let salvaFra = null
 const FILE_SALVA = path.join(QUI, FILE_STATO)
-const daSalvare = () => JSON.stringify({ attivi: stato.attivi, lenteModo: stato.lenteModo, letto: stato.letto, tastiTutti: stato.tastiTutti, impara: stato.impara, posti: stato.posti, redbull: stato.redbull, segue: stato.segue, gpuLeggero: stato.gpuLeggero, tv: { ip: stato.tv?.ip ?? null, nome: stato.tv?.nome ?? null, modello: stato.tv?.modello ?? null }, testaRif: stato.testaRif, puff: stato.puff, socialSi: stato.socialSi, social: stato.social, muri: stato.muri, inizio: stato.inizio, viaPrima: stato.viaPrima, viaCentro: true, podcast: stato.podcast, bandiera: stato.bandiera, regola: stato.regola, scena: stato.scena, esterna: vista?.salvaDati() ?? {} }, null, 2)
+const daSalvare = () => JSON.stringify({ attivi: stato.attivi, lenteModo: stato.lenteModo, letto: stato.letto, tastiTutti: stato.tastiTutti, impara: stato.impara, posti: stato.posti, redbull: stato.redbull, segue: stato.segue, gpuLeggero: stato.gpuLeggero, tv: { ip: stato.tv?.ip ?? null, nome: stato.tv?.nome ?? null, modello: stato.tv?.modello ?? null }, testaRif: stato.testaRif, puff: stato.puff, socialSi: stato.socialSi, social: stato.social, muri: stato.muri, inizio: stato.inizio, fotoCambiata: stato.fotoCambiata, viaPrima: stato.viaPrima, viaCentro: true, podcast: stato.podcast, bandiera: stato.bandiera, regola: stato.regola, scena: stato.scena, esterna: vista?.salvaDati() ?? {} }, null, 2)
 function salva() {
   clearTimeout(salvaFra)
   salvaFra = setTimeout(() => {
@@ -185,13 +199,20 @@ vista = creaEsterna({ stato, salvato, conf: CONF.esterna ?? {}, log, diStato, sa
 // Due sensori. Il file: Camo Studio scrive la fotocamera scelta in Presets\DEFAULT.config (CameraID …built-in_video:5 è
 // il grandangolo, cioè lo 0,5×), ma lo salva quando gli pare. L'immagine: ffmpeg legge la webcam virtuale «Camo» una
 // volta al secondo a 64 × 36 e la confronta con le due foto di riferimento (riferimenti/05.jpg e 10.jpg): vince quella
-// che le somiglia di più, tre volte di fila. Se l'immagine è sicura comanda lei, altrimenti il file.
+// che le somiglia di più, tre volte di fila. Se l'immagine è sicura e le due foto non sono vecchie comanda
+// lei, altrimenti il preset di Camo (la foto vecchia non deve far scegliere la lente sbagliata).
 const CAMO = path.join(process.env.APPDATA ?? '', 'Reincubate/Camo')
+// Quello che l'immagine ha visto davvero, per CameraID: comanda sul preset di Camo e sulla calibrazione
+// imparata a mano. Vive solo in memoria: se il server riparte si riimpara in tre secondi.
+const lenteVista = new Map()
 const lenteDi = (id) => {
   if (!id) return null
+  if (lenteVista.has(id)) return lenteVista.get(id)
+  const nota = lenteNota(id)
+  if (nota) return nota
   if (stato.impara[id]) return stato.impara[id]
   const zoom = +(/zoom=([\d.]+)/.exec(id)?.[1] ?? 1)
-  return /built-in_video:5(\D|$)/.test(id) || zoom < 1 ? '05' : '10'
+  return zoom < 1 ? '05' : '10'
 }
 let presetPrima = {}, presetAttivo = null, presetLeggendo = false
 // (in lettura asincrona e una alla volta: Camo a volte tiene il file occupato e una readFileSync fermava tutto il server)
@@ -219,7 +240,9 @@ async function leggiPreset() {
 let lenteDa = Date.now() // da quando è questa lente (la foto della stanza si fa solo con la lente ferma da un minuto)
 function decidiLente() {
   const s = stato.sensori.lente
-  const nuova = stato.lenteModo !== 'auto' ? stato.lenteModo : s.immagine ?? s.file ?? stato.lente
+  // se una delle due foto di riferimento è vecchia, il confronto a immagine non è affidabile: vale il preset
+  const immaginiBuone = !stato.fotoCambiata?.['05'] && !stato.fotoCambiata?.['10']
+  const nuova = stato.lenteModo !== 'auto' ? stato.lenteModo : (immaginiBuone ? s.immagine : null) ?? lenteDi(s.id) ?? s.file ?? stato.lente
   if (nuova !== stato.lente) { stato.lente = nuova; lenteDa = Date.now(); log('lente in uso:', nuova) }
   diStato()
 }
@@ -270,14 +293,25 @@ function lenteVoto(f) {
   if (buio) { lenteVoti = []; return }
   // (quando sei via la webcam mostra la scena del «torno subito», non la stanza: niente voti, la lente resta quella)
   if (copertoOra()) { lenteVoti = []; return }
+  // con una foto di riferimento vecchia il confronto può dire la lente sbagliata: meglio il preset
+  if (stato.fotoCambiata?.['05'] || stato.fotoCambiata?.['10']) { lenteVoti = []; lenteIncerte = 0; return }
   const a = somiglia(f, rif['05']), b = somiglia(f, rif['10'])
   lenteVoti.push(Math.abs(a - b) < 0.08 || Math.max(a, b) < 0.12 ? null : a > b ? '05' : '10')
   // se per un po' non somiglia a nessuna delle due foto (stanza diversa, telefono spostato) l'immagine si fa da parte e torna a comandare il file
   lenteIncerte = lenteVoti.at(-1) ? 0 : lenteIncerte + 1
-  if (lenteIncerte >= 6 && stato.sensori.lente.immagine) { stato.sensori.lente.immagine = null; log('lente (immagine): non sicura, comanda il file di Camo'); decidiLente() }
+  if (lenteIncerte >= 6 && stato.sensori.lente.immagine) { stato.sensori.lente.immagine = null; log('lente (immagine): non sicura, uso il preset di Camo'); decidiLente() }
   if (lenteVoti.length > 3) lenteVoti.shift()
   const v = lenteVoti.length === 3 && lenteVoti[0] && lenteVoti.every((x) => x === lenteVoti[0]) ? lenteVoti[0] : null
   stato.sensori.lente.somiglia = { '05': +a.toFixed(2), '10': +b.toFixed(2) }
+  // l'immagine è quella che si vede: la sua lente vale anche per i prossimi cambi di ottica,
+  // così il preset di Camo (che può essere in ritardo) non riporta i pezzi sulla lente sbagliata.
+  const idLente = stato.sensori.lente.id
+  if (v && idLente && lenteVista.get(idLente) !== v) {
+    const prima = lenteVista.get(idLente) ?? stato.sensori.lente.file
+    lenteVista.set(idLente, v)
+    if (prima && prima !== v) log('lente (immagine): corregge il preset', prima, '→', v)
+    else if (!prima) log('lente (immagine): imparata la lente', v)
+  }
   if (v && v !== stato.sensori.lente.immagine) { stato.sensori.lente.immagine = v; log('lente (immagine):', v, `0,5× ${a.toFixed(2)} · 1,0× ${b.toFixed(2)}`); decidiLente() }
 }
 // mentre la webcam ce l'ha l'occhio, la lente guarda le sue foto (640 × 360 rgb): una al secondo, rimpicciolita a 64 × 36
@@ -321,7 +355,7 @@ function guardaCamo() {
 // ── i sensori del pc (sensori.ps1): tasti, controller, audio, iPhone ──
 // I tasti passano alle pagine solo se il pezzo «tasti» è acceso. Con «tutti i tasti» spento passano solo quelli da gioco:
 // quello che si scrive (password comprese) non arriva a nessuna pagina.
-const GIOCO = new Set([1, 2, 4, 5, 6, 9, 32, 37, 38, 39, 40, 160, 162, 81, 87, 69, 82, 65, 83, 68, 70])
+const GIOCO = new Set([1, 2, 4, 5, 6, 9, 32, 37, 38, 39, 40, 160, 161, 162, 163, 81, 87, 69, 82, 65, 83, 68, 70])
 let audio = null, pc = null, tasti = [], pad = null, fonte = 'tastiera'
 const chi = (lista, voglia) => {
   const re = voglia ? new RegExp(voglia, 'i') : null
@@ -342,7 +376,9 @@ function riga(r) {
   const tipo = r[0], corpo = r.slice(2)
   if (tipo === 'K') {
     const nuovi = corpo ? corpo.split(',').map(Number) : []
-    if (nuovi.some((k) => k > 6 && !tasti.includes(k)) && fonte !== 'tastiera') fonte = 'tastiera'
+    // qualunque input nuovo (tasto, clic o rotella) riporta il pezzo sulla tastiera: prima i clic del
+    // mouse non lo facevano, e se eri sul controller restava il controller anche cliccando col mouse
+    if (nuovi.some((k) => !tasti.includes(k)) && fonte !== 'tastiera') fonte = 'tastiera'
     tasti = nuovi
     mandaTasti()
   } else if (tipo === 'A') {
@@ -357,7 +393,10 @@ function riga(r) {
     if (!stato.attivi.spie) return
     manda('picco', { mic: livello }, () => true)
   } else if (tipo === 'W') {
-    if (stato.attivi.tasti) manda('rotella', { n: +corpo })
+    if (stato.attivi.tasti) {
+      if (fonte !== 'tastiera') { fonte = 'tastiera'; mandaTasti() } // (la rotella è un input del mouse)
+      manda('rotella', { n: +corpo })
+    }
   } else if (tipo === 'D') {
     try { pc = JSON.parse(corpo) } catch { return }
     spie()
@@ -366,8 +405,11 @@ function riga(r) {
     const [id, b, s, a] = corpo.split('|')
     const nuovo = { id, b, s: +s, a: a.split(',').map(Number) }
     if (!pad || pad.id !== id) { stato.sensori.pad = id; diStato() }
-    // il controller prende la scena quando si preme un tasto o si muove una levetta, non per il tremolio a riposo
-    if (pad && (nuovo.b !== pad.b || nuovo.s !== pad.s || nuovo.a.some((v, i) => Math.abs(v - pad.a[i]) > 0.1)) && fonte !== 'pad') { fonte = 'pad'; mandaTasti() }
+    // il controller prende la scena quando si preme un tasto o si muove una levetta, non per il tremolio a riposo.
+    // Anche la PRIMA lettura conta: se il sensore parte con un tasto già premuto, il pezzo deve mostrare il pad.
+    const attivo = (p) => !!p && ((p.b ?? '').includes('1') || p.s !== 0 || (p.a ?? []).some((v) => Math.abs(v - 0.5) > 0.1))
+    const cambiato = !!pad && (nuovo.b !== pad.b || nuovo.s !== pad.s || nuovo.a.some((v, i) => Math.abs(v - (pad.a[i] ?? 0.5)) > 0.1))
+    if ((!pad ? attivo(nuovo) : cambiato) && fonte !== 'pad') { fonte = 'pad'; mandaTasti() }
     pad = nuovo
     manda('pad', pad, () => stato.attivi.tasti)
   }
@@ -410,7 +452,13 @@ function sensori() {
     for (const r of righe) if (r.length > 1) riga(r)
   })
   p.on('error', () => {})
-  p.on('close', () => { stato.sensori.pc = false; tasti = []; diStato(); setTimeout(sensori, 4000) })
+  p.on('close', () => {
+    // il sensore è morto: niente tasti rimasti accesi a schermo e niente controller congelato
+    stato.sensori.pc = false; tasti = []; pad = null; stato.sensori.pad = null; fonte = 'tastiera'
+    mandaTasti()
+    manda('pad', { id: '', b: '000000000000000', s: 0, a: [.5, .5, .5, 0, 0, .5] }, () => stato.attivi.tasti)
+    diStato(); setTimeout(sensori, 4000)
+  })
   process.on('exit', () => { try { p.kill() } catch {} })
 }
 
@@ -540,7 +588,14 @@ async function fotoStanza(mano = false) {
       const p = piccola(nuova), a = rif ? somiglia(p, rif[L]) : 0, b = rif ? somiglia(p, rif[altra]) : 1
       const vecchia = a >= 0.7 && a >= b + 0.05 ? await leggi(file) : null
       if (!vecchia) {
-        if (!stato.fotoCambiata[L]) { stato.fotoCambiata[L] = true; diStato(); log(`foto della stanza: la ${nome} non somiglia più alla sua foto (${a.toFixed(2)}): l’inquadratura è cambiata, va scattata dalla regia`) }
+        if (!stato.fotoCambiata[L]) {
+          stato.fotoCambiata[L] = true
+          // il confronto a immagine non è più affidabile: si torna al preset finché non rifai la foto
+          lenteVista.clear(); stato.sensori.lente.immagine = null; stato.sensori.lente.somiglia = null
+          lenteVoti = []; lenteIncerte = 0
+          decidiLente(); diStato(); salva()
+          log(`foto della stanza: la ${nome} non somiglia più alla sua foto (${a.toFixed(2)}): l’inquadratura è cambiata, va scattata dalla regia`)
+        }
         return 'l’inquadratura è cambiata: scattala dalla regia'
       }
       r = [...prima, ...riquadriOra(true)]
@@ -555,7 +610,7 @@ async function fotoStanza(mano = false) {
       catch (e) { stato.inizio[L] = 0; log(`foto di inizio: non copiata (${e.message})`) }
     }
     if (rif) rif[L] = piccola(pulita); else riferimenti()
-    stato.foto[L] = Date.now(); stato.fotoCambiata[L] = false; diStato()
+    stato.foto[L] = Date.now(); stato.fotoCambiata[L] = false; decidiLente(); diStato(); salva()
     if (mano) salva() // (la foto di inizio sta nello stato: senza, al riavvio non saprebbe quale usare)
     log(mano ? `foto della stanza: ${nome} scattata, quella di prima è cancellata${stato.inizio[L] ? ' (è anche la foto di inizio)' : ''}` : `foto della stanza: ${nome} rifatta (${r.length} riquadri tenuti dalla foto di prima)`)
     return null
@@ -638,11 +693,27 @@ function azione(a) {
       if (turno === VIA) { if (su) viaSpegni(); else if (!viaOra()) viaTorna() }
     } else if (stato.viaPrima) stato.viaPrima = stato.viaPrima.filter((p) => p !== a.nome) // (toccato a mano mentre eri via: vale quello)
     if (a.nome === 'esterna' && !su) vista?.annullaAuto?.() // (se l'hai spenta tu, il primo fotogramma non la riaccende)
-    if (a.nome === 'tasti') setTimeout(mandaTasti, 60)
+    if (a.nome === 'tasti') setTimeout(() => { mandaTasti(); if (pad) manda('pad', pad, () => stato.attivi.tasti) }, 60)
     podcast.dopoPezzo(a.nome, su) // (l'argomento acceso ne estrae uno, la fine chiude la puntata)
   } else if (a.tipo === 'podcast') { if (!podcast.azione(a)) return false }
   else if (a.tipo === 'lente' && ['auto', '05', '10'].includes(a.modo)) { stato.lenteModo = a.modo; decidiLente() }
-  else if (a.tipo === 'impara' && ['05', '10'].includes(a.lente) && stato.sensori.lente.id) { stato.impara[stato.sensori.lente.id] = a.lente; stato.sensori.lente.file = a.lente; decidiLente() }
+  else if (a.tipo === 'impara') {
+    const id = stato.sensori.lente.id
+    if (a.lente === 'dimentica') {
+      // «dimentica la calibrazione»: si riparte dal preset di Camo e l'immagine riimpara da sola
+      stato.impara = {}; lenteVista.clear(); stato.lenteModo = 'auto'
+      stato.sensori.lente.immagine = null; lenteVoti = []; lenteIncerte = 0
+      log('lente: calibrazione dimenticata, torna il preset di Camo')
+      decidiLente()
+    } else if (['05', '10'].includes(a.lente) && id) {
+      // per le camere che Camo riconosce, «l'ottica attuale è…» sceglie direttamente la lente: il preset
+      // non si tocca. Per le altre resta la calibrazione imparata, che l'immagine può correggere.
+      if (lenteNota(id)) stato.lenteModo = a.lente
+      else { stato.impara[id] = a.lente; lenteVista.delete(id) }
+      stato.sensori.lente.immagine = null; lenteVoti = []; lenteIncerte = 0
+      decidiLente()
+    } else return false
+  }
   else if (a.tipo === 'letto' && /^([01]?\d|2[0-3]):[0-5]\d$/.test(a.ora ?? '')) stato.letto = a.ora.padStart(5, '0')
   else if (a.tipo === 'tastiTutti') { stato.tastiTutti = !!a.su; mandaTasti() }
   else if (a.tipo === 'lettoSposta' && Number.isFinite(a.min)) {
@@ -735,7 +806,9 @@ function file(res, base, rel, cache = 'no-cache') {
   })
 }
 const server = http.createServer((req, res) => {
-  const u = new URL(req.url, 'http://x'), p = decodeURIComponent(u.pathname)
+  const u = new URL(req.url, 'http://x')
+  let p
+  try { p = decodeURIComponent(u.pathname) } catch { res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' }).end('indirizzo non valido'); return }
   // solo da questo pc e solo dalle pagine di questo server: un sito aperto nel browser non può né leggere né comandare
   const ospite = req.headers.host ?? ''
   if (!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(ospite)) { res.writeHead(403).end(); return }
@@ -747,7 +820,11 @@ const server = http.createServer((req, res) => {
     const c = { res, pc: u.searchParams.has('pc') } // (?pc: la pagina mostra un pezzo del pc e vuole i suoi numeri)
     clienti.add(c)
     req.on('close', () => clienti.delete(c))
-    if (stato.attivi.tasti) { res.write(`event: tasti\ndata: ${JSON.stringify({ k: [], fonte })}\n\n`); if (pad) res.write(`event: pad\ndata: ${JSON.stringify(pad)}\n\n`) }
+    if (stato.attivi.tasti) {
+      const k0 = stato.tastiTutti ? tasti : tasti.filter((k) => GIOCO.has(k))
+      res.write(`event: tasti\ndata: ${JSON.stringify({ k: k0, fonte })}\n\n`)
+      if (pad) res.write(`event: pad\ndata: ${JSON.stringify(pad)}\n\n`)
+    }
     if (ultimoOcchio) res.write(`event: occhio\ndata: ${JSON.stringify(ultimoOcchio)}\n\n`)
     res.write(`event: conti\ndata: ${JSON.stringify(contiOcchio)}\n\n`)
     if (c.pc) macchina?.saluta((e, d) => res.write(`event: ${e}\ndata: ${JSON.stringify(d)}\n\n`))
@@ -798,6 +875,9 @@ const server = http.createServer((req, res) => {
 server.on('error', (e) => { console.error(e.code === 'EADDRINUSE' ? `la porta ${PORTA} è già presa: Diretta OS è già aperto?` : e.message); process.exit(1) })
 server.listen(PORTA, '127.0.0.1', () => {
   log(`Diretta OS: la regia è su http://localhost:${PORTA}/`)
+  // se all'avvio sono stati buttati via calibrazioni sbagliate o segnati riferimenti vecchi, si scrive subito:
+  // il file resta coerente con quello che l'app usa davvero.
+  if (JSON.stringify(stato.impara) !== JSON.stringify(salvato.impara ?? {}) || JSON.stringify(stato.fotoCambiata) !== JSON.stringify(salvato.fotoCambiata ?? {})) salva()
   vista.avvia()
   if (!process.argv.includes('--senza-sensori')) sensori()
   leggiPreset(); setInterval(leggiPreset, 2000)

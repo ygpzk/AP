@@ -502,13 +502,15 @@ function avvia() {
   const g413 = el.tasti ? creaG413() : null
   const g502 = el.tasti ? creaG502() : null
   if (g413) { el.tasti.querySelector('.t-g413').append(g413.el); el.tasti.querySelector('.t-g502').append(g502.el) }
-  function tastiera({ k, fonte }) {
+  function tastiera({ k = [], fonte } = {}) {
     if (!el.tasti) return
-    el.tasti.querySelector('.tasti').dataset.fonte = SOLO ?? fonte
-    g413.aggiorna(k)
-    g502.aggiorna(k)
+    const codici = Array.isArray(k) ? k : []
+    // solo due fonti vere: un evento storto non deve nascondere tutti e due i disegni
+    el.tasti.querySelector('.tasti').dataset.fonte = (SOLO ?? fonte) === 'pad' ? 'pad' : 'tastiera'
+    g413.aggiorna(codici)
+    g502.aggiorna(codici)
     // sopra, in grande, i nomi dei tasti premuti: la tastiera è piccola, questi si leggono anche in un riquadro di Discord
-    const nomi = k.filter((c) => c > 6).map(nomeTasto).filter(Boolean).slice(0, 5)
+    const nomi = codici.filter((c) => c > 6).map(nomeTasto).filter(Boolean).slice(0, 5)
     const riga = el.tasti.querySelector('.t-chips'), chiave = nomi.join('+')
     if (riga.dataset.c !== chiave) { riga.dataset.c = chiave; riga.innerHTML = nomi.map((n) => `<span>${n}</span>`).join('') }
   }
