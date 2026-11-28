@@ -16,3 +16,6 @@
 
 # Etichette di servizio con IP, nomi e hostname della rete di casa.
 /etichette/
+
+# Cache locale di pip (non è un progetto da pubblicare).
+/pip/
