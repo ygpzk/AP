@@ -1,6 +1,7 @@
 // Giugnoh's Cast in bacheca (27.11): il palco del podcast nello stile della tv e dei pezzi di Diretta OS (neon lime e
-// viola, Pricedown che ondeggia, l'insegna ON AIR, il nastro che scorre con la lumaca al neon). In cima un banner
-// tutto SVG (la cup di lean che si rovescia, fluida) con il titolo della puntata e i numeri di ieri; sotto la
+// viola, Pricedown che ondeggia, l'insegna ON AIR, il nastro che scorre con la lumaca al neon). In cima il banner,
+// una locandina (28.11): il logo, i tre redattori con la foto vera, il titolo della puntata, il bollo coi numeri
+// dell'ultima andata in onda, la cup di lean che si rovescia e allaga il fondo, la colata dall'alto; sotto la
 // puntata che sta per andare in onda (o quella rimandata), il voto del podcast (uno ogni sei ore, senza account),
 // i redattori coi loro soprannomi e l'archivio delle puntate.
 //
@@ -236,8 +237,16 @@ export async function monta(root, ctx) {
     if (k === chiaveMio) return
     chiaveMio = k
     const i = redattori().findIndex((r) => r.tuo)
-    const li = root.querySelector(`[data-gc-red="${i}"]`)?.closest('li')
+    const li = root.querySelector(`.gc-red[data-gc-red="${i}"]`)?.closest('li')
     if (li) li.outerHTML = redHtml(m, i, t, ctx)
+    // la sua foto nel banner: si cambia solo l'immagine, così non riparte l'entrata
+    const nelBanner = root.querySelector(`.gcb-host[data-gc-red="${i}"]`)
+    if (nelBanner && i < 3) {
+      const nuovo = document.createElement('template')
+      nuovo.innerHTML = hostHtml(m, i, t, ctx)
+      nelBanner.querySelector('.gcb-host__su')?.replaceWith(nuovo.content.querySelector('.gcb-host__su'))
+      nelBanner.style.setProperty('--hc', anello(m))
+    }
   })
 
   // ogni secondo: l'orologio, il conto alla rovescia, da quanto è in onda e il tempo rimasto per votare
@@ -301,6 +310,21 @@ export async function monta(root, ctx) {
     root.addEventListener('pointerover', (e) => { const r = e.target.closest('[data-gc-red]'); if (r && !r.contains(e.relatedTarget)) anima(r, true) })
     root.addEventListener('pointerout', (e) => { const r = e.target.closest('[data-gc-red]'); if (r && !r.contains(e.relatedTarget)) anima(r, false) })
   }
+  // il banner col mouse sopra: i piani si spostano appena (--px e --py da -1 a 1, li legge .gcb-mosso in podcast.css)
+  if (ctx.canHover && !ctx.reduced) {
+    let quadro = 0, ultimo = null
+    const sposta = () => {
+      quadro = 0
+      const b = root.querySelector('.gc-banner')
+      if (!b) return
+      const r = b.getBoundingClientRect()
+      const dentro = ultimo && ultimo.clientX >= r.left && ultimo.clientX <= r.right && ultimo.clientY >= r.top && ultimo.clientY <= r.bottom
+      b.style.setProperty('--px', dentro ? (((ultimo.clientX - r.left) / r.width) * 2 - 1).toFixed(3) : '0')
+      b.style.setProperty('--py', dentro ? (((ultimo.clientY - r.top) / r.height) * 2 - 1).toFixed(3) : '0')
+    }
+    root.addEventListener('pointermove', (e) => { ultimo = e; quadro ||= requestAnimationFrame(sposta) })
+    root.addEventListener('pointerleave', () => { ultimo = null; quadro ||= requestAnimationFrame(sposta) })
+  }
 
   disegna()
   batti()
@@ -319,7 +343,7 @@ function markup(cal, t, ctx, red, voto) {
     </div>
   </header>
 
-  ${bannerHtml(cal, t, red)}
+  ${bannerHtml(cal, t, red, ctx)}
 
   <div class="gc__corpo">
     ${prossimaHtml(cal, t, ctx)}
@@ -340,11 +364,26 @@ function markup(cal, t, ctx, red, voto) {
   <footer class="gc__nastrino" aria-hidden="true"><div class="gc__scorre" data-scorre></div></footer>`
 }
 
-// ─── il banner: tutto SVG, la cup di lean che si rovescia, il titolo e i numeri di ieri ───
-function bannerHtml(cal, t, red) {
+// ─── il banner (28.11): la locandina del podcast. Il logo che timbra, i tre redattori con la foto vera davanti al
+// disco lime (un clic apre la loro scheda), il titolo a strisce, il bollo coi numeri dell'ultima puntata, la cup di
+// lean che ogni dieci secondi si rovescia e allaga il fondo, la colata viola dall'alto. Tutto in cqi sulla larghezza
+// del banner (è un contenitore suo, `gcb`): si rimpicciolisce come un'immagine, e sotto i 520px cambia composizione.
+// Si muove solo con transform e opacity; col mouse i piani si spostano appena (--px/--py, in monta). ───
+// «ieri» solo se la puntata è cominciata ieri davvero, altrimenti la data («gio 26 nov»)
+const ieriO = (ms, t, loc) => (Number.isFinite(ms) && giorno(ms) !== giorno(Date.now() - 24 * 3600_000) ? dataBreve(ms, loc).replace(/\./g, '') : t.ieri)
+
+// il colore dell'anello attorno alla foto: il più acceso tra quelli del profilo di chi è
+const anello = (r) => [r.tema?.[1], r.tema?.[0], r.coloreBanner].map(hex).filter(Boolean).sort((a, b) => luce(b) - luce(a))[0] || '#ccff00'
+
+// le barre della voce: alte in mezzo, basse ai lati, come una parola detta
+const VOCE = [0.22, 0.4, 0.3, 0.62, 0.86, 0.5, 1, 0.7, 0.9, 0.46, 0.66, 0.3, 0.44, 0.2]
+
+function bannerHtml(cal, t, red, ctx) {
   const ep = cal.onda || cal.prossima || cal.passate.at(-1) || cal.rimandata
   const n = ep?.n || 1
-  const spett = Number(PODCAST.spettatoriIeri ?? cal.passate.at(-1)?.spettatori) || 0
+  const ultima = cal.passate.at(-1)
+  const spett = Number(ultima?.spettatori ?? PODCAST.spettatoriIeri) || 0
+  const quandoSpett = ieriO(ultima?.a, t, ctx.locale)
   const titolo = ep?.titolo ? String(ep.titolo) : ''
   // il titolo va a capo dove respira: dopo la virgola e prima della «e» (Attualità, / Sessualità / e Ambiente)
   const gruppi = titolo.split(/\s*,\s*/).filter(Boolean)
@@ -353,103 +392,138 @@ function bannerHtml(cal, t, red) {
     if (i < gruppi.length - 1) pezzi[pezzi.length - 1] += ','
     return pezzi
   })
-  const titoloHtml = righe.map((x) => `<span>${esc(x)}</span>`).join('')
-  const nomi = red.map((r) => esc(r.soprannome || r.nome)).join('<i>·</i>')
-  return `<section class="gc-banner" aria-label="${esc(`${NOME}: EP ${n}${titolo ? ` - ${titolo}` : ''}. ${spett} ${t.spettatori} ${t.ieri}. ${red.map((r) => r.soprannome || r.nome).join(', ')}`)}">
-    <svg class="gc-banner__fondo" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="gcb-bg" x1="0" y1="0" x2="1000" y2="420" gradientUnits="userSpaceOnUse"><stop stop-color="#1c0730"/><stop offset=".46" stop-color="#12071c"/><stop offset="1" stop-color="#0b090e"/></linearGradient>
-        <radialGradient id="gcb-lime" cx=".2" cy=".14" r=".8"><stop stop-color="#ccff00" stop-opacity=".36"/><stop offset="1" stop-color="#ccff00" stop-opacity="0"/></radialGradient>
-        <radialGradient id="gcb-viola" cx=".78" cy=".72" r=".82"><stop stop-color="#9d00ff" stop-opacity=".56"/><stop offset="1" stop-color="#9d00ff" stop-opacity="0"/></radialGradient>
-        <linearGradient id="gcb-striscia" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#ccff00" stop-opacity="0"/><stop offset=".5" stop-color="#ccff00" stop-opacity=".2"/><stop offset="1" stop-color="#ccff00" stop-opacity="0"/></linearGradient>
-        <pattern id="gcb-griglia" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="#ccff00" stroke-width="1" stroke-opacity=".12"/></pattern>
-        <pattern id="gcb-punti" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#eb459e" opacity=".2"/></pattern>
-        <path id="gcb-stella" d="M0-9 2-2 9 0 2 2 0 9-2 2-9 0-2-2Z"/>
-      </defs>
-      <rect width="1000" height="420" fill="url(#gcb-bg)"/>
-      <rect width="1000" height="420" fill="url(#gcb-griglia)"/>
-      <rect width="1000" height="420" fill="url(#gcb-punti)"/>
-      <circle cx="170" cy="60" r="270" fill="url(#gcb-lime)"/>
-      <circle cx="850" cy="340" r="300" fill="url(#gcb-viola)"/>
-      <g class="gc-banner__raggi" stroke="#ccff00" stroke-opacity=".14" stroke-width="2">
-        <path d="M780 230 1080 30M780 230 1080 130M780 230 1080 230M780 230 1080 330M780 230 1080 430M780 230 1040 510M780 230 940 540M780 230 840 560M780 230 720 560M780 230 620 540M780 230 520 510M780 230 480 430M780 230 480 330M780 230 480 230M780 230 480 130M780 230 480 30M780 230 520-70M780 230 620-100M780 230 720-120M780 230 840-120M780 230 940-100M780 230 1040-70M780 230 1080-30"/>
-      </g>
-      <g class="gc-banner__orbite" fill="none">
-        <ellipse cx="740" cy="210" rx="280" ry="120" stroke="#9d00ff" stroke-opacity=".55" stroke-width="2" stroke-dasharray="4 16" transform="rotate(-18 740 210)"/>
-        <ellipse cx="740" cy="210" rx="210" ry="84" stroke="#ccff00" stroke-opacity=".3" stroke-width="1.5" stroke-dasharray="2 10" transform="rotate(16 740 210)"/>
-        <circle cx="740" cy="210" r="170" stroke="#71c2d9" stroke-opacity=".18" stroke-width="1"/>
-      </g>
-      <g class="gc-banner__strisce">
-        <path d="M-300 470 240-50 330-50-210 470Z" fill="url(#gcb-striscia)"/>
-        <path d="M-160 470 380-50 410-50-130 470Z" fill="url(#gcb-striscia)" opacity=".65"/>
-        <path d="M640 470 1180-50 1210-50 670 470Z" fill="url(#gcb-striscia)" opacity=".4"/>
-      </g>
-      <g class="gc-banner__stelle" fill="#ccff00">
-        <use href="#gcb-stella" transform="translate(86 312) scale(1.15)" style="--d:0s"/>
-        <use href="#gcb-stella" transform="translate(242 70) scale(.7)" style="--d:-1.2s"/>
-        <use href="#gcb-stella" transform="translate(880 92) scale(1.3)" style="--d:-2.4s"/>
-        <use href="#gcb-stella" transform="translate(936 348) scale(.8)" style="--d:-.6s"/>
-        <use href="#gcb-stella" transform="translate(620 380) scale(.6)" style="--d:-3.1s"/>
-      </g>
-      <g fill="#c773ff"><circle cx="900" cy="390" r="2.4" opacity=".8"/><circle cx="820" cy="70" r="1.8" opacity=".7"/><circle cx="300" cy="380" r="2" opacity=".55"/><circle cx="70" cy="200" r="1.6" opacity=".5"/></g>
-    </svg>
-    <div class="gc-banner__contenuto">
-      <div class="gc-banner__marchio">
-        <h2 class="gc-banner__logo" aria-label="${esc(NOME)}">
-          <span class="gc-banner__riga" aria-hidden="true">${lettere("Giugnoh's")}</span>
-          <span class="gc-banner__riga gc-banner__riga--2" aria-hidden="true">${lettere('Cast')}</span>
+  const eco = `${esc(NOME)} <i>✦</i> `.repeat(4)
+  const stelle = [[47, 9, 2.6, 0], [3.5, 60, 1.8, -1.1], [38, 55, 1.5, -2.2], [96, 8, 2.2, -.6], [63, 90, 1.6, -1.7], [29.5, 30, 1.4, -2.8]]
+  const voce = `${NOME}: EP ${n}${titolo ? ` - ${titolo}` : ''}.${spett ? ` ${spett} ${t.spettatori}, ${quandoSpett}.` : ''}`
+  return `<section class="gc-banner" aria-label="${esc(voce)}">
+    <div class="gcb-scena">
+      <i class="gcb-retino" aria-hidden="true"></i>
+      <i class="gcb-fasci" aria-hidden="true"></i>
+      <div class="gcb-eco gcb-mosso" aria-hidden="true"><span>${eco}${eco}</span><span>${eco}${eco}</span></div>
+      <div class="gcb-palco gcb-mosso" aria-hidden="true">
+        <i class="gcb-raggi"></i>
+        <span class="gcb-anelli"><i></i><i></i><i></i></span>
+        <i class="gcb-disco"></i>
+      </div>
+      <div class="gcb-onda gcb-onda--dietro" aria-hidden="true">${ondaSvg('a')}</div>
+      <div class="gcb-marchio gcb-mosso">
+        <h2 class="gcb-logo" aria-label="${esc(NOME)}">
+          <span class="gcb-riga" aria-hidden="true">${lettere("Giugnoh's")}</span>
+          <span class="gcb-riga gcb-riga--2" aria-hidden="true"><span class="gcb-parola">${lettere('Cast')}</span><b class="gcb-ep">EP ${n}</b></span>
         </h2>
-        <p class="gc-banner__cast" aria-label="${esc(red.map((r) => r.soprannome || r.nome).join(', '))}"><b>${nomi}</b></p>
       </div>
-      <div class="gc-banner__cup" aria-hidden="true">${cupSvg()}</div>
-      <div class="gc-banner__ep">
-        <span class="gc-banner__n">EP ${n}</span>
-        ${titoloHtml ? `<p class="gc-banner__titolo">${titoloHtml}</p>` : ''}
-        ${spett ? `<div class="gc-banner__dati"><span class="gc-banner__ieri">${esc(t.ieri)}</span><b>${spett}</b><span class="gc-banner__spett">${esc(t.spettatori)}</span></div>` : ''}
-      </div>
+      ${righe.length ? `<p class="gcb-titolo gcb-mosso" aria-hidden="true">${righe.map((x, i) => `<span style="--r:${i}">${esc(x)}</span>`).join('')}</p>` : ''}
+      <div class="gcb-voce gcb-mosso" aria-hidden="true">${VOCE.map((h, i) => `<i style="--h:${h};--t:${(0.5 + caso(i + 7) * 0.7).toFixed(2)}s;--r:${(-caso(i + 60) * 1.4).toFixed(2)}s"></i>`).join("")}</div>
+      <div class="gcb-cup gcb-mosso" aria-hidden="true">${cupSvg()}</div>
+      <div class="gcb-onda gcb-onda--davanti" aria-hidden="true">${ondaSvg('b')}</div>
+      ${spett ? `<div class="gcb-bollo gcb-mosso" aria-hidden="true">${bolloSvg(spett, `${t.spettatori} ✦ ${quandoSpett} ✦ `)}</div>` : ''}
+      <div class="gcb-palco gcb-trio gcb-mosso">${red.slice(0, 3).map((r, i) => hostHtml(r, i, t, ctx)).join('')}</div>
+      ${stelle.map(([x, y, s, d], i) => `<i class="gcb-stella${i % 2 ? ' gcb-stella--b' : ''}" style="left:${x}%;top:${y}%;--s:${s}cqi;--d:${d}s" aria-hidden="true"></i>`).join('')}
+      ${colataSvg()}
     </div>
   </section>`
 }
 
+// uno dei tre davanti al disco: Giugnoh in mezzo e grande, gli altri ai lati; al clic la sua scheda (come sotto)
+function hostHtml(r, i, t, ctx) {
+  const f = r.foto || {}
+  const deco = percorso(f.deco), decoAnim = ctx.heavy ? percorso(f.decoAnim) : ''
+  const sop = r.soprannome || r.nome
+  return `<button type="button" class="gcb-host gcb-host--${['c', 'sx', 'dx'][i]}" data-gc-red="${i}" style="--hc:${anello(r)};--k:${i}" aria-haspopup="dialog" aria-label="${esc(`${t.apri(r.nome)} · ${t.castTag(sop)}`)}">
+    <span class="gcb-host__su">
+      <span class="gcb-host__foto"><img class="gcb-host__img" src="${esc(percorso(f.avatar) || '/me.png')}" alt="" width="160" height="160" decoding="async" draggable="false">${deco ? `<img class="gcb-host__deco" src="${esc(deco)}"${decoAnim ? ` data-anim="${esc(decoAnim)}"` : ''} alt="" decoding="async" draggable="false">` : ''}</span>
+      <span class="gcb-host__nome">${esc(sop)}</span>
+    </span>
+  </button>`
+}
+
+// la cup di lean: due bicchieri di polistirolo uno nell'altro, il viola col ghiaccio, la cannuccia a righe.
+// Si rovescia verso destra (il perno è lo spigolo in basso a destra), e fuori escono la lingua, la pozza e un cubetto.
 function cupSvg() {
-  return `<svg class="gc-cup" viewBox="0 0 440 340" aria-hidden="true" focusable="false">
+  return `<svg class="gcb-cup__svg" viewBox="0 0 260 320" aria-hidden="true" focusable="false">
     <defs>
-      <linearGradient id="gcb-cup" x1="120" y1="70" x2="260" y2="290" gradientUnits="userSpaceOnUse"><stop stop-color="#fffdf4"/><stop offset=".55" stop-color="#f2ead7"/><stop offset="1" stop-color="#d5c8ad"/></linearGradient>
-      <linearGradient id="gcb-cup2" x1="150" y1="80" x2="280" y2="280" gradientUnits="userSpaceOnUse"><stop stop-color="#e7dcc2"/><stop offset="1" stop-color="#c3b495"/></linearGradient>
-      <linearGradient id="gcb-lean" x1="140" y1="60" x2="250" y2="120" gradientUnits="userSpaceOnUse"><stop stop-color="#e39cff"/><stop offset=".45" stop-color="#9d00ff"/><stop offset="1" stop-color="#5c0096"/></linearGradient>
-      <linearGradient id="gcb-straw" x1="260" y1="30" x2="240" y2="130" gradientUnits="userSpaceOnUse"><stop stop-color="#ff8ec7"/><stop offset=".5" stop-color="#eb459e"/><stop offset="1" stop-color="#ff3d4a"/></linearGradient>
-      <radialGradient id="gcb-alone" cx=".5" cy=".5" r=".5"><stop stop-color="#9d00ff" stop-opacity=".55"/><stop offset=".55" stop-color="#9d00ff" stop-opacity=".14"/><stop offset="1" stop-color="#9d00ff" stop-opacity="0"/></radialGradient>
+      <linearGradient id="gcb-polis" x1="44" y1="0" x2="216" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#fffef9"/><stop offset=".55" stop-color="#f3ecdb"/><stop offset="1" stop-color="#c9ba99"/></linearGradient>
+      <linearGradient id="gcb-lean" x1="62" y1="52" x2="198" y2="76" gradientUnits="userSpaceOnUse"><stop stop-color="#f0a6ff"/><stop offset=".4" stop-color="#b21fff"/><stop offset="1" stop-color="#5c0096"/></linearGradient>
+      <linearGradient id="gcb-pozza" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c24dff"/><stop offset="1" stop-color="#7a00c9"/></linearGradient>
+      <path id="gcb-arco" d="M80 238Q130 253 180 238"/>
     </defs>
-    <ellipse class="gc-cup__alone" cx="220" cy="170" rx="168" ry="158" fill="url(#gcb-alone)"/>
-    <ellipse class="gc-cup__ombra" cx="214" cy="294" rx="116" ry="18" fill="#050207" opacity=".75"/>
-    <g class="gc-cup__corpo">
-      <path d="M264 30 244 126" stroke="#0b090e" stroke-width="17" stroke-linecap="round"/>
-      <path d="M264 30 244 126" stroke="url(#gcb-straw)" stroke-width="11" stroke-linecap="round"/>
-      <path d="M258 60 252 90" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/>
-      <path d="M140 78 163 268Q165 283 180 283L242 283Q257 283 259 268L282 78Z" fill="url(#gcb-cup2)" stroke="#0b090e" stroke-width="7" stroke-linejoin="round"/>
-      <path d="M118 78 142 268Q144 284 160 284L220 284Q236 284 238 268L262 78Z" fill="url(#gcb-cup)" stroke="#0b090e" stroke-width="7" stroke-linejoin="round"/>
-      <ellipse cx="190" cy="78" rx="72" ry="18" fill="#f8f2e3" stroke="#0b090e" stroke-width="7"/>
-      <ellipse cx="190" cy="82" rx="58" ry="12" fill="#5c0096"/>
-      <ellipse cx="190" cy="79" rx="58" ry="12" fill="url(#gcb-lean)"/>
-      <ellipse cx="190" cy="79" rx="58" ry="12" fill="none" stroke="#ccff00" stroke-width="2" opacity=".55"/>
-      <g class="gc-cup__liquido">
-        <rect x="160" y="66" width="22" height="20" rx="4" transform="rotate(-18 171 76)" fill="#e8fbff" stroke="#8ad9e8" stroke-width="2"/>
-        <rect x="195" y="68" width="18" height="16" rx="4" transform="rotate(14 204 76)" fill="#e8fbff" stroke="#8ad9e8" stroke-width="2"/>
-        <rect x="212" y="73" width="14" height="14" rx="3" transform="rotate(-28 219 80)" fill="#f4feff" stroke="#8ad9e8" stroke-width="2" opacity=".9"/>
+    <ellipse class="gcb-cup__ombra" cx="130" cy="305" rx="76" ry="10" fill="#050207" opacity=".62"/>
+    <g class="gcb-cup__pozza"><ellipse cx="530" cy="305" rx="120" ry="12" fill="#0b090e"/><ellipse cx="530" cy="303" rx="114" ry="9" fill="url(#gcb-pozza)"/><ellipse cx="498" cy="300" rx="54" ry="2.6" fill="#f0a6ff" opacity=".85"/></g>
+    <path class="gcb-cup__lingua" d="M410 236C442 244 452 282 506 297L506 307 414 307Z" fill="#9d00ff" stroke="#0b090e" stroke-width="5" stroke-linejoin="round"/>
+    <g class="gcb-cup__ghiaccio"><rect x="434" y="279" width="25" height="23" rx="5" fill="#e8fbff" stroke="#0b090e" stroke-width="4"/><path d="M440 285h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>
+    <g class="gcb-cup__schizzi" fill="#b21fff" stroke="#0b090e" stroke-width="3"><circle class="s1" cx="446" cy="276" r="8"/><circle class="s2" cx="456" cy="266" r="6"/><circle class="s3" cx="436" cy="262" r="5"/></g>
+    <g class="gcb-cup__corpo">
+      <path d="M42 58 49 102Q130 126 211 102L218 58Z" fill="url(#gcb-polis)" stroke="#0b090e" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M50 112Q130 136 210 112L186 286Q184 302 168 302L92 302Q76 302 74 286Z" fill="url(#gcb-polis)" stroke="#0b090e" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M176 121 207 114 183 285Q181 298 168 298L150 298Z" fill="#5c3d85" opacity=".2"/>
+      <path d="M44 99Q130 123 216 99L214 115Q130 139 46 115Z" fill="#fffdf4" stroke="#0b090e" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M61 168Q130 188 199 168M70 262Q130 277 190 262" fill="none" stroke="#c9ba99" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+      <path d="M139 141 117 175 131 175 123 199 151 165 136 165 146 141Z" fill="#ccff00" stroke="#0b090e" stroke-width="5" stroke-linejoin="round"/>
+      <text class="gcb-cup__lean"><textPath href="#gcb-arco" startOffset="50%" text-anchor="middle">LEAN</textPath></text>
+      <path d="M66 130 83 276" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".62"/>
+      <ellipse cx="130" cy="58" rx="88" ry="20" fill="#fffdf4" stroke="#0b090e" stroke-width="7"/>
+      <ellipse cx="130" cy="60" rx="74" ry="13.5" fill="#3d0066" stroke="#0b090e" stroke-width="4"/>
+      <g class="gcb-cup__liquido">
+        <ellipse cx="130" cy="63" rx="70" ry="10.5" fill="url(#gcb-lean)"/>
+        <ellipse cx="104" cy="60" rx="28" ry="2.6" fill="#fff" opacity=".45"/>
+        <rect x="138" y="46" width="26" height="23" rx="5" transform="rotate(-16 151 58)" fill="#e8fbff" stroke="#0b090e" stroke-width="3.5"/>
+        <rect x="168" y="52" width="20" height="18" rx="4" transform="rotate(18 178 61)" fill="#f4feff" stroke="#0b090e" stroke-width="3.5"/>
+        <path d="M145 53l8-2" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+        <circle class="b1" cx="92" cy="62" r="4.5" fill="#f0a6ff"/><circle class="b2" cx="112" cy="66" r="3.2" fill="#f0a6ff"/><circle class="b3" cx="78" cy="64" r="2.6" fill="#f0a6ff"/>
       </g>
-      <path d="M130 96Q136 112 129 122" stroke="#9d00ff" stroke-width="7" stroke-linecap="round"/>
-      <path d="M252 98Q246 116 253 126" stroke="#9d00ff" stroke-width="6" stroke-linecap="round" opacity=".8"/>
-      <path d="M126 118Q190 130 254 118" stroke="#d4c8ae" stroke-width="4" stroke-linecap="round" opacity=".8"/>
-      <path d="M132 156Q190 168 248 156" stroke="#d4c8ae" stroke-width="4" stroke-linecap="round" opacity=".55"/>
-      <path d="M138 194Q190 205 242 194" stroke="#d4c8ae" stroke-width="4" stroke-linecap="round" opacity=".35"/>
-      <path d="M184 138 162 184 182 184 172 224 206 168 186 168 198 138Z" fill="#ccff00" stroke="#0b090e" stroke-width="5" stroke-linejoin="round"/>
-      <path d="M148 100Q142 150 152 228" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".38"/>
+      <g class="gcb-cup__cannuccia">
+        <path d="M120 64 82-14" fill="none" stroke="#0b090e" stroke-width="20" stroke-linecap="round"/>
+        <path d="M120 64 82-14" fill="none" stroke="#ff4fa3" stroke-width="12.5" stroke-linecap="round"/>
+        <path d="M117 58 85-8" fill="none" stroke="#fff" stroke-width="12.5" stroke-dasharray="7 12" opacity=".9"/>
+      </g>
+      <path d="M68 73C66 96 70 113 72 125Q78 141 87 127C91 110 89 92 89 78Z" fill="#9d00ff" stroke="#0b090e" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M75 86Q74 104 77 118" fill="none" stroke="#f0a6ff" stroke-width="3.5" stroke-linecap="round"/>
     </g>
-    <g class="gc-cup__pozza"><ellipse cx="398" cy="326" rx="50" ry="12" fill="#9d00ff" opacity=".85"/><ellipse cx="398" cy="322" rx="30" ry="6" fill="#d66bff" opacity=".95"/></g>
-    <g class="gc-cup__flusso"><path d="M394 264C414 292 410 314 398 328" stroke="#6a00ad" stroke-width="20" stroke-linecap="round"/><path d="M394 264C414 292 410 314 398 328" stroke="#9d00ff" stroke-width="14" stroke-linecap="round"/><path d="M394 266C410 291 406 311 398 324" stroke="#e39cff" stroke-width="5" stroke-linecap="round"/></g>
-    <g class="gc-cup__gocce">
-      <circle class="g1" cx="402" cy="282" r="8"/><circle class="g2" cx="414" cy="296" r="6"/><circle class="g3" cx="390" cy="304" r="5"/>
+  </svg>`
+}
+
+// la piena: due onde che scorrono (una dietro al titolo, alta; una davanti alla cup, bassa), salgono quando la cup
+// si rovescia e poi scolano
+function ondaSvg(k) {
+  const d = k === 'a' ? 'M0 12Q50-2 100 12T200 12T300 12T400 12T500 12T600 12T700 12T800 12' : 'M0 12Q50 24 100 12T200 12T300 12T400 12T500 12T600 12T700 12T800 12'
+  return `<svg class="gcb-onda__${k}" viewBox="0 0 800 60" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="${d}V60H0Z" fill="${k === 'a' ? '#5c0096' : '#9d00ff'}"/><path d="${d}" fill="none" stroke="${k === 'a' ? '#0b090e' : '#f0a6ff'}" stroke-width="${k === 'a' ? 5 : 3}" vector-effect="non-scaling-stroke"/></svg>`
+}
+
+// la colata dal bordo in alto: una fascia e le gocce (x, larghezza, lunghezza, quale si allunga), prima tutte scure col
+// contorno e poi tutte viola sopra: così il contorno gira attorno alla sagoma intera
+function colataSvg() {
+  const G = [[46, 20, 36, ''], [124, 13, 15, ''], [206, 24, 60, 'a'], [316, 14, 22, ''], [398, 18, 32, 'b'], [512, 13, 13, ''], [596, 22, 46, 'c'], [712, 14, 24, ''], [800, 20, 38, 'a'], [880, 13, 15, ''], [952, 22, 52, 'b']]
+  let d = 'M1000-10V18', prima = 1000
+  for (const [x, w] of [...G].reverse()) { d += `Q${(prima + x + w / 2) / 2} 5 ${x + w / 2} 18H${x - w / 2}`; prima = x - w / 2 }
+  d += `Q${prima / 2} 5 0 18V-10Z`
+  const forme = () => `<path d="${d}"/>${G.map(([x, w, l, c]) => `<g class="gcb-goccia${c ? ` gcb-goccia--${c}` : ''}"><rect x="${x - w / 2}" y="6" width="${w}" height="${l}" rx="${w / 2}"/><circle cx="${x}" cy="${6 + l - w * .15}" r="${(w * .66).toFixed(1)}"/></g>`).join('')}`
+  const luci = G.filter(([, w]) => w >= 18).map(([x, w, l, c]) => `<g class="gcb-goccia${c ? ` gcb-goccia--${c}` : ''}"><path d="M${x - w * .2} 14V${(6 + l * .62).toFixed(0)}" /><rect x="${x - w / 2}" y="6" width="${w}" height="${l}" fill="none" stroke="none"/></g>`).join('')
+  return `<svg class="gcb-colata" viewBox="0 0 1000 120" aria-hidden="true" focusable="false">
+    <defs><linearGradient id="gcb-goo" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c24dff"/><stop offset=".3" stop-color="#9d00ff"/><stop offset="1" stop-color="#7a00c9"/></linearGradient></defs>
+    <g fill="#0b090e" stroke="#0b090e" stroke-width="9" stroke-linejoin="round">${forme()}</g>
+    <g fill="#9d00ff">${forme()}</g>
+    <g fill="none" stroke="#f0a6ff" stroke-width="3.5" stroke-linecap="round" opacity=".9">${luci}<path d="M20 5H170M250 5H360M440 5H560M650 5H690M760 5H900" stroke-dasharray="30 14" opacity=".7"/></g>
+    <g class="gcb-colata__cade" fill="#9d00ff" stroke="#0b090e" stroke-width="3.5"><circle class="c1" cx="206" cy="76" r="7"/><circle class="c2" cx="596" cy="62" r="6"/><circle class="c3" cx="952" cy="68" r="6.5"/></g>
+  </svg>`
+}
+
+// il bollo: la stella a punte lime, il numero in mezzo e la scritta che gli gira attorno
+function bolloSvg(numero, giro) {
+  const P = 26
+  const punte = Array.from({ length: P * 2 }, (_, i) => { const a = (i / (P * 2)) * Math.PI * 2, q = i % 2 ? 87 : 97; return `${(100 + Math.cos(a) * q).toFixed(1)} ${(100 + Math.sin(a) * q).toFixed(1)}` }).join(' ')
+  const cifre = String(numero).length
+  const corpo = cifre > 2 ? 62 : 88
+  return `<svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+    <polygon points="${punte}" transform="translate(5 7)" fill="#5c0096" stroke="#0b090e" stroke-width="5" stroke-linejoin="round"/>
+    <polygon points="${punte}" fill="#ccff00" stroke="#0b090e" stroke-width="5" stroke-linejoin="round"/>
+    <g class="gcb-bollo__giro">
+      <path id="gcb-giro" d="M33 100a67 67 0 1 1 134 0a67 67 0 1 1-134 0" fill="none"/>
+      <text class="gcb-bollo__scritta"><textPath href="#gcb-giro" textLength="414" lengthAdjust="spacing">${esc(giro.toUpperCase())}</textPath></text>
     </g>
+    <circle cx="100" cy="100" r="57" fill="#0b090e"/>
+    <circle cx="100" cy="100" r="50" fill="none" stroke="#ccff00" stroke-width="1.6" stroke-dasharray="2 5" opacity=".55"/>
+    <text class="gcb-bollo__n" x="103" y="${cifre > 2 ? 126 : 134}" text-anchor="middle" style="font-size:${corpo}px;fill:#9d00ff">${esc(numero)}</text>
+    <text class="gcb-bollo__n" x="100" y="${cifre > 2 ? 122 : 130}" text-anchor="middle" style="font-size:${corpo}px">${esc(numero)}</text>
   </svg>`
 }
 
@@ -563,7 +637,7 @@ function puntataHtml(p, cal, t, loc) {
   return `<li class="gc-ep gc-ep--${stato}">
     <span class="gc-ep__n">#${p.n}</span>
     <div class="gc-ep__testo">
-      <div class="gc-ep__titolo"><b>${esc(nomePuntata(p))}</b>${spett ? `<span class="gc-ep__spett"><b>${spett}</b>${esc(t.spettatori)}<em>${esc(t.ieri)}</em></span>` : ''}</div>
+      <div class="gc-ep__titolo"><b>${esc(nomePuntata(p))}</b>${spett ? `<span class="gc-ep__spett"><b>${spett}</b>${esc(t.spettatori)}${giorno(p.a) === giorno(Date.now() - 24 * 3600_000) ? `<em>${esc(t.ieri)}</em>` : ''}</span>` : ''}</div>
       <div class="gc-ep__riga">${rimandata ? `<b>${esc(t.aData)}</b>` : `<b>${esc(dataBreve(p.a, loc))}</b><span>${orari}${durata}</span>`}<em class="gc-ep__stato">${icona}${esc(etichetta)}</em></div>
     </div>
   </li>`
@@ -581,7 +655,7 @@ function nastro(root, cal, t, red) {
   pezzi.push(`<span>${esc(t.redattori)}: ${red.map((r) => esc(r.soprannome || r.nome)).join(' · ')}</span>`)
   for (const p of [...cal.passate].reverse()) {
     pezzi.push(`<span>${esc(nomePuntata(p))}</span>`)
-    if (p.spettatori) pezzi.push(`<span>${p.spettatori} ${esc(t.spettatori)} · ${esc(t.ieri)}</span>`)
+    if (p.spettatori) pezzi.push(`<span>${p.spettatori} ${esc(t.spettatori)} · ${esc(ieriO(p.a, t, 'it-IT'))}</span>`)
   }
   pezzi.push(`<span>${esc(t.voto)} · ${esc(t.votoNota)}</span>`)
   pezzi.push('<span>pzkko.it</span>')

@@ -1,0 +1,38 @@
+{
+ "key": "pzkmaps",
+ "cover": {
+  "w": 1280,
+  "h": 720
+ },
+ "video": {
+  "file": "film.mp4",
+  "poster": "film.webp",
+  "w": 1280,
+  "h": 720,
+  "seconds": 8.2
+ },
+ "shots": [
+  {
+   "file": "f1.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "La provincia di Mestre: la strada da riconoscere e il disco dei dieci chilometri",
+   "en": "The Mestre area: a road to recognise and the ten-kilometre disc"
+  },
+  {
+   "file": "f2.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Lo spillo sulla mappa: conferma per vedere quanto ho sbagliato",
+   "en": "The pin on the map: confirm to see how far off I am"
+  },
+  {
+   "file": "f3.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Il piazzamento: 971 m dal punto vero, 2616 punti",
+   "en": "The placement: 971 m from the true spot, 2,616 points"
+  }
+ ],
+ "notes": "Catture vere di pzkmaps (games/pzkmaps/) in funzione il 28.11.2026: un giro vero della modalità «amici» con la strada di Street View, la mappa di OpenStreetMap e il piazzamento (spillo, linea e punti). Le mappe e le strade arrivano dalla rete; i giri che cadevano a Mantova o entro 60 km sono stati saltati con «smetto»."
+}

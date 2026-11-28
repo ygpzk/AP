@@ -1,0 +1,38 @@
+{
+ "key": "compilatore",
+ "cover": {
+  "w": 1280,
+  "h": 720
+ },
+ "video": {
+  "file": "film.mp4",
+  "poster": "film.webp",
+  "w": 1280,
+  "h": 720,
+  "seconds": 10.3
+ },
+ "shots": [
+  {
+   "file": "f1.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "L’editor: il codice C colorato, coi numeri di riga",
+   "en": "The editor: syntax-coloured C code with line numbers"
+  },
+  {
+   "file": "f2.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Il menu di codice C: esegui, l’input, gli esempi, l’ultimo output",
+   "en": "The C menu: run, input, examples, the last output"
+  },
+  {
+   "file": "f3.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "L’output vero del compilatore: il risultato o l’errore",
+   "en": "The compiler’s real output: the result or the error"
+  }
+ ],
+ "notes": "Catture vere di Codice C (pzk os, app singola) in funzione il 28.11.2026, da ospite: l’esempio «fattoriale» è compilato ed eseguito davvero da GCC 14.2 su Compiler Explorer (o Wandbox) e l’output è il suo; se la rete non risponde l’app mostra il suo errore vero e la scena riprende quello. Nessun dato personale nel codice."
+}

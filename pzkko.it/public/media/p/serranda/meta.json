@@ -5,68 +5,34 @@
   "h": 720
  },
  "video": {
-  "file": "loop.mp4",
-  "w": 960,
-  "h": 540,
-  "seconds": 8.2
+  "file": "film.mp4",
+  "poster": "film.webp",
+  "w": 1280,
+  "h": 720,
+  "seconds": 10.3
  },
  "shots": [
   {
-   "file": "01.webp",
+   "file": "f1.webp",
    "w": 1600,
-   "h": 1000,
-   "it": "Di giorno: l’insegna e la prima fila di volantini, uno per sito",
-   "en": "By day: the sign and the first row of flyers, one per site"
+   "h": 900,
+   "it": "I volantini dei social appesi alla saracinesca, di giorno",
+   "en": "The social flyers on the shutter, by day"
   },
   {
-   "file": "02.webp",
+   "file": "f2.webp",
    "w": 1600,
-   "h": 1000,
-   "it": "I social: ogni volantino ha i tagliandi da strappare col contatto",
-   "en": "The socials: every flyer has tear-off tabs with the contact"
+   "h": 900,
+   "it": "La petizione si stacca dal muro e si apre",
+   "en": "The petition peels off the wall and opens"
   },
   {
-   "file": "03.webp",
+   "file": "f3.webp",
    "w": 1600,
-   "h": 1000,
-   "it": "I giochi e gli strumenti: roulette, dado, blackjack, mine, moneta, pzk$meeting",
-   "en": "Games and tools: roulette, dice, blackjack, mines, coin, pzk$meeting"
-  },
-  {
-   "file": "04.webp",
-   "w": 1440,
-   "h": 810,
-   "it": "Di notte il muro si scurisce e resta la luce dei lampioni",
-   "en": "At night the wall goes dark, lit only by the street lamps"
-  },
-  {
-   "file": "05.webp",
-   "w": 1600,
-   "h": 735,
-   "it": "Il muro in 3D (three.js): la facciata, l’insegna a scatola, la lampada e le ombre del sole",
-   "en": "The wall in 3D (three.js): the façade, the box sign, the lamp and real sun shadows"
-  },
-  {
-   "file": "06.webp",
-   "w": 1600,
-   "h": 735,
-   "it": "Il 3D di sera: le lettere al neon accese e il cono del lampione",
-   "en": "The 3D scene in the evening: neon letters on and the street-lamp cone"
-  },
-  {
-   "file": "07.webp",
-   "w": 740,
-   "h": 1600,
-   "it": "Sul telefono: due volantini per riga",
-   "en": "On the phone: two flyers per row"
-  },
-  {
-   "file": "08.webp",
-   "w": 740,
-   "h": 1600,
-   "it": "Sul telefono, i volantini dei giochi",
-   "en": "On the phone, the game flyers"
+   "h": 900,
+   "it": "Di notte l’insegna si accende e i fari passano sul muro",
+   "en": "At night the sign lights up and headlights sweep the wall"
   }
  ],
- "notes": "Il sito vero, fatto ripartire in locale dalla storia di git e fotografato."
+ "notes": "Catture vere del Muro (serranda/) in funzione il 28.11.2026, da ospite: il muro alle 12:00 e alle 23:00 (parametro ?ora), la petizione aperta con le firme coperte per privacy. La strada 3D non c’è più: è spenta dal 6.11.2026, al suo posto la sera con l’insegna accesa e i fari delle auto."
 }

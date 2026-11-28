@@ -5,68 +5,34 @@
   "h": 720
  },
  "video": {
-  "file": "loop.mp4",
-  "w": 960,
-  "h": 540,
-  "seconds": 9.8
+  "file": "film.mp4",
+  "poster": "film.webp",
+  "w": 1280,
+  "h": 720,
+  "seconds": 10.9
  },
  "shots": [
   {
-   "file": "01.webp",
-   "w": 1280,
-   "h": 720,
-   "it": "La regia: i pezzi, i «torno subito» e Giugnoh’s Cast (anteprima su fondo neutro, al posto della webcam)",
-   "en": "The control room: pieces, quick-away scenes and Giugnoh’s Cast (neutral preview backdrop instead of the webcam)"
+   "file": "f1.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Quello che va in onda sopra la webcam: il nome, il meteo, i follower, le spie e la bandiera sul muro",
+   "en": "What goes on air over the webcam: the name, the weather, the followers, the status lights and the flag on the wall"
   },
   {
-   "file": "02.webp",
-   "w": 1280,
-   "h": 720,
-   "it": "«Torno subito»: sistemo la postazione, in pixel art",
-   "en": "“Back in a minute”: tidying the desk, in pixel art"
+   "file": "f2.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "«Torno subito»: al telefono, in pixel art",
+   "en": "“Back in a minute”: on the phone, in pixel art"
   },
   {
-   "file": "03.webp",
-   "w": 1280,
-   "h": 720,
-   "it": "La tv 4K di Giugnoh’s Cast, con la puntata in onda",
-   "en": "The 4K TV of Giugnoh’s Cast, with the episode on air"
-  },
-  {
-   "file": "04.webp",
-   "w": 1280,
-   "h": 720,
-   "it": "«Torno subito»: nel bosco, con la nebbia e le lucciole",
-   "en": "“Back in a minute”: in the woods, with fog and fireflies"
-  },
-  {
-   "file": "05.webp",
-   "w": 1280,
-   "h": 720,
-   "it": "Il nome animato: otto animazioni e il colore che cambia",
-   "en": "The animated name: eight animations and a colour that changes"
-  },
-  {
-   "file": "06.webp",
-   "w": 1280,
-   "h": 720,
-   "it": "Meteo, Adigeo e gli animali che camminano sotto",
-   "en": "Weather, Adigeo and the animals walking below"
-  },
-  {
-   "file": "07.webp",
-   "w": 1280,
-   "h": 720,
-   "it": "La tastiera e il mouse veri, coi tasti premuti che si accendono",
-   "en": "The real keyboard and mouse, with pressed keys lighting up"
-  },
-  {
-   "file": "08.webp",
-   "w": 1280,
-   "h": 720,
-   "it": "Le spie di microfono, cuffie e telefono",
-   "en": "The microphone, headset and phone indicators"
+   "file": "f3.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "La tv di Giugnoh’s Cast, con l’argomento estratto a caso",
+   "en": "The Giugnoh’s Cast TV, with the randomly drawn topic"
   }
  ],
- "notes": "Catture vere del progetto in funzione. L’anteprima della regia è su fondo neutro, al posto della webcam."
+ "notes": "Catture vere di Diretta OS in funzione il 28.11.2026, su una copia di prova senza webcam: nella regia l’anteprima è su fondo neutro. Il filmato sono tre riprese vere attaccate: la regia, un «torno subito» e la tv del podcast."
 }
