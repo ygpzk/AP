@@ -6,12 +6,33 @@
  },
  "shots": [
   {
-   "file": "01.webp",
-   "w": 1280,
-   "h": 720,
-   "it": "Un numero più lungo, nelle quattro basi",
-   "en": "A longer number, in the four bases"
+   "file": "f1.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "0xCAFE nelle quattro basi e su 16 bit, col bit del segno in rosso",
+   "en": "0xCAFE in the four bases and on 16 bits, with the sign bit in red"
+  },
+  {
+   "file": "f2.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Come si fa verso il decimale: ogni cifra per la sua potenza di 16",
+   "en": "How to get to decimal: each digit times its power of 16"
+  },
+  {
+   "file": "f3.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "−2026 in complemento a 2 su 64 bit",
+   "en": "−2026 in two’s complement on 64 bits"
   }
  ],
- "notes": "Catture vere dell’app singola (telefono/schermo.js) in funzione il 19.11.2026, da ospite, contro la banca vera."
+ "notes": "Catture vere dei Convertitori (pzk os, app singola) in funzione il 28.11.2026, da ospite: i numeri sono battuti davvero sulla tastiera.",
+ "video": {
+  "file": "film.mp4",
+  "poster": "film.webp",
+  "w": 1280,
+  "h": 720,
+  "seconds": 10.7
+ }
 }

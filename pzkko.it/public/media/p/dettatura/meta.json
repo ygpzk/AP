@@ -1,0 +1,38 @@
+{
+ "key": "dettatura",
+ "cover": {
+  "w": 1280,
+  "h": 720
+ },
+ "video": {
+  "file": "film.mp4",
+  "poster": "film.webp",
+  "w": 1280,
+  "h": 720,
+  "seconds": 7.9
+ },
+ "shots": [
+  {
+   "file": "f1.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Il testo scritto a mano nel foglio della dettatura",
+   "en": "Text typed by hand on the dictation sheet"
+  },
+  {
+   "file": "f2.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Senza riconoscimento vocale resta il foglio a mano: il fallback dell’app",
+   "en": "With no speech recognition the hand-written sheet remains: the app’s fallback"
+  },
+  {
+   "file": "f3.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "La voce del sistema, la velocità e il tasto per leggere ad alta voce",
+   "en": "The system voice, the speed and the button to read aloud"
+  }
+ ],
+ "notes": "Catture vere di Dettatura (games/dettatura/) in funzione il 28.11.2026, da ospite: il riconoscimento vocale è spento per la ripresa (in Edge headless non dà testo), quindi si vede il fallback vero dell’app, il foglio a mano, col testo battuto con tasti veri. La rilettura usa la voce del sistema; l’audio del pc è muto."
+}

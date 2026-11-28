@@ -1,0 +1,38 @@
+{
+ "key": "cucina",
+ "cover": {
+  "w": 1280,
+  "h": 720
+ },
+ "video": {
+  "file": "film.mp4",
+  "poster": "film.webp",
+  "w": 1280,
+  "h": 720,
+  "seconds": 9.8
+ },
+ "shots": [
+  {
+   "file": "f1.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Le ricette del Mincio: tortelli, risotto, sbrisolona e luccio",
+   "en": "The Mincio recipes: tortelli, risotto, sbrisolona and pike"
+  },
+  {
+   "file": "f2.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "La presentazione del passo: la nonna spiega il taglia e la riga da prendere",
+   "en": "The step intro: grandma explains the cutting and the dashed line"
+  },
+  {
+   "file": "f3.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Il taglia a metà: due righe tagliate, resta l’ultima da prendere",
+   "en": "Halfway through the cut: two lines done, the last one left"
+  }
+ ],
+ "notes": "Catture vere della Cucina del Mincio (pzk os, app singola) in funzione il 28.11.2026, da ospite: la ricetta, i numeri dei passi e il voto sono quelli della banca (cucina.apri e cucina.passo); il taglia è giocato davvero coi tasti e i clic sullo schermo. Da ospite la banca chiude la finestra appena paga il passo, quindi si vedono la presentazione e due tagli del primo minigioco, non il piatto finito. I $pzk sono quelli finti della sessione."
+}

@@ -1,0 +1,260 @@
+/* La scheda #community (community-tab.js, 28.11): OLLARE con la faccia del server. La galassia viola e il bicchiere
+   doppio sono la sua immagine d'invito vera; i colori sono quelli del suo profilo su Discord (#71368a) e del suo
+   stemma (#8a43ff, #bd95ff); il bianco è quello del bicchiere e dei diamanti dei grillz. Scura anche col tema chiaro:
+   è un pezzo di spazio. Headbang (uno dei caratteri dei nomi di Discord) per la scritta a punte, tempestata come i
+   grillz; Ginto Nord per i numeri, gg mono per le etichette. Si muove solo con transform e opacity; fuori vista (.is-fuori) le
+   animazioni si fermano. */
+
+.ol {
+  --ol-notte: #0d0518; --ol-buio: #150827; --ol-prugna: #71368a; --ol-viola: #8a43ff; --ol-lilla: #bd95ff; --ol-ghiaccio: #efe6ff; --ol-testo: #f6f1ff; --ol-smorto: rgba(226, 210, 255, .66);
+  --ol-lime: #ccff00; --ol-verde: #23a55a; --ol-rosso: #ff5c6c;
+  --ol-molla: cubic-bezier(.2, .9, .25, 1); --ol-salto: cubic-bezier(.3, 1.6, .5, 1);
+  position: relative; isolation: isolate; overflow: hidden; container: ol / inline-size; min-width: 0; border-radius: 18px; color: var(--ol-testo); font-family: var(--font-sans);
+  background:
+    radial-gradient(ellipse 80% 34% at 86% 44%, rgba(113, 54, 138, .5), rgba(113, 54, 138, 0) 70%),
+    radial-gradient(ellipse 70% 30% at 4% 70%, rgba(138, 67, 255, .26), rgba(138, 67, 255, 0) 70%),
+    radial-gradient(ellipse 90% 26% at 50% 104%, rgba(138, 67, 255, .4), rgba(138, 67, 255, 0) 70%),
+    linear-gradient(180deg, var(--ol-notte), var(--ol-buio) 60%, #12051f);
+  box-shadow: 0 0 0 1px rgba(189, 149, 255, .22), 0 28px 64px -30px rgba(138, 67, 255, .75);
+}
+.ol *, .ol *::before, .ol *::after { box-sizing: border-box; }
+.ol :focus-visible { outline: 3px solid var(--ol-lilla); outline-offset: 3px; }
+.ol.is-fuori *, .ol.is-fuori *::before, .ol.is-fuori *::after { animation-play-state: paused !important; }
+
+/* ── il cielo: tre strati di stelle che respirano a tempi diversi ── */
+.ol__cielo { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.ol__cielo i { position: absolute; inset: 0; background-repeat: repeat; will-change: opacity; }
+.ol__cielo i:nth-child(1) { background-size: 240px 240px; animation: ol-respira 5.5s ease-in-out infinite alternate;
+  background-image: radial-gradient(circle at 22px 34px, #fff 0 .8px, transparent 1.4px), radial-gradient(circle at 131px 72px, #fff 0 .7px, transparent 1.3px), radial-gradient(circle at 186px 168px, #e2ccff 0 .9px, transparent 1.5px), radial-gradient(circle at 74px 196px, #fff 0 .6px, transparent 1.2px), radial-gradient(circle at 212px 22px, #fff 0 .6px, transparent 1.2px); }
+.ol__cielo i:nth-child(2) { background-size: 330px 330px; animation: ol-respira 7.5s -3s ease-in-out infinite alternate;
+  background-image: radial-gradient(circle at 60px 112px, #fff 0 1.1px, transparent 1.8px), radial-gradient(circle at 250px 60px, #d9c2ff 0 1px, transparent 1.7px), radial-gradient(circle at 170px 262px, #fff 0 .8px, transparent 1.5px), radial-gradient(circle at 300px 210px, #fff 0 .7px, transparent 1.3px); }
+.ol__cielo i:nth-child(3) { background-size: 470px 470px; animation: ol-respira 4.2s -1s ease-in-out infinite alternate;
+  background-image: radial-gradient(circle at 96px 300px, #fff 0 1.5px, rgba(189, 149, 255, .35) 2.2px, transparent 4.5px), radial-gradient(circle at 380px 120px, #fff 0 1.3px, rgba(189, 149, 255, .3) 2px, transparent 4px); }
+@keyframes ol-respira { from { opacity: .28; } to { opacity: .95; } }
+
+/* ── il luccichio: una stella a quattro punte che si apre girando e si richiude, come sui diamanti dell'icona ── */
+.ol-luce { position: absolute; display: block; width: 18px; aspect-ratio: 1; pointer-events: none; transform: scale(0); animation: ol-luce 4.6s ease-in-out infinite; will-change: transform; }
+.ol-luce svg { display: block; width: 100%; height: 100%; fill: #fff; filter: drop-shadow(0 0 5px var(--ol-lilla)) drop-shadow(0 0 12px var(--ol-viola)); }
+@keyframes ol-luce { 0%, 30%, 100% { transform: scale(0) rotate(0deg); } 12% { transform: scale(1) rotate(45deg); } 22% { transform: scale(.2) rotate(80deg); } }
+
+/* ── in alto: l'immagine d'invito di OLLARE, con sopra il server ── */
+.ol-hero { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-end; min-height: clamp(360px, 52cqi, 430px); background: var(--ol-notte); }
+.ol-hero__foto { position: absolute; inset: -5% -24% -5% 4%; z-index: -3; transform: translate3d(calc(var(--px, 0) * -9px), calc(var(--py, 0) * -6px), 0); transition: transform .6s ease-out; will-change: transform; }
+.ol-hero__foto img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 36%; animation: ol-deriva 24s ease-in-out infinite alternate; will-change: transform; }
+@keyframes ol-deriva { from { transform: scale(1.01); } to { transform: scale(1.09) translate(-1.6%, 1.2%); } }
+.ol-hero__velo { position: absolute; inset: 0; z-index: -2;
+  background:
+    linear-gradient(90deg, var(--ol-notte) 0%, rgba(13, 5, 24, .92) 26%, rgba(13, 5, 24, .62) 48%, rgba(13, 5, 24, 0) 72%),
+    linear-gradient(0deg, var(--ol-notte) 0%, rgba(13, 5, 24, .55) 16%, rgba(13, 5, 24, 0) 42%); }
+.ol-luci { position: absolute; inset: 0; z-index: -1; transform: translate3d(calc(var(--px, 0) * 12px), calc(var(--py, 0) * 9px), 0); transition: transform .6s ease-out; }
+.ol-luce--1 { left: 66%; top: 15%; width: 26px; }
+.ol-luce--2 { left: 88%; top: 30%; width: 15px; animation-delay: -1.2s; }
+.ol-luce--3 { left: 54%; top: 52%; width: 14px; animation-delay: -2.6s; }
+.ol-luce--4 { left: 78%; top: 68%; width: 21px; animation-delay: -3.5s; }
+.ol-luce--5 { left: 40%; top: 10%; width: 12px; animation-delay: -.5s; }
+.ol-luce--6 { left: 95%; top: 84%; width: 13px; animation-delay: -2s; }
+
+.ol-hero__corpo { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 9px; width: min(100%, 560px); padding: 20px 22px 22px; }
+.ol-hero__corpo > * { transition: opacity .6s ease-out, transform .8s var(--ol-molla); }
+.ol-hero__corpo > :nth-child(2) { transition-delay: .06s; } .ol-hero__corpo > :nth-child(3) { transition-delay: .12s; } .ol-hero__corpo > :nth-child(4) { transition-delay: .2s; } .ol-hero__corpo > :nth-child(5) { transition-delay: .26s; } .ol-hero__corpo > :nth-child(6) { transition-delay: .32s; }
+.ol.is-nuova .ol-hero__corpo > * { opacity: 0; transform: translateY(16px); }
+.ol.is-nuova .ol-hero__corpo > .ol-logo { transform: translateY(10px) scale(.86); }
+
+.ol-kicker { display: inline-flex; align-items: center; gap: 7px; margin: 0; color: var(--ol-lilla); font: 700 10px/1 var(--font-mono); letter-spacing: .13em; text-transform: uppercase; }
+.ol-kicker i { width: 6px; height: 6px; flex: 0 0 auto; border-radius: 50%; background: var(--ol-lilla); box-shadow: 0 0 0 3px rgba(189, 149, 255, .25); }
+
+.ol-chi { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; min-width: 0; }
+.ol-ico { position: relative; flex: 0 0 auto; width: 46px; height: 46px; border-radius: 15px; overflow: hidden; background: var(--ol-prugna); box-shadow: 0 0 0 2px rgba(255, 255, 255, .9), 0 0 0 5px rgba(138, 67, 255, .4), 0 8px 22px rgba(0, 0, 0, .55); }
+.ol-ico img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.ol-ico__viva { animation: ol-appare .5s ease-out both; }
+@keyframes ol-appare { from { opacity: 0; } }
+.ol-chi__nome { min-width: 0; font-size: 16px; font-weight: 700; line-height: 1.15; letter-spacing: -.005em; overflow-wrap: anywhere; text-shadow: 0 1px 8px rgba(13, 5, 24, .9); }
+.ol-tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px 3px 5px; border: 1px solid rgba(189, 149, 255, .5); border-radius: 6px; background: rgba(60, 22, 110, .7); color: #fff; font-size: 12px; font-weight: 700; line-height: 1; letter-spacing: .02em; }
+.ol-tag img, .ol-targhe img { display: block; width: 14px; height: 14px; image-rendering: pixelated; }
+
+.ol-logo { margin: 0 0 -2px; line-height: 1; }
+.ol-logo__t { display: block; padding: .1em .08em .2em .02em; font: 400 clamp(60px, 16.4cqi, 134px)/.84 "Headbang", "Vampyre", var(--font-headline); letter-spacing: .012em; text-transform: uppercase; font-synthesis: none;
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, .95) 0 22%, rgba(255, 255, 255, 0) 30%) 0 0 / 6px 6px,
+    radial-gradient(circle, rgba(255, 255, 255, .95) 0 22%, rgba(255, 255, 255, 0) 30%) 3px 3px / 6px 6px,
+    linear-gradient(176deg, #fff 6%, #efe4ff 32%, #a488e2 50%, #f6f0ff 58%, #cdb0ff 78%, #8a43ff 104%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 1.5px #1a0633) drop-shadow(0 3px 0 #2a0a47) drop-shadow(0 0 22px rgba(138, 67, 255, .9)); }
+
+.ol-desc { margin: 0; color: var(--ol-ghiaccio); font: 700 11.5px/1.4 var(--font-mono); letter-spacing: .05em; white-space: pre-wrap; text-shadow: 0 1px 8px rgba(13, 5, 24, .9); }
+.ol-presenti { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 2px 0 0; color: var(--ol-ghiaccio); font-size: 14px; font-weight: 500; line-height: 1.2; }
+.ol-presenti span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.ol-presenti b { color: #fff; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ol-pallino { position: relative; width: 9px; height: 9px; flex: 0 0 auto; border-radius: 50%; background: #9b93a8; }
+.ol-pallino--on { background: var(--ol-verde); }
+.ol-pallino--on::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--ol-verde); animation: ol-onda-verde 2.4s ease-out infinite; }
+@keyframes ol-onda-verde { from { transform: scale(1); opacity: .7; } 70%, to { transform: scale(3); opacity: 0; } }
+
+.ol-azioni { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 6px; }
+.ol-tasto { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 0 15px; border: 0; border-radius: 11px; font: 700 13.5px/1 var(--font-sans); text-decoration: none; white-space: nowrap; cursor: pointer; transition: transform .25s var(--ol-salto), box-shadow .25s ease-out, background-color .2s; }
+.ol-tasto:hover { text-decoration: none; transform: translateY(-2px); }
+.ol-tasto:active { transform: translateY(0) scale(.97); }
+.ol-tasto--entra { background: linear-gradient(180deg, #fff, #e3d2ff); color: #1c0736; box-shadow: 0 0 0 1px #fff, 0 8px 26px -4px rgba(138, 67, 255, .95); }
+.ol-tasto--entra:hover { color: #1c0736; box-shadow: 0 0 0 1px #fff, 0 12px 34px -4px rgba(170, 110, 255, 1); }
+.ol-tasto--vetro { background: rgba(255, 255, 255, .1); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .24); }
+.ol-tasto--vetro:hover { background: rgba(255, 255, 255, .18); }
+.ol-tasto--vetro:disabled { cursor: progress; }
+.ol-tasto[aria-busy=true] svg { animation: ol-gira .8s linear infinite; }
+@keyframes ol-gira { to { transform: rotate(360deg); } }
+.ol-letto { color: var(--ol-smorto); font: 500 10px/1.4 var(--font-mono); text-shadow: 0 1px 6px rgba(13, 5, 24, .9); }
+.ol-letto b { color: var(--ol-ghiaccio); font-weight: 700; }
+
+/* ── sotto: i riquadri. I titoli sono scritti come i canali del server ── */
+.ol__dentro { display: grid; gap: 12px; min-width: 0; padding: 4px 16px 16px; }
+.ol-canale { display: block; margin: 6px 0 -3px; color: var(--ol-lilla); font: 600 13.5px/1.2 var(--font-sans); letter-spacing: .03em; }
+
+/* i numeri: quattro cubetti di ghiaccio */
+.ol-cubi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ol-cubetto { position: relative; overflow: hidden; min-width: 0; padding: 13px 14px 12px; border-radius: 15px;
+  background: linear-gradient(158deg, rgba(214, 190, 255, .24) 0%, rgba(138, 67, 255, .1) 46%, rgba(13, 5, 24, .35) 100%);
+  box-shadow: inset 0 0 0 1px rgba(189, 149, 255, .3), inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -16px 22px -16px rgba(138, 67, 255, .8);
+  transition: opacity .5s ease-out calc(var(--ol-n) * 70ms), transform .7s var(--ol-salto) calc(var(--ol-n) * 70ms); }
+.ol-cubetto::before { content: ""; position: absolute; top: -40%; left: -30%; width: 46%; height: 180%; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .16), rgba(255, 255, 255, 0)); transform: rotate(24deg) translateX(-140%); animation: ol-riflesso 7s calc(var(--ol-n) * .5s) ease-in-out infinite; will-change: transform; }
+@keyframes ol-riflesso { 0%, 62% { transform: rotate(24deg) translateX(-140%); } 82%, 100% { transform: rotate(24deg) translateX(520%); } }
+.ol-cubi:not(.is-vista) .ol-cubetto { opacity: 0; transform: translateY(14px) scale(.94); }
+.ol-cubetto span { position: relative; display: block; color: var(--ol-lilla); font: 700 9.5px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+.ol-cubetto b { position: relative; display: block; margin: 9px 0 5px; color: #fff; font: 800 clamp(25px, 6.4cqi, 38px)/1 var(--font-headline); letter-spacing: -.03em; font-variant-numeric: tabular-nums; text-shadow: 0 0 18px rgba(138, 67, 255, .9); }
+.ol-cubetto small { position: relative; display: block; color: var(--ol-smorto); font-size: 11px; line-height: 1.35; }
+
+/* i due riquadri grandi */
+.ol-banco { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.ol-riquadro { position: relative; min-width: 0; padding: 12px 16px 16px; border-radius: 16px; background: linear-gradient(180deg, rgba(32, 13, 58, .82), rgba(16, 6, 30, .82)); box-shadow: inset 0 0 0 1px rgba(189, 149, 255, .2), inset 0 1px 0 rgba(255, 255, 255, .12); }
+.ol-riquadro__testa { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.ol-riquadro__testa .ol-canale { margin: 0; }
+.ol-riquadro__testa > span { color: var(--ol-smorto); font: 500 10px/1.2 var(--font-mono); white-space: nowrap; }
+.ol-fine { margin: 10px 0 0; color: var(--ol-smorto); font-size: 11.5px; line-height: 1.5; }
+
+/* il bicchiere: il livello è la presenza (--ol-liv da 0 a 1; 181 è l'altezza dell'interno nel disegno) */
+.ol-bicchiere { display: flex; flex-direction: column; }
+.ol-bicchiere__scena { flex: 1; display: flex; align-items: center; gap: 18px; min-width: 0; padding: 6px 0 2px; }
+.ol-bicchiere__cup { position: relative; flex: 0 0 auto; width: clamp(112px, 34cqi, 150px); }
+.ol-bicchiere__cup::before { content: ""; position: absolute; inset: -6% -22% -2%; border-radius: 50%; background: radial-gradient(closest-side, rgba(138, 67, 255, .5), rgba(138, 67, 255, 0)); }
+.ol-cup { position: relative; display: block; width: 100%; height: auto; overflow: visible; transform: rotate(-6deg); animation: ol-dondola 7s ease-in-out infinite; will-change: transform; }
+@keyframes ol-dondola { 0%, 100% { transform: rotate(-6deg) translateY(0); } 50% { transform: rotate(-3.5deg) translateY(-4px); } }
+.ol-cup__ombra { fill: rgba(138, 67, 255, .32); }
+.ol-cup__corpo { fill: rgba(232, 220, 255, .1); stroke: rgba(255, 255, 255, .85); stroke-width: 2; }
+.ol-cup__liv { transform: translateY(calc((1 - var(--ol-liv, 0)) * 181px)); transition: transform 2s cubic-bezier(.3, 1.2, .4, 1) .25s; }
+.ol.is-nuova .ol-cup__liv, .ol-bicchiere:not(.is-vista) .ol-cup__liv { transform: translateY(190px); }
+.ol-cup__onda { animation: ol-onda 3s linear infinite; will-change: transform; }
+.ol-cup__onda--2 { animation-duration: 4.4s; animation-direction: reverse; }
+@keyframes ol-onda { from { transform: translateX(0); } to { transform: translateX(100px); } }
+.ol-bolla { fill: rgba(255, 255, 255, .75); animation: ol-bolla 2.8s ease-in infinite; }
+.ol-bolla--2 { animation-delay: -1.1s; animation-duration: 3.4s; } .ol-bolla--3 { animation-delay: -1.9s; } .ol-bolla--4 { animation-delay: -.5s; animation-duration: 3.8s; }
+@keyframes ol-bolla { from { transform: translateY(28px); opacity: 0; } 25% { opacity: .9; } to { transform: translateY(-12px); opacity: 0; } }
+.ol-ghiaccio { transform-box: fill-box; transform-origin: center; animation: ol-cubo 4.2s ease-in-out infinite; }
+.ol-ghiaccio--2 { animation-delay: -1.5s; animation-duration: 5s; } .ol-ghiaccio--3 { animation-delay: -2.7s; animation-duration: 3.6s; }
+@keyframes ol-cubo { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(5px) rotate(7deg); } }
+.ol-cup__tacche { fill: none; stroke: rgba(255, 255, 255, .6); stroke-width: 1.6; stroke-linecap: round; }
+.ol-cup__riflesso { fill: none; stroke: rgba(255, 255, 255, .42); stroke-width: 6; stroke-linecap: round; }
+.ol-bicchiere__testo { min-width: 0; }
+.ol-bicchiere__testo span { display: block; color: var(--ol-lilla); font: 700 9.5px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+.ol-bicchiere__testo b { display: block; margin: 7px 0 8px; color: #fff; font: 800 clamp(30px, 5cqi, 40px)/.95 var(--font-headline); letter-spacing: -.04em; font-variant-numeric: tabular-nums; white-space: nowrap; text-shadow: 0 0 22px rgba(138, 67, 255, .95); }
+.ol-bicchiere__testo p { margin: 0; color: var(--ol-smorto); font-size: 12px; line-height: 1.5; }
+
+/* i grillz: otto denti sopra e sei sotto, uno per boost fino al Tier 3. Quello spento è solo il contorno; quello
+   acceso è tempestato (::after) e arriva con un piccolo salto, in fila (--ol-n è il suo posto). */
+.ol-bocca { position: relative; display: grid; gap: 7px; width: min(100%, 318px); margin: 14px auto 0; }
+.ol-arcata { display: flex; justify-content: center; gap: 4px; }
+.ol-arcata--su { align-items: flex-start; }
+.ol-arcata--giu { align-items: flex-end; }
+.ol-dente { position: relative; flex: 0 1 var(--w); width: var(--w); height: var(--h); border-radius: 7px 7px 46% 46% / 7px 7px 32% 32%; background: rgba(189, 149, 255, .05); box-shadow: inset 0 0 0 1.5px rgba(189, 149, 255, .3); }
+.ol-arcata--giu .ol-dente { border-radius: 46% 46% 7px 7px / 32% 32% 7px 7px; }
+.ol-dente--inc { --w: 38px; --h: 44px; } .ol-dente--lat { --w: 33px; --h: 40px; } .ol-dente--zanna { --w: 29px; --h: 56px; } .ol-dente--pre { --w: 30px; --h: 33px; }
+.ol-arcata--giu .ol-dente--inc { --w: 32px; --h: 35px; } .ol-arcata--giu .ol-dente--lat { --w: 31px; --h: 34px; } .ol-arcata--giu .ol-dente--zanna { --w: 29px; --h: 44px; }
+.ol-dente--zanna { border-radius: 7px 7px 50% 50% / 7px 7px 82% 82%; }
+.ol-arcata--giu .ol-dente--zanna { border-radius: 50% 50% 7px 7px / 82% 82% 7px 7px; }
+.ol-dente::after { content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0; transform: scale(.4);
+  background:
+    linear-gradient(118deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .7) 44%, rgba(255, 255, 255, 0) 58%),
+    radial-gradient(circle, #fff 0 24%, #9d86cf 34%, rgba(157, 134, 207, 0) 46%) 0 0 / 6px 6px,
+    radial-gradient(circle, #fff 0 24%, #9d86cf 34%, rgba(157, 134, 207, 0) 46%) 3px 3px / 6px 6px,
+    linear-gradient(180deg, #f3ecff, #cbbbe9);
+  box-shadow: inset 0 0 0 2px #fff, inset 0 -7px 9px -3px rgba(74, 18, 168, .6), 0 0 14px rgba(189, 149, 255, .8);
+  transition: opacity .3s ease-out calc(var(--ol-n) * 75ms + .35s), transform .55s var(--ol-salto) calc(var(--ol-n) * 75ms + .35s); }
+.ol-grillz.is-vista .ol-dente.is-acceso::after { opacity: 1; transform: none; }
+.ol-bocca .ol-luce { z-index: 1; }
+.ol-luce--a { left: 12%; top: -7px; width: 22px; animation-delay: -.8s; }
+.ol-luce--b { left: 66%; top: 34%; width: 17px; animation-delay: -2.3s; }
+.ol-luce--c { left: 84%; top: 70%; width: 20px; animation-delay: -3.6s; }
+.ol-bocca:not(.is-piena) .ol-luce { display: none; }
+.ol-grillz__conto { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 16px 0 0; }
+.ol-grillz__conto b { color: #fff; font: 800 34px/1 var(--font-headline); letter-spacing: -.04em; font-variant-numeric: tabular-nums; text-shadow: 0 0 20px rgba(138, 67, 255, .95); }
+.ol-grillz__conto span { color: var(--ol-lilla); font: 700 9.5px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+.ol-grillz__conto em { margin-left: auto; padding: 5px 9px; border-radius: 99px; background: rgba(189, 149, 255, .16); box-shadow: inset 0 0 0 1px rgba(189, 149, 255, .45); color: var(--ol-ghiaccio); font: 700 11px/1 var(--font-sans); font-style: normal; white-space: nowrap; }
+.ol-grillz__conto em.is-manca { background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); color: var(--ol-smorto); }
+
+/* il server in cinque targhette */
+.ol-targhe { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.ol-targhe > div { flex: 1 1 118px; min-width: 0; padding: 9px 12px 10px; border-radius: 12px; background: rgba(189, 149, 255, .08); box-shadow: inset 0 0 0 1px rgba(189, 149, 255, .2); transition: opacity .5s ease-out, transform .6s var(--ol-molla); }
+.ol-targhe > div:nth-child(2) { transition-delay: .05s; } .ol-targhe > div:nth-child(3) { transition-delay: .1s; } .ol-targhe > div:nth-child(4) { transition-delay: .15s; } .ol-targhe > div:nth-child(5) { transition-delay: .2s; }
+.ol-targhe:not(.is-vista) > div { opacity: 0; transform: translateY(10px); }
+.ol-targhe dt { color: var(--ol-lilla); font: 700 9px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+.ol-targhe dd { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 5px; margin: 7px 0 0; color: #fff; font-size: 14px; font-weight: 700; line-height: 1.2; }
+.ol-targhe dd small { color: var(--ol-smorto); font-size: 11px; font-weight: 500; }
+
+/* il ponte verso il podcast: qui i colori sono quelli di Giugnoh's Cast (lime e viola), col suo carattere */
+.ol-palco { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: center; width: 100%; padding: 14px 16px; border: 0; border-radius: 16px; background: linear-gradient(105deg, #1d0c2e, #0b090e 70%); box-shadow: inset 0 0 0 1px rgba(204, 255, 0, .38), 0 14px 34px -22px rgba(204, 255, 0, .55); color: var(--ol-testo); font: inherit; text-align: left; cursor: pointer; transition: transform .3s var(--ol-salto), box-shadow .3s ease-out, opacity .5s ease-out; }
+.ol-palco::before { content: ""; position: absolute; z-index: -1; right: -8%; top: -90%; width: 46%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(157, 0, 255, .6), rgba(157, 0, 255, 0)); }
+.ol-palco:not(.is-vista) { opacity: 0; transform: translateY(12px); }
+.ol-palco:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1.5px rgba(204, 255, 0, .7), 0 18px 40px -20px rgba(204, 255, 0, .7); }
+.ol-palco__sx { display: flex; flex-direction: column; gap: 6px; }
+.ol-palco__k { color: var(--ol-lilla); font: 700 9.5px/1 var(--font-mono); letter-spacing: .13em; text-transform: uppercase; }
+.ol-palco__nome { color: var(--ol-lime); font: 700 31px/.9 "Pricedown", var(--font-headline); letter-spacing: .01em; white-space: nowrap; text-shadow: 1.5px 0 0 #0b090e, -1.5px 0 0 #0b090e, 0 1.5px 0 #0b090e, 0 -1.5px 0 #0b090e, 0 4px 0 #0b090e, 0 0 20px rgba(204, 255, 0, .35); }
+.ol-palco__testo { color: var(--ol-smorto); font-size: 12px; line-height: 1.5; }
+.ol-palco__vai { display: inline-flex; align-items: center; justify-self: start; gap: 7px; padding: 9px 13px; border-radius: 10px; background: var(--ol-lime); color: #101400; font-size: 13px; font-weight: 800; line-height: 1; white-space: nowrap; }
+.ol-palco__vai svg { transition: transform .3s var(--ol-salto); }
+.ol-palco:hover .ol-palco__vai svg { transform: translateX(4px); }
+
+/* il metodo si apre; privacy e marchi restano scritti */
+.ol-metodo { border-radius: 14px; background: rgba(189, 149, 255, .06); box-shadow: inset 0 0 0 1px rgba(189, 149, 255, .18); }
+.ol-metodo summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; padding: 12px 14px; list-style: none; cursor: pointer; border-radius: 14px; }
+.ol-metodo summary::-webkit-details-marker { display: none; }
+.ol-metodo summary .ol-canale { margin: 0; }
+.ol-metodo summary > span:last-child { color: var(--ol-smorto); font-size: 12px; }
+.ol-metodo summary::after { content: "+"; margin-left: auto; color: var(--ol-lilla); font: 700 16px/1 var(--font-mono); transition: transform .3s var(--ol-salto); }
+.ol-metodo[open] summary::after { transform: rotate(45deg); }
+.ol-metodo ol { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px 18px; margin: 0; padding: 2px 14px 14px; list-style: none; }
+.ol-metodo li b { display: block; color: #fff; font-size: 13px; font-weight: 700; line-height: 1.25; }
+.ol-metodo li p { margin: 4px 0 0; color: var(--ol-smorto); font-size: 11.5px; line-height: 1.5; }
+.ol-nota { margin: 0; color: rgba(226, 210, 255, .55); font-size: 10.5px; line-height: 1.55; }
+.ol-nota b { color: var(--ol-ghiaccio); }
+.ol-avviso { margin: 0; padding: 9px 11px; border-radius: 10px; background: rgba(255, 92, 108, .12); box-shadow: inset 0 0 0 1px rgba(255, 92, 108, .45); color: #ffc2c8; font-size: 11.5px; line-height: 1.45; }
+
+/* ── più largo: tutto in riga ── */
+@container ol (min-width: 520px) {
+  .ol-cubi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ol-palco { grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; padding: 16px 18px; }
+  .ol-palco__vai { justify-self: end; }
+}
+@container ol (min-width: 640px) {
+  .ol-banco { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ol-metodo ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ol__dentro { padding: 6px 18px 18px; }
+}
+
+/* ── stretto (telefono): la foto sta in alto col bicchiere, il server sotto ── */
+@container ol (max-width: 519px) {
+  .ol-hero { min-height: 0; }
+  .ol-hero__foto { inset: -3% -34% auto -34%; height: 300px; }
+  .ol-hero__foto img { object-position: 50% 30%; }
+  .ol-hero__velo { background: linear-gradient(0deg, var(--ol-notte) 0%, var(--ol-notte) calc(100% - 300px), rgba(13, 5, 24, .82) calc(100% - 232px), rgba(13, 5, 24, 0) calc(100% - 96px)), linear-gradient(90deg, rgba(13, 5, 24, .5), rgba(13, 5, 24, 0) 60%); }
+  .ol-hero__corpo { padding: 150px 16px 18px; }
+  .ol-logo__t { font-size: clamp(56px, 21cqi, 104px); }
+  .ol-luce--5 { left: 12%; }
+  .ol__dentro { padding: 2px 12px 14px; }
+  .ol-tasto { min-height: 42px; }
+}
+@container ol (max-width: 359px) {
+  .ol-bicchiere__scena { flex-direction: column; align-items: flex-start; }
+  .ol-arcata { gap: 3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ol *, .ol *::before, .ol *::after { animation: none !important; transition: none !important; }
+  .ol-luce { transform: scale(.8) rotate(45deg); }
+}

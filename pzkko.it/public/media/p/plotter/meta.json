@@ -1,0 +1,38 @@
+{
+ "key": "plotter",
+ "cover": {
+  "w": 1280,
+  "h": 720
+ },
+ "video": {
+  "file": "film.mp4",
+  "poster": "film.webp",
+  "w": 1280,
+  "h": 720,
+  "seconds": 9
+ },
+ "shots": [
+  {
+   "file": "f1.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Armoniche: quattro pendoli per ogni curva",
+   "en": "Harmonics: four pendulums for each curve"
+  },
+  {
+   "file": "f2.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Rose di Grandi sovrapposte, con l'inchiostro della sera",
+   "en": "Overlapping Grandi roses in the evening ink"
+  },
+  {
+   "file": "f3.webp",
+   "w": 1600,
+   "h": 900,
+   "it": "Truchet: piastrelle grandi con due archi ciascuna",
+   "en": "Truchet: large tiles with two arcs each"
+  }
+ ],
+ "notes": "Catture vere del Plotter (games/plotter/) in funzione il 28.11.2026, da ospite: algoritmi, seme, densità e inchiostro scelti coi loro comandi, i disegni li ha tracciati il suo Web Worker."
+}

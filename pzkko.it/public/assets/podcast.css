@@ -46,105 +46,205 @@
 .gc__da { margin-left: 8px; font: 700 11px/1 var(--font-mono); color: var(--gc-lilla); text-transform: none; letter-spacing: 0; }
 .gc__da b { font-weight: 700; }
 
-/* ── il banner: tutto SVG, grande, senza descrizioni piccole ── */
-.gc-banner { position: relative; z-index: 1; margin-top: 14px; overflow: hidden; border: 3px solid #0b090e; border-radius: 18px; background: #12071c; box-shadow: 0 0 0 1px rgba(204, 255, 0, .26), 0 24px 54px -28px #000, 0 0 48px -14px rgba(157, 0, 255, .62); }
-.gc-banner::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgba(11, 9, 14, .46), transparent 32%, transparent 68%, rgba(11, 9, 14, .42)); }
-.gc-banner__fondo { position: absolute; inset: 0; width: 100%; height: 100%; }
-.gc-banner__contenuto { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(210px, 1fr) minmax(0, 1.15fr); grid-template-areas: "marchio cup ep"; align-items: center; gap: 4px 8px; min-height: 318px; padding: clamp(16px, 2.7cqi, 28px); }
-.gc-banner__marchio { grid-area: marchio; min-width: 0; }
-.gc-banner__logo { margin: 0; font: 700 clamp(34px, 8cqi, 82px)/.85 "Pricedown", var(--font-headline); letter-spacing: .01em; }
-.gc-banner__riga { display: block; white-space: nowrap; }
-.gc-banner__riga span { display: inline-block; color: var(--gc-lime); text-shadow: 0 3px 0 #6a00ad, 0 6px 0 #3d0066, 0 0 26px rgba(157, 0, 255, .8); animation: gc-lettera 3s ease-in-out infinite; animation-delay: calc(var(--i) * -.19s); will-change: transform; }
-.gc-banner__riga--2 { padding-left: .08em; }
-.gc-banner__riga--2 span { color: #fff; text-shadow: 0 3px 0 #9d00ff, 0 6px 0 #3d0066, 0 0 30px rgba(204, 255, 0, .32); }
-.gc-sp { display: inline-block; width: .26em; }
-@keyframes gc-lettera { 50% { transform: translateY(-5px) rotate(-1.5deg); } }
-.gc-banner__cast { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 14px 0 0; }
-.gc-banner__cast b { font: 700 clamp(14px, 2.2cqi, 20px)/1 "Pricedown", var(--font-headline); letter-spacing: .03em; text-transform: uppercase; color: var(--gc-lime); text-shadow: 0 2px 0 #0b090e, 0 0 16px rgba(204, 255, 0, .4); }
-.gc-banner__cast i { color: var(--gc-rosa); font: 700 18px/1 var(--font-headline); font-style: normal; }
-.gc-banner__cup { grid-area: cup; justify-self: center; align-self: end; width: 118%; max-width: 310px; margin-bottom: 2px; filter: drop-shadow(0 22px 28px rgba(0, 0, 0, .6)); }
-.gc-cup { display: block; width: 100%; height: auto; overflow: visible; }
-.gc-banner__ep { grid-area: ep; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
-.gc-banner__n { font: 700 clamp(30px, 5.4cqi, 54px)/1 "Pricedown", var(--font-headline); color: var(--gc-lime); letter-spacing: .01em; text-shadow: 0 3px 0 #6a00ad, 0 5px 0 #3d0066, 0 0 22px rgba(157, 0, 255, .68); }
-.gc-banner__titolo { margin: 0; font: 900 clamp(23px, 4.2cqi, 44px)/.95 "Anton", var(--font-headline); letter-spacing: .015em; text-transform: uppercase; color: #fff; text-shadow: 2px 2px 0 #0b090e, -2px 2px 0 #0b090e, 2px -2px 0 #0b090e, -2px -2px 0 #0b090e, 0 5px 0 #3d0066, 0 0 24px rgba(157, 0, 255, .5); }
-.gc-banner__titolo span { display: block; }
-.gc-banner__titolo span:last-child { color: var(--gc-lime); }
-.gc-banner__dati { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 6px 11px 7px; border: 2px solid #0b090e; border-radius: 12px; background: rgba(11, 9, 14, .78); box-shadow: 0 0 0 1.5px rgba(204, 255, 0, .55), 0 0 26px rgba(204, 255, 0, .18); transform: rotate(-2deg); }
-.gc-banner__dati b { font: 700 clamp(42px, 8.8cqi, 78px)/.78 "Pricedown", var(--font-headline); color: var(--gc-lime); text-shadow: 0 3px 0 #3d0066, 0 0 20px rgba(204, 255, 0, .45); }
-.gc-banner__ieri { align-self: flex-start; padding: 3px 6px 4px; border-radius: 5px; background: var(--gc-rosa); color: #fff; font: 800 clamp(10px, 1.5cqi, 13px)/1 var(--font-headline); letter-spacing: .1em; text-transform: uppercase; transform: rotate(-4deg); }
-.gc-banner__spett { max-width: 15ch; font: 800 clamp(11px, 1.8cqi, 16px)/1.06 var(--font-sans); letter-spacing: .04em; text-transform: uppercase; color: #fff; }
-.gc-banner__raggi { transform-box: view-box; transform-origin: 780px 230px; animation: gc-banner-gira 44s linear infinite; will-change: transform; }
-.gc-banner__orbite { transform-box: view-box; transform-origin: 740px 210px; animation: gc-banner-orbita 24s ease-in-out infinite alternate; }
-.gc-banner__strisce { animation: gc-banner-scorre 9s linear infinite; will-change: transform; }
-.gc-banner__stelle use { animation: gc-banner-twinkle 2.8s ease-in-out infinite; animation-delay: var(--d, 0s); }
-@keyframes gc-banner-gira { to { transform: rotate(360deg); } }
-@keyframes gc-banner-orbita { 50% { transform: rotate(9deg) scale(1.05); } }
-@keyframes gc-banner-scorre { to { transform: translateX(70px); } }
-@keyframes gc-banner-twinkle { 50% { opacity: .18; } }
+/* ── il banner (28.11): la locandina. È un contenitore suo (gcb): dentro tutto è in cqi sulla sua larghezza, quindi si
+   rimpicciolisce come un'immagine; sotto i 520px la composizione diventa verticale. Gli strati, dal fondo: il retino,
+   i fasci, la scritta fantasma, il palco (raggi, anelli, disco), il logo, il titolo a strisce, la cup, la piena, i tre
+   redattori, il bollo, le stelle, la colata. Si muove solo con transform e opacity. ── */
+.gc-banner { position: relative; z-index: 1; isolation: isolate; container: gcb / inline-size; aspect-ratio: 100 / 56; margin-top: 14px; overflow: hidden; border: 3px solid #0b090e; border-radius: 18px;
+  background:
+    radial-gradient(ellipse 62% 86% at 76% 38%, rgba(157, 0, 255, .78), rgba(157, 0, 255, 0) 70%),
+    radial-gradient(ellipse 52% 70% at 6% 0%, rgba(204, 255, 0, .2), rgba(204, 255, 0, 0) 70%),
+    radial-gradient(ellipse 70% 62% at 26% 112%, rgba(235, 69, 158, .3), rgba(235, 69, 158, 0) 70%),
+    linear-gradient(135deg, #260b42, #13071e 55%, #0b090e);
+  box-shadow: 0 0 0 1px rgba(204, 255, 0, .3), 0 24px 54px -28px #000, 0 0 54px -12px rgba(157, 0, 255, .7); }
+.gcb-scena { position: absolute; inset: 0; }
+.gcb-scena > * { position: absolute; }
+.gcb-scena::after { content: ""; position: absolute; inset: 0; z-index: 9; pointer-events: none; border-radius: 15px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07), inset 0 -7cqi 9cqi -6cqi rgba(5, 2, 7, .7); }
+/* col mouse sopra ogni piano si sposta di --pk centesimi di larghezza (translate, così le animazioni restano libere) */
+.gcb-mosso { translate: calc(var(--px, 0) * var(--pk, 0) * 1cqi) calc(var(--py, 0) * var(--pk, 0) * 1cqi); transition: translate .6s cubic-bezier(.2, .8, .2, 1); }
 
-/* la cup di lean: due bicchieri, il liquido viola, il ghiaccio e la cannuccia; ogni 7 secondi si rovescia */
-.gc-cup__corpo { transform-box: view-box; transform-origin: 190px 284px; animation: gc-cup-gira 7s cubic-bezier(.45, .05, .2, 1) infinite; will-change: transform; }
-.gc-cup__liquido { animation: gc-cup-liquido 7s linear infinite; }
-.gc-cup__flusso { transform-box: view-box; transform-origin: 394px 264px; opacity: 0; animation: gc-cup-flusso 7s cubic-bezier(.3, .7, .2, 1) infinite; will-change: transform, opacity; }
-.gc-cup__pozza { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; animation: gc-cup-pozza 7s ease-in-out infinite; }
-.gc-cup__ombra { transform-box: fill-box; transform-origin: 50% 50%; animation: gc-cup-ombra 7s ease-in-out infinite; }
-.gc-cup__gocce circle { fill: #9d00ff; transform-box: fill-box; transform-origin: 50% 50%; animation: gc-cup-goccia-velo 7s linear infinite, gc-cup-goccia-caduta 1.1s linear infinite; }
-.gc-cup__gocce .g2 { animation-delay: 0s, .18s; }
-.gc-cup__gocce .g3 { animation-delay: 0s, .36s; }
-@keyframes gc-cup-gira {
-  0%, 37% { transform: rotate(0deg) translateY(0); }
-  44% { transform: rotate(-8deg) translateY(-4px); }
-  53% { transform: rotate(24deg) translateY(-2px); }
-  64%, 78% { transform: rotate(86deg) translateY(6px); }
-  85% { transform: rotate(-7deg) translateY(-2px); }
-  91%, 100% { transform: rotate(0deg) translateY(0); }
-}
-@keyframes gc-cup-liquido { 0%, 58% { opacity: 1; } 64%, 80% { opacity: .22; } 88%, 100% { opacity: 1; } }
-@keyframes gc-cup-flusso {
-  0%, 58% { opacity: 0; transform: scaleY(.12); }
-  64% { opacity: 1; transform: scaleY(.72); }
-  70%, 78% { opacity: 1; transform: scaleY(1); }
-  86%, 100% { opacity: 0; transform: scaleY(.12); }
-}
-@keyframes gc-cup-pozza {
-  0%, 58% { opacity: 0; transform: scale(.25); }
-  64% { opacity: .95; transform: scale(.9); }
-  74% { opacity: .85; transform: scale(1.06); }
-  86%, 100% { opacity: 0; transform: scale(.25); }
-}
-@keyframes gc-cup-ombra { 0%, 58% { opacity: .75; transform: scaleX(1); } 68%, 80% { opacity: .5; transform: scaleX(1.18); } 90%, 100% { opacity: .75; transform: scaleX(1); } }
-@keyframes gc-cup-goccia-velo { 0%, 59% { opacity: 0; } 62%, 78% { opacity: 1; } 82%, 100% { opacity: 0; } }
-@keyframes gc-cup-goccia-caduta { from { transform: translateY(0) scale(.55); } to { transform: translateY(46px) scale(.9); } }
+.gcb-retino { inset: 0; background: radial-gradient(circle, rgba(235, 69, 158, .55) 1.1px, transparent 1.8px) 0 0 / 12px 12px; -webkit-mask-image: radial-gradient(ellipse 52% 86% at 14% 104%, #000 10%, transparent 72%); mask-image: radial-gradient(ellipse 52% 86% at 14% 104%, #000 10%, transparent 72%); }
+.gcb-fasci { inset: -10% -30%; background: linear-gradient(112deg, transparent 0 21%, rgba(204, 255, 0, .09) 21% 28%, transparent 28% 32%, rgba(204, 255, 0, .05) 32% 34%, transparent 34% 68%, rgba(226, 179, 255, .1) 68% 74%, transparent 74%); animation: gcb-fasci 13s ease-in-out infinite alternate; will-change: transform; }
+@keyframes gcb-fasci { to { transform: translateX(8%); } }
+.gcb-eco { --pk: -1.2; left: -12cqi; top: 27.5cqi; rotate: -6deg; font: 700 15cqi/.84 "Pricedown", var(--font-headline); white-space: nowrap; color: transparent; -webkit-text-stroke: .14cqi rgba(204, 255, 0, .2); pointer-events: none; }
+.gcb-eco span { display: block; width: max-content; animation: gcb-eco 70s linear infinite; will-change: transform; }
+.gcb-eco span + span { margin-left: -30cqi; -webkit-text-stroke-color: rgba(226, 179, 255, .2); animation-direction: reverse; }
+.gcb-eco i { font-style: normal; font-size: .5em; vertical-align: .32em; }
+@keyframes gcb-eco { to { transform: translateX(-50%); } }
 
-@container gc (max-width: 700px) {
-  .gc-banner__contenuto { grid-template-columns: minmax(0, 1fr) clamp(150px, 34cqi, 215px); grid-template-areas: "marchio marchio" "ep cup"; align-items: center; gap: 8px 12px; min-height: 0; padding: 18px 16px 16px; }
-  .gc-banner__marchio { grid-area: marchio; }
-  .gc-banner__cup { grid-area: cup; justify-self: end; align-self: center; width: 100%; max-width: 215px; margin: 0; }
-  .gc-banner__ep { grid-area: ep; margin-top: 0; }
+/* il palco: il punto è il centro del disco, i pezzi ci si centrano coi margini (transform resta alle animazioni) */
+.gcb-palco { --pk: -.7; left: 75cqi; top: 20.5cqi; width: 0; height: 0; }
+.gcb-palco > * { position: absolute; }
+.gcb-raggi, .gcb-anelli i, .gcb-disco { left: calc(var(--d) / -2); top: calc(var(--d) / -2); width: var(--d); height: var(--d); border-radius: 50%; }
+.gcb-raggi { --d: 104cqi; background: repeating-conic-gradient(rgba(204, 255, 0, .22) 0 5deg, transparent 5deg 15deg); -webkit-mask-image: radial-gradient(closest-side, #000 22%, transparent 96%); mask-image: radial-gradient(closest-side, #000 22%, transparent 96%); animation: gcb-gira 80s linear infinite; will-change: transform; }
+@keyframes gcb-gira { to { transform: rotate(360deg); } }
+.gcb-anelli i { --d: 31cqi; position: absolute; box-sizing: border-box; border: .3cqi solid var(--gc-lime); opacity: 0; animation: gcb-anello 6s linear infinite; will-change: transform, opacity; }
+.gcb-anelli i:nth-child(2) { animation-delay: -2s; }
+.gcb-anelli i:nth-child(3) { animation-delay: -4s; }
+.gc[data-stato=onda] .gcb-anelli i { border-width: .45cqi; animation-duration: 2.7s; }
+.gc[data-stato=onda] .gcb-anelli i:nth-child(2) { animation-delay: -.9s; }
+.gc[data-stato=onda] .gcb-anelli i:nth-child(3) { animation-delay: -1.8s; }
+@keyframes gcb-anello { from { transform: scale(.96); opacity: .5; } to { transform: scale(2.2); opacity: 0; } }
+.gcb-disco { --d: 31cqi; background: radial-gradient(circle at 30% 24%, #f3ff94 0, #ccff00 44%, #9cc400 100%); box-shadow: 0 0 0 .55cqi #0b090e, 1.1cqi 1.4cqi 0 .55cqi #5c0096, 1.1cqi 1.4cqi 0 1.1cqi #0b090e, 0 0 9cqi rgba(204, 255, 0, .35); animation: gcb-pop .7s var(--gc-molla) .1s backwards; }
+.gcb-disco::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, rgba(11, 9, 14, .55) 1.2px, transparent 1.9px) 0 0 / 9px 9px; -webkit-mask-image: linear-gradient(140deg, transparent 42%, #000 96%); mask-image: linear-gradient(140deg, transparent 42%, #000 96%); }
+@keyframes gcb-pop { from { opacity: 0; transform: scale(.3) rotate(-14deg); } }
+
+/* i tre: la foto vera con l'anello del loro colore e la targhetta col soprannome; un clic apre la scheda */
+.gcb-trio { --pk: 1; }
+.gcb-host { --d: 14.5cqi; left: calc(var(--x) - var(--d) / 2); top: calc(var(--y) - var(--d) / 2); width: var(--d); height: var(--d); margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: scale .28s var(--gc-molla), rotate .28s var(--gc-molla); animation: gcb-pop .7s var(--gc-molla) calc(.3s + var(--k) * .13s) backwards; }
+.gcb-host--c { --d: 21cqi; --x: 0cqi; --y: -1cqi; z-index: 2; }
+.gcb-host--sx { --x: -16.6cqi; --y: 4.2cqi; }
+.gcb-host--dx { --x: 16.3cqi; --y: 3.6cqi; }
+.gcb-host:hover, .gcb-host:focus-visible { z-index: 3; scale: 1.08; rotate: -3deg; }
+.gcb-host--dx:hover, .gcb-host--dx:focus-visible { rotate: 3deg; }
+.gcb-host:active { scale: .97; }
+.gc .gcb-host:focus-visible { outline-offset: 1.9cqi; }
+.gcb-host__su { position: relative; display: block; width: 100%; height: 100%; animation: gcb-galla 5.4s ease-in-out calc(var(--k) * -1.8s) infinite; will-change: transform; }
+@keyframes gcb-galla { 50% { transform: translateY(-.8cqi) rotate(1.2deg); } }
+.gcb-host__foto { position: relative; display: block; width: 100%; height: 100%; border-radius: 50%; background: #0b090e; box-shadow: 0 0 0 .45cqi #0b090e, 0 0 0 1.05cqi var(--hc), 0 0 0 1.5cqi #0b090e, .8cqi 1.3cqi 0 1.5cqi rgba(11, 9, 14, .6); }
+.gcb-host__img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.gcb-host__deco { position: absolute; left: -10%; top: -10%; width: 120%; height: 120%; max-width: none; pointer-events: none; }
+.gcb-host__nome { position: absolute; left: 50%; top: 100%; margin-top: -.4cqi; padding: .15cqi .9cqi .5cqi; translate: -50% 0; rotate: -5deg; border: .4cqi solid #0b090e; border-radius: .9cqi; background: var(--gc-lime); color: #0b090e; font: 700 2.7cqi/1 "Pricedown", var(--font-headline); letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; box-shadow: .35cqi .5cqi 0 #0b090e; }
+.gcb-host--c .gcb-host__nome { margin-top: -.9cqi; padding: .2cqi 1.2cqi .6cqi; rotate: -3deg; font-size: 3.6cqi; }
+.gcb-host--dx .gcb-host__nome { rotate: 4deg; }
+/* in onda: l'anello verde di chi parla su Discord, a turno */
+.gc[data-stato=onda] .gcb-host__foto::after { content: ""; position: absolute; inset: -1.5cqi; border: .55cqi solid #2dff7a; border-radius: 50%; opacity: 0; animation: gcb-parla 6s steps(1) calc(var(--k) * 2s) infinite; }
+@keyframes gcb-parla { 0% { opacity: 1; } 32% { opacity: 0; } }
+
+/* il logo: Pricedown col bordo scuro e lo spessore viola, storto; accanto a «Cast» il timbro della puntata */
+.gcb-marchio { --pk: .55; left: 4cqi; top: 9.6cqi; rotate: -5deg; transform-origin: 0 50%; }
+.gcb-logo { margin: 0; font: 700 11.6cqi/.86 "Pricedown", var(--font-headline); letter-spacing: .01em; white-space: nowrap; }
+.gcb-riga { display: block; transform-origin: 20% 50%; animation: gcb-timbro .6s var(--gc-molla) backwards; }
+.gcb-riga--2 { display: flex; align-items: center; gap: 2.4cqi; padding-left: .1em; animation-delay: .14s; }
+.gcb-riga span[style] { display: inline-block; color: var(--gc-lime); animation: gc-lettera 3s ease-in-out infinite; animation-delay: calc(var(--i) * -.19s); will-change: transform;
+  text-shadow: .035em 0 0 #0b090e, -.035em 0 0 #0b090e, 0 .035em 0 #0b090e, 0 -.035em 0 #0b090e, .025em .025em 0 #0b090e, -.025em .025em 0 #0b090e, .025em -.025em 0 #0b090e, -.025em -.025em 0 #0b090e,
+    .03em .06em 0 #8a14d6, .05em .1em 0 #6a00ad, .07em .14em 0 #4f0085, .09em .17em 0 #0b090e, 0 0 .55em rgba(157, 0, 255, .75); }
+.gcb-parola { display: inline-block; }
+.gcb-parola span[style] { color: #fff; }
+@keyframes gc-lettera { 50% { transform: translateY(-.06em) rotate(-1.5deg); } }
+@keyframes gcb-timbro { from { opacity: 0; transform: scale(1.5) rotate(5deg); } }
+.gcb-ep { display: inline-block; padding: .04em .3em .13em; rotate: 6deg; border: .45cqi solid #0b090e; border-radius: 1.3cqi; background: var(--gc-rosa); color: #fff; font-size: .52em; font-weight: 700; line-height: 1; letter-spacing: .02em; text-shadow: .05em .06em 0 #0b090e; box-shadow: .5cqi .65cqi 0 #0b090e; animation: gcb-timbro .5s var(--gc-molla) .55s backwards; }
+
+/* il titolo: una striscia per riga, come gli strilli di una copertina */
+.gcb-titolo { --pk: .8; left: 4cqi; top: 32.4cqi; display: flex; flex-direction: column; align-items: flex-start; gap: .55cqi; margin: 0; rotate: -3deg; transform-origin: 0 50%; font: 400 4.8cqi/1 "Anton", var(--font-headline); letter-spacing: .025em; text-transform: uppercase; }
+.gcb-titolo span { display: block; max-width: 44cqi; overflow: hidden; padding: .12em .42em .15em; background: #0b090e; color: #fff; text-overflow: ellipsis; white-space: nowrap; transform: skewX(-9deg); box-shadow: .5cqi .6cqi 0 var(--gc-viola); animation: gcb-striscia .55s var(--gc-molla) calc(.4s + var(--r) * .1s) backwards; }
+.gcb-titolo span:nth-child(2) { margin-left: 2.4cqi; background: var(--gc-viola); box-shadow: .5cqi .6cqi 0 #0b090e; }
+.gcb-titolo span:nth-child(n+3) { margin-left: 1cqi; }
+.gcb-titolo span:last-child:not(:first-child) { background: var(--gc-lime); color: #0b090e; box-shadow: .5cqi .6cqi 0 #0b090e; }
+@keyframes gcb-striscia { from { opacity: 0; transform: skewX(-9deg) translateX(-14cqi); } }
+
+/* la voce: le barre che si muovono piano, e forte quando si è in onda */
+.gcb-voce { --pk: .9; left: 58.6cqi; top: 39.6cqi; display: flex; align-items: center; gap: .62cqi; height: 12cqi; rotate: -3deg; pointer-events: none; animation: gcb-voce-via 10s ease-in-out infinite; }
+.gcb-voce i { width: .95cqi; height: calc(var(--h) * 12cqi); border-radius: 1cqi; background: var(--gc-lime); box-shadow: 0 0 0 .32cqi #0b090e, .5cqi .6cqi 0 .32cqi #5c0096; transform: scaleY(.55); animation: gcb-voce calc(var(--t) * 2.4) ease-in-out var(--r) infinite alternate; will-change: transform; }
+.gcb-voce i:nth-child(3n) { background: #fff; }
+.gc[data-stato=onda] .gcb-voce i { animation-duration: var(--t); }
+@keyframes gcb-voce { from { transform: scaleY(.3); } to { transform: scaleY(1); } }
+@keyframes gcb-voce-via { 0%, 54%, 94%, 100% { opacity: 1; transform: scale(1); } 60%, 86% { opacity: 0; transform: scale(.6, .2); } }
+
+/* il bollo coi numeri */
+.gcb-bollo { --pk: 1.5; left: 79cqi; top: 36cqi; width: 19.6cqi; rotate: 9deg; animation: gcb-bollo .6s var(--gc-molla) .8s backwards; }
+.gcb-bollo svg { display: block; width: 100%; height: auto; overflow: visible; animation: gcb-dondola 5s ease-in-out infinite; }
+.gcb-bollo__giro { transform-box: view-box; transform-origin: 100px 100px; animation: gcb-gira 28s linear infinite; }
+.gcb-bollo__scritta { font: 400 19.5px/1 "Anton", var(--font-headline); fill: #0b090e; }
+.gcb-bollo__n { font-family: "Pricedown", var(--font-headline); font-weight: 700; fill: var(--gc-lime); }
+@keyframes gcb-bollo { from { opacity: 0; transform: scale(2.4) rotate(-30deg); } }
+@keyframes gcb-dondola { 50% { transform: rotate(-5deg) scale(1.03); } }
+
+.gcb-stella { width: var(--s); height: var(--s); margin: calc(var(--s) / -2); background: var(--gc-lime); clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); animation: gcb-stella 3.2s ease-in-out var(--d) infinite; pointer-events: none; }
+.gcb-stella--b { background: #fff; }
+@keyframes gcb-stella { 50% { transform: scale(.25) rotate(45deg); opacity: .3; } }
+
+/* la colata dall'alto: qualche goccia si allunga, tre cadono */
+.gcb-colata { left: 0; top: 0; width: 100%; height: auto; overflow: visible; pointer-events: none; }
+.gcb-goccia--a, .gcb-goccia--b, .gcb-goccia--c { transform-box: fill-box; transform-origin: 50% 0; animation: gcb-goccia 6s ease-in-out infinite; }
+.gcb-goccia--b { animation-duration: 7.5s; animation-delay: -2.5s; }
+.gcb-goccia--c { animation-duration: 9s; animation-delay: -5s; }
+@keyframes gcb-goccia { 50% { transform: scaleY(1.3); } }
+.gcb-colata__cade circle { opacity: 0; animation: gcb-cade 6s cubic-bezier(.55, 0, .9, .45) infinite; }
+.gcb-colata__cade .c2 { animation-duration: 9s; animation-delay: -5s; }
+.gcb-colata__cade .c3 { animation-duration: 7.5s; animation-delay: -2.5s; }
+@keyframes gcb-cade { 0%, 50% { opacity: 0; transform: translateY(0) scale(.6); } 56% { opacity: 1; transform: translateY(6px) scale(1); } 86% { opacity: 1; } 100% { opacity: 0; transform: translateY(150px) scale(.8, 1.2); } }
+
+/* la cup: sta, dondola appena, poi prende la rincorsa e si rovescia verso destra; la piena sale e poi scola */
+.gcb-cup { --pk: 1.3; left: 36.4cqi; top: 30.4cqi; width: 18.6cqi; pointer-events: none; animation: gcb-cade-giu .7s var(--gc-molla) .6s backwards; }
+@keyframes gcb-cade-giu { from { opacity: 0; transform: translateY(-16cqi) rotate(-24deg); } }
+.gcb-cup__svg { display: block; width: 100%; height: auto; overflow: visible; }
+.gcb-cup__lean { font: 700 45px/1 "Pricedown", var(--font-headline); letter-spacing: 1px; fill: var(--gc-viola); stroke: #0b090e; stroke-width: 7px; stroke-linejoin: round; paint-order: stroke fill; }
+.gcb-cup__corpo { transform-box: view-box; transform-origin: 183px 300px; animation: gcb-cup 10s infinite; will-change: transform; }
+.gcb-cup__cannuccia { transform-box: view-box; transform-origin: 120px 64px; animation: gcb-cannuccia 10s ease-in-out infinite; }
+.gcb-cup__liquido { animation: gcb-cup-liquido 10s linear infinite; }
+.gcb-cup__liquido circle { transform-box: fill-box; transform-origin: 50% 50%; animation: gcb-bolla 2.4s ease-in infinite; }
+.gcb-cup__liquido .b2 { animation-delay: -.9s; }
+.gcb-cup__liquido .b3 { animation-delay: -1.7s; }
+.gcb-cup__ombra { transform-box: fill-box; transform-origin: 50% 50%; animation: gcb-cup-ombra 10s ease-in-out infinite; }
+.gcb-cup__lingua { transform-box: fill-box; transform-origin: 0 100%; opacity: 0; animation: gcb-cup-lingua 10s ease-out infinite; }
+.gcb-cup__pozza { transform-box: fill-box; transform-origin: 0 50%; opacity: 0; animation: gcb-cup-pozza 10s ease-out infinite; }
+.gcb-cup__ghiaccio { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; animation: gcb-cup-ghiaccio 10s ease-out infinite; }
+.gcb-cup__schizzi circle { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; animation: gcb-schizzo 10s ease-out infinite; }
+.gcb-cup__schizzi .s2 { --sx: 96px; --sy: -96px; }
+.gcb-cup__schizzi .s3 { --sx: 22px; --sy: -74px; }
+@keyframes gcb-cup {
+  0%, 46%, 100% { transform: rotate(0deg); }
+  12% { transform: rotate(-2.5deg); }
+  24% { transform: rotate(1.6deg); }
+  36% { transform: rotate(-1.4deg); }
+  52% { transform: rotate(-10deg) translateY(-3px); animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+  60% { transform: rotate(86deg); animation-timing-function: ease-out; }
+  63% { transform: rotate(77deg); }
+  66%, 83% { transform: rotate(81.5deg); }
+  89% { transform: rotate(-7deg); }
+  93% { transform: rotate(4deg); }
+  97% { transform: rotate(-1.5deg); }
 }
-@container gc (max-width: 420px) {
-  .gc-banner__contenuto { grid-template-columns: minmax(0, 1fr) 118px; gap: 6px 8px; padding: 14px 12px; }
-  .gc-banner__logo { font-size: 38px; }
-  .gc-banner__cast { margin-top: 8px; gap: 3px 6px; }
-  .gc-banner__cast b { font-size: 15px; }
-  .gc-banner__cast i { font-size: 14px; }
-  .gc-banner__cup { max-width: 120px; }
-  .gc-banner__n { font-size: 32px; }
-  .gc-banner__titolo { font-size: 26px; }
-  .gc-banner__dati { gap: 5px; padding: 4px 8px 5px; }
-  .gc-banner__dati b { font-size: 42px; }
-  .gc-banner__spett { font-size: 11px; }
+@keyframes gcb-cannuccia { 0%, 46%, 96%, 100% { transform: rotate(0deg); } 20% { transform: rotate(4deg); } 62% { transform: rotate(-14deg); } 68%, 83% { transform: rotate(-9deg); } }
+@keyframes gcb-cup-liquido { 0%, 59% { opacity: 1; } 65%, 84% { opacity: .18; } 92%, 100% { opacity: 1; } }
+@keyframes gcb-bolla { 0% { opacity: 0; transform: translateY(4px) scale(.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34px) scale(1.2); } }
+@keyframes gcb-cup-ombra { 0%, 52%, 92%, 100% { transform: translateX(0) scaleX(1); } 60%, 84% { transform: translateX(118px) scaleX(1.55); } }
+@keyframes gcb-cup-lingua { 0%, 60% { opacity: 0; transform: scale(.1, .4); } 64% { opacity: 1; transform: scale(1); } 83% { opacity: 1; transform: scale(1); } 89%, 100% { opacity: 0; transform: scale(.5, .2); } }
+@keyframes gcb-cup-pozza { 0%, 61% { opacity: 0; transform: scaleX(.05); } 63% { opacity: 1; } 70% { opacity: 1; transform: scaleX(1); } 85% { opacity: 1; transform: scaleX(1.06); } 95%, 100% { opacity: 0; transform: scaleX(1.1); } }
+@keyframes gcb-cup-ghiaccio { 0%, 61% { opacity: 0; transform: translate(-30px, -12px) rotate(0deg); } 63% { opacity: 1; } 74%, 85% { opacity: 1; transform: translate(118px, 0) rotate(270deg); } 92%, 100% { opacity: 0; transform: translate(118px, 0) rotate(270deg); } }
+@keyframes gcb-schizzo { 0%, 60.5% { opacity: 0; transform: translate(0, 0) scale(.5); } 61% { opacity: 1; } 66% { opacity: 1; transform: translate(calc(var(--sx, 60px) * .7), var(--sy, -60px)) scale(1); animation-timing-function: ease-in; } 72%, 100% { opacity: 0; transform: translate(var(--sx, 60px), 26px) scale(.7); } }
+.gcb-onda { left: 0; right: 0; bottom: 0; height: 12cqi; pointer-events: none; transform: translateY(104%); animation: gcb-piena 10s ease-in-out infinite; will-change: transform; }
+.gcb-onda svg { position: absolute; left: 0; bottom: 0; width: 200%; height: 100%; animation: gcb-onda 5s linear infinite; will-change: transform; }
+.gcb-onda .gcb-onda__a { animation-duration: 8s; animation-direction: reverse; }
+.gcb-onda--davanti { height: 6.2cqi; }
+@keyframes gcb-onda { to { transform: translateX(-25%); } }
+@keyframes gcb-piena { 0%, 60% { transform: translateY(104%); } 70% { transform: translateY(22%); } 76% { transform: translateY(32%); } 84% { transform: translateY(27%); } 97%, 100% { transform: translateY(104%); } }
+
+/* stretto (il telefono): in colonna, il logo largo, i tre in fila, il titolo col bollo accanto, la cup in fondo */
+@container gcb (max-width: 520px) {
+  .gcb-scena::after { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07), inset 0 -14cqi 16cqi -12cqi rgba(5, 2, 7, .7); }
+  .gcb-eco { top: 78cqi; font-size: 26cqi; -webkit-text-stroke-width: .22cqi; }
+  .gcb-colata { left: -42%; width: 184%; }
+  .gcb-marchio { left: 5cqi; top: 17cqi; }
+  .gcb-logo { font-size: 18.6cqi; }
+  .gcb-riga--2 { gap: 4cqi; }
+  .gcb-ep { border-width: .7cqi; border-radius: 2.2cqi; box-shadow: .8cqi 1cqi 0 #0b090e; }
+  .gcb-palco { left: 50cqi; top: 71cqi; }
+  .gcb-raggi { --d: 190cqi; }
+  .gcb-anelli i, .gcb-disco { --d: 44cqi; }
+  .gcb-anelli i { border-width: .5cqi; }
+  .gcb-disco { box-shadow: 0 0 0 .9cqi #0b090e, 1.7cqi 2.1cqi 0 .9cqi #5c0096, 1.7cqi 2.1cqi 0 1.7cqi #0b090e, 0 0 14cqi rgba(204, 255, 0, .35); }
+  .gcb-host { --d: 21.5cqi; }
+  .gcb-host--c { --d: 30cqi; --y: -1.5cqi; }
+  .gcb-host--sx { --x: -29.5cqi; --y: 6cqi; }
+  .gcb-host--dx { --x: 29.5cqi; --y: 6.6cqi; }
+  .gcb-host__foto { box-shadow: 0 0 0 .7cqi #0b090e, 0 0 0 1.6cqi var(--hc), 0 0 0 2.3cqi #0b090e, 1.2cqi 2cqi 0 2.3cqi rgba(11, 9, 14, .6); }
+  .gcb-host__nome { margin-top: -.4cqi; padding: .2cqi 1.4cqi .8cqi; border-width: .65cqi; border-radius: 1.5cqi; font-size: 4.5cqi; box-shadow: .6cqi .8cqi 0 #0b090e; }
+  .gcb-host--c .gcb-host__nome { margin-top: -1.2cqi; padding: .3cqi 1.8cqi 1cqi; font-size: 5.8cqi; }
+  .gcb-titolo { left: 5cqi; top: 99cqi; gap: .9cqi; font-size: 8.4cqi; }
+  .gcb-titolo span { max-width: 58cqi; box-shadow: .8cqi 1cqi 0 var(--gc-viola); }
+  .gcb-titolo span:nth-child(2), .gcb-titolo span:last-child:not(:first-child) { box-shadow: .8cqi 1cqi 0 #0b090e; }
+  .gcb-bollo { left: 63cqi; top: 96cqi; width: 34cqi; }
+  .gcb-cup { left: 7cqi; top: 129.6cqi; width: 22cqi; }
+  .gcb-voce { left: 50cqi; top: 136cqi; gap: 1.1cqi; height: 17cqi; }
+  .gcb-voce i { width: 1.7cqi; height: calc(var(--h) * 17cqi); border-radius: 2cqi; box-shadow: 0 0 0 .55cqi #0b090e, .8cqi 1cqi 0 .55cqi #5c0096; }
+  .gcb-onda { height: 20cqi; }
+  .gcb-onda--davanti { height: 8cqi; }
 }
+/* la forma del banner la decide il palco (gc), che è il contenitore fuori: 520px di banner sono 556px di palco */
+@container gc (max-width: 556px) { .gc-banner { aspect-ratio: 100 / 158; } }
 @container gc (max-width: 360px) {
-  .gc-banner__contenuto { grid-template-columns: minmax(0, 1fr); grid-template-areas: "marchio" "ep" "cup"; gap: 6px; padding: 12px; }
-  .gc-banner__cup { grid-area: cup; justify-self: end; width: 150px; max-width: 150px; margin: -8px 0 0; }
-  .gc-banner__logo { font-size: 36px; }
-  .gc-banner__cast { margin-top: 7px; }
-  .gc-banner__cast b { font-size: 14px; }
-  .gc-banner__n { font-size: 30px; }
-  .gc-banner__titolo { font-size: 24px; }
-  .gc-banner__dati { gap: 5px; padding: 4px 8px 5px; }
-  .gc-banner__dati b { font-size: 40px; }
   .gc-unisciti { padding: 9px 12px 10px 14px; font-size: 13px; }
   .gc-palco { font-size: 11.5px; }
   .gc-red__nome { display: none; }
