@@ -53,7 +53,7 @@ finestra ridotta a icona. «Schermo intero» resta come scelta, per i casi stran
 | Parakeet TDT 0.6B v3 (NVIDIA, via onnx-asr) | CPU | 11–16× (36–56× sulla GPU) | la scheda video resta libera; in aula sbaglia di più («Tanzia» per tangente) e sui rumori scrive paroline in inglese, che vengono scartate |
 
 Il predefinito resta Whisper large-v3: in italiano, in un'aula, è ancora il più preciso. Il **lessico della materia**
-(in `orario.json`, si scrive dalla regia) gli va in testa al contesto: «simbolo di Landau», «x con zero». Le frasi
+(in `orario.json`, un file locale che si scrive dalla regia) gli va in testa al contesto: «simbolo di Landau», «x con zero». Le frasi
 troppo lunghe vengono tagliate ai punti fermi coi tempi delle parole, così in galleria la voce si segue frase per frase.
 
 **La lavagna senza la persona davanti.** A lezione finita Robust Video Matting (15 MB, 0,1 s a fotogramma sulla CPU)
@@ -87,7 +87,7 @@ visore: la lavagna (originale / senza prof / nitida), la voce che scorre in sinc
 fino a 2×), la linea del tempo col volume e i fotogrammi, le miniature. `Spazio` suona, `←` `→` cinque secondi
 (con `Shift` trenta), `↑` `↓` la lavagna prima e dopo, `Esc` torna.
 
-**L'orario.** La settimana del semestre (da `orario.json`, partito dall'orario ufficiale CGT I anno), con le materie,
+**L'orario.** La settimana del semestre (da `orario.json`), con le materie,
 i docenti, le aule, quante lezioni registrate ha ogni blocco. Si cambia dalla regia. Con **Avvio automatico** acceso,
 due minuti prima di ogni lezione Lezioni OS guarda se c'è una finestra col titolo da lezione: se c'è, registra, con
 materia e lessico giusti; si ferma dieci minuti dopo la fine, o prima se la finestra è chiusa e c'è silenzio da dieci
@@ -114,7 +114,7 @@ motore/
   ocr_claude.py, appunti_claude.py, prepara.py, aspetta.py, unisci.py, impagina.py   la lettura e gli appunti con Claude
 pubblico/        regia.html, regia.js, regia.css; base.css è lo stile di Diretta OS, pari pari
 config.json      la porta, il titolo della finestra, i modelli di serie (config.locale.json lo copre, e non va nel repository)
-orario.json      il semestre, le materie col loro lessico, le lezioni della settimana
+orario.json      il semestre, le materie col loro lessico, le lezioni della settimana (locale: non va nel repository)
 ```
 
 Nella cartella di una lezione (`<LEZIONI_DIR>\2026-11-04\`):

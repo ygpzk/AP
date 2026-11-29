@@ -343,14 +343,14 @@ grafiche della prima revisione sulla vecchia mappa non valgono più.
 ## Dove vivo in 3D (25 novembre 2026)
 
 Alberto ha chiesto di rifare la scena 3D «completamente, con un programma diverso per disegnare», e ha passato sette
-foto del cantiere (`D:\disco immagini\rullino con etichetta\HPIM M417\HPIM09F93 (22–28).JPG`). Il programma nuovo è
+foto del cantiere. Il programma nuovo è
 **Babylon.js 9.37** (Apache-2.0): un pacchetto su misura di 2,2 MB in `pubblico/scene/lib/babylon/babylon.js`, fatto
 con esbuild prendendo solo i pezzi che servono (niente WebGPU), più earcut (ISC) per i muri con le aperture. three.js è
 stato tolto: non lo usava nient'altro.
 
 - **I fabbricati dal CAD** (25 novembre 2026, sera: «faceva cagare… intanto disegnamo solo i fabbricati come poligoni
   3d dandoti le misure su cad»): `fabbricati.js` li costruisce come poligoni a tinta unita, senza texture, con le misure
-  della «Pianta dei fabbricati per l'IMU, pulita.dwg» (`D:\pecchini\01 Cascina Fontana (società)\2025\Disegni`, copia
+  della pianta dei fabbricati in CAD (copia
   in `riferimenti/lotto/pulita.dxf`, in centimetri). Nel file i numeri sono quelli del CAD, portati nel telaio da `U()`
   e `V()`: corpo centrale 16,00 × 17,80 m col portico (tre arcate fra i pilastri 50 × 50, un arco per lato fino alle
   spalle da 70 cm), facciata sotto il portico con finestra–portone–finestra e sopra il piano primo aperto (nel CAD lì

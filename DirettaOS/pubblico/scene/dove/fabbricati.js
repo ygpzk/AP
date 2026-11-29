@@ -1,8 +1,7 @@
 // «Dove vivo» · i fabbricati come poligoni 3D, con le misure del CAD (25 novembre 2026, sera: «intanto disegnamo solo i
 // fabbricati come poligoni 3d dandoti le misure su cad»).
 //
-// La fonte è «2025-10-07 - DISEGNO - Soc. Agr. Cascina Fontana - Pianta dei fabbricati per l'IMU, pulita.dwg» in
-// D:\pecchini\01 Cascina Fontana (società)\2025\Disegni (la copia in DXF è riferimenti/lotto/pulita.dxf). È in centimetri
+// La fonte è la pianta dei fabbricati in CAD (la copia in DXF è riferimenti/lotto/pulita.dxf). È in centimetri
 // e ha tre tavole: il piano terra della casa, il piano primo (disegnato 44,36 m più a destra) e la rimessa agricola con la
 // sezione del tetto. Qui sotto i numeri sono quelli del CAD, così si controllano a colpo d'occhio: U() e V() li portano
 // nel telaio della casa (u lungo il lato lungo, v di traverso, in metri, origine al centro del corpo centrale col portico).
