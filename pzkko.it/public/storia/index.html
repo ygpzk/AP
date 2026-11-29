@@ -385,7 +385,7 @@ html.auto .fari,html.auto .freni,html.auto .neonauto,html.auto .riflessi{display
    striscia di pelle cucita con la piastra d'acciaio e un pannello a led che dice sempre i $pzk; col cursore sopra ci
    scorrono tutti i dati del wallet, col clic si apre il portafoglio (la foto è art/wallet-banner/banner.webp,
    gpt-image-2; i led li accende wallet/banner.js, che si carica da solo appena la pagina è tranquilla; il portafoglio
-   aperto, wallet.css). Il pannello sta sul vetro della foto, misurato sui profili di luce (792 × 214): dentro la cornice
+   aperto, portafoglio.css). Il pannello sta sul vetro della foto, misurato sui profili di luce (792 × 214): dentro la cornice
    nera da x 62 a 713 e da y 63,5 a 154,5. Dal 26.10 non sta più sospeso in alto a sinistra: è un pezzo della parete
    (#wallet-muro, in cima alla prima pila), avvitato alla saracinesca (art/muro/viti.svg), e scorre col muro. Negli
    strumenti che fotografano la pagina i led restano spenti (navigator.webdriver; ?wallet li accende) ── */
@@ -1335,17 +1335,18 @@ html.scena3d .live .live-foto{visibility:visible;opacity:0}
   }, { passive: true })
   if (nel === 'regia') apriRegia()
 
-  // ── Il wallet dei $pzk (wallet/): il tasto in alto a sinistra, il portafoglio che si apre, i conti (api/wallet.mjs) e
-  // la borsa (api/borsa.mjs). Il modulo arriva da solo appena la pagina è tranquilla (così il led del tasto dice il
-  // saldo), e subito al clic; i giochi lo aprono con l'evento pzkko-wallet (games/pzk.js, apriWallet). #wallet lo apre.
-  // Gli strumenti che fotografano la pagina non lo vedono (navigator.webdriver), se non con ?wallet ──
+  // ── Il wallet dei $pzk (portafoglio/): il tasto in alto a sinistra, il portafoglio che si apre, i conti (api/wallet.mjs)
+  // e la borsa (api/borsa.mjs). Il modulo arriva da solo appena la pagina è tranquilla (così il led del tasto dice il
+  // saldo) e subito al clic; three.js e la moneta da 1 $pzk arrivano solo al primo clic. I giochi lo aprono con l'evento
+  // pzkko-wallet (games/pzk.js, apriWallet). #wallet lo apre. Gli strumenti che fotografano non lo vedono (navigator.webdriver),
+  // se non con ?wallet ──
   {
     const tasto = document.querySelector('.wallet-tasto')
     if (tasto && (!navigator.webdriver || q.has('wallet'))) {
       tasto.hidden = false
       let modulo = null
-      const carica = () => (modulo ??= Promise.all([import('/wallet/wallet.js'), new Promise((ok) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/wallet/wallet.css'; l.onload = l.onerror = ok; document.head.appendChild(l) })])
-        .then(([m]) => { m.prepara(tasto); return m }).catch((e) => { modulo = null; console.warn('wallet non caricato', e); throw e }))
+      const carica = () => (modulo ??= import('/portafoglio/portafoglio.js')
+        .then((m) => { m.prepara(tasto); return m }).catch((e) => { modulo = null; console.warn('portafoglio non caricato', e); throw e }))
       const apri = (sezione) => carica().then((m) => m.apri(sezione)).catch(() => {})
       tasto.addEventListener('click', () => apri())
       document.addEventListener('pzkko-wallet', (e) => apri(e.detail?.sezione))
