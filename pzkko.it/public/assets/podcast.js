@@ -2,8 +2,8 @@
 // viola, Pricedown che ondeggia, l'insegna ON AIR, il nastro che scorre con la lumaca al neon). In cima il banner,
 // una locandina (28.11): il logo, i tre redattori con la foto vera, il titolo della puntata, il bollo coi numeri
 // dell'ultima andata in onda, la cup di lean che si rovescia e allaga il fondo, la colata dall'alto; sotto la
-// puntata che sta per andare in onda (o quella rimandata), il voto del podcast (uno ogni sei ore, senza account),
-// i redattori coi loro soprannomi e l'archivio delle puntate.
+// puntata che sta per andare in onda (o quella rimandata), il voto del podcast (uno ogni sei ore, senza account, da
+// mezza a cinque stelle: i conteggi veri stanno sul server), i redattori coi loro soprannomi e l'archivio delle puntate.
 //
 // Dati: puntate, palco, soprannomi e voto in config.js (PODCAST); i redattori in /media/cast/redattori.json, con le
 // foto scaricate dalla CDN di Discord (scripts/cast-profili.py); pzkko arriva dal profilo dal vivo (`mio()` da
@@ -45,7 +45,9 @@ const TESTI = {
     votoSenza: 'Nessun account: chiunque può votare, senza accedere.',
     votoFatto: (n) => `Hai votato ${n}/5. Grazie!`,
     votoAttesa: (s) => `Puoi votare di nuovo tra ${s}`,
-    stella: (n) => (n === 1 ? '1 stella' : `${n} stelle`),
+    votoMedia: (m, n) => `Media ${m} su 5 · ${n} ${n === '1' ? 'voto' : 'voti'}`,
+    votoNessuno: 'Nessun voto per ora: comincia tu.',
+    stella: (n) => (n === 0.5 ? 'mezza stella' : n === 1 ? '1 stella' : Number.isInteger(n) ? `${n} stelle` : `${String(n).replace('.', ',')} stelle e mezza`),
     puntate: 'le puntate',
     andata: 'andata in onda', inArrivo: 'in arrivo', ora: 'in onda',
     durata: (m) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`),
@@ -84,7 +86,9 @@ const TESTI = {
     votoSenza: 'No account: anyone can vote, without signing in.',
     votoFatto: (n) => `You voted ${n}/5. Thank you!`,
     votoAttesa: (s) => `You can vote again in ${s}`,
-    stella: (n) => (n === 1 ? '1 star' : `${n} stars`),
+    votoMedia: (m, n) => `Average ${m} out of 5 · ${n} ${n === '1' ? 'vote' : 'votes'}`,
+    votoNessuno: 'No votes yet: be the first.',
+    stella: (n) => (n === 0.5 ? 'half a star' : n === 1 ? '1 star' : Number.isInteger(n) ? `${n} stars` : `${n} and a half stars`),
     puntate: 'episodes',
     andata: 'aired', inArrivo: 'coming up', ora: 'on air',
     durata: (m) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`),
@@ -104,6 +108,7 @@ const TESTI = {
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const due = (n) => String(n).padStart(2, '0')
+const numero = (n, loc = 'it-IT') => new Intl.NumberFormat(loc, { maximumFractionDigits: 1 }).format(n)
 const hex = (c) => (typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) ? c : null)
 const percorso = (u) => (typeof u === 'string' && (/^\/media\//.test(u) || /^https:\/\/cdn\.discordapp\.com\//.test(u)) ? u : '')
 const caso = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
@@ -202,18 +207,69 @@ export async function monta(root, ctx) {
   const conSoprannome = (r) => ({ ...r, soprannome: r.soprannome || trovaCast(r)?.soprannome || r.nome })
   const redattori = () => [ctx.mio(), ...altri].map(conSoprannome).sort((a, b) => posCast(a) - posCast(b))
 
-  let cal = calendario(Date.now()), visibile = true, timer = 0, chiaveMio = '', voto = leggiVoto()
+  let cal = calendario(Date.now()), visibile = true, timer = 0, chiaveMio = '', voto = leggiVoto(), aggregato = null
+  let versioneVoti = 0
   const chiave = (m) => JSON.stringify([m.nome, m.soprannome, m.foto, m.gilda, m.stileNome])
   const statoVoto = () => {
     const stelle = Number(voto?.stelle) || 0
     const resta = voto ? Math.max(0, Number(voto.quando) + (PODCAST.voto?.ogniOre || 6) * 3600_000 - Date.now()) : 0
     return { stelle, resta }
   }
+  // il riepilogo del server: la media e quanti voti. Il browser non li inventa: li chiede a /api/voti/
+  const aggiornaMedia = () => {
+    const el = root.querySelector('[data-voto-media]')
+    if (!el) return
+    el.textContent = !aggregato ? '' : aggregato.voti
+      ? t.votoMedia(numero(aggregato.media, ctx.locale), numero(aggregato.voti, ctx.locale))
+      : t.votoNessuno
+  }
+  // le cinque stelle si riempiono a metà: 0, 50 o 100 per cento, secondo il voto (o l'anteprima col mouse)
+  const dipingi = (n) => {
+    for (const s of root.querySelectorAll('[data-gc-stella]')) {
+      const i = +s.dataset.gcStella
+      const pieno = n >= i ? 100 : n >= i - 0.5 ? 50 : 0
+      s.style.setProperty('--pieno', `${pieno}%`)
+      s.classList.toggle('is-on', pieno > 0)
+    }
+  }
+  const segna = (n) => {
+    for (const b of root.querySelectorAll('[data-voto]')) b.setAttribute('aria-checked', String(+b.dataset.voto === n))
+  }
+  const inviaVoto = async (dato) => {
+    const mia = ++versioneVoti
+    try {
+      const r = await fetch('/api/voti/', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify({ voto: dato.stelle }),
+      })
+      const d = await r.json().catch(() => null)
+      if (mia !== versioneVoti) return
+      if (r.ok && d?.ok && d.podcast) {
+        aggregato = d.podcast
+        if (voto?.quando === dato.quando) { voto = { ...voto, inviato: true }; salvaVoto(voto) }
+        aggiornaMedia()
+      } else if ([400, 403, 415].includes(r.status) && voto?.quando === dato.quando) {
+        // (una richiesta che il server non prenderà mai: non si riprova a ogni visita)
+        voto = { ...voto, inviato: true }
+        salvaVoto(voto)
+      }
+    } catch {}
+  }
+  const caricaVoti = async () => {
+    const mia = ++versioneVoti
+    try {
+      const r = await fetch('/api/voti/', { headers: { accept: 'application/json' } })
+      if (!r.ok) return
+      const d = await r.json()
+      if (mia === versioneVoti && d?.ok && d.podcast) { aggregato = d.podcast; aggiornaMedia() }
+    } catch {}
+  }
   const aggiornaVoto = () => {
     const el = root.querySelector('[data-voto-nota]')
     if (!el) return
     const { stelle, resta } = statoVoto()
-    el.textContent = resta > 0 ? `${t.votoFatto(stelle)} · ${t.votoAttesa(tempo(resta / 1000))}` : t.votoNota
+    el.textContent = resta > 0 ? `${t.votoFatto(numero(stelle, ctx.locale))} · ${t.votoAttesa(tempo(resta / 1000))}` : t.votoNota
     // finite le sei ore, le stelle tornano cliccabili senza ricaricare la pagina
     for (const b of root.querySelectorAll('[data-voto]')) {
       const bloccato = resta > 0
@@ -225,8 +281,9 @@ export async function monta(root, ctx) {
     const red = redattori()
     chiaveMio = chiave(red[0])
     root.dataset.stato = cal.onda ? 'onda' : cal.prossima ? 'attesa' : cal.rimandata ? 'rimandata' : 'nessuna'
-    root.innerHTML = markup(cal, t, ctx, red, voto)
+    root.innerHTML = markup(cal, t, ctx, red, voto, aggregato)
     nastro(root, cal, t, red)
+    aggiornaMedia()
     aggiorna()
   }
   // pzkko è il profilo dal vivo: quando la presenza porta un tag, una foto o una decorazione nuovi, la sua scheda
@@ -288,22 +345,44 @@ export async function monta(root, ctx) {
       e.preventDefault()
       if (st.disabled) return
       const n = +st.dataset.voto
-      voto = { stelle: n, quando: Date.now() }
+      voto = { stelle: n, quando: Date.now(), inviato: false }
       salvaVoto(voto)
       const box = st.closest('[data-voto-box]')
-      for (const b of root.querySelectorAll('[data-voto]')) {
-        b.classList.toggle('is-on', +b.dataset.voto <= n)
-        b.setAttribute('aria-checked', String(+b.dataset.voto === n))
-        b.disabled = true
-      }
+      dipingi(n)
+      segna(n)
+      for (const b of root.querySelectorAll('[data-voto]')) b.disabled = true
       box?.classList.remove('is-fatto')
       void box?.offsetWidth
       box?.classList.add('is-fatto')
       setTimeout(() => box?.classList.remove('is-fatto'), 1000)
+      inviaVoto(voto)
       return aggiornaVoto()
     }
     const v = e.target.closest('[data-gc-vai]')
     if (v) { e.preventDefault(); ctx.vai(v.dataset.gcVai) }
+  })
+  // le due metà di ogni stella: passando sopra (o col tasto) si accende fino a lì, poi torna al voto scelto
+  const anteprima = (e) => {
+    const st = e.target.closest?.('[data-voto]')
+    if (st && !st.disabled) dipingi(+st.dataset.voto)
+  }
+  const lasciaStelle = (e) => {
+    const box = e.target.closest?.('.gc-stelle')
+    if (box && !box.contains(e.relatedTarget)) dipingi(Number(voto?.stelle) || 0)
+  }
+  root.addEventListener('pointerover', anteprima)
+  root.addEventListener('focusin', anteprima)
+  root.addEventListener('pointerout', lasciaStelle)
+  root.addEventListener('focusout', lasciaStelle)
+  // frecce: da una metà all'altra (e alle stelle vicine) senza lasciare la fila
+  root.addEventListener('keydown', (e) => {
+    const st = e.target.closest?.('[data-voto]')
+    if (!st || st.disabled || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return
+    e.preventDefault()
+    const tutti = [...root.querySelectorAll('[data-voto]:not(:disabled)')]
+    const i = tutti.indexOf(st)
+    if (i < 0) return
+    tutti[(i + (e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 1) + tutti.length) % tutti.length]?.focus()
   })
   if (ctx.canHover && ctx.heavy) {
     const anima = (el, on) => { for (const img of el.querySelectorAll('img[data-anim]')) { if (!img.dataset.fermo) img.dataset.fermo = img.getAttribute('src'); img.src = on ? img.dataset.anim : img.dataset.fermo } }
@@ -326,11 +405,14 @@ export async function monta(root, ctx) {
     root.addEventListener('pointerleave', () => { ultimo = null; quadro ||= requestAnimationFrame(sposta) })
   }
 
+  const pendente = voto && !voto.inviato ? voto : null
   disegna()
   batti()
+  // il conteggio è del server; un voto rimasto in sospeso (pc spento, rete caduta) parte alla visita dopo
+  caricaVoti().then(() => { if (pendente && voto === pendente) inviaVoto(pendente) })
 }
 
-function markup(cal, t, ctx, red, voto) {
+function markup(cal, t, ctx, red, voto, aggregato) {
   const adesso = Date.now(), loc = ctx.locale
   const p = cal.onda || cal.prossima || cal.rimandata
   return `<div class="gc__sfondo" aria-hidden="true"><i class="gc-lu gc-lu1"></i><i class="gc-lu gc-lu2"></i><i class="gc-lu gc-lu3"></i><div class="gc__pavimento"><i></i></div><i class="gc__scansione"></i></div>
@@ -347,7 +429,7 @@ function markup(cal, t, ctx, red, voto) {
 
   <div class="gc__corpo">
     ${prossimaHtml(cal, t, ctx)}
-    ${votoHtml(t, voto)}
+    ${votoHtml(t, voto, aggregato, loc)}
     <section class="gc-redattori" aria-label="${esc(t.redattori)}">
       <h3 class="gc-et">${esc(t.redattori)}</h3>
       <ul>${red.map((r, i) => redHtml(r, i, t, ctx)).join('')}</ul>
@@ -527,17 +609,26 @@ function bolloSvg(numero, giro) {
   </svg>`
 }
 
-function votoHtml(t, voto) {
+function votoHtml(t, voto, aggregato, loc) {
   const ore = PODCAST.voto?.ogniOre || 6
   const stelle = Number(voto?.stelle) || 0
   const resta = voto ? Math.max(0, Number(voto.quando) + ore * 3600_000 - Date.now()) : 0
   const bloccato = resta > 0
-  const stella = (n) => `<button type="button" role="radio" aria-checked="${stelle === n}" aria-label="${esc(t.stella(n))}" data-voto="${n}" class="${n <= stelle ? 'is-on' : ''}" style="--n:${n}" ${bloccato ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.6l-6 3.3 1.3-6.7-5-4.7 6.8-.8z"/></svg></button>`
-  const nota = resta > 0 ? `${t.votoFatto(stelle)} · ${t.votoAttesa(tempo(resta / 1000))}` : t.votoNota
+  const pieno = (i) => (stelle >= i ? 100 : stelle >= i - 0.5 ? 50 : 0)
+  // due metà per stella: la sinistra dà mezza stella, la destra la stella intera
+  const stella = (i) => `<span class="gc-stella${pieno(i) ? ' is-on' : ''}" data-gc-stella="${i}" style="--n:${i};--pieno:${pieno(i)}%">
+    <svg class="gc-stella__vuota" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.6l-6 3.3 1.3-6.7-5-4.7 6.8-.8z"/></svg>
+    <svg class="gc-stella__pieno" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.6l-6 3.3 1.3-6.7-5-4.7 6.8-.8z"/></svg>
+    <button type="button" role="radio" aria-checked="${stelle === i - 0.5}" aria-label="${esc(t.stella(i - 0.5))}" data-voto="${i - 0.5}" class="gc-stella__scelta gc-stella__scelta--sx" ${bloccato ? 'disabled' : ''}></button>
+    <button type="button" role="radio" aria-checked="${stelle === i}" aria-label="${esc(t.stella(i))}" data-voto="${i}" class="gc-stella__scelta gc-stella__scelta--dx" ${bloccato ? 'disabled' : ''}></button>
+  </span>`
+  const nota = resta > 0 ? `${t.votoFatto(numero(stelle, loc))} · ${t.votoAttesa(tempo(resta / 1000))}` : t.votoNota
+  const media = !aggregato ? '' : aggregato.voti ? t.votoMedia(numero(aggregato.media, loc), numero(aggregato.voti, loc)) : t.votoNessuno
   return `<section class="gc-voto" data-voto-box aria-label="${esc(t.voto)}">
     <span class="gc-chip gc-chip--lime">${esc(t.voto)}</span>
     <div class="gc-voto__corpo">
       <p class="gc-voto__domanda">${esc(t.votoDomanda)}</p>
+      <p class="gc-voto__media" data-voto-media>${esc(media)}</p>
       <div class="gc-stelle" role="radiogroup" aria-label="${esc(t.votoDomanda)}">${[1, 2, 3, 4, 5].map(stella).join('')}</div>
       <p class="gc-voto__nota" data-voto-nota>${esc(nota)}</p>
       <p class="gc-voto__libera">${esc(t.votoSenza)}</p>
