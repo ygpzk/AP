@@ -84,6 +84,7 @@ const T = {
     oggi: 'oggi',
     ieri: 'ieri',
     modulo: { titolo: 'registro di bordo', nave: 'nave', naveV: 'S.S. Chiocciola', porto: 'porto', portoV: 'questo browser', pag: 'pag.' },
+    colonne: { ora: 'ora', note: 'annotazioni di bordo' },
     umore: {
       online: 'Scrivo tutto, capitano.',
       idle: 'Pausa caffè. Il mare aspetta.',
@@ -170,6 +171,7 @@ const T = {
     oggi: 'today',
     ieri: 'yesterday',
     modulo: { titolo: 'ship’s log', nave: 'ship', naveV: 'S.S. Snail', porto: 'port', portoV: 'this browser', pag: 'page' },
+    colonne: { ora: 'time', note: 'remarks' },
     umore: {
       online: 'Writing it all down, captain.',
       idle: 'Coffee break. The sea can wait.',
@@ -260,11 +262,154 @@ const BARCHETTA = `<svg class="lab-diario__barca" viewBox="0 0 64 40" aria-hidde
   <g class="lab-diario__barca-scafo"><path d="M8 24h44l-7 8H15z"/><path d="M16 24l12-17 10 17M28 7v17M22 15.5h12"/><path d="M33 4l6 3-6 2z" fill="#b3121f" stroke="#b3121f"/></g>
   <path d="M2 34c4-3 7-3 11 0s7 3 11 0 7-3 11 0 7 3 11 0 7-3 11 0"/></g></svg>`
 
-// la macchia di caffè (tazzina appoggiata sul registro, ovviamente)
-const CAFFE = `<svg class="lab-diario__caffe" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-  <path d="M60 14c26 0 46 20 45 46-1 25-21 45-47 44-25-1-44-21-43-46 1-24 20-44 45-44z" fill="none" stroke="#7a4a1c" stroke-width="5" stroke-opacity=".32" stroke-dasharray="70 4 40 3 90 6"/>
-  <path d="M60 20c22 0 39 17 38 40" fill="none" stroke="#7a4a1c" stroke-width="2" stroke-opacity=".22"/>
-  <circle cx="104" cy="98" r="4" fill="#7a4a1c" fill-opacity=".25"/><circle cx="112" cy="90" r="2" fill="#7a4a1c" fill-opacity=".2"/></svg>`
+// la macchia di caffè (tazzina appoggiata sul registro, ovviamente) e la macchia della stilografica vicino al numero di
+// pagina: foto vere di caffè e inchiostro su carta (vignette/diario/caffe.webp, inchiostro.webp), scontornate.
+const CAFFE = '<span class="lab-diario__caffe" aria-hidden="true"></span>'
+const INCHIOSTRO = '<span class="lab-diario__inchiostro" aria-hidden="true"></span>'
+
+// la colonna del tipo nell'intestazione stampata: un'ancora
+const ANCORA = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><circle cx="8" cy="3" r="1.4"/><path d="M8 4.4v9.4M5.4 6.6h5.2M3 10c.6 2.4 2.6 3.8 5 3.8s4.4-1.4 5-3.8M3 10l-1 1M13 10l1 1"/></g></svg>'
+
+// ── i suoni: sintetizzati con Web Audio, niente file. L'AudioContext nasce al primo clic dentro la scheda
+// (mai prima), il volume resta basso, ogni suono è legato a un'azione: la bottiglia per Esporta, il timbro e la
+// miccia per Svuota, lo strappo, il fruscio della pagina nuova, la chiocciola che squittisce e poi scarabocchia.
+function suoni() {
+  let ac = null, out = null, rumore = null, miccia = null
+  const ctx = (crea = true) => {
+    if (!ac) {
+      if (!crea) return null
+      const C = window.AudioContext || window.webkitAudioContext
+      if (!C) return null
+      try { ac = new C() } catch { return null }
+      out = ac.createGain(); out.gain.value = .55
+      const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4
+      out.connect(comp).connect(ac.destination)
+    }
+    if (ac.state === 'suspended') ac.resume().catch(() => {})
+    return ac
+  }
+  const bianco = (a) => {
+    if (rumore) return rumore
+    const n = a.sampleRate * 2
+    rumore = a.createBuffer(1, n, a.sampleRate)
+    const d = rumore.getChannelData(0)
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1
+    return rumore
+  }
+  const inviluppo = (a, t, dur, vol, att = .006) => {
+    const g = a.createGain()
+    g.gain.setValueAtTime(.0001, t)
+    g.gain.exponentialRampToValueAtTime(vol, t + Math.min(att, dur / 3))
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur)
+    g.connect(out)
+    return g
+  }
+  // un granello di rumore filtrato
+  const grana = (a, t, dur, { f = 2000, f2 = 0, q = 1, tipo = 'bandpass', vol = .2, att } = {}) => {
+    const s = a.createBufferSource(); s.buffer = bianco(a)
+    const fl = a.createBiquadFilter(); fl.type = tipo; fl.Q.value = q
+    fl.frequency.setValueAtTime(f, t)
+    if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur)
+    s.connect(fl).connect(inviluppo(a, t, dur, vol, att))
+    s.start(t, Math.random() * 1.5); s.stop(t + dur + .03)
+  }
+  // un tono con glissando (e vibrato, se serve)
+  const tono = (a, t, dur, { f = 440, f2 = 0, tipo = 'sine', vol = .2, att = .005, vib = 0 } = {}) => {
+    const o = a.createOscillator(); o.type = tipo
+    o.frequency.setValueAtTime(f, t)
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur)
+    if (vib) {
+      const l = a.createOscillator(), lg = a.createGain()
+      l.frequency.value = 17; lg.gain.value = vib
+      l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + dur + .03)
+    }
+    o.connect(inviluppo(a, t, dur, vol, att))
+    o.start(t); o.stop(t + dur + .03)
+  }
+  const r = (a, b) => a + Math.random() * (b - a)
+  // il pennino che graffia: una manciata di tratti brevi e acuti
+  const penna = (a, t0, n = 7) => {
+    let t = t0
+    for (let i = 0; i < n; i++) {
+      const d = r(.04, .09)
+      grana(a, t, d, { f: r(2600, 5200), f2: r(2200, 6000), q: r(1.2, 2.4), vol: r(.05, .09), att: .012 })
+      t += d + r(.01, .05)
+    }
+  }
+  const fermaMiccia = () => { try { miccia?.stop() } catch {} miccia = null }
+  return {
+    // il fruscio di una pagina girata, poi il colpo morbido della carta che si posa
+    pagina(dt = 0, vol = 1) {
+      const a = ctx(); if (!a) return
+      const t = a.currentTime + dt
+      grana(a, t, .24, { f: 700, f2: 3400, q: .7, vol: .15 * vol, att: .05 })
+      grana(a, t + .19, .08, { tipo: 'lowpass', f: 520, q: .5, vol: .22 * vol })
+    },
+    // il tappo della bottiglia e il glu-glu del messaggio dentro
+    tappo(dt = 0) {
+      const a = ctx(); if (!a) return
+      const t = a.currentTime + dt
+      tono(a, t, .07, { f: 560, f2: 150, vol: .34, att: .002 })
+      grana(a, t, .03, { tipo: 'highpass', f: 2800, vol: .14, att: .002 })
+      tono(a, t + .13, .13, { f: 240, f2: 560, vol: .1, att: .01 })
+      tono(a, t + .26, .1, { f: 320, f2: 720, vol: .07, att: .01 })
+    },
+    // il timbro di gomma che batte sul registro
+    timbro() {
+      const a = ctx(); if (!a) return
+      const t = a.currentTime
+      tono(a, t, .17, { f: 150, f2: 48, vol: .42, att: .002 })
+      grana(a, t, .06, { tipo: 'lowpass', f: 800, vol: .32, att: .002 })
+      grana(a, t + .005, .025, { f: 2600, q: 2, vol: .09, att: .002 })
+    },
+    // la miccia: sfrigola piano per i 3 secondi dell'avviso, con qualche scoppiettio
+    miccia() {
+      const a = ctx(); if (!a) return
+      fermaMiccia()
+      const t = a.currentTime
+      const s = a.createBufferSource(); s.buffer = bianco(a); s.loop = true
+      const hp = a.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3800
+      const g = a.createGain()
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.035, t + .08)
+      for (let k = .1; k < 2.95; k += r(.04, .12)) g.gain.setValueAtTime(r(.015, .05) + (Math.random() < .12 ? .08 : 0), t + k)
+      g.gain.setValueAtTime(.03, t + 2.95); g.gain.exponentialRampToValueAtTime(.0001, t + 3.05)
+      s.connect(hp).connect(g).connect(out)
+      s.start(t); s.stop(t + 3.1)
+      miccia = s
+    },
+    fermaMiccia,
+    // lo strappo: tanti granelli di fibra che si rompono, poi lo strappo finale
+    strappo() {
+      const a = ctx(); if (!a) return
+      fermaMiccia()
+      const t = a.currentTime, n = 22
+      grana(a, t, .62, { f: 1700, q: .6, vol: .05, att: .05 })
+      for (let i = 0; i < n; i++) {
+        const k = Math.sin(Math.PI * (i + 1) / (n + 1))
+        grana(a, t + i * .026 + r(0, .012), r(.025, .055), { f: r(1100, 4200), q: r(1.5, 4), vol: .05 + k * .2, att: .003 })
+      }
+      grana(a, t + .57, .14, { tipo: 'highpass', f: 1800, f2: 4200, vol: .17, att: .004 })
+    },
+    // salvo per un pelo: un sospiro di carta (solo se l'audio è già acceso da un clic)
+    salvo() {
+      const a = ctx(false); if (!a) return
+      fermaMiccia()
+      const t = a.currentTime
+      grana(a, t, .4, { f: 1400, f2: 380, q: .8, vol: .06, att: .04 })
+      tono(a, t + .02, .3, { f: 520, f2: 380, tipo: 'triangle', vol: .04, att: .03 })
+    },
+    // la chiocciola: squittisce, ridacchia e scarabocchia la risposta nel fumetto
+    solletico() {
+      const a = ctx(); if (!a) return
+      const t = a.currentTime
+      tono(a, t, .17, { f: 260, f2: 640, tipo: 'triangle', vol: .12, vib: 35 })
+      tono(a, t + .16, .12, { f: 640, f2: 430, tipo: 'triangle', vol: .09, vib: 25 })
+      for (let i = 0; i < 3; i++) tono(a, t + .32 + i * .075, .05, { f: 980 + i * 120, f2: 1240 + i * 120, vol: .05 })
+      penna(a, t + .6, 6)
+    },
+    chiudi() { fermaMiccia(); try { ac?.close() } catch {} ac = null },
+  }
+}
 
 const chiaveGiorno = (ts) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).format(ts)
 const nomeGiorno = (ts, lang) => new Intl.DateTimeFormat(lang === 'it' ? 'it-IT' : 'en-GB', { timeZone: 'Europe/Rome', weekday: 'long', day: 'numeric', month: 'long' }).format(ts)
@@ -349,6 +494,8 @@ export default {
       <p class="lab-diario__avviso" data-avviso role="status" hidden><span data-avviso-testo></span><span class="lab-diario__miccia" aria-hidden="true"><i></i></span></p>
       <div class="lab-diario__quaderno" data-quaderno data-umore="online">
         ${DEFS}
+        <div class="lab-diario__copertina" aria-hidden="true"></div>
+        <div class="lab-diario__carta" aria-hidden="true"></div>
         <div class="lab-diario__spirale" aria-hidden="true"></div>
         <div class="lab-diario__segnalibro" aria-hidden="true"></div>
         ${CAFFE}
@@ -356,9 +503,10 @@ export default {
           <b class="lab-diario__intestazione">${esc(tx.modulo.titolo)}</b>
           <span class="lab-diario__campo"><small>${esc(tx.modulo.nave)}</small><em>${esc(tx.modulo.naveV)}</em></span>
           <span class="lab-diario__campo"><small>${esc(tx.modulo.porto)}</small><em>${esc(tx.modulo.portoV)}</em></span>
-          <span class="lab-diario__campo lab-diario__campo--pag"><small>${esc(tx.modulo.pag)}</small><em data-pagina>1</em></span>
+          <span class="lab-diario__campo lab-diario__campo--pag"><small>${esc(tx.modulo.pag)}</small><em data-pagina>1</em>${INCHIOSTRO}</span>
           ${BARCHETTA}
         </header>
+        <div class="lab-diario__colonne" aria-hidden="true"><span>${esc(tx.colonne.ora)}</span><i>${ANCORA}</i><span>${esc(tx.colonne.note)}</span></div>
         <div class="lab-diario__pagina">
           <ol class="lab-diario" data-lista><li class="lab-diario__vuoto lab-diario__vuoto--attesa">${esc(t(lang, 'attendi'))}</li></ol>
           <b class="lab-diario__allarme" aria-hidden="true">${lang === 'it' ? 'da strappare' : 'tear out'}</b>
@@ -382,6 +530,7 @@ export default {
     let db = null, eventi = [], snap = null, timer = 0, armato = 0, vivo = true
     let umore = 'online', musica = false, battuta = 0, scrive = 0, strappo = 0, nSolletico = 0
     const timers = new Set()
+    const sfx = suoni()
     const dopo = (ms, f) => { const k = setTimeout(() => { timers.delete(k); if (vivo) f() }, ms); timers.add(k); return k }
 
     const scegli = (arr, e) => arr[semi(`${e.ts}·${e.tipo}`) % arr.length]
@@ -536,7 +685,8 @@ export default {
       btnSvuota.dataset.on = ''
       quaderno.dataset.armato = ''
       avviso.hidden = true
-      if (salvo) parla(tx.salvo, 3500)
+      sfx.fermaMiccia()
+      if (salvo) { sfx.salvo(); parla(tx.salvo, 3500) }
     }
     btnSvuota.addEventListener('click', async () => {
       if (!db || strappo) return
@@ -547,9 +697,11 @@ export default {
         quaderno.dataset.armato = '1'
         avvisoTesto.textContent = tx.avviso
         avviso.hidden = false
+        sfx.timbro(); sfx.miccia()
         return
       }
       disarma(false)
+      sfx.strappo()
       // lo strappo: la pagina vola via, i brandelli cadono, poi pagina nuova
       const lento = !api.reduced()
       if (lento) {
@@ -562,6 +714,7 @@ export default {
         if (!vivo) return
         eventi = []
         quaderno.dataset.strappo = lento ? 'nuova' : ''
+        sfx.pagina(0, .8)
         await scrivi('inizio', {})
         if (!eventi.length) disegna()
         parla(tx.strappate, 4000)
@@ -572,11 +725,13 @@ export default {
     btnEsporta.addEventListener('click', () => {
       const b = new Blob([JSON.stringify(eventi, null, 2)], { type: 'application/json' })
       api.scarica(b, 'pzkko-diario.json')
+      sfx.pagina(); sfx.tappo(.2)
       parla(tx.esportato, 3500)
     })
     chiocciola.addEventListener('click', () => {
       const s = tx.solletico
       parla(s[nSolletico++ % s.length], 3800)
+      sfx.solletico()
       chiocciola.classList.remove('is-salta'); void chiocciola.offsetWidth; chiocciola.classList.add('is-salta')
     })
 
@@ -586,6 +741,7 @@ export default {
       for (const k of timers) clearTimeout(k)
       timers.clear()
       togli(); togliVis()
+      sfx.chiudi()
       try { db?.close() } catch {}
     }
   },

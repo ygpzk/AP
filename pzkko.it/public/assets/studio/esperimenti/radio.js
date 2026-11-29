@@ -142,26 +142,41 @@ const svgDefs = (u) => `<svg class="lab-radio__defs" width="0" height="0" aria-h
   <radialGradient id="${u}cupola" cx=".38" cy=".32" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".28" stop-color="#c9ccd1"/><stop offset=".7" stop-color="#5d6066"/><stop offset="1" stop-color="#2a2b2e"/></radialGradient>
   <linearGradient id="${u}vetro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".3" stop-color="#fff" stop-opacity=".04"/><stop offset=".31" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#fff" stop-opacity="0"/><stop offset=".63" stop-color="#fff" stop-opacity=".07"/><stop offset=".72" stop-color="#fff" stop-opacity="0"/></linearGradient>
   <linearGradient id="${u}guscio" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3d44"/><stop offset="1" stop-color="#1f2126"/></linearGradient>
+  <linearGradient id="${u}lamiera" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a6e75"/><stop offset=".35" stop-color="#2f3136"/><stop offset=".7" stop-color="#1c1d20"/><stop offset="1" stop-color="#3a3c41"/></linearGradient>
+  <pattern id="${u}esagoni" width="3.4" height="5.89" patternUnits="userSpaceOnUse"><rect width="3.4" height="5.89" fill="#fff"/><circle cx="1.7" cy="1.47" r="1.34" fill="#000"/><circle cx="0" cy="4.42" r="1.34" fill="#000"/><circle cx="3.4" cy="4.42" r="1.34" fill="#000"/></pattern>
+  <mask id="${u}fori" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="url(#${u}esagoni)"/></mask>
   <clipPath id="${u}finestra"><rect x="44" y="40" width="72" height="22" rx="4"/></clipPath>
 </defs></svg>`
 
+// il cono vero (foto, scontornata a disco): gomma, carta pressata e cupola cromata; pompa insieme alla membrana
+const CONO = new URL('../vignette/radio/cono.webp', import.meta.url).href
+
 function svgCassa(u, lato) {
-  const viti = [[19, 16], [81, 16], [19, 84], [81, 84]]
-  const anelli = [41, 37, 33, 29, 25].map((r) => `<circle r="${r}" fill="none" stroke="rgba(255,255,255,.045)" stroke-width="1"/>`).join('')
+  const viti = [[17.5, 17.5], [82.5, 17.5], [17.5, 82.5], [82.5, 82.5]]
+  // la griglia: lamiera forata (fori esagonali sfalsati) davanti al cono, che si vede e pompa attraverso i fori
   return `<span class="lab-radio__cono lab-radio__cono--${lato}" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false">
-    <circle cx="50" cy="50" r="49" fill="url(#${u}cromo)" stroke="#2b2c30" stroke-width="1"/>
-    <circle cx="50" cy="50" r="45.2" fill="#0e0e0f"/>
-    ${viti.map(([x, y]) => `<g transform="translate(${x} ${y})"><circle r="2.4" fill="url(#${u}cupola)" stroke="#222" stroke-width=".5"/><path d="M-1.6 -.6 L1.6 .6" stroke="#2a2a2a" stroke-width=".8"/></g>`).join('')}
-    <circle cx="50" cy="50" r="43" fill="url(#${u}gomma)"/>
+    <circle cx="50" cy="50" r="49.4" fill="url(#${u}cromo)" stroke="#202125" stroke-width=".8"/>
+    <circle cx="50" cy="50" r="46.6" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".5"/>
+    <circle cx="50" cy="50" r="45.4" fill="#0b0b0c" stroke="#3c3e43" stroke-width=".6"/>
     <g class="lab-radio__membrana" transform="translate(50 50)">
-      <circle r="38" fill="url(#${u}cono)"/>
-      ${anelli}
-      <circle r="14.5" fill="#0b0b0c"/>
-      <circle r="13" fill="url(#${u}cupola)"/>
-      <ellipse cx="-4" cy="-5" rx="5" ry="3" fill="#fff" opacity=".55" transform="rotate(-30)"/>
+      <circle r="43.6" fill="url(#${u}gomma)"/>
+      <image href="${CONO}" x="-43.6" y="-43.6" width="87.2" height="87.2" preserveAspectRatio="xMidYMid meet"/>
     </g>
-    <path d="M18 32 A36 36 0 0 1 40 14" stroke="#fff" stroke-opacity=".16" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <circle cx="50" cy="50" r="44.2" fill="url(#${u}lamiera)" mask="url(#${u}fori)"/>
+    <circle cx="50" cy="50" r="44.2" fill="none" stroke="#08090a" stroke-width="1.4"/>
+    <circle cx="50" cy="50" r="43.2" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width=".6"/>
+    <path d="M14 38 A37 37 0 0 1 38 13" stroke="#fff" stroke-opacity=".22" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+    ${viti.map(([x, y], i) => `<g transform="translate(${x} ${y}) rotate(${i * 37 + 12})"><circle r="2.5" fill="url(#${u}cupola)" stroke="#1b1c1f" stroke-width=".5"/><path d="M-1.5 0 H1.5 M0 -1.5 V1.5" stroke="#1d1e21" stroke-width=".75" stroke-linecap="round"/></g>`).join('')}
+    <rect x="38" y="85.6" width="24" height="6" rx="1.4" fill="url(#${u}cromo)" stroke="#2a2b2f" stroke-width=".4"/>
+    <text x="50" y="90.1" text-anchor="middle" class="lab-radio__targhetta">${lato === 'sx' ? 'L' : 'R'} · 2-WAY</text>
   </svg></span>`
+}
+
+// i simboli stampati sui tasti a pianoforte (disegnati: i glifi ◀◀ cambiano da un font all'altro)
+const ICONE = {
+  rew: '<svg viewBox="0 0 20 10" focusable="false"><path d="M10 0 L0 5 L10 10 Z M20 0 L10 5 L20 10 Z"/></svg>',
+  ff: '<svg viewBox="0 0 20 10" focusable="false"><path d="M0 0 L10 5 L0 10 Z M10 0 L20 5 L10 10 Z"/></svg>',
+  eject: '<svg viewBox="0 0 12 11" focusable="false"><path d="M6 0 L12 7 H0 Z M0 8.6 H12 V11 H0 Z"/></svg>',
 }
 
 function svgCassetta(u, lang) {
@@ -256,8 +271,8 @@ export default {
       </div>
       <div class="lab-radio__cassa">
         <div class="lab-radio__controlli">
-          <span class="lab-radio__tasti" aria-hidden="true"><i data-k="rec" class="lab-radio__rec"><b></b></i><i data-k="rew">◀◀</i><i data-k="ff">▶▶</i><i data-k="eject" class="lab-radio__eject">⏏</i></span>
-          <button type="button" class="lab-radio__play" data-play aria-pressed="false" ${supportato ? '' : 'disabled'}><span data-icona>▶</span> <span data-etichetta>${esc(t(lang, 'accendi'))}</span></button>
+          <span class="lab-radio__tasti" aria-hidden="true"><i data-k="rec" class="lab-radio__rec"><b></b><u>rec</u></i><i data-k="rew">${ICONE.rew}<u>rew</u></i><i data-k="ff">${ICONE.ff}<u>ff</u></i><i data-k="eject" class="lab-radio__eject">${ICONE.eject}<u>stop/ej</u></i></span>
+          <button type="button" class="lab-radio__play" data-play aria-pressed="false" ${supportato ? '' : 'disabled'}><span data-icona>▶</span><span data-etichetta>${esc(t(lang, 'accendi'))}</span></button>
           <span class="lab-radio__premi" aria-hidden="true">${esc(t(lang, 'premi'))}</span>
           <label class="lab-radio__volume"><span class="lab-radio__serig">${esc(t(lang, 'volume'))}</span><input type="range" min="0" max="100" value="55" data-volume aria-label="${esc(t(lang, 'volume'))}"><span class="lab-radio__tacche" aria-hidden="true"><i>0</i><i>5</i><i>10</i></span></label>
         </div>
@@ -274,23 +289,27 @@ export default {
             <div class="lab-radio__riga"><div class="lab-radio__scorre"><span class="lab-radio__brano" data-brano>—</span><span class="lab-radio__eco" aria-hidden="true" data-eco></span></div></div>
           </div>
           <div class="lab-radio__sintonia" aria-hidden="true">
-            <span class="lab-radio__banda">fm</span>
+            <span class="lab-radio__banda"><b>fm</b><b>am</b></span>
             <span class="lab-radio__scala">${[88, 92, 96, 100, 104, 108].map((f) => `<i style="left:${(posFM(f) * 100).toFixed(2)}%">${f}</i>`).join('')}
               <span class="lab-radio__qui" style="left:${(posFM(88.8) * 100).toFixed(2)}%">${esc(t(lang, 'qui'))}</span>
+              <span class="lab-radio__am">${[53, 60, 70, 80, 100, 120, 140, 160].map((f, i) => `<i style="left:${(i / 7 * 100).toFixed(2)}%">${f}</i>`).join('')}</span>
               <span class="lab-radio__ago"></span></span>
+            <span class="lab-radio__unita"><b>MHz</b><b>kHz×10</b></span>
           </div>
+          <div class="lab-radio__targhe" aria-hidden="true"><span>auto stop · full logic</span><span>model pzk-888 · 4 band</span></div>
           <div class="lab-radio__giu">
             ${svgCassa(u, 'sx')}
             <div class="lab-radio__centro">
               ${svgCassetta(u, lang)}
               <div class="lab-radio__pomelli" aria-hidden="true">
-                <span class="lab-radio__pomello"><span class="lab-radio__manopola" data-manopola></span><small>vol</small></span>
-                <span class="lab-radio__pomello"><span class="lab-radio__manopola lab-radio__manopola--bassi" data-k="tono"></span><small>${esc(t(lang, 'bassi'))}</small></span>
+                <span class="lab-radio__pomello"><span class="lab-radio__ghiera"><span class="lab-radio__manopola" data-manopola></span></span><small>vol</small></span>
+                <span class="lab-radio__pomello"><span class="lab-radio__ghiera"><span class="lab-radio__manopola lab-radio__manopola--bassi" data-k="tono"></span></span><small>${esc(t(lang, 'bassi'))}</small></span>
               </div>
             </div>
             ${svgCassa(u, 'dx')}
           </div>
         </div>
+        <span class="lab-radio__viti" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span class="lab-radio__timbro" aria-hidden="true">${esc(t(lang, 'timbro'))}</span>
       </div>
     </div><p class="lab__nota">${esc(t(lang, 'nota'))}</p>`
@@ -545,6 +564,113 @@ export default {
       avvia()
     }
 
+    // ── i rumori dell'oggetto: tasti a pianoforte, scatti delle manopole, fruscio di sintonia, la molla dell'antenna e la
+    // chiocciola che fa «blip». Tutto sintetizzato, solo dopo un gesto, piano. Contesto suo e pigro (la radio ha il
+    // suo, che si sospende da spenta): dopo 4 s di silenzio si sospende, e si chiude con la scheda.
+    let fx = null, fxOut = null, fxRumore = null, tFxDorme = 0, tacca = Math.floor(volumeV / 5)
+    function fxCtx() {
+      if (!supportato || !vivo) return null
+      try {
+        if (!fx) {
+          const C = window.AudioContext || window.webkitAudioContext
+          fx = new C()
+          fxOut = fx.createGain()
+          fxOut.connect(fx.destination)
+          const n = Math.floor(fx.sampleRate * 1.2)
+          fxRumore = fx.createBuffer(1, n, fx.sampleRate)
+          const d = fxRumore.getChannelData(0)
+          for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1
+        }
+        if (fx.state === 'suspended') fx.resume?.()
+      } catch { return null }
+      // segue il volume, ma non sparisce del tutto né sale oltre una soglia educata
+      fxOut.gain.value = 0.32 * (0.3 + 0.7 * volumeV / 100)
+      clearTimeout(tFxDorme)
+      tFxDorme = setTimeout(() => { try { fx?.suspend?.() } catch {} }, 4000)
+      return fx
+    }
+    function fruscio(c, quando, durata, freq, q, g, tipo = 'bandpass', freqFine = 0) {
+      const s = c.createBufferSource(), f = c.createBiquadFilter(), v = c.createGain()
+      s.buffer = fxRumore
+      f.type = tipo; f.frequency.setValueAtTime(freq, quando); f.Q.value = q
+      if (freqFine) f.frequency.exponentialRampToValueAtTime(freqFine, quando + durata)
+      v.gain.setValueAtTime(0.0001, quando)
+      v.gain.exponentialRampToValueAtTime(g, quando + Math.min(0.004, durata / 4))
+      v.gain.exponentialRampToValueAtTime(0.0001, quando + durata)
+      s.connect(f).connect(v).connect(fxOut)
+      s.start(quando, Math.random() * 0.5); s.stop(quando + durata + 0.02)
+      return f
+    }
+    function tono(c, quando, f0, f1, durata, g, tipo = 'sine') {
+      const o = c.createOscillator(), v = c.createGain()
+      o.type = tipo
+      o.frequency.setValueAtTime(f0, quando)
+      if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, quando + durata)
+      v.gain.setValueAtTime(0.0001, quando)
+      v.gain.exponentialRampToValueAtTime(g, quando + 0.004)
+      v.gain.exponentialRampToValueAtTime(0.0001, quando + durata)
+      o.connect(v).connect(fxOut)
+      o.start(quando); o.stop(quando + durata + 0.02)
+      return o
+    }
+    const SFX = {
+      // il tasto a pianoforte: lo scatto della levetta, il colpo sul fondo, la molla che lo rimanda su
+      tasto(aggancia = true) {
+        const c = fxCtx(); if (!c) return
+        const t0 = c.currentTime + 0.005
+        fruscio(c, t0, 0.014, 4200, 1.4, 0.5)
+        tono(c, t0 + 0.003, 190, 62, 0.08, 0.32, 'triangle')
+        fruscio(c, t0 + 0.006, 0.05, 900, 3, 0.12, 'bandpass', 500)
+        if (!aggancia) fruscio(c, t0 + 0.085, 0.02, 2600, 2, 0.18)
+      },
+      // lo scatto della manopola: un dentino di metallo
+      scatto(forte = 1) {
+        const c = fxCtx(); if (!c) return
+        const t0 = c.currentTime + 0.002
+        fruscio(c, t0, 0.009, 5600, 4, 0.22 * forte)
+        tono(c, t0, 2900, 2100, 0.014, 0.035 * forte, 'square')
+      },
+      // la sintonia: il fruscio che passa tra le stazioni, il fischio che scende a zero, la portante che aggancia
+      sintonia() {
+        const c = fxCtx(); if (!c) return
+        const t0 = c.currentTime + 0.01, d = api.reduced() ? 0.35 : 0.85
+        fruscio(c, t0, d, 380, 1.1, 0.2, 'bandpass', 2400)
+        const o = tono(c, t0 + 0.05, 2400, 90, d * 0.85, 0.028)
+        const lfo = c.createOscillator(), lg = c.createGain()
+        lfo.frequency.value = 7; lg.gain.value = 40
+        lfo.connect(lg).connect(o.frequency); lfo.start(t0); lfo.stop(t0 + d)
+        tono(c, t0 + d - 0.04, 1760, 1760, 0.06, 0.03, 'square')
+        tono(c, t0 + d + 0.03, 2637, 2637, 0.08, 0.025, 'square')
+      },
+      // spento: il relè che stacca e l'altoparlante che si scarica
+      spento() {
+        const c = fxCtx(); if (!c) return
+        const t0 = c.currentTime + 0.12
+        fruscio(c, t0, 0.012, 3000, 2, 0.3)
+        tono(c, t0 + 0.005, 120, 38, 0.18, 0.22)
+        fruscio(c, t0 + 0.01, 0.25, 1800, 0.8, 0.05, 'lowpass', 120)
+      },
+      // la chiocciola: due «blip» da cartuccia 8 bit, in su da accesa, in giù da spenta
+      dj() {
+        const c = fxCtx(); if (!c) return
+        const t0 = c.currentTime + 0.01
+        const [a, b] = playing ? [660, 990] : [523, 330]
+        tono(c, t0, a, a * 1.06, 0.07, 0.05, 'square')
+        tono(c, t0 + 0.08, b, b * 1.04, 0.1, 0.05, 'square')
+      },
+      // l'antenna: una molla di metallo che vibra
+      antenna() {
+        const c = fxCtx(); if (!c) return
+        const t0 = c.currentTime + 0.005
+        const o = tono(c, t0, 340, 300, 0.7, 0.06, 'triangle')
+        const lfo = c.createOscillator(), lg = c.createGain()
+        lfo.frequency.setValueAtTime(18, t0); lfo.frequency.exponentialRampToValueAtTime(5, t0 + 0.7)
+        lg.gain.setValueAtTime(90, t0); lg.gain.exponentialRampToValueAtTime(4, t0 + 0.7)
+        lfo.connect(lg).connect(o.frequency); lfo.start(t0); lfo.stop(t0 + 0.72)
+        fruscio(c, t0, 0.02, 6000, 2, 0.12)
+      },
+    }
+
     // le battute: la chiocciola DJ (bottone vero) e i tasti finti del boombox (solo decorazione, al clic)
     function dici(testo) {
       clearTimeout(tFumetto)
@@ -560,19 +686,29 @@ export default {
       battuta = (battuta + 1 + Math.floor(Math.random() * (lista.length - 1))) % lista.length
       dici(lista[battuta])
       premi(el.querySelector('[data-dj]'))
+      SFX.dj()
     }
     const suTasto = (e) => {
       const k = e.target.closest('[data-k]')
       if (!k || !radio.contains(k)) return
       premi(k)
       dici(t(lang, 'tasti')[k.dataset.k] || '')
+      if (k.dataset.k === 'antenna') SFX.antenna()
+      else if (k.dataset.k === 'tono') { SFX.scatto(1.2); setTimeout(() => SFX.scatto(0.9), 70); setTimeout(() => SFX.scatto(0.7), 140) }
+      else SFX.tasto(false)
     }
-    const suPlay = () => { playing ? spegni() : accendi() }
+    const suPlay = () => {
+      SFX.tasto(!playing)
+      if (playing) { spegni(); SFX.spento() } else { accendi(); setTimeout(() => { if (playing) SFX.sintonia() }, 60) }
+    }
 
     function impostaVolume(v) {
       volumeV = limita(Math.round(v), 0, 100)
       radio.style.setProperty('--vol', String(volumeV / 100))
       try { localStorage.setItem('pzkko-lab-radio', String(volumeV)) } catch {}
+      // uno scatto ogni 5 tacche, come una manopola a dentini
+      const tq = Math.floor(volumeV / 5)
+      if (tq !== tacca) { tacca = tq; SFX.scatto(0.8) }
       if (ac && master) master.gain.setTargetAtTime(Math.max(0.0001, (volumeV / 100) ** 2 * 0.55), ac.currentTime, 0.02)
     }
     const suVolume = () => impostaVolume(Number(volume.value))
@@ -611,7 +747,7 @@ export default {
     return () => {
       vivo = false
       togli(); clearInterval(timer); cancellaRaf(); fineVis?.(); ro?.disconnect()
-      clearTimeout(tSintonia); clearTimeout(tFumetto); clearTimeout(tSospendi)
+      clearTimeout(tSintonia); clearTimeout(tFumetto); clearTimeout(tSospendi); clearTimeout(tFxDorme)
       bottone.removeEventListener('click', suPlay)
       volume.removeEventListener('input', suVolume)
       radio.removeEventListener('click', suTasto)
@@ -619,6 +755,8 @@ export default {
         try { navigator.mediaSession.setActionHandler('play', null); navigator.mediaSession.setActionHandler('pause', null) } catch {}
       }
       try { ac?.close() } catch {}
+      try { fx?.close() } catch {}
+      fx = null; fxOut = null; fxRumore = null
       ac = null; master = null; analizzatore = null
     }
   },

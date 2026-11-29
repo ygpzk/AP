@@ -897,7 +897,11 @@ function renderStudio() {
   studioMod = null
   studioMounted = true
   studioLang = lang
-  root.innerHTML = `<div class="lab"><p class="lab__nota">${esc(cap({ it: 'Accendo lo studio…', en: 'Waking the studio up…' }))}</p></div>`
+  // l'attesa sta nelle classi del sito, non in quelle dello Studio: il foglio dello Studio non è ancora arrivato
+  root.innerHTML = `<div class="widget"><p class="cm-loading">${esc(cap({ it: 'Accendo lo studio…', en: 'Waking the studio up…' }))}</p></div>`
+  // (29.11) il foglio parte subito, mentre arrivano i dieci moduli: index.js aspetta che abbia finito anche i suoi
+  // @import prima di disegnare, altrimenti per un attimo si vedrebbe il testo nudo (FOUC)
+  if (!$('link[data-studio-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/assets/studio/studio.css'; l.dataset.studioCss = '1'; document.head.append(l) }
   import('./studio/index.js').then((m) => {
     if (seq !== studioSeq) return
     studioMod = m.monta(root, {
@@ -916,7 +920,7 @@ function renderStudio() {
     if (seq !== studioSeq) return
     studioMounted = false
     studioLang = null
-    root.innerHTML = `<div class="lab"><p class="lab__errore">${esc(cap({ it: 'Lo studio non si è acceso. Riprova a ricaricare.', en: 'The studio did not start. Try reloading.' }))}</p></div>`
+    root.innerHTML = `<div class="widget"><p class="lab__errore">${esc(cap({ it: 'Lo studio non si è acceso. Riprova a ricaricare.', en: 'The studio did not start. Try reloading.' }))}</p></div>`
   })
 }
 function renderPanel() {

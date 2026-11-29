@@ -4,18 +4,10 @@
 // Il guscio costruisce le schede, passa i dati dal vivo (presenza Lanyard +
 // vetrina) e monta un esperimento solo quando la sua scheda si avvicina allo
 // schermo. Le grafiche sono di Claude Code: qui c'è il motore e l'HTML semantico.
+// monta() disegna solo col foglio pronto (studio.css e i suoi @import) e restituisce
+// { distruggi, pronto }: «pronto» si risolve quando le schede esistono davvero.
 import { ascolta as ascoltaVetrina, vetrina, immagine } from '../vetrina.js'
 import { palette, inchiostro, mescola, rgbDi, luminanza } from './colori.js'
-
-// il foglio dello Studio si carica solo quando si apre la scheda (è autonomo:
-// usa le variabili di site.css, ma non vive dentro il Tailwind del sito)
-if (!document.querySelector('link[data-studio-css]')) {
-  const css = document.createElement('link')
-  css.rel = 'stylesheet'
-  css.href = '/assets/studio/studio.css'
-  css.dataset.studioCss = '1'
-  document.head.append(css)
-}
 
 import pip from './esperimenti/pip.js'
 import quadro from './esperimenti/quadro.js'
@@ -27,6 +19,53 @@ import stanza from './esperimenti/stanza.js'
 import sole from './esperimenti/sole.js'
 import meteo from './esperimenti/meteo.js'
 import clip from './esperimenti/clip.js'
+
+// Il foglio dello Studio si carica quando si apre la scheda (è autonomo: usa le variabili
+// di site.css, ma non vive dentro il Tailwind del sito). In home lo fa partire già app.js,
+// mentre scarica i dieci moduli; qui resta per /studio-prova/, che monta il guscio da solo.
+const foglio = (() => {
+  let l = document.querySelector('link[data-studio-css]')
+  if (!l) {
+    l = document.createElement('link')
+    l.rel = 'stylesheet'
+    l.href = '/assets/studio/studio.css'
+    l.dataset.studioCss = '1'
+    document.head.append(l)
+  }
+  return l
+})()
+
+// Il foglio tira dodici @import: aspettare il «load» del <link> non basterebbe, perché
+// parla del solo studio.css. Si guarda nel CSSOM: un @import è pronto quando la sua
+// regola ha davvero un foglio. Finché non lo sono tutti, lo Studio non si disegna:
+// senza fogli, per qualche istante si vedrebbe il testo nudo (FOUC).
+function fogliCarichi(sheet) {
+  if (!sheet) return false
+  let regole
+  try { regole = sheet.cssRules } catch { return true } // foglio di un'altra origine: non si può guardare
+  for (const r of regole) {
+    if (r.type !== CSSRule.IMPORT_RULE) continue
+    if (!r.styleSheet || !fogliCarichi(r.styleSheet)) return false
+  }
+  return true
+}
+function quandoFoglio(cb) {
+  let vivo = true
+  const scadenza = Date.now() + 6000
+  const guarda = () => {
+    if (!vivo) return
+    const pronto = fogliCarichi(foglio.sheet)
+    if (pronto || Date.now() > scadenza) {
+      vivo = false
+      if (!pronto) console.warn('studio: il foglio non è arrivato per intero, disegno lo stesso')
+      cb()
+      return
+    }
+    setTimeout(guarda, 30)
+  }
+  guarda()
+  return () => { vivo = false }
+}
 
 const ESPERIMENTI = [pip, quadro, diario, radio, cartolina, costellazione, stanza, sole, meteo, clip]
 
@@ -191,53 +230,67 @@ export function monta(root, ctx = {}) {
   }
 
   // ── le schede ──
-  const sup = supporto()
-  root.innerHTML = `<div class="lab">
-    <header class="lab__testa">
-      <div class="lab__h"><h2 class="lab__titolo">${tui.kicker}</h2><p class="lab__voce">${tui.titolo}</p></div>
-      <p class="lab__intro">${tui.testo}</p>
-      <ul class="lab__api" aria-label="${tui.tecnologie}">${sup.map(([n, ok]) => `<li data-ok="${ok}"><i aria-hidden="true"></i>${n}<span class="sr"> ${ok ? tui.supportato : tui.nonSupportato}</span></li>`).join('')}</ul>
-      <p class="lab__fine">${tui.nota}</p>
-    </header>
-    <div class="lab__grid" id="lab-grid">${ESPERIMENTI.map((e, i) => `<article class="lab__card" data-lab="${e.id}" data-n="${String(i + 1).padStart(2, '0')}">
-      <header class="lab__capo"><span class="lab__n">${String(i + 1).padStart(2, '0')}</span><h3>${t(e.titolo)}</h3><span class="lab__stato" data-stato="${e.id}">${tui.attesa}</span></header>
-      <p class="lab__descr">${t(e.testo)}</p>
-      <div class="lab__corpo" id="lab-${e.id}"></div>
-      <footer class="lab__tech">${e.tecnologie.map((x) => `<span>${x}</span>`).join('')}</footer>
-    </article>`).join('')}</div>
-    <p class="lab__fine lab__frontiera">${tui.frontiera}</p>
-  </div>`
+  // si disegnano solo col foglio pronto: mentre arriva, la scheda mostra l'attesa di app.js
+  // (in /studio-prova/ il guscio resta vuoto per qualche istante, ma non si vede il testo nudo)
+  let disegnato = false
+  let risolviPronto
+  const pronto = new Promise((ok) => { risolviPronto = ok })
+  function disegna() {
+    if (disegnato) return
+    disegnato = true
+    const sup = supporto()
+    root.innerHTML = `<div class="lab">
+      <header class="lab__testa">
+        <div class="lab__h"><h2 class="lab__titolo">${tui.kicker}</h2><p class="lab__voce">${tui.titolo}</p></div>
+        <p class="lab__intro">${tui.testo}</p>
+        <ul class="lab__api" aria-label="${tui.tecnologie}">${sup.map(([n, ok]) => `<li data-ok="${ok}"><i aria-hidden="true"></i>${n}<span class="sr"> ${ok ? tui.supportato : tui.nonSupportato}</span></li>`).join('')}</ul>
+        <p class="lab__fine">${tui.nota}</p>
+      </header>
+      <div class="lab__grid" id="lab-grid">${ESPERIMENTI.map((e, i) => `<article class="lab__card" data-lab="${e.id}" data-n="${String(i + 1).padStart(2, '0')}">
+        <header class="lab__capo"><span class="lab__n">${String(i + 1).padStart(2, '0')}</span><h3>${t(e.titolo)}</h3><span class="lab__stato" data-stato="${e.id}">${tui.attesa}</span></header>
+        <p class="lab__descr">${t(e.testo)}</p>
+        <div class="lab__corpo" id="lab-${e.id}"></div>
+        <footer class="lab__tech">${e.tecnologie.map((x) => `<span>${x}</span>`).join('')}</footer>
+      </article>`).join('')}</div>
+      <p class="lab__fine lab__frontiera">${tui.frontiera}</p>
+    </div>`
 
-  const griglia = root.querySelector('#lab-grid')
-  const io = new IntersectionObserver((voci) => {
-    for (const voce of voci) {
-      if (!voce.isIntersecting) continue
-      const card = voce.target
-      const id = card.dataset.lab
-      const e = ESPERIMENTI.find((x) => x.id === id)
-      io.unobserve(card)
-      if (!e) continue
-      const corpo = card.querySelector('.lab__corpo')
-      try {
-        const fine = e.monta(corpo, api)
-        if (typeof fine === 'function') pulizie.push(fine)
-        card.dataset.montato = '1'
-      } catch (err) {
-        console.error(`lab ${id}:`, err)
-        corpo.innerHTML = `<p class="lab__errore">${tui.errore}</p>`
-        card.dataset.montato = 'errore'
+    const griglia = root.querySelector('#lab-grid')
+    const io = new IntersectionObserver((voci) => {
+      for (const voce of voci) {
+        if (!voce.isIntersecting) continue
+        const card = voce.target
+        const id = card.dataset.lab
+        const e = ESPERIMENTI.find((x) => x.id === id)
+        io.unobserve(card)
+        if (!e) continue
+        const corpo = card.querySelector('.lab__corpo')
+        try {
+          const fine = e.monta(corpo, api)
+          if (typeof fine === 'function') pulizie.push(fine)
+          card.dataset.montato = '1'
+        } catch (err) {
+          console.error(`lab ${id}:`, err)
+          corpo.innerHTML = `<p class="lab__errore">${tui.errore}</p>`
+          card.dataset.montato = 'errore'
+        }
       }
-    }
-  }, { rootMargin: '420px' })
-  for (const card of griglia.querySelectorAll('.lab__card')) io.observe(card)
-  pulizie.push(() => io.disconnect())
+    }, { rootMargin: '420px' })
+    for (const card of griglia.querySelectorAll('.lab__card')) io.observe(card)
+    pulizie.push(() => io.disconnect())
+    risolviPronto()
+  }
 
+  let annullaFoglio = () => {}
   const spegni = () => {
+    annullaFoglio()
+    risolviPronto()
     for (const f of pulizie.splice(0)) { try { f() } catch {} }
     ascoltatori.clear()
     root.__labPulizia = null
     root.innerHTML = ''
   }
   root.__labPulizia = spegni
-  return { distruggi: spegni }
+  annullaFoglio = quandoFoglio(() => { if (root.__labPulizia === spegni) disegna() })
+  return { distruggi: spegni, pronto }
 }
