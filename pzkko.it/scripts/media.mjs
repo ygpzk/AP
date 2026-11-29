@@ -1,7 +1,7 @@
 // pzkko.it: scrive public/assets/media.js dalle cartelle di public/media/p/.
 // Ogni cartella è un progetto e contiene le sue catture vere: cover.webp (1280 × 720, la usa la miniatura viva),
 // film.mp4 + film.webp (il filmato e il suo primo fotogramma), f1.webp f2.webp f3.webp (le tre foto) e meta.json con
-// misure e didascalie. Le fa scripts/cattura.mjs (vedi design/catture.md).
+// misure e didascalie. Le fa scripts/cattura.mjs.
 // Uso: npm run media
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { createHash } from 'node:crypto'

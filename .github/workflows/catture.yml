@@ -1,5 +1,4 @@
-# Catture dei siti nei progetti web del portfolio (Rivalta, Cascina Fontana, questo
-# sito, Dario Donelli, pzkko.it). Ogni ora guarda se uno dei siti online è cambiato; se sì lo
+# Catture dei siti nei progetti web del portfolio. Ogni ora guarda se uno dei siti online è cambiato; se sì lo
 # rifotografa e pubblica le nuove immagini in public/media/web/ con un commit.
 # Lo strumento è albertopecchini.it/tools/catture/ (vedi il suo README).
 
