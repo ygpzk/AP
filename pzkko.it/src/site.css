@@ -1406,6 +1406,10 @@ span.igc__srv { cursor: default; }
 .adx .adx__luogo svg { width: 12px; height: 12px; color: inherit; }
 .adx .adx__luogo[data-luogo="giro"] { color: #6b2a94; }
 .adx__spento { color: var(--pz-rosso); rotate: -5deg; }
+/* il pc che non scrive non è «in diretta»: via la voce, il timbro «dal vivo» e il luogo (non lo sappiamo).
+   Restano lo stato di Discord e il timbro «pc spento», che è la verità. */
+.adx:not([data-pc="vivo"]) :is(.adx__voce, .adx__vivo, .adx__luogo) { display: none; }
+.adx:not([data-pc="vivo"]) .adx__testa { padding-right: 0; }
 .adx .timbro.is-batte { animation: adxtimbra .3s cubic-bezier(.2, 1.2, .3, 1) backwards; }
 .adx .adx__vuoto { margin: 4px 0 10px; font: 400 16px/1.3 var(--pz-marker); color: var(--pz-penna); rotate: -1deg; }
 
