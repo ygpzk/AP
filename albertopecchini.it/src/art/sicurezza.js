@@ -10,7 +10,7 @@
 //  minacce, il blu di Alberto per quello che protegge. Ogni tavola porta con sé
 //  il suo foglio di stile (classi sz-*, nomi diversi per ogni tavola), così
 //  funziona uguale dentro una pagina del sito, in un file .svg a sé o nelle
-//  copertine di D:\a\claude\04 Grafica\Cover sicurezza.
+//  copertine della sicurezza.
 //
 //  Movimento: un giro di 10 secondi che ricomincia, solo transform, opacità e
 //  tratti che si disegnano. Con «riduci movimento» le animazioni si spengono e

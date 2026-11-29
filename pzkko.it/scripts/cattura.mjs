@@ -6,7 +6,7 @@
 // Uso:  node scripts/cattura.mjs <chiave> --prova           → scrive in una cartella di prova (la stampa) e non tocca il sito
 //       node scripts/cattura.mjs <chiave>                   → scrive in public/media/p/<chiave>/ e aggiorna meta.json
 // Poi (una volta sola, alla fine): npm run media
-// Il contratto della scena e le regole sono in design/catture.md.
+//
 import { spawn, execFileSync } from 'node:child_process'
 import { mkdtempSync, mkdirSync, rmSync, readFileSync, writeFileSync, existsSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'

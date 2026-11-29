@@ -187,7 +187,6 @@ chiamata a TikTok dal browser e nessun account chiesto a chi guarda.
   su Instagram. Non sono i pixel della scheda Instagram.
 - `src/site.css`: le regole `.igc*` / `.igv*` di Instagram valgono per tutte e
   due; `.igc--tt` cambia solo colori, luci e il quadratino del marchio.
-- `design/tiktok-bacheca.md`: il brief della scheda TikTok.
 
 Il raccoglitore gira sul pc, fuori dal repository
 (`%USERPROFILE%\Collegamenti\TikTok\raccogli.py`). TikTok non mostra un profilo
@@ -265,7 +264,7 @@ separati: non vanno fusi.
 non è mai una pagina a sé.
 
 Il lato dati e la UX sono di DeepSeek (OpenCode); la grafica è di Claude Code.
-Il brief è `design/studio-ux-deepseek.md`. Lo Studio non manda niente a
+Lo Studio non manda niente a
 nessuno: la presenza arriva da Lanyard, la musica e le app dalla vetrina, il
 meteo dal ponte `/api/meteo/`; il diario e la clip restano nel browser.
 
@@ -308,15 +307,13 @@ chiusura; il riconoscimento vocale di Chrome può usare il servizio del browser
 manda il frammento a nessuno. I motori e la UX sono di DeepSeek (OpenCode), il
 primo giro grafico di Claude Code; la grafica è stata rifinita il 27.11.2026 e
 ogni esperimento ha il suo foglio `esperimenti/<id>/<id>.css`, caricato dopo
-`lab.css`. Il brief è `design/frontiera-ux-deepseek.md`, il messaggio di
-consegna `design/MESSAGGIO-OPENCODE-LAB.md`. Per le prove:
+`lab.css`. Per le prove:
 `npm run check`, `npm run build`, `npm run serve` e `/frontiera/`.
 
 ## Le dieci app in-profile (26.11.2026)
 
 Il terzo giro, quello che si apre **dentro il profilo** con `qui:<chiave>` (i tavoli, il cercapersone e le app
-singole sono un'altra cosa). Motori e UX di DeepSeek (OpenCode), grafica di Claude Code; il brief è
-`design/games-lab-ux-deepseek.md`, la consegna `design/MESSAGGIO-OPENCODE-GAMES.md`.
+singole sono un'altra cosa). Motori e UX di DeepSeek (OpenCode), grafica di Claude Code.
 
 - **Synth**: Web Audio e Web MIDI. Due oscillatori per nota, ADSR, filtro risonante, arpeggiatore, oscilloscopio,
   piano sullo schermo e tastiera MIDI vera.
@@ -471,7 +468,7 @@ Elite per il resto, il tasto nero storto, l’evidenziatore giallo e i timbri.
 Gli stili stanno in fondo a `src/site.css` (le variabili `--pz-*`) e in
 `accesso/accesso.css`, che resta autonomo. Restano come sono, apposta: i tavoli
 (già fogli), la calcolatrice (Discord), lo schermo di pzk os, la chat e il
-visualizzatore di Instagram (vedi `design/instagram-bacheca.md`).
+visualizzatore di Instagram.
 
 Le app si spingono da sole, senza server: il browser si ricorda quali app hai
 aperto (`pzkko-provate` in localStorage) e `daProvare()` in `app.js` propone
