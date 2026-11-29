@@ -1,36 +1,50 @@
-/* la vignetta «cartolina» dello Studio: solo le sue classi (.lab-cartolina* e .cart-* dentro lo SVG), sotto #panel-studio
-   (tranne .lab-pip*, che vale anche nella finestra Picture-in-Picture). Si carica da studio.css. Keyframe: cart-*. */
-/* 05 · la cartolina: una cartolina vera, appoggiata sul foglio e fermata col nastro */
+/* la vignetta «cartolina» dello Studio: solo le sue classi (.lab-cartolina* e .cart-* dentro lo SVG), sotto #panel-studio.
+   Si carica da studio.css. Keyframe: cart-*. Asset: vignette/cartolina/ (il cartoncino). */
+/* 05 · la cartolina: un cartoncino vero, con gli angoli consumati, appoggiato sul foglio e fermato col nastro.
+   Gli angoli sono trasparenti nello SVG: niente fondo e niente box-shadow rettangolare, l'ombra segue la sagoma. */
 #panel-studio .lab-cartolina {
   --n: -4deg;
-  padding: 0; background: #f1e6cd; rotate: .9deg;
-  box-shadow: 0 1px 1px rgba(40, 30, 10, .18), 3px 14px 18px -10px rgba(40, 30, 10, .55);
-  transition: rotate .3s cubic-bezier(.2, 1.3, .4, 1), translate .3s cubic-bezier(.2, 1.3, .4, 1), box-shadow .3s;
+  --cart-ombra: drop-shadow(0 1px .6px rgba(40, 30, 10, .32)) drop-shadow(2px 9px 9px rgba(40, 30, 10, .34));
+  min-width: 0; max-width: 100%;
+  padding: 0; background: transparent; rotate: .9deg; box-shadow: none !important;
+  transition: rotate .3s cubic-bezier(.2, 1.3, .4, 1), translate .3s cubic-bezier(.2, 1.3, .4, 1);
+}
+[data-theme=dark] #panel-studio .lab-cartolina {
+  --cart-ombra: drop-shadow(0 1px .6px rgba(0, 0, 0, .5)) drop-shadow(2px 10px 10px rgba(0, 0, 0, .5));
 }
 /* un secondo pezzo di nastro, sull'angolo in basso a sinistra (sul muretto, dove non copre niente) */
 #panel-studio .lab-cartolina::before {
   content: ""; position: absolute; z-index: 3; left: -14px; bottom: 6px; width: 54px; height: 16px;
   background: var(--pzk-nastro); clip-path: var(--pzk-code); rotate: 38deg; pointer-events: none;
 }
-@media (hover: hover) {
-  #panel-studio .lab-cartolina:hover { rotate: 0deg; translate: 0 -2px; box-shadow: 0 1px 1px rgba(40, 30, 10, .18), 4px 20px 24px -12px rgba(40, 30, 10, .6); }
+#panel-studio .lab-cartolina svg {
+  display: block; width: 100%; max-width: 100%; height: auto; border-radius: 0;
+  filter: var(--cart-ombra); transition: filter .3s;
 }
-#panel-studio .lab-cartolina svg { display: block; width: 100%; height: auto; border-radius: 0; }
+@media (hover: hover) {
+  #panel-studio .lab-cartolina:hover { rotate: 0deg; translate: 0 -2px; }
+  #panel-studio .lab-cartolina:hover svg { filter: drop-shadow(0 1px .6px rgba(40, 30, 10, .3)) drop-shadow(3px 15px 13px rgba(40, 30, 10, .38)); }
+  [data-theme=dark] #panel-studio .lab-cartolina:hover svg { filter: drop-shadow(0 1px .6px rgba(0, 0, 0, .5)) drop-shadow(3px 15px 14px rgba(0, 0, 0, .58)); }
+}
+/* i testi fuori dallo SVG (bottoni, nota) non sbordano mai */
+#panel-studio .lab-cartolina ~ .lab__azioni { min-width: 0; flex-wrap: wrap; }
+#panel-studio .lab-cartolina ~ .lab__azioni .lab__bottone { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#panel-studio .lab-cartolina ~ .lab__nota { min-width: 0; overflow-wrap: anywhere; }
 
 /* le parti che si toccano (anteprima soltanto) */
 #panel-studio .lab-cartolina .cart-tocca { cursor: pointer; outline: none; }
 #panel-studio .lab-cartolina .cart-tocca:focus-visible { outline: 3px solid var(--pzk-penna); outline-offset: 4px; }
 
-/* il francobollo si alza un po' al passaggio */
+/* il francobollo si alza un po' al passaggio, come se l'angolo si scollasse */
 #panel-studio .lab-cartolina .cart-francobollo { transform-box: fill-box; transform-origin: 50% 0; transition: transform .25s cubic-bezier(.2, 1.4, .4, 1); }
 @media (hover: hover) { #panel-studio .lab-cartolina:hover .cart-francobollo { transform: rotate(-4deg) translateY(-3px); } }
 
-/* il timbro postale arriva battuto, e si ribatte al clic */
+/* il timbro postale arriva battuto, e si ribatte al clic (col tonfo: il suono è nel modulo) */
 #panel-studio .lab-cartolina .cart-timbro { transform-box: fill-box; transform-origin: 50% 50%; animation: cart-batti .55s cubic-bezier(.3, 1.6, .5, 1) .35s both; }
 #panel-studio .lab-cartolina .cart-timbro.is-batti { animation: cart-ribatti .45s cubic-bezier(.3, 1.6, .5, 1) both; }
 #panel-studio .lab-cartolina .cart-gomma { transform-box: fill-box; transform-origin: 50% 50%; animation: cart-batti .5s cubic-bezier(.3, 1.6, .5, 1) .8s both; }
-@keyframes cart-batti { 0% { opacity: 0; transform: scale(1.5) rotate(8deg); } 55% { opacity: .9; transform: scale(.94) rotate(-1deg); } 100% { opacity: .8; transform: none; } }
-@keyframes cart-ribatti { 0% { transform: scale(1); } 30% { transform: scale(1.18) rotate(6deg); opacity: .5; } 65% { transform: scale(.95); opacity: .9; } 100% { transform: none; opacity: .8; } }
+@keyframes cart-batti { 0% { opacity: 0; transform: scale(1.5) rotate(8deg); } 55% { opacity: .95; transform: scale(.94) rotate(-1deg); } 100% { opacity: .84; transform: none; } }
+@keyframes cart-ribatti { 0% { transform: scale(1); } 30% { transform: scale(1.18) rotate(6deg); opacity: .5; } 65% { transform: scale(.95); opacity: .95; } 100% { transform: none; opacity: .84; } }
 
 /* la chiocciola: antenne che ondeggiano, occhi che sbattono, note che salgono, zeta che volano, caffè che fuma */
 #panel-studio .lab-cartolina .cart-antenne { transform-box: fill-box; transform-origin: 50% 100%; animation: cart-antenne 2.6s ease-in-out infinite; }

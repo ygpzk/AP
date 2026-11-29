@@ -1,16 +1,31 @@
-/* la vignetta «meteo» dello Studio: solo le sue classi (.lab-meteo* e dintorni), sotto #panel-studio
-   (tranne .lab-pip*, che vale anche nella finestra Picture-in-Picture). Si carica da studio.css.
-   09 · il meteo (27.11): il «Telemuro», un televisore di legno col meteorologo-chiocciola davanti alla cartina di
-   Mantova, una scena per famiglia del tempo (data-meteo); sotto, il ritaglio della «Gazzetta del Muro» col termometro a
-   mercurio e tre strumenti appesi con la puntina: manica a vento, pluviometro, ottotipo. Le animazioni sono su
-   transform/opacity, si fermano quando la scheda non si vede (data-fermo) e con prefers-reduced-motion.
-   Il fulmine fa due lampi ogni sette secondi: mai più di tre lampi al secondo. Keyframe col prefisso meteo-. */
+/* la vignetta «meteo» dello Studio: solo le sue classi (.lab-meteo*), sotto #panel-studio. Si carica da studio.css.
+   09 · il meteo (29.11, rifatta «più vera»): la finestra di casa sul lago di Mezzo con Mantova controluce, il cielo che
+   cambia con la famiglia del tempo (data-meteo) e col giorno/notte (data-giorno); sul vetro le gocce (lenti che
+   rovesciano il paesaggio), la condensa, la brina, il termometro a ventosa; sul davanzale di marmo la chiocciola.
+   Sotto la stazione meteo LCD (cifre a sette segmenti disegnate nel modulo: i segmenti spenti restano in filigrana),
+   il nastro a matrice di punti, le note su etichette Dymo, e il ritaglio della «Gazzetta del Muro».
+   Col tema scuro la carta resta carta; cambia solo la retroilluminazione dell'LCD (accesa, come di sera).
+   Animazioni su transform/opacity, ferme con data-fermo="1" e con prefers-reduced-motion. Il lampo fa due flash
+   ogni sette secondi: mai più di tre al secondo. Keyframe col prefisso meteo-.
+   Le materie (Replicate, gpt-image-2, poi webp ripetibili in meteo/): l'intonaco del muro, il legno laccato del telaio,
+   il marmo del davanzale, la plastica satinata della stazione; dentro il disegno pietra/mattoni della città e le onde
+   del lago, grigie in «overlay» così il colore resta quello del tempo (cielo, meteo, giorno e notte restano disegnati). */
 
 @font-face { font-family: "pzk meteo testata"; src: url(/fonts/abril-fatface.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "pzk meteo dymo"; src: url(/fonts/ggsans-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "pzk meteo lcd"; src: url(/fonts/ggsans-600.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "pzk meteo punti"; src: url(/fonts/dn-8bit.woff2) format("woff2"); font-weight: 400; font-display: swap; }
 
-#panel-studio .lab-meteo { --mt-ink: #24406e; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 6px 2px 2px; color: var(--pzk-ink); }
+#panel-studio .lab-meteo {
+  /* il cielo di default (poco nuvoloso di giorno): le famiglie lo ridefiniscono qui sotto */
+  --c1: #4f86c9; --c2: #a9c8e6; --c3: #dfe6e6; --l1: #6f8fa8; --l2: #2f4a5e; --sag: #3c4650; --lontano: #7e8f9c;
+  --nube: #ffffff; --nube-ombra: #b9c3cf; --nube-luce: #ffffff; --nubi-op: 1; --coltre-op: 0; --poche-op: 1;
+  --sole-op: 1; --luna-op: 0; --stelle-op: 0; --luci-op: 0; --scuro: 1; --appanna: 0; --brina: 0;
+  --dx: 1; --vetro-terra: #3a4650; --vetro-cielo: #e9f1f6;
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; padding: 6px 2px 2px; color: var(--pzk-ink);
+}
 
-/* ── cosa si vede con quale tempo: data-f="famiglie in cui c'è", data-no="famiglie in cui sparisce" ─────────────── */
+/* ── cosa si vede con quale tempo: data-f="famiglie in cui c'è", data-tt="fasce di temperatura" ──────────────────── */
 #panel-studio .lab-meteo [data-f], #panel-studio .lab-meteo [data-tt] { display: none; }
 #panel-studio .lab-meteo[data-meteo="sereno"] [data-f~="sereno"],
 #panel-studio .lab-meteo[data-meteo="poco"] [data-f~="poco"],
@@ -21,289 +36,423 @@
 #panel-studio .lab-meteo[data-meteo="temporale"] [data-f~="temporale"],
 #panel-studio .lab-meteo[data-meteo="attesa"] [data-f~="attesa"],
 #panel-studio .lab-meteo[data-meteo="giu"] [data-f~="giu"],
-#panel-studio .lab-meteo[data-temp="gelo"] [data-tt~="gelo"],
-#panel-studio .lab-meteo[data-temp="caldo"] [data-tt~="caldo"],
-#panel-studio .lab-meteo[data-temp="afa"] [data-tt~="afa"] { display: var(--mostra, inline); }
-#panel-studio .lab-meteo[data-meteo="sereno"] [data-no~="sereno"],
-#panel-studio .lab-meteo[data-meteo="poco"] [data-no~="poco"],
-#panel-studio .lab-meteo[data-meteo="pioggia"] [data-no~="pioggia"],
-#panel-studio .lab-meteo[data-meteo="neve"] [data-no~="neve"],
-#panel-studio .lab-meteo[data-meteo="temporale"] [data-no~="temporale"] { display: none; }
-#panel-studio .lab-meteo[data-giorno="0"] [data-giorno-si],
-#panel-studio .lab-meteo:not([data-giorno="0"]) [data-giorno-no] { display: none; }
+#panel-studio .lab-meteo[data-temp="gelo"] [data-tt~="gelo"] { display: block; }
 
-/* ── il televisore ─────────────────────────────────────────────────────────────────────────────────────────────── */
-#panel-studio .lab-meteo__icona { position: relative; margin: 0; padding: 0 2px; }
-#panel-studio .lab-meteo__tv { position: relative; aspect-ratio: 400 / 300; container-type: inline-size; rotate: -.6deg; }
-#panel-studio .lab-meteo__mobile { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible;
-  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, .3)) drop-shadow(0 12px 12px rgba(30, 20, 5, .32)); }
-#panel-studio .lab-meteo__marca { fill: #d9c9a3; font: 400 11px/1 var(--pzk-fa); letter-spacing: .12em; }
-#panel-studio .lab-meteo__targhetta { fill: #b9ab8a; font: 400 6.5px/1 var(--pzk-mac); letter-spacing: .14em; }
-#panel-studio .lab-meteo__antenna { transform-box: view-box; transform-origin: 205px 30px; }
-@media (hover: hover) { #panel-studio .lab-meteo__tv:hover .lab-meteo__antenna { animation: meteo-antenna .7s cubic-bezier(.3, 1.6, .5, 1); } }
-@keyframes meteo-antenna { 30% { transform: rotate(-5deg); } 60% { transform: rotate(3deg); } 80% { transform: rotate(-1deg); } }
+/* ── i cieli, famiglia per famiglia (colori presi da foto vere della pianura: il grigio padano non è mai grigio puro) */
+#panel-studio .lab-meteo[data-meteo="sereno"] { --c1: #2f6fc0; --c2: #8fbbe6; --c3: #e8eee4; --l1: #5f8db6; --l2: #1f4766; --sag: #3a4048; --lontano: #8ea2b2; --poche-op: 0; --nubi-op: 0; }
+#panel-studio .lab-meteo[data-meteo="poco"] { --c1: #4a83c8; --c2: #9fc3e4; --c3: #e4e9e2; }
+#panel-studio .lab-meteo[data-meteo="nuvoloso"] { --c1: #7d8994; --c2: #aab3ba; --c3: #c9cdcc; --l1: #8a959c; --l2: #4b565d; --sag: #4a5157; --lontano: #8f989d;
+  --nube: #d9dde0; --nube-ombra: #8d969e; --nube-luce: #f1f2f1; --coltre-op: 1; --poche-op: 0; --sole-op: 0; --vetro-cielo: #d6dadc; }
+#panel-studio .lab-meteo[data-meteo="nebbia"] { --c1: #a9adae; --c2: #c4c6c4; --c3: #d3d4d0; --l1: #b5b8b6; --l2: #8d918f; --sag: #8c9190; --lontano: #b9bcba;
+  --nube: #d4d6d4; --nube-ombra: #b0b4b3; --nube-luce: #e4e5e2; --coltre-op: .7; --poche-op: 0; --sole-op: 0; --appanna: 1; --vetro-cielo: #e3e4e1; --vetro-terra: #8e9392; }
+#panel-studio .lab-meteo[data-meteo="pioggia"] { --c1: #545e68; --c2: #7f8992; --c3: #a3aaae; --l1: #6c767d; --l2: #2d363c; --sag: #353c42; --lontano: #6d777e;
+  --nube: #9aa2a9; --nube-ombra: #4c555d; --nube-luce: #b9bfc3; --coltre-op: 1; --poche-op: 0; --sole-op: 0; --vetro-cielo: #c3c9cd; --vetro-terra: #2c3338; }
+#panel-studio .lab-meteo[data-meteo="neve"] { --c1: #9aa5af; --c2: #c2c9ce; --c3: #dfe2e3; --l1: #9aa6ae; --l2: #56626a; --sag: #59636b; --lontano: #a5afb6;
+  --nube: #dfe3e6; --nube-ombra: #a5aeb6; --nube-luce: #f4f5f5; --coltre-op: 1; --poche-op: 0; --sole-op: 0; --brina: 1; --vetro-cielo: #eef1f2; }
+#panel-studio .lab-meteo[data-meteo="temporale"] { --c1: #262d36; --c2: #46505a; --c3: #6e767b; --l1: #3a444c; --l2: #151b20; --sag: #1c2126; --lontano: #444d55;
+  --nube: #5b646d; --nube-ombra: #20262d; --nube-luce: #7d868e; --coltre-op: 1; --poche-op: 0; --sole-op: 0; --vetro-cielo: #8e979e; --vetro-terra: #161b1f; }
+#panel-studio .lab-meteo:is([data-meteo="giu"], [data-meteo="attesa"]) { --sole-op: 0; --poche-op: 0; }
+/* la notte: col sereno si vedono luna e stelle; con gli altri cieli la scena si spegne, e la città accende le finestre */
+#panel-studio .lab-meteo[data-giorno="0"] { --scuro: .42; --luci-op: 1; --sole-op: 0; }
+#panel-studio .lab-meteo[data-giorno="0"]:is([data-meteo="sereno"], [data-meteo="poco"]) {
+  --c1: #050b1f; --c2: #1a2850; --c3: #3a4a6e; --l1: #1b2744; --l2: #04070f; --sag: #07090e; --lontano: #1c2538;
+  --nube: #39445c; --nube-ombra: #141a28; --nube-luce: #56627c; --luna-op: 1; --stelle-op: 1; --scuro: 1; --vetro-cielo: #3a4a6e; --vetro-terra: #05070c;
+}
+#panel-studio .lab-meteo[data-temp="gelo"] { --brina: 1; }
+/* la riva alberata: un tono più scuro e più verde della città */
+#panel-studio .lab-meteo[data-meteo="nuvoloso"] { --alberi: #39433a; }
+#panel-studio .lab-meteo[data-meteo="nebbia"] { --alberi: #9ba19c; }
+#panel-studio .lab-meteo[data-meteo="pioggia"] { --alberi: #283029; }
+#panel-studio .lab-meteo[data-meteo="neve"] { --alberi: #56605a; }
+#panel-studio .lab-meteo[data-meteo="temporale"] { --alberi: #121613; }
+#panel-studio .lab-meteo[data-giorno="0"]:is([data-meteo="sereno"], [data-meteo="poco"]) { --alberi: #020304; }
+#panel-studio .lab-meteo[data-temp="freddo"]:not([data-meteo="nebbia"]) { --appanna: .28; --dito: 0; }
 
-/* il post-it attaccato sull'altoparlante */
+/* ── la finestra ──────────────────────────────────────────────────────────────────────────────────────────────── */
+#panel-studio .lab-meteo__icona { position: relative; isolation: isolate; margin: 4px 0 0; padding: 18px 18px 20px; min-width: 0; }
+#panel-studio .lab-meteo__icona::before { /* il muro di casa: un ritaglio d'intonaco a calce, ocra sbiadito, coi bordi un po' rotti */
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(110% 90% at 40% 35%, rgba(255, 248, 228, .22), rgba(255, 248, 228, 0) 55%, rgba(80, 50, 15, .16)), url(meteo/intonaco.webp) 0 0 / 240px 240px, #d6b673;
+  clip-path: polygon(0 1%, 7% 0, 19% .8%, 33% .2%, 52% 1%, 70% 0, 86% .9%, 100% .3%, 99.6% 22%, 100% 47%, 99.4% 73%, 100% 99%, 84% 100%, 63% 99.2%, 41% 100%, 22% 99.3%, 6% 100%, 0 99.4%, .5% 74%, 0 51%, .6% 26%);
+}
+#panel-studio .lab-meteo__icona::after { /* l'ombra del ritaglio sulla carta (fuori dal clip-path) */
+  content: ""; position: absolute; inset: 3px 2px 0 2px; z-index: -2; pointer-events: none; box-shadow: 0 6px 12px -6px rgba(0, 0, 0, .45), 0 1px 2px rgba(0, 0, 0, .2);
+}
+#panel-studio .lab-meteo__finestra {
+  position: relative; padding: 11px; border-radius: 3px;
+  /* legno laccato bianco, un po' ingiallito, con le venature che si vedono sotto la vernice */
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 40%, rgba(90, 70, 40, .12)),
+    url(meteo/legno.webp) 0 0 / 160px 160px, #ece6d8;
+  box-shadow: inset 0 0 0 1px rgba(80, 60, 30, .25), inset 2px 2px 0 rgba(255, 255, 255, .8), inset -2px -2px 0 rgba(120, 100, 70, .22),
+    0 0 0 1px rgba(90, 60, 20, .4), 0 0 0 5px rgba(90, 60, 20, .14), 0 0 9px 5px rgba(70, 45, 10, .16), 0 1px 2px rgba(0, 0, 0, .25), 0 14px 22px -14px rgba(0, 0, 0, .6);
+}
+#panel-studio .lab-meteo__vetri {
+  position: relative; overflow: hidden; aspect-ratio: 16 / 10; border-radius: 1px; isolation: isolate;
+  background: #9aa; box-shadow: inset 0 0 0 1px rgba(40, 30, 10, .5), inset 0 2px 6px rgba(0, 0, 0, .35);
+}
+#panel-studio .lab-meteo__fuori { position: absolute; inset: 0; filter: brightness(var(--scuro)) saturate(calc(.55 + var(--scuro) * .45)); transition: filter 1.2s; }
+#panel-studio .lab-meteo__fuori > *, #panel-studio .lab-meteo__strato { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* il cielo */
+#panel-studio .lab-meteo__c1 { stop-color: var(--c1); }
+#panel-studio .lab-meteo__c2 { stop-color: var(--c2); }
+#panel-studio .lab-meteo__c3 { stop-color: var(--c3); }
+#panel-studio .lab-meteo__l1 { stop-color: var(--l1); }
+#panel-studio .lab-meteo__l2 { stop-color: var(--l2); }
+#panel-studio .lab-meteo__sole { opacity: var(--sole-op); transition: opacity 1s; }
+#panel-studio .lab-meteo__luna { opacity: var(--luna-op); }
+#panel-studio .lab-meteo__stelle { opacity: var(--stelle-op); }
+#panel-studio .lab-meteo__stelle circle { animation: meteo-brilla 4.6s var(--d, 0s) ease-in-out infinite; }
+
+/* le nuvole: un solo disegno largo che scorre piano (il filtro si calcola una volta, poi si sposta lo strato) */
+#panel-studio .lab-meteo__nubi { overflow: hidden; opacity: var(--nubi-op); }
+#panel-studio .lab-meteo__nubi svg { position: absolute; top: -6%; left: 0; width: 170%; height: 80%; will-change: transform; animation: meteo-nubi 140s ease-in-out infinite alternate; }
+#panel-studio .lab-meteo__coltre { opacity: var(--coltre-op); }
+#panel-studio .lab-meteo__poche { opacity: var(--poche-op); }
+#panel-studio .lab-meteo__n-ombra { fill: var(--nube-ombra); opacity: .85; }
+#panel-studio .lab-meteo__n-corpo { fill: var(--nube); }
+#panel-studio .lab-meteo__n-luce { fill: var(--nube-luce); opacity: .9; }
+
+/* la città controluce, il lago, le canne */
+#panel-studio .lab-meteo__sagome { filter: blur(calc(var(--sfoca) * .5)); }
+#panel-studio .lab-meteo__sagoma { fill: var(--sag); }
+#panel-studio .lab-meteo__lontano { fill: var(--lontano); }
+#panel-studio .lab-meteo__velo { opacity: .3; }
+#panel-studio .lab-meteo__costoloni path { fill: none; stroke: rgba(255, 255, 255, .13); stroke-width: .8; }
+#panel-studio .lab-meteo__alberi { fill: var(--alberi, #2c3a2c); }
+#panel-studio .lab-meteo__luci { fill: #ffc76a; opacity: var(--luci-op); }
+#panel-studio .lab-meteo__pietra { mix-blend-mode: overlay; opacity: .6; }
+#panel-studio .lab-meteo__onde { mix-blend-mode: overlay; opacity: calc(.22 + var(--v, .3) * .35); pointer-events: none; }
+#panel-studio .lab-meteo[data-meteo="nebbia"] .lab-meteo__onde { opacity: .1; }
+#panel-studio .lab-meteo__riflesso-citta { opacity: .42; }
+#panel-studio .lab-meteo__luccichii line { stroke: rgba(255, 255, 255, .55); stroke-width: .9; animation: meteo-luccica 3.2s var(--d, 0s) ease-in-out infinite; }
+#panel-studio .lab-meteo:is([data-meteo="nebbia"], [data-meteo="neve"], [data-meteo="nuvoloso"]) .lab-meteo__luccichii { opacity: .35; }
+#panel-studio .lab-meteo__cerchi { display: none; }
+#panel-studio .lab-meteo:is([data-meteo="pioggia"], [data-meteo="temporale"]) .lab-meteo__cerchi { display: block; }
+#panel-studio .lab-meteo__cerchi ellipse { stroke: rgba(225, 235, 240, .6); stroke-width: .7; transform-box: fill-box; transform-origin: center; animation: meteo-cerchio 1.8s var(--d, 0s) ease-out infinite; }
+#panel-studio .lab-meteo__canne { overflow: visible; }
+#panel-studio .lab-meteo__steli path { fill: none; stroke: #1d2219; stroke-width: 1.1; stroke-linecap: round; }
+#panel-studio .lab-meteo__steli ellipse { fill: #2b2317; }
+#panel-studio .lab-meteo__steli { transform-origin: 50% 100%; transform-box: fill-box; animation: meteo-canne calc(4.4s - var(--v) * 2.6s) ease-in-out infinite alternate; }
+#panel-studio .lab-meteo[data-giorno="0"] .lab-meteo__steli :is(path, ellipse) { stroke: #000; fill-opacity: 1; }
+
+/* la pioggia: due veli di strisce sottili (lontane e vicine), inclinate col vento */
+#panel-studio .lab-meteo__pioggia { overflow: hidden; transform: skewX(calc(var(--dx) * (-6deg - var(--v) * 16deg))); transform-origin: 50% 100%; }
+#panel-studio .lab-meteo__pioggia i {
+  position: absolute; inset: -100% -20% 0; display: block;
+  background-image: linear-gradient(180deg, rgba(230, 238, 245, 0), rgba(230, 238, 245, .5) 90%, rgba(255, 255, 255, 0));
+  background-size: 1px 22px;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='140'%3E%3Cg stroke='%23000' stroke-width='1' stroke-linecap='round'%3E%3Cpath d='M6 4v16M22 60v14M38 22v18M51 96v15M63 8v13M79 70v17M92 34v14M108 104v16M15 112v13M33 82v12M70 120v15M101 2v16M85 50v11M45 50v10M115 64v13M8 44v12M57 132v6'/%3E%3C/g%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='140'%3E%3Cg stroke='%23000' stroke-width='1' stroke-linecap='round'%3E%3Cpath d='M6 4v16M22 60v14M38 22v18M51 96v15M63 8v13M79 70v17M92 34v14M108 104v16M15 112v13M33 82v12M70 120v15M101 2v16M85 50v11M45 50v10M115 64v13M8 44v12M57 132v6'/%3E%3C/g%3E%3C/svg%3E");
+  background: rgba(225, 233, 240, .55); animation: meteo-piove .55s linear infinite;
+}
+#panel-studio .lab-meteo__pioggia i + i { -webkit-mask-size: 70px 82px; mask-size: 70px 82px; opacity: .55; animation-duration: .8s; filter: blur(.3px); }
+#panel-studio .lab-meteo[data-meteo="temporale"] .lab-meteo__pioggia i { animation-duration: .4s; background: rgba(210, 220, 230, .6); }
+
+/* la neve: fiocchi morbidi in due piani, scendono ondeggiando */
+#panel-studio .lab-meteo__neve { overflow: hidden; }
+#panel-studio .lab-meteo__neve i {
+  position: absolute; inset: -100% -10% 0; display: block;
+  background-image:
+    radial-gradient(circle at 10% 12%, #fff 0 1.6px, transparent 2.2px), radial-gradient(circle at 40% 30%, #fff 0 1.1px, transparent 1.7px),
+    radial-gradient(circle at 70% 8%, #fff 0 2px, transparent 2.8px), radial-gradient(circle at 86% 46%, #fff 0 1.3px, transparent 2px),
+    radial-gradient(circle at 24% 62%, #fff 0 1.8px, transparent 2.5px), radial-gradient(circle at 58% 76%, #fff 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 92% 88%, #fff 0 1.6px, transparent 2.3px), radial-gradient(circle at 6% 90%, #fff 0 1px, transparent 1.6px);
+  background-size: 90px 90px; opacity: .92; animation: meteo-nevica 9s linear infinite;
+}
+#panel-studio .lab-meteo__neve i + i { background-size: 150px 150px; filter: blur(1.2px); opacity: .85; animation-duration: 6s; }
+
+/* la nebbia: banchi lunghi e sfumati che passano davanti alla città e sul lago */
+#panel-studio .lab-meteo__nebbia { overflow: hidden; }
+#panel-studio .lab-meteo__nebbia i {
+  position: absolute; left: -40%; width: 180%; height: 46%; display: block; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(232, 233, 229, .78), rgba(232, 233, 229, .4) 55%, rgba(232, 233, 229, 0));
+  filter: blur(4px); will-change: transform; animation: meteo-banco 26s ease-in-out infinite alternate;
+}
+#panel-studio .lab-meteo__nebbia i:nth-child(1) { top: 46%; }
+#panel-studio .lab-meteo__nebbia i:nth-child(2) { top: 60%; height: 50%; animation-duration: 34s; animation-direction: alternate-reverse; }
+#panel-studio .lab-meteo__nebbia i:nth-child(3) { top: 22%; height: 40%; opacity: .7; animation-duration: 44s; }
+
+/* il temporale: il fulmine e il lampo (due flash ogni sette secondi) */
+#panel-studio .lab-meteo__saetta { display: none; fill: #fbfdff; filter: drop-shadow(0 0 3px #e6eeff) drop-shadow(0 0 9px #a9c1ff); opacity: 0; }
+#panel-studio .lab-meteo[data-meteo="temporale"] .lab-meteo__saetta { display: block; animation: meteo-lampo 7s linear infinite; }
+#panel-studio .lab-meteo__lampo { background: radial-gradient(120% 90% at 52% 0%, rgba(235, 242, 255, .85), rgba(200, 215, 255, .3) 60%, rgba(200, 215, 255, .1)); opacity: 0; mix-blend-mode: screen; animation: meteo-lampo 7s linear infinite; }
+
+/* le persiane: aperte non si vedono; chiuse (ponte giù, o mentre «guardo fuori») coprono il vetro, con la luce fra le stecche */
+#panel-studio .lab-meteo__persiane { position: absolute; inset: 0; z-index: 1; display: flex; pointer-events: none; }
+#panel-studio .lab-meteo__persiane i {
+  flex: 1 1 50%; display: block; transform: scaleX(0); transition: transform .9s cubic-bezier(.6, 0, .3, 1);
+  background:
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0) 0 5px, rgba(255, 246, 210, .55) 5px 6px, rgba(0, 0, 0, .35) 6px 7.5px, rgba(0, 0, 0, 0) 7.5px 9px),
+    linear-gradient(180deg, #3f6a43, #2d5232);
+  box-shadow: inset 0 0 0 3px #2a4a2e, inset 0 0 0 4px rgba(255, 255, 255, .12);
+}
+#panel-studio .lab-meteo__persiane i:first-child { transform-origin: 0 50%; }
+#panel-studio .lab-meteo__persiane i:last-child { transform-origin: 100% 50%; }
+#panel-studio .lab-meteo:is([data-meteo="giu"], [data-meteo="attesa"]) .lab-meteo__persiane i { transform: scaleX(1); }
+#panel-studio .lab-meteo[data-meteo="attesa"] .lab-meteo__persiane i { transform: scaleX(.86); }
+
+/* il vetro: condensa (con «pzk» scritto col dito), brina negli angoli, il riflesso della stanza */
+#panel-studio .lab-meteo__appannato { z-index: 2; opacity: var(--appanna); transition: opacity 1.5s; background: rgba(236, 240, 240, .22); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+#panel-studio .lab-meteo__appannato svg { opacity: var(--dito, 1); position: absolute; left: 6%; bottom: 4%; width: 34%; height: 50%; }
+#panel-studio .lab-meteo__dito { fill: none; stroke: rgba(255, 255, 255, .55); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; mix-blend-mode: overlay; }
+#panel-studio .lab-meteo__brina {
+  z-index: 2; opacity: var(--brina); transition: opacity 1.5s;
+  background:
+    radial-gradient(42% 40% at 0% 100%, rgba(250, 253, 255, .9), rgba(240, 248, 255, .4) 45%, rgba(240, 248, 255, 0) 70%),
+    radial-gradient(32% 30% at 100% 100%, rgba(250, 253, 255, .85), rgba(240, 248, 255, .3) 50%, rgba(240, 248, 255, 0) 72%),
+    radial-gradient(35% 30% at 0% 0%, rgba(250, 253, 255, .7), rgba(240, 248, 255, 0) 70%),
+    radial-gradient(35% 30% at 100% 0%, rgba(250, 253, 255, .6), rgba(240, 248, 255, 0) 70%);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.32' numOctaves='3' seed='8'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 -1.1'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23f)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.32' numOctaves='3' seed='8'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 -1.1'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+#panel-studio .lab-meteo[data-giorno="0"] .lab-meteo__riflesso { opacity: .35; }
+#panel-studio .lab-meteo__riflesso {
+  z-index: 4;
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .13) 36%, rgba(255, 255, 255, 0) 44%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, .07) 64%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, rgba(255, 250, 235, .06), rgba(255, 250, 235, 0) 40%);
+}
+
+/* le gocce sul vetro: ogni goccia è una lente, quindi mostra il paesaggio capovolto (cielo sotto, terra sopra),
+   col bordo scuro e il riflesso della finestra in alto */
+#panel-studio .lab-meteo__gocce { z-index: 3; -webkit-backdrop-filter: blur(.6px); backdrop-filter: blur(.6px); }
+#panel-studio .lab-meteo__gocce i, #panel-studio .lab-meteo__gocce b {
+  position: absolute; left: var(--x); top: var(--y); width: var(--s); height: calc(var(--s) * 1.08); display: block;
+  border-radius: 50% 50% 47% 47% / 46% 46% 54% 54%;
+  background:
+    radial-gradient(circle at 34% 26%, rgba(255, 255, 255, .95) 0 9%, rgba(255, 255, 255, 0) 17%),
+    linear-gradient(180deg, var(--vetro-terra) 0%, var(--vetro-terra) 32%, var(--vetro-cielo) 62%, #fff 100%);
+  box-shadow: inset 0 -.5px 1px rgba(255, 255, 255, .6), inset 0 1px 1.5px rgba(0, 0, 0, .45), 0 .6px 1px rgba(0, 0, 0, .35);
+  opacity: .9;
+}
+#panel-studio .lab-meteo__gocce b { animation: meteo-scivola var(--d) var(--r) cubic-bezier(.5, 0, .9, .6) infinite; }
+#panel-studio .lab-meteo__gocce b::before {
+  content: ""; position: absolute; left: 50%; bottom: 80%; width: 32%; height: 900%; margin-left: -16%; border-radius: 40%;
+  background: linear-gradient(180deg, rgba(220, 230, 236, 0), rgba(220, 230, 236, .22) 70%, rgba(230, 238, 244, .4));
+}
+#panel-studio .lab-meteo[data-meteo="temporale"] .lab-meteo__gocce b { animation-duration: calc(var(--d) * .6); }
+
+/* il biglietto «torno subito» attaccato sul vetro, e la scritta mentre sintonizza */
+#panel-studio .lab-meteo__biglietto {
+  position: absolute; z-index: 5; left: 25%; top: 66%; width: min(42%, 200px); margin: 0; padding: 11px 9px 9px;
+  translate: -50% -50%; rotate: -3deg; text-align: center; overflow-wrap: break-word;
+  background: linear-gradient(175deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 40%), #fff6b8; color: #2a2408;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, .15), 2px 10px 14px -8px rgba(0, 0, 0, .55);
+}
+#panel-studio .lab-meteo[data-meteo="giu"] .lab-meteo__biglietto { display: block; }
+#panel-studio .lab-meteo__biglietto::before { content: ""; position: absolute; left: 50%; top: -8px; width: 56px; height: 16px; margin-left: -28px; background: var(--pzk-nastro); clip-path: var(--pzk-code); rotate: 4deg; }
+#panel-studio .lab-meteo__biglietto b { display: block; color: var(--pzk-rosso); font: 400 clamp(14px, 4vw, 20px)/1.05 var(--pzk-marker); }
+#panel-studio .lab-meteo__biglietto span { display: -webkit-box; margin-top: 4px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font: 400 10.5px/1.25 var(--pzk-mac); }
+#panel-studio .lab-meteo__guardo { position: absolute; z-index: 5; left: 0; right: 0; top: 50%; margin: 0; translate: 0 -50%; text-align: center; padding: 0 10px; }
+#panel-studio .lab-meteo[data-meteo="attesa"] .lab-meteo__guardo { display: block; }
+#panel-studio .lab-meteo__guardo span { display: inline-block; max-width: 100%; padding: 3px 9px 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: rgba(255, 253, 246, .92); color: var(--pzk-ink); font: 400 13px/1.2 var(--pzk-mac); animation: meteo-respira 1.6s ease-in-out infinite; }
+
+/* il telaio: montante centrale, traversi, la maniglia d'ottone (la «cremonese») */
+#panel-studio .lab-meteo__telaio { position: absolute; inset: 11px; z-index: 6; pointer-events: none; }
+#panel-studio .lab-meteo__telaio i { position: absolute; display: block; background: linear-gradient(90deg, #d8d0bd, #f7f3ea 35%, #efe9dc 65%, #cbc2ad), url(meteo/legno.webp) 0 0 / 160px 160px; background-blend-mode: multiply; box-shadow: 0 0 0 1px rgba(80, 60, 30, .22), 0 2px 4px rgba(0, 0, 0, .3); }
+#panel-studio .lab-meteo__montante { left: 50%; top: 0; bottom: 0; width: 14px; margin-left: -7px; }
+#panel-studio .lab-meteo__montante::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(80, 60, 30, .35); }
+#panel-studio .lab-meteo__traverso { top: 36%; height: 8px; margin-top: -4px; background: linear-gradient(180deg, #f7f3ea, #e3dccb 60%, #cbc2ad), url(meteo/legno.webp) 0 0 / 160px 160px !important; background-blend-mode: multiply; }
+#panel-studio .lab-meteo__traverso--s { left: 0; width: calc(50% - 7px); }
+#panel-studio .lab-meteo__traverso--d { right: 0; width: calc(50% - 7px); }
+#panel-studio .lab-meteo__maniglia {
+  position: absolute; left: 50%; top: 52%; width: 7px; height: 30px; margin: -4px 0 0 -3.5px; border-radius: 3px;
+  background: linear-gradient(90deg, #7a5a1c, #e8c46a 40%, #fff0b8 50%, #c8962c 70%, #6e4f16);
+  box-shadow: 1px 2px 3px rgba(0, 0, 0, .45);
+}
+#panel-studio .lab-meteo__maniglia::before { content: ""; position: absolute; left: -3px; top: -6px; width: 13px; height: 9px; border-radius: 3px; background: linear-gradient(180deg, #f4d98a, #a97a24); box-shadow: 0 1px 2px rgba(0, 0, 0, .4); }
+
+/* il termometro a ventosa, attaccato al vetro di destra */
+#panel-studio .lab-meteo__quadrante { position: absolute; z-index: 7; right: calc(11px + 4%); top: calc(11px + 6%); width: clamp(46px, 15%, 72px); height: auto; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35)) drop-shadow(0 6px 8px rgba(0, 0, 0, .2)); }
+#panel-studio .lab-meteo__q-numeri text { font: 600 5px/1 "gg sans", system-ui, sans-serif; fill: #1b1b1b; text-anchor: middle; }
+#panel-studio .lab-meteo__q-unita { font: 700 5.4px/1 "gg sans", system-ui, sans-serif; fill: #1b1b1b; text-anchor: middle; }
+#panel-studio .lab-meteo__ago { transform-origin: 30px 30px; transform: rotate(calc(-135deg + var(--t) * 270deg)); transition: transform 1.4s cubic-bezier(.3, 1.4, .5, 1); }
+
+/* il davanzale di marmo, con la chiocciola e un post-it */
+#panel-studio .lab-meteo__davanzale {
+  position: relative; height: 26px; margin: 0 -8px; border-radius: 2px 2px 3px 3px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 30%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, .14)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0) 72%, rgba(255, 255, 255, .45) 76%, rgba(255, 255, 255, 0) 82%),
+    url(meteo/marmo.webp) 0 -40px / 210px 140px, #ece4d2;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, .2), 0 10px 14px -10px rgba(0, 0, 0, .6);
+}
+#panel-studio .lab-meteo__lumaca { position: absolute; left: 7%; bottom: 12px; width: clamp(52px, 15%, 78px); height: auto; overflow: visible; }
+#panel-studio .lab-meteo__testa { transform-origin: 70% 90%; transform-box: fill-box; }
+#panel-studio .lab-meteo.is-annuisce .lab-meteo__testa { animation: meteo-annuisce .85s cubic-bezier(.3, 1.5, .5, 1); }
 #panel-studio .lab-meteo__postit {
-  position: absolute; z-index: 7; right: 1.2%; top: 58%; width: 20%; padding: .55em .45em .6em;
-  background: linear-gradient(175deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 45%), #fff1a1;
-  box-shadow: 0 1px 1px rgba(0, 0, 0, .12), 1px 6px 8px -5px rgba(0, 0, 0, .55);
-  color: var(--pzk-rosso); font: 400 clamp(7px, 2.4cqw, 13px)/1.08 var(--pzk-marker); text-align: center; rotate: 8deg;
+  position: absolute; right: 5%; bottom: 6px; max-width: min(46%, 180px); padding: 5px 8px 6px; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: break-word;
+  background: linear-gradient(175deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 40%), #ffe867; color: #2c2608;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, .15), 1px 6px 8px -5px rgba(0, 0, 0, .5);
+  font: 400 12px/1.1 var(--pzk-marker); rotate: 2.5deg;
 }
 
-/* lo schermo: allineato al vetro del mobile (16,44 – 296,254 su 400 × 300) */
-#panel-studio .lab-meteo__schermo { position: absolute; left: 4%; top: 14.6667%; width: 70%; height: 70%; overflow: hidden; isolation: isolate;
-  border-radius: 9% / 12%; background: #0b0d10; }
-#panel-studio .lab-meteo__mappa { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-#panel-studio .lab-meteo[data-giorno="0"] .lab-meteo__schermo::before { content: ""; position: absolute; inset: 0; z-index: 1; background: rgba(16, 26, 70, .42); pointer-events: none; }
-#panel-studio .lab-meteo__strato { --mostra: block; position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
-#panel-studio .lab-meteo__vetro { position: absolute; inset: 0; z-index: 9; pointer-events: none;
-  background: radial-gradient(110% 80% at 28% 12%, rgba(255, 255, 255, .24), rgba(255, 255, 255, 0) 42%),
-    repeating-linear-gradient(rgba(0, 0, 0, .1) 0 1px, transparent 1px 3px);
-  box-shadow: inset 0 0 6cqw rgba(0, 0, 0, .55), inset 0 0 1.2cqw rgba(0, 0, 0, .7); }
+/* ── i comandi ────────────────────────────────────────────────────────────────────────────────────────────────── */
+#panel-studio .lab-meteo__comandi { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 10px; margin-top: 6px; min-width: 0; }
+#panel-studio .lab-meteo__comandi .lab__bottone { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+#panel-studio .lab-meteo__ascolta svg { flex: 0 0 auto; width: 14px; height: 14px; }
+#panel-studio .lab-meteo__ascolta span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#panel-studio .lab-meteo__ascolta[aria-pressed="true"] .lab-meteo__onde { animation: meteo-onde 1.1s ease-in-out infinite; }
 
-/* la cartina */
-#panel-studio .lab-meteo__citta { fill: #161616; font: 400 13px/1 var(--pzk-fa); letter-spacing: .06em; paint-order: stroke; stroke: #f6f1e2; stroke-width: 3.2px; stroke-linejoin: round; }
-#panel-studio .lab-meteo__fiume { fill: #1f4f98; font: 400 11px/1 var(--pzk-marker); }
-#panel-studio .lab-meteo__fiume--piccolo { fill: rgba(31, 55, 90, .7); font: 400 7.5px/1 var(--pzk-mac); }
-#panel-studio .lab-meteo__onda { transform-box: fill-box; transform-origin: center; animation: meteo-onda 2.2s ease-out infinite; }
-@keyframes meteo-onda { from { transform: scale(1); opacity: .9; } to { transform: scale(3.4); opacity: 0; } }
-#panel-studio .lab-meteo__corrente { animation: meteo-corrente 3s linear infinite; }
-@keyframes meteo-corrente { to { stroke-dashoffset: -30; } }
-
-/* il simbolo sopra Mantova */
-#panel-studio .lab-meteo__raggi { transform-box: fill-box; transform-origin: center; animation: meteo-gira 24s linear infinite; }
-@keyframes meteo-gira { to { transform: rotate(360deg); } }
-#panel-studio .lab-meteo__nuvola { animation: meteo-deriva 7s ease-in-out infinite alternate; }
-#panel-studio .lab-meteo__nuvola--dietro { animation-duration: 9s; animation-direction: alternate-reverse; }
-@keyframes meteo-deriva { from { transform: translateX(-4px); } to { transform: translateX(5px); } }
-#panel-studio .lab-meteo__goccina { animation: meteo-goccina 1s linear infinite; }
-#panel-studio .lab-meteo__goccina:nth-child(2) { animation-delay: -.35s; }
-#panel-studio .lab-meteo__goccina:nth-child(3) { animation-delay: -.7s; }
-@keyframes meteo-goccina { from { transform: translateY(-4px); opacity: 0; } 20% { opacity: 1; } to { transform: translateY(12px); opacity: 0; } }
-#panel-studio .lab-meteo__fiocco { transform-box: fill-box; transform-origin: center; animation: meteo-gira 9s linear infinite; }
-#panel-studio .lab-meteo__saetta { opacity: .45; animation: meteo-saetta 7s linear infinite; }
-#panel-studio .lab-meteo__lampo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-@keyframes meteo-saetta { 0%, 7%, 100% { opacity: .45; } 1%, 4.4% { opacity: 1; } }
-#panel-studio .lab-meteo__stella { transform-box: fill-box; transform-origin: center; animation: meteo-brilla 2.6s ease-in-out infinite alternate; }
-#panel-studio .lab-meteo__stella--2 { animation-delay: -1.3s; }
-@keyframes meteo-brilla { from { opacity: .35; transform: scale(.7); } to { opacity: 1; transform: scale(1.1); } }
-
-/* il meteorologo */
-#panel-studio .lab-meteo__lumaca { transform-box: view-box; transform-origin: 72px 200px; animation: meteo-respira 3.2s ease-in-out infinite alternate; }
-@keyframes meteo-respira { from { transform: none; } to { transform: translateY(-1.6px) scaleY(1.015); } }
-#panel-studio .lab-meteo[data-meteo="sereno"] .lab-meteo__lumaca { animation: meteo-balla 1.3s ease-in-out infinite alternate; }
-@keyframes meteo-balla { from { transform: rotate(-1.6deg); } to { transform: rotate(1.8deg) translateY(-2px); } }
-#panel-studio .lab-meteo.is-annuisce .lab-meteo__lumaca { animation: meteo-annuisce .85s cubic-bezier(.3, 1.5, .5, 1); }
-@keyframes meteo-annuisce { 25% { transform: rotate(3deg) translateY(-5px); } 55% { transform: rotate(-2deg) translateY(1px); } 80% { transform: rotate(1deg); } }
-#panel-studio .lab-meteo__bacchetta { transform-box: view-box; transform-origin: 128px 157px; animation: meteo-indica 2.4s ease-in-out infinite; }
-@keyframes meteo-indica { 0%, 60%, 100% { transform: none; } 70% { transform: rotate(-6deg); } 80% { transform: rotate(1deg); } 88% { transform: rotate(-4deg); } }
-#panel-studio .lab-meteo__ombrello { transform-box: view-box; transform-origin: 120px 162px; animation: meteo-ombrello 2.6s ease-in-out infinite alternate; }
-@keyframes meteo-ombrello { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
-#panel-studio .lab-meteo__sudore { animation: meteo-sudore 2.2s ease-in infinite; }
-@keyframes meteo-sudore { 0% { transform: none; opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(14px); opacity: 0; } }
-#panel-studio .lab-meteo__sciarpa { transform-box: view-box; transform-origin: 132px 174px; animation: meteo-ombrello 1.8s ease-in-out infinite alternate; }
-#panel-studio .lab-meteo__cumulo { transform-box: fill-box; transform-origin: 50% 100%; animation: meteo-accumula 24s cubic-bezier(.2, .7, .3, 1) both; }
-@keyframes meteo-accumula { from { transform: scaleY(.45); } to { transform: none; } }
-#panel-studio .lab-meteo__cumulo:not(.lab-meteo__cumulo--tv) { animation-name: meteo-accumula-poco; }
-@keyframes meteo-accumula-poco { from { transform: scaleY(.8); } to { transform: none; } }
-#panel-studio .lab-meteo__cerchio { transform-box: fill-box; transform-origin: center; animation: meteo-cerchio 1.6s ease-out infinite; }
-#panel-studio .lab-meteo__cerchio--2 { animation-delay: -.8s; }
-@keyframes meteo-cerchio { from { transform: scale(.3); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
-/* il temporale: la chiocciola sta nel guscio e trema dopo ogni tuono */
-#panel-studio .lab-meteo[data-meteo="temporale"] .lab-meteo__guscio { transform-box: view-box; transform-origin: 58px 196px; animation: meteo-trema 7s linear infinite; }
-@keyframes meteo-trema { 0%, 9%, 17%, 100% { transform: none; } 10% { transform: translateX(-1.5px) rotate(-1deg); } 11.5% { transform: translateX(1.5px) rotate(1deg); } 13% { transform: translateX(-1px); } 14.5% { transform: translateX(1px); } }
-#panel-studio .lab-meteo__sbircia { animation: meteo-sbircia 7s ease-in-out infinite; }
-@keyframes meteo-sbircia { 0%, 6% { transform: none; } 9%, 30% { transform: translate(-6px, 3px); } 40%, 100% { transform: none; } }
-
-/* la pioggia sullo schermo: due tende di righe oblique a velocità diverse */
-#panel-studio .lab-meteo__pioggia { background: rgba(24, 44, 80, .2); }
-#panel-studio .lab-meteo[data-meteo="temporale"] .lab-meteo__pioggia { background: rgba(14, 12, 40, .55); }
-#panel-studio .lab-meteo[data-meteo="pioggia"] .lab-meteo__pioggia { background: rgba(24, 44, 80, .26); }
-#panel-studio .lab-meteo__pioggia::before, #panel-studio .lab-meteo__pioggia::after {
-  content: ""; position: absolute; top: -90px; left: 0; right: -60px; bottom: 0; will-change: transform;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='90'%3E%3Cg stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' opacity='.9'%3E%3Cpath d='M12 4l-6 9M44 18l-6 9M26 44l-6 9M54 58l-6 9M9 68l-6 9M36 80l-6 9'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 60px 90px;
-  animation: meteo-piove .42s linear infinite;
+/* ── la stazione meteo LCD ────────────────────────────────────────────────────────────────────────────────────── */
+#panel-studio .lab-meteo__numeri { display: grid; gap: 10px; min-width: 0; }
+#panel-studio .lab-meteo__stazione {
+  --lcd: #b9c4a9; --lcd-2: #a7b396; --ink-lcd: #1b2419; --spento: rgba(27, 36, 25, .075); --stampa: rgba(27, 36, 25, .62);
+  position: relative; min-width: 0; padding: 10px 12px 12px; border-radius: 14px;
+  /* plastica ABS grigio chiaro, appena satinata */
+  background: url(meteo/plastica.webp) 0 0 / 128px 128px, radial-gradient(140% 90% at 30% 0%, #f3f3ef, #dcdcd6 60%, #c9c9c2), #dcdcd6;
+  background-blend-mode: soft-light, normal, normal;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -2px 0 rgba(0, 0, 0, .12), 0 1px 1px rgba(0, 0, 0, .25), 0 14px 20px -12px rgba(0, 0, 0, .55);
 }
-#panel-studio .lab-meteo__pioggia::after { top: -135px; right: -90px; background-size: 90px 135px; opacity: .55; animation-name: meteo-piove-2; animation-duration: .75s; }
-@keyframes meteo-piove { to { transform: translate(-60px, 90px); } }
-@keyframes meteo-piove-2 { to { transform: translate(-90px, 135px); } }
-
-/* la neve: fiocchi che scendono ondeggiando */
-#panel-studio .lab-meteo__neve { background: rgba(232, 240, 250, .3); }
-#panel-studio .lab-meteo__neve::before, #panel-studio .lab-meteo__neve::after {
-  content: ""; position: absolute; top: -80px; left: -20px; right: -20px; bottom: 0; will-change: transform;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='10' cy='12' r='2.2'/%3E%3Ccircle cx='52' cy='6' r='1.6'/%3E%3Ccircle cx='34' cy='34' r='2.6'/%3E%3Ccircle cx='70' cy='44' r='2'/%3E%3Ccircle cx='18' cy='60' r='1.7'/%3E%3Ccircle cx='58' cy='72' r='2.4'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 80px 80px;
-  animation: meteo-nevica 5s linear infinite;
+#panel-studio .lab-meteo__stazione::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--pzk-grana); opacity: .12; pointer-events: none; }
+#panel-studio .lab-meteo__marca { display: flex; align-items: baseline; gap: 6px; min-width: 0; margin: 0 4px 7px; color: #55574f; }
+#panel-studio .lab-meteo__marca b { flex: 0 0 auto; font: 400 15px/1 var(--pzk-fa); letter-spacing: .02em; color: #3a3c36; text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
+#panel-studio .lab-meteo__marca span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 9.5px/1 "pzk meteo lcd", "gg sans", sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+#panel-studio .lab-meteo__marca i { flex: 0 0 auto; width: 6px; height: 6px; border-radius: 50%; background: #3a8f3e; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25), 0 0 6px rgba(80, 220, 90, .8); align-self: center; animation: meteo-led 2.4s ease-in-out infinite; }
+#panel-studio .lab-meteo[data-meteo="giu"] .lab-meteo__marca i { background: #c8141f; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25), 0 0 6px rgba(255, 60, 60, .8); }
+#panel-studio .lab-meteo__schermo {
+  position: relative; overflow: hidden; border-radius: 5px; padding: 2px;
+  background: linear-gradient(180deg, var(--lcd), var(--lcd-2));
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .45), inset 0 3px 6px rgba(0, 0, 0, .35), 0 0 0 4px #8d8e88, 0 0 0 5px rgba(0, 0, 0, .25), 0 1px 0 5px rgba(255, 255, 255, .6);
 }
-#panel-studio .lab-meteo__neve::after { top: -120px; background-size: 120px 120px; opacity: .75; animation: meteo-nevica-2 9s linear infinite; }
-@keyframes meteo-nevica { 25% { transform: translate(6px, 20px); } 50% { transform: translate(0, 40px); } 75% { transform: translate(-6px, 60px); } to { transform: translate(0, 80px); } }
-@keyframes meteo-nevica-2 { 25% { transform: translate(-8px, 30px); } 50% { transform: translate(0, 60px); } 75% { transform: translate(8px, 90px); } to { transform: translate(0, 120px); } }
+/* il cristallo: un riflesso obliquo e la grana dei pixel */
+#panel-studio .lab-meteo__schermo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 38%), repeating-linear-gradient(0deg, rgba(0, 0, 0, .025) 0 1px, transparent 1px 3px); pointer-events: none; }
+#panel-studio .lab-meteo__lcd { display: block; width: 100%; height: auto; }
+#panel-studio .lab-meteo__lcd :is(.lab-meteo__seg, .lab-meteo__pitto, .lab-meteo__bussola, .lab-meteo__barre, .lab-meteo__visbarre) { filter: drop-shadow(1.2px 1.4px 0 rgba(0, 0, 0, .13)); }
+#panel-studio .lab-meteo__seg polygon, #panel-studio .lab-meteo__seg circle { fill: var(--spento); }
+#panel-studio .lab-meteo__seg .on { fill: var(--ink-lcd); }
+#panel-studio .lab-meteo__seg--meno polygon { fill: var(--spento); }
+#panel-studio .lab-meteo__seg--meno[data-on="1"] polygon { fill: var(--ink-lcd); }
+#panel-studio .lab-meteo__duepunti circle { fill: var(--ink-lcd); animation: meteo-duepunti 2s steps(1) infinite; }
+#panel-studio .lab-meteo__stampa text { fill: var(--stampa); font: 600 7.4px/1 "pzk meteo lcd", "gg sans", sans-serif; letter-spacing: .08em; }
+#panel-studio .lab-meteo__stampa .lab-meteo__stampa-tondo { letter-spacing: .22em; fill: var(--ink-lcd); opacity: .8; }
+#panel-studio .lab-meteo__stampa .lab-meteo__stampa-unita { font-size: 8.5px; letter-spacing: .02em; fill: var(--ink-lcd); }
+#panel-studio .lab-meteo__stampa line { stroke: var(--stampa); stroke-width: .6; opacity: .5; }
+#panel-studio .lab-meteo__rcc rect { fill: var(--ink-lcd); }
+#panel-studio .lab-meteo__rcc text { font-size: 6.4px; }
+#panel-studio .lab-meteo[data-meteo="giu"] .lab-meteo__rcc rect:not(:first-child) { fill: var(--spento); }
+#panel-studio .lab-meteo__lcd-gradi { fill: var(--ink-lcd); font: 600 15px/1 "pzk meteo lcd", "gg sans", sans-serif; }
+#panel-studio .lab-meteo__pitto > * { stroke: var(--spento); stroke-width: 2.2; }
+#panel-studio .lab-meteo[data-meteo="sereno"][data-giorno="1"] .lab-meteo__pitto [data-lcd~="sereno"],
+#panel-studio .lab-meteo[data-meteo="poco"][data-giorno="1"] .lab-meteo__pitto [data-lcd~="poco"],
+#panel-studio .lab-meteo[data-giorno="0"]:is([data-meteo="sereno"], [data-meteo="poco"]) .lab-meteo__pitto [data-lcd~="notte"],
+#panel-studio .lab-meteo[data-meteo="poco"] .lab-meteo__pitto [data-lcd~="poco"]:not([data-lcd~="sereno"]),
+#panel-studio .lab-meteo[data-meteo="nuvoloso"] .lab-meteo__pitto [data-lcd~="nuvoloso"],
+#panel-studio .lab-meteo[data-meteo="nebbia"] .lab-meteo__pitto [data-lcd~="nebbia"],
+#panel-studio .lab-meteo[data-meteo="pioggia"] .lab-meteo__pitto [data-lcd~="pioggia"],
+#panel-studio .lab-meteo[data-meteo="neve"] .lab-meteo__pitto [data-lcd~="neve"],
+#panel-studio .lab-meteo[data-meteo="temporale"] .lab-meteo__pitto [data-lcd~="temporale"] { stroke: var(--ink-lcd); }
+#panel-studio .lab-meteo__bussola polygon { fill: var(--spento); }
+#panel-studio .lab-meteo__bussola polygon.on { fill: var(--ink-lcd); }
+#panel-studio .lab-meteo__bussola text { fill: var(--stampa); font: 600 5.6px/1 "pzk meteo lcd", "gg sans", sans-serif; text-anchor: middle; }
+#panel-studio .lab-meteo__barre rect, #panel-studio .lab-meteo__visbarre rect { fill: var(--spento); }
+#panel-studio .lab-meteo__barre rect.on, #panel-studio .lab-meteo__visbarre rect.on { fill: var(--ink-lcd); }
+#panel-studio .lab-meteo[data-meteo="giu"] .lab-meteo__seg .on { animation: meteo-lampeggia 1s steps(1) infinite; }
 
-/* la nebbia padana: tre banchi che vanno e vengono, si vedono solo i fari della chiocciola */
-#panel-studio .lab-meteo__nebbia { background: linear-gradient(rgba(222, 226, 228, .62), rgba(214, 218, 220, .9) 55%, rgba(206, 210, 212, .96)); }
-#panel-studio .lab-meteo__nebbia i { position: absolute; left: -60%; width: 220%; height: 60%; will-change: transform;
-  background: radial-gradient(closest-side at 30% 50%, rgba(244, 245, 246, .95), rgba(244, 245, 246, 0)), radial-gradient(closest-side at 70% 55%, rgba(236, 238, 240, .9), rgba(236, 238, 240, 0));
-  animation: meteo-banco 14s ease-in-out infinite alternate; }
-#panel-studio .lab-meteo__nebbia i:nth-child(1) { top: -15%; }
-#panel-studio .lab-meteo__nebbia i:nth-child(2) { top: 22%; animation-duration: 19s; animation-direction: alternate-reverse; }
-#panel-studio .lab-meteo__nebbia i:nth-child(3) { top: 52%; animation-duration: 23s; }
-@keyframes meteo-banco { from { transform: translateX(-14%); } to { transform: translateX(14%); } }
-#panel-studio .lab-meteo__fari { z-index: 3; }
-#panel-studio .lab-meteo__fari i { position: absolute; left: 38.57%; top: 37.14%; width: 12cqw; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
-  background: radial-gradient(circle, #fffbe6 0 12%, rgba(255, 228, 120, .8) 20%, rgba(255, 220, 100, .25) 45%, rgba(255, 220, 100, 0) 70%);
-  animation: meteo-faro 2.8s ease-in-out infinite alternate; }
-#panel-studio .lab-meteo__fari i + i { left: 49.29%; top: 38.1%; animation-delay: -1.4s; }
-@keyframes meteo-faro { from { opacity: .75; transform: scale(.9); } to { opacity: 1; transform: scale(1.06); } }
+/* il nastro a matrice di punti sotto l'LCD */
+#panel-studio .lab-meteo__matrice {
+  position: relative; overflow: hidden; margin-top: 9px; height: 24px; border-radius: 3px;
+  background: radial-gradient(circle, rgba(255, 120, 40, .1) 0 .9px, transparent 1.2px) 0 0 / 3px 3px, #1c0f08;
+  box-shadow: inset 0 0 0 1px #000, inset 0 2px 5px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 255, 255, .7);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+}
+#panel-studio .lab-meteo__nastro { position: absolute; inset: 0; display: flex; align-items: center; overflow: hidden; }
+#panel-studio .lab-meteo__nastro span {
+  flex: 0 0 auto; padding-left: 100%; white-space: pre; color: #ff9a3c;
+  font: 400 11px/1 "pzk meteo punti", "gg mono", monospace; letter-spacing: .06em; text-transform: uppercase;
+  text-shadow: 0 0 4px rgba(255, 140, 40, .75), 0 0 1px #ffd2a0;
+  animation: meteo-nastro 30s linear infinite;
+}
 
-/* il lampo: due lampi ravvicinati ogni sette secondi */
-#panel-studio .lab-meteo__lampo { z-index: 3; opacity: 0; background: radial-gradient(circle at 78% 18%, rgba(255, 255, 240, .95), rgba(214, 214, 255, .55) 60%); animation: meteo-lampo 7s linear infinite; }
-@keyframes meteo-lampo { 0%, 6.5%, 100% { opacity: 0; } 1% { opacity: .78; } 2.6% { opacity: .06; } 4.4% { opacity: .6; } }
+/* le etichette Dymo: nastro in rilievo, lettere bianche sbalzate */
+#panel-studio .lab-meteo__etichette { display: grid; gap: 6px; justify-items: start; min-width: 0; padding: 0 2px; }
+#panel-studio .lab-meteo__strumento {
+  display: flex; align-items: baseline; gap: 7px; max-width: 100%; min-width: 0; padding: 4px 10px 5px; border-radius: 2px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, .18)), #1d3f8f;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, .35), inset 0 0 0 .5px rgba(0, 0, 0, .3);
+  color: #f4f6ff; font: 700 11px/1.15 "pzk meteo dymo", "gg sans", sans-serif; letter-spacing: .09em; text-transform: uppercase;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, .35), 0 1px 0 rgba(255, 255, 255, .25);
+}
+#panel-studio .lab-meteo__strumento:nth-child(2) { background-color: #b3121f; rotate: -.6deg; margin-left: 10px; }
+#panel-studio .lab-meteo__strumento:nth-child(3) { background-color: #1c1c1c; rotate: .5deg; margin-left: 4px; }
+#panel-studio .lab-meteo__strumento:nth-child(1) { rotate: .4deg; }
+#panel-studio .lab-meteo__strumento small { flex: 0 0 auto; font: inherit; opacity: .72; }
+#panel-studio .lab-meteo__strumento b { flex: 0 0 auto; font: inherit; white-space: nowrap; }
+#panel-studio .lab-meteo__strumento em { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: inherit; font-style: normal; }
+#panel-studio .lab-meteo__strumento em:not(:empty)::before { content: "· "; opacity: .6; }
 
-/* il bollino «in diretta», il canale e il sottopancia del telegiornale */
-#panel-studio .lab-meteo__bollino { position: absolute; z-index: 4; top: 6%; left: 7%; right: 7%; display: flex; gap: 8px; align-items: center; pointer-events: none; }
-#panel-studio .lab-meteo__bollino span { display: inline-flex; align-items: center; gap: .4em; padding: .3em .55em .25em; background: #b3121f; color: #fff;
-  font: 400 clamp(7px, 2.3cqw, 12px)/1 var(--pzk-fa); letter-spacing: .08em; text-transform: uppercase; box-shadow: 1px 1px 0 rgba(0, 0, 0, .4); }
-#panel-studio .lab-meteo__bollino span::before { content: ""; width: .55em; height: .55em; border-radius: 50%; background: #fff; animation: meteo-rec 2s ease-in-out infinite; }
-@keyframes meteo-rec { 50% { opacity: .2; } }
-#panel-studio .lab-meteo__bollino b { color: #eaffd8; font: 400 clamp(7px, 2.2cqw, 12px)/1 "8Bit", var(--pzk-mac); text-shadow: 0 0 4px rgba(150, 255, 120, .9), 1px 1px 0 #000; opacity: .9; }
-#panel-studio .lab-meteo__sottopancia { position: absolute; z-index: 4; left: 0; right: 0; bottom: 6%; height: 12%; display: flex; align-items: stretch;
-  background: linear-gradient(#1d58c0, #123e8c); border-top: 2px solid var(--pzk-giallo); box-shadow: 0 -1px 0 rgba(0, 0, 0, .3); }
-#panel-studio .lab-meteo__sottopancia > b { flex: none; display: flex; align-items: center; margin-left: -6px; padding: 0 .55em 0 calc(.55em + 10px); background: #b3121f; color: #fff;
-  font: 400 clamp(9px, 3.5cqw, 18px)/1 var(--pzk-fa); letter-spacing: .04em; text-transform: uppercase; transform: skewX(-10deg); box-shadow: 2px 0 0 #ffd400; }
-#panel-studio .lab-meteo__nastro { flex: 1; min-width: 0; display: flex; align-items: center; overflow: hidden; }
-#panel-studio .lab-meteo__nastro > span { flex: none; padding-left: .8em; color: #fff; white-space: pre; font: 400 clamp(8px, 2.7cqw, 14px)/1 var(--pzk-mac); text-transform: uppercase; will-change: transform;
-  animation: meteo-nastro 20s linear infinite; }
-@keyframes meteo-nastro { to { transform: translateX(-50%); } }
-
-/* sintonizzazione: l'effetto neve del televisore, scuro e senza lampi */
-#panel-studio .lab-meteo__statico { z-index: 6; display: grid; place-items: center; background: #4b4d50; }
-#panel-studio .lab-meteo__statico::before { content: ""; position: absolute; inset: -40px; opacity: .55;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 140px 140px;
-  animation: meteo-statico .8s steps(5) infinite; }
-@keyframes meteo-statico { to { transform: translate(-37px, 23px); } }
-#panel-studio .lab-meteo__statico::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 24%; background: linear-gradient(transparent, rgba(255, 255, 255, .14), transparent); animation: meteo-rullo 3.2s linear infinite; }
-@keyframes meteo-rullo { from { transform: translateY(-100%); } to { transform: translateY(420%); } }
-#panel-studio .lab-meteo__statico b { position: relative; z-index: 1; padding: .5em .8em; background: rgba(0, 0, 0, .62); color: #eaffd8; font: 400 clamp(8px, 2.8cqw, 15px)/1.2 "8Bit", var(--pzk-mac); }
-
-/* il ponte è giù: il monoscopio e il biglietto della chiocciola */
-#panel-studio .lab-meteo__mono { z-index: 6; background:
-  linear-gradient(90deg, #0000c0 0 14.3%, #141414 0 28.6%, #c000c0 0 42.9%, #141414 0 57.1%, #00c0c0 0 71.4%, #141414 0 85.7%, #c0c0c0 0) 0 70% / 100% 8% no-repeat,
-  linear-gradient(90deg, #00214c 0 18%, #f4f4f4 0 36%, #32006a 0 54%, #141414 0) 0 100% / 100% 22% no-repeat, #141414; }
-#panel-studio .lab-meteo__barre { position: absolute; inset: 0 0 32% 0; background: linear-gradient(90deg, #c0c0c0 0 14.3%, #c0c000 0 28.6%, #00c0c0 0 42.9%, #00c000 0 57.1%, #c000c0 0 71.4%, #c00000 0 85.7%, #0000c0 0); }
-#panel-studio .lab-meteo__tondo { position: absolute; left: 44%; top: 44%; width: 38%; aspect-ratio: 1; translate: -50% -50%; display: grid; place-content: center; gap: .35em; border: .7cqw solid #f4f4f4; border-radius: 50%;
-  background: #111; text-align: center; box-shadow: 0 0 0 .5cqw #111; }
-#panel-studio .lab-meteo__tondo b { color: #fff; font: 400 clamp(9px, 3.8cqw, 20px)/1 var(--pzk-fa); letter-spacing: .1em; }
-#panel-studio .lab-meteo__tondo span { color: var(--pzk-giallo); font: 400 clamp(6px, 2cqw, 11px)/1.1 "8Bit", var(--pzk-mac); text-transform: uppercase; }
-#panel-studio .lab-meteo__biglietto { position: absolute; z-index: 2; right: 5%; bottom: 9%; width: 32%; margin: 0; padding: .6em .55em .7em; display: grid; gap: .25em;
-  background: linear-gradient(175deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 45%), #fff1a1; box-shadow: 1px 6px 8px -4px rgba(0, 0, 0, .7);
-  text-align: center; rotate: -7deg; transform-origin: 50% 0; animation: meteo-biglietto 4s ease-in-out infinite alternate; }
-#panel-studio .lab-meteo__biglietto::before { content: ""; position: absolute; left: 50%; top: -.5em; width: 50%; height: 1em; translate: -50% 0; background: var(--pzk-nastro); clip-path: var(--pzk-code); rotate: 4deg; }
-#panel-studio .lab-meteo__biglietto b { color: var(--pzk-rosso); font: 400 clamp(9px, 3.6cqw, 19px)/1 var(--pzk-marker); }
-#panel-studio .lab-meteo__biglietto span { color: #3b3208; font: 400 clamp(6px, 1.9cqw, 10px)/1.15 var(--pzk-mac); }
-@keyframes meteo-biglietto { from { transform: rotate(0deg); } to { transform: rotate(3deg); } }
-
-/* ── il comando ────────────────────────────────────────────────────────────────────────────────────────────────── */
-#panel-studio .lab-meteo__comandi { position: relative; z-index: 2; display: flex; justify-content: center; margin: calc(-7% - 8px) 0 4px; }
-
-/* ── il ritaglio della Gazzetta del Muro ───────────────────────────────────────────────────────────────────────── */
-#panel-studio .lab-meteo__testo { position: relative; isolation: isolate; display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 12px; align-items: start;
-  margin: 6px 6px 0; padding: 16px 16px 14px 12px; rotate: -.7deg;
-  filter: drop-shadow(0 1px 1px rgba(40, 30, 10, .18)) drop-shadow(0 7px 8px rgba(40, 30, 10, .2)); }
-#panel-studio .lab-meteo__testo::before { content: ""; position: absolute; inset: 0; z-index: -1;
-  background: linear-gradient(170deg, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 50%), linear-gradient(rgba(240, 234, 216, .6), rgba(240, 234, 216, .6)), var(--pzk-grana), #efe8d4;
-  clip-path: polygon(0 3px, 22% 0, 61% 2px, 100% 0, calc(100% - 2px) 48%, 100% 100%, 64% calc(100% - 2px), 30% 100%, 2px calc(100% - 1px), 0 52%); }
-#panel-studio .lab-meteo[data-meteo="sereno"] .lab-meteo__testo::before { background: radial-gradient(90% 120% at 100% 0, rgba(255, 210, 80, .4), rgba(255, 210, 80, 0) 60%), linear-gradient(rgba(244, 236, 212, .6), rgba(244, 236, 212, .6)), var(--pzk-grana), #f3ead0; }
-#panel-studio .lab-meteo[data-meteo="pioggia"] .lab-meteo__testo::before,
-#panel-studio .lab-meteo[data-meteo="temporale"] .lab-meteo__testo::before { background:
-  radial-gradient(circle at 82% 30%, rgba(90, 120, 160, 0) 15px, rgba(90, 120, 160, .2) 16px 18px, rgba(90, 120, 160, 0) 19px),
-  radial-gradient(circle at 18% 86%, rgba(90, 120, 160, .1) 0 11px, rgba(90, 120, 160, .22) 12px 13px, rgba(90, 120, 160, 0) 14px), linear-gradient(rgba(232, 229, 216, .6), rgba(232, 229, 216, .6)), var(--pzk-grana), #e8e5d8; }
-#panel-studio .lab-meteo[data-meteo="neve"] .lab-meteo__testo::before { background: linear-gradient(rgba(220, 236, 250, .5), rgba(220, 236, 250, 0) 60%), linear-gradient(rgba(238, 238, 230, .6), rgba(238, 238, 230, .6)), var(--pzk-grana), #eeeee6; }
-/* il nastro in alto */
-#panel-studio .lab-meteo__testo::after { content: ""; position: absolute; z-index: 2; left: 50%; top: -9px; width: 70px; height: 18px; margin-left: -35px;
-  background: var(--pzk-nastro); clip-path: var(--pzk-code); rotate: 3deg; }
-#panel-studio .lab-meteo__termometro { display: block; width: 50px; height: auto; margin-top: 2px; rotate: -2deg; }
-#panel-studio .lab-meteo__mercurio { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(var(--t, 0)); transition: transform 1.8s cubic-bezier(.25, 1.35, .45, 1); }
-#panel-studio .lab-meteo__scala { fill: #161616; font: 400 9px/1 var(--pzk-mac); }
-#panel-studio .lab-meteo__articolo { position: relative; display: grid; gap: 3px; min-width: 0; }
-#panel-studio .lab-meteo__testata { display: grid; gap: 2px; margin: 0 0 4px; padding-bottom: 5px; border-bottom: 3px double rgba(22, 22, 22, .75); }
-#panel-studio .lab-meteo__testata span { color: #161616; font: 400 21px/1 "pzk meteo testata", Georgia, serif; letter-spacing: .005em; overflow-wrap: anywhere; }
-#panel-studio .lab-meteo__testata i { color: var(--pzk-matita); font: 400 10px/1.2 var(--pzk-mac); font-style: normal; letter-spacing: .14em; text-transform: uppercase; }
-#panel-studio .lab-meteo__riga { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
-#panel-studio .lab-meteo__riga b { color: var(--pzk-ink); font: 400 58px/.95 var(--pzk-fa); letter-spacing: -.005em; }
-#panel-studio .lab-meteo__riga span { padding: 0 3px; background: var(--pzk-evidenzia); color: var(--pzk-ink); font: 400 16px/1.25 var(--pzk-mac); }
-#panel-studio .lab-meteo__articolo small { color: var(--pzk-matita); font: 400 10.5px/1.2 var(--pzk-mac); letter-spacing: .04em; }
-#panel-studio .lab-meteo__battuta { margin: 6px 0 0; color: var(--pzk-rosso); font: 400 16px/1.22 var(--pzk-marker); rotate: -1deg; transform-origin: 0 50%; }
+/* ── la Gazzetta del Muro ─────────────────────────────────────────────────────────────────────────────────────── */
+#panel-studio .lab-meteo__testo { position: relative; min-width: 0; margin-top: 6px; }
+#panel-studio .lab-meteo__articolo {
+  position: relative; min-width: 0; padding: 14px 16px 14px; overflow-wrap: break-word;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .25), rgba(0, 0, 0, 0) 30%), #ebe4d2; color: #1d1b17;
+  clip-path: polygon(0 2%, 4% 0, 12% 1.5%, 22% .2%, 35% 1.6%, 48% 0, 61% 1.2%, 74% .1%, 88% 1.5%, 100% .4%, 99.4% 30%, 100% 62%, 99.2% 100%, 86% 98.6%, 70% 100%, 55% 98.4%, 40% 99.8%, 25% 98.5%, 10% 100%, 0 98.8%, .6% 60%);
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .25));
+}
+#panel-studio .lab-meteo__articolo::before { content: ""; position: absolute; inset: 0; background: var(--pzk-grana); opacity: .22; pointer-events: none; }
+#panel-studio .lab-meteo__testo::before { content: ""; position: absolute; z-index: 2; left: 50%; top: -9px; width: 70px; height: 18px; margin-left: -35px; background: var(--pzk-nastro); clip-path: var(--pzk-code); rotate: -2deg; }
+#panel-studio .lab-meteo__testata { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; margin: 0 0 8px; padding-bottom: 5px; border-bottom: 3px double #1d1b17; }
+#panel-studio .lab-meteo__testata span { min-width: 0; font: 400 clamp(17px, 5vw, 22px)/1.05 "pzk meteo testata", Georgia, serif; }
+#panel-studio .lab-meteo__testata i { min-width: 0; font: 400 10px/1.2 var(--pzk-mac); font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: #4c473d; }
+#panel-studio .lab-meteo__riga { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-width: 0; }
+#panel-studio .lab-meteo__riga b { flex: 0 0 auto; font: 400 clamp(38px, 11vw, 50px)/.95 var(--pzk-fa); letter-spacing: -.01em; }
+#panel-studio .lab-meteo__riga span { min-width: 0; padding: 0 3px; background: var(--pzk-evidenzia); font: 400 15px/1.3 var(--pzk-mac); overflow-wrap: anywhere; }
+#panel-studio .lab-meteo__articolo small { display: block; margin-top: 4px; color: #4c473d; font: 400 11px/1.3 var(--pzk-mac); }
+#panel-studio .lab-meteo__battuta { margin: 10px 0 0; color: var(--pzk-rosso); font: 400 15px/1.3 var(--pzk-marker); }
 #panel-studio .lab-meteo.is-annuisce .lab-meteo__battuta { animation: meteo-battuta .5s cubic-bezier(.3, 1.5, .5, 1); }
-@keyframes meteo-battuta { from { opacity: 0; transform: translateY(4px) scale(.98); } }
-#panel-studio .lab-meteo__frase { margin: 2px 0 0; color: var(--pzk-testo); font: 400 12px/1.35 var(--pzk-mac); }
+#panel-studio .lab-meteo__frase { margin: 6px 0 0; font: 400 12.5px/1.4 var(--pzk-mac); }
 #panel-studio .lab-meteo__frase:empty { display: none; }
-#panel-studio .lab-meteo__timbro { --mostra: inline-block; position: absolute; right: 2px; top: 34px; padding: 4px 8px 3px; border: 3px solid var(--pzk-rosso); border-radius: 4px;
-  color: var(--pzk-rosso); font: 400 15px/1 var(--pzk-fa); letter-spacing: .1em; text-transform: uppercase; rotate: -11deg; opacity: .82; mix-blend-mode: multiply;
-  animation: meteo-timbro .45s cubic-bezier(.3, 1.6, .5, 1) both; }
-@keyframes meteo-timbro { from { transform: scale(1.8); opacity: 0; } }
-/* la neve si posa sul ritaglio */
-#panel-studio .lab-meteo[data-meteo="neve"] .lab-meteo__articolo::after { content: ""; position: absolute; z-index: 3; left: -76px; right: -18px; top: -26px; height: 16px;
-  background: radial-gradient(14px 9px at 10% 100%, #fbfdff 98%, transparent), radial-gradient(22px 11px at 32% 100%, #fbfdff 98%, transparent), radial-gradient(18px 8px at 55% 100%, #fbfdff 98%, transparent),
-    radial-gradient(26px 12px at 78% 100%, #fbfdff 98%, transparent), radial-gradient(14px 7px at 96% 100%, #fbfdff 98%, transparent);
-  filter: drop-shadow(0 1px 0 #c6d6e6); transform-origin: 50% 100%; animation: meteo-accumula 30s cubic-bezier(.2, .7, .3, 1) both; }
+#panel-studio .lab-meteo__timbro {
+  position: absolute; right: 12px; bottom: 12px; max-width: 70%; padding: 3px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  border: 2.5px solid rgba(179, 18, 31, .8); border-radius: 4px; color: rgba(179, 18, 31, .85);
+  font: 400 15px/1.1 var(--pzk-fa); letter-spacing: .06em; text-transform: uppercase; rotate: -9deg; mix-blend-mode: multiply;
+}
+#panel-studio .lab-meteo[data-meteo="giu"] .lab-meteo__articolo { padding-bottom: 46px; }
 
-/* ── i tre strumenti appesi con la puntina ─────────────────────────────────────────────────────────────────────── */
-#panel-studio .lab-meteo__numeri { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 6px; padding: 0; border: 0; }
-#panel-studio .lab-meteo__strumento { --r: -1.4deg; position: relative; display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 0; padding: 12px 5px 9px;
-  background: #fffdf6; border: 1px solid rgba(22, 22, 22, .18); box-shadow: var(--pzk-ombra-foglietto); text-align: center; rotate: var(--r); }
-#panel-studio .lab-meteo__strumento:nth-child(2) { --r: 1deg; margin-top: 5px; }
-#panel-studio .lab-meteo__strumento:nth-child(3) { --r: -.4deg; }
-#panel-studio .lab-meteo__strumento::before { content: ""; position: absolute; z-index: 2; left: 50%; top: -5px; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ff8a8a, #c8141f 55%, #7d0b14); box-shadow: 1px 2px 2px rgba(0, 0, 0, .35); }
-#panel-studio .lab-meteo__disegno { display: block; width: 100%; max-width: 116px; height: 64px; overflow: visible; }
-#panel-studio .lab-meteo__strumento b { margin-top: 3px; color: var(--pzk-ink); font: 400 20px/1 var(--pzk-fa); letter-spacing: .01em; white-space: nowrap; }
-#panel-studio .lab-meteo__strumento small { color: var(--pzk-matita); font: 400 10px/1.2 var(--pzk-mac); }
-#panel-studio .lab-meteo__strumento em { min-height: 1.1em; color: var(--pzk-rosso); font: 400 12px/1.1 var(--pzk-marker); font-style: normal; rotate: -2deg; }
-#panel-studio .lab-meteo[data-meteo="neve"] .lab-meteo__strumento::after { content: ""; position: absolute; left: 4px; right: 4px; top: -5px; height: 7px; border-radius: 6px 6px 2px 2px;
-  background: #fbfdff; box-shadow: 0 1px 0 #c6d6e6; transform-origin: 50% 100%; animation: meteo-accumula 30s cubic-bezier(.2, .7, .3, 1) both; }
+/* ── col tema scuro: l'LCD ha la retroilluminazione accesa (verde acqua, come le stazioni da comodino) ──────────── */
+[data-theme="dark"] #panel-studio .lab-meteo__stazione {
+  --lcd: #6fe0c8; --lcd-2: #3fb9a4; --ink-lcd: #062a24; --spento: rgba(6, 42, 36, .09); --stampa: rgba(6, 42, 36, .7);
+  background: url(meteo/plastica.webp) 0 0 / 128px 128px, radial-gradient(140% 90% at 30% 0%, #4a4c50, #2f3134 60%, #222326), #2f3134;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 -2px 0 rgba(0, 0, 0, .3), 0 1px 1px rgba(0, 0, 0, .35), 0 14px 20px -12px rgba(0, 0, 0, .7);
+}
+[data-theme="dark"] #panel-studio .lab-meteo__marca, [data-theme="dark"] #panel-studio .lab-meteo__marca b { color: #d8d9d4; text-shadow: none; }
+[data-theme="dark"] #panel-studio .lab-meteo__schermo { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .45), inset 0 0 14px rgba(0, 60, 50, .35), 0 0 0 4px #17181a, 0 0 0 5px rgba(0, 0, 0, .4), 0 0 18px 4px rgba(90, 230, 200, .18); }
+[data-theme="dark"] #panel-studio .lab-meteo__matrice { box-shadow: inset 0 0 0 1px #000, inset 0 2px 5px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 255, 255, .12); }
 
-/* la manica a vento: piegata giù con la calma, dritta e tesa col vento forte */
-#panel-studio .lab-meteo__manica { transform-box: view-box; transform-origin: 16px 16px; transform: rotate(calc((1 - var(--v, 0)) * 74deg)) scaleX(calc(.74 + var(--v, 0) * .26));
-  transition: transform 1.8s cubic-bezier(.3, 1.4, .5, 1); }
-#panel-studio .lab-meteo__sventola { transform-box: view-box; transform-origin: 16px 16px; animation: meteo-sventola var(--fl, 2.4s) ease-in-out infinite alternate; }
-@keyframes meteo-sventola { from { transform: skewY(-2.5deg) scaleY(.93); } to { transform: skewY(3deg) scaleY(1.04); } }
-/* il pluviometro */
-#panel-studio .lab-meteo__acqua { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(var(--p, 0)); transition: transform 1.8s cubic-bezier(.25, 1.2, .45, 1); }
-#panel-studio .lab-meteo__stilla { animation: meteo-stilla 1.1s ease-in infinite; }
-#panel-studio .lab-meteo__stilla--2 { animation-delay: -.4s; }
-#panel-studio .lab-meteo__stilla--3 { animation-delay: -.75s; }
-@keyframes meteo-stilla { from { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } to { transform: translateY(26px); opacity: 0; } }
-/* l'ottotipo: M / A N / T O V A, che si sfoca con la visibilità */
-#panel-studio .lab-meteo__ottotipo { display: grid; justify-items: center; align-content: center; gap: 2px; width: 62px; height: 64px; background: #fff; border: 1px solid rgba(22, 22, 22, .3);
-  box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 4px rgba(22, 22, 22, .12); color: #161616; font-family: var(--pzk-fa); line-height: 1; }
-#panel-studio .lab-meteo__ottotipo span { filter: blur(var(--sfoca, 0px)); transition: filter 1.6s ease; }
-#panel-studio .lab-meteo__ottotipo span:nth-child(1) { font-size: 24px; }
-#panel-studio .lab-meteo__ottotipo span:nth-child(2) { font-size: 14px; letter-spacing: .12em; }
-#panel-studio .lab-meteo__ottotipo span:nth-child(3) { font-size: 9px; letter-spacing: .14em; }
+/* ── stretto ──────────────────────────────────────────────────────────────────────────────────────────────────── */
+@container (max-width: 380px) { #panel-studio .lab-meteo__strumento { font-size: 10px; } }
+@media (max-width: 480px) {
+  #panel-studio .lab-meteo__finestra { padding: 8px; }
+  #panel-studio .lab-meteo__icona { padding: 12px 12px 15px; }
+  #panel-studio .lab-meteo__telaio { inset: 8px; }
+  #panel-studio .lab-meteo__quadrante { right: calc(8px + 4%); top: calc(8px + 6%); }
+}
 
-/* ── le gocce che cadono sul foglio ────────────────────────────────────────────────────────────────────────────── */
-#panel-studio .lab-meteo__gocce { --mostra: block; position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
-#panel-studio .lab-meteo__gocce i { position: absolute; left: var(--x); top: var(--y); width: 8px; height: 10px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; opacity: 0;
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .95) 0 16%, rgba(140, 185, 235, .35) 32%, rgba(60, 110, 190, .5) 85%);
-  box-shadow: 0 1px 1px rgba(20, 40, 80, .28); animation: meteo-goccia 6s ease-in var(--d, 0s) infinite; }
-@keyframes meteo-goccia { 0% { opacity: 0; transform: translateY(-8px) scale(.3); } 8% { opacity: .95; transform: none; } 55% { opacity: .9; transform: translateY(22px) scaleY(1.2); } 100% { opacity: 0; transform: translateY(64px) scaleY(1.45); } }
+/* ── i movimenti ──────────────────────────────────────────────────────────────────────────────────────────────── */
+@keyframes meteo-nubi { from { transform: translateX(0); } to { transform: translateX(-38%); } }
+@keyframes meteo-brilla { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes meteo-luccica { 0%, 100% { opacity: .15; } 50% { opacity: .9; } }
+@keyframes meteo-cerchio { from { transform: scale(.2); opacity: .9; } to { transform: scale(1.6); opacity: 0; } }
+@keyframes meteo-canne { from { transform: skewX(calc(var(--dx, 1) * -2deg)); } to { transform: skewX(calc(var(--dx, 1) * (3deg + var(--v) * 9deg))); } }
+@keyframes meteo-piove { from { transform: translateY(0); } to { transform: translateY(50%); } }
+@keyframes meteo-nevica { from { transform: translate(0, 0); } 50% { transform: translate(calc(var(--dx) * 14px), 25%); } to { transform: translate(0, 50%); } }
+@keyframes meteo-banco { from { transform: translateX(-8%); } to { transform: translateX(10%); } }
+@keyframes meteo-lampo { 0%, 80%, 100% { opacity: 0; } 81% { opacity: 1; } 82.5% { opacity: .15; } 84% { opacity: .95; } 87% { opacity: 0; } }
+@keyframes meteo-scivola { 0% { transform: translateY(0); opacity: 0; } 8% { opacity: .9; } 30% { transform: translateY(18%); } 100% { transform: translateY(900%); opacity: .9; } }
+@keyframes meteo-respira { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@keyframes meteo-annuisce { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 55% { transform: rotate(5deg); } 80% { transform: rotate(-3deg); } }
+@keyframes meteo-onde { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+@keyframes meteo-led { 0%, 92%, 100% { opacity: 1; } 96% { opacity: .3; } }
+@keyframes meteo-duepunti { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .1; } }
+@keyframes meteo-lampeggia { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .15; } }
+@keyframes meteo-nastro { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@keyframes meteo-battuta { from { transform: rotate(-2deg) scale(.96); opacity: .4; } to { transform: none; opacity: 1; } }
 
-/* ── fermo quando non si vede, e niente movimento per chi lo chiede ────────────────────────────────────────────── */
 #panel-studio .lab-meteo[data-fermo="1"] *, #panel-studio .lab-meteo[data-fermo="1"] *::before, #panel-studio .lab-meteo[data-fermo="1"] *::after { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
   #panel-studio .lab-meteo *, #panel-studio .lab-meteo *::before, #panel-studio .lab-meteo *::after { animation: none !important; transition: none !important; }
-}
-
-/* ── foglio stretto ────────────────────────────────────────────────────────────────────────────────────────────── */
-@container (max-width: 360px) {
-  #panel-studio .lab-meteo__postit { display: none; }
-}
-@media (max-width: 520px) {
-  #panel-studio .lab-meteo__riga b { font-size: 48px; }
-  #panel-studio .lab-meteo__testata span { font-size: 18px; }
-  #panel-studio .lab-meteo__battuta { font-size: 15px; }
-  #panel-studio .lab-meteo__numeri { gap: 7px; }
-  #panel-studio .lab-meteo__strumento b { font-size: 17px; }
-  #panel-studio .lab-meteo__strumento em { font-size: 11px; }
+  /* da fermi: la pioggia e la neve restano disegnate, il lampo no */
+  #panel-studio .lab-meteo__lampo, #panel-studio .lab-meteo__saetta { opacity: 0 !important; }
 }

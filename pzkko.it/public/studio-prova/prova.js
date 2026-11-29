@@ -62,12 +62,14 @@ const PRESENZA = {
 
 const studio = await import('/assets/studio/index.js')
 const root = document.getElementById('panel-studio')
-studio.monta(root, {
+const montato = studio.monta(root, {
   lang,
   presence: () => PRESENZA,
   onPresence: () => () => {},
   open: (k) => console.log('open', k),
   toast: (m) => console.log('toast', m),
 })
+// lo Studio si disegna quando il foglio ha finito di caricarsi: solo allora le schede esistono
+await montato.pronto
 if (solo) for (const c of root.querySelectorAll('.lab__card')) if (solo.includes(c.dataset.lab)) c.dataset.soloSi = '1'
 window.__studioProva = { VETRINA, PRESENZA, METEO }
