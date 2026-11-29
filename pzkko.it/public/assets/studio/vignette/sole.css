@@ -3,9 +3,16 @@
 /* 08 · il sole (27.11): il panorama della pianura è una stampa attaccata al foglio col nastro, i numeri sono quattro
    biglietti (andata, ritorno, validità, quota), le battute un post-it. Keyframe col prefisso sole-. */
 
+/* i numeri degli strumenti veri: il metro da sarta e le scale incise usano un bastoni stretto (Oswald), non il
+   titolo del muro. Nome proprio, così non si pesta con nessun altro foglio. */
+@font-face { font-family: "Sole Oswald"; src: url(/fonts/oswald-600.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+#panel-studio .lab-sole, #panel-studio .lab-sole__numeri { --sole-strumento: "Sole Oswald", "Oswald", "Arial Narrow", sans-serif; }
+
 /* ── la stampa ────────────────────────────────────────────────────────────────────────────────────────────────── */
 #panel-studio .lab-sole {
-  position: relative; padding: 7px 7px 9px; background: #fffdf6; rotate: .5deg;
+  position: relative; padding: 7px 7px 9px; rotate: .5deg;
+  /* la carta della stampa: fibre e puntini di una foto vera (sole/carta.webp, grigia) moltiplicati sul bianco caldo */
+  background: #fffdf6 url(sole/carta.webp) center / cover; background-blend-mode: multiply;
   box-shadow: var(--pzk-ombra-schermo);
 }
 #panel-studio .lab-sole::before, #panel-studio .lab-sole::after {
@@ -25,10 +32,12 @@
 #panel-studio .lab-sole__curva { fill: none; stroke-width: 1.6; stroke-dasharray: 2 6; stroke-linecap: round; }
 #panel-studio .lab-sole__curva--giu { stroke: rgba(255, 214, 150, .5); }
 #panel-studio .lab-sole__corda { fill: none; stroke: #e9d9b0; stroke-width: 1.7; stroke-dasharray: 5 1.4; stroke-linecap: round; }
-#panel-studio .lab-sole__metro { font: 400 15px/1 var(--pzk-fa); fill: #161616; text-anchor: middle; }
+#panel-studio .lab-sole__metro { font: 600 14px/1 var(--sole-strumento); fill: #161616; text-anchor: middle; letter-spacing: .02em; }
+#panel-studio .lab-sole__metro-rosso { fill: #b3121f; }
+#panel-studio .lab-sole__scala text { font: 600 9.5px/1 var(--sole-strumento); stroke: none; letter-spacing: .03em; }
 #panel-studio .lab-sole__mano { font: 400 13px/1 var(--pzk-marker); fill: #f2dcb0; opacity: .85; }
 #panel-studio .lab-sole__mano--chiara { fill: #ffd27a; opacity: .95; }
-#panel-studio .lab-sole__metro-h { font: 400 11px/1 var(--pzk-mac); fill: #6b5a10; }
+#panel-studio .lab-sole__metro-h { font: 600 11px/1 var(--sole-strumento); fill: #6b5a10; }
 #panel-studio .lab-sole__didascalia { margin: 7px 2px 0; color: var(--pzk-matita); font: 400 11px/1.3 var(--pzk-mac); }
 #panel-studio .lab-sole__uccelli { animation: sole-volo 9s ease-in-out infinite alternate; }
 @keyframes sole-volo { from { translate: 0 0; } to { translate: 26px -6px; } }
@@ -40,7 +49,7 @@
 #panel-studio .lab-sole .s-occhio { fill: #fffdf6; stroke: #1d3f55; stroke-width: 1.6; }
 
 /* le animazioni: lente, su transform e opacity */
-#panel-studio .lab-sole__raggi { transform-box: view-box; transform-origin: 0 0; animation: sole-gira 60s linear infinite; }
+#panel-studio .lab-sole__raggi { transform-box: view-box; transform-origin: 0 0; animation: sole-gira 120s linear infinite; mix-blend-mode: screen; }
 #panel-studio .lab-sole__brillo { transform-box: fill-box; transform-origin: center; animation: sole-brilla 4.2s ease-in-out infinite; animation-delay: calc(var(--i) * -.73s); }
 #panel-studio .lab-sole__zeta text { animation: sole-zeta 3.6s ease-in-out infinite; }
 #panel-studio .lab-sole__zeta text:nth-child(2) { animation-delay: -1.2s; }
@@ -50,9 +59,6 @@
 #panel-studio .lab-sole__fatica { animation: sole-fatica 1.6s ease-in-out infinite; }
 #panel-studio .lab-sole__goccia { animation: sole-goccia 2.8s ease-in infinite; }
 #panel-studio .lab-sole__lombrico { animation: sole-lombrico 7s ease-in-out infinite; }
-@media (hover: hover) {
-  #panel-studio .lab-sole__astro:hover .lab-sole__occhiolino { transform-box: fill-box; transform-origin: center; transform: scaleY(.15); }
-}
 @keyframes sole-gira { to { rotate: 360deg; } }
 @keyframes sole-brilla { 0%, 100% { opacity: .25; scale: .6; } 50% { opacity: 1; scale: 1.1; } }
 @keyframes sole-zeta { 0% { opacity: 0; translate: 0 6px; } 30%, 70% { opacity: 1; } 100% { opacity: 0; translate: 6px -6px; } }
@@ -89,11 +95,31 @@
   100% { opacity: 0; translate: 160px 52px; }
 }
 
+/* il cielo si trascina: un livello trasparente sopra la foto fa da cursore (role=slider) */
+#panel-studio .lab-sole__cursore {
+  position: absolute; inset: 0; z-index: 4; cursor: ew-resize; touch-action: pan-y; outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#panel-studio .lab-sole__cursore:focus-visible { box-shadow: inset 0 0 0 3px var(--pzk-giallo), inset 0 0 0 4.5px var(--pzk-ink); }
+#panel-studio .lab-sole__ora {
+  position: absolute; z-index: 3; left: 8px; top: 7px; max-width: calc(100% - 16px); margin: 0; pointer-events: none;
+  display: flex; min-width: 0;
+}
+#panel-studio .lab-sole__ora span {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 3px 7px 2px;
+  background: rgba(255, 253, 246, .86); color: var(--pzk-ink); border: 1px solid rgba(22, 22, 22, .55); border-radius: 2px;
+  font: 400 clamp(9px, 2.1cqi, 11px)/1.2 var(--pzk-mac); letter-spacing: .02em; box-shadow: 1px 2px 0 rgba(0, 0, 0, .18);
+  opacity: .78; transition: opacity .2s, background .2s;
+}
+#panel-studio .lab-sole[data-anteprima="1"] .lab-sole__ora span { opacity: 1; background: var(--pzk-giallo); font-variant-numeric: tabular-nums; }
+@media (hover: hover) { #panel-studio .lab-sole__foto:hover .lab-sole__ora span { opacity: 1; } }
+
 /* il fumetto del sole, a pennarello */
 #panel-studio .lab-sole__fumetto {
   position: absolute; z-index: 3; margin: 0; padding: 4px 8px 3px; max-width: 46%;
   background: #fffdf6; color: var(--pzk-ink); border: 1.5px solid var(--pzk-ink); border-radius: 12px 12px 12px 3px;
-  font: 400 clamp(10px, 2.6cqi, 14px)/1.15 var(--pzk-marker); white-space: nowrap;
+  font: 400 clamp(10px, 2.6cqi, 14px)/1.15 var(--pzk-marker); white-space: normal; width: max-content; min-width: 0;
+  overflow-wrap: break-word; text-wrap: balance;
   translate: 22px calc(-100% - 16px); rotate: -2deg; box-shadow: 2px 3px 0 rgba(0, 0, 0, .18);
 }
 #panel-studio .lab-sole__fumetto[data-lato="sx"] { translate: calc(-100% - 22px) calc(-100% - 16px); border-radius: 12px 12px 3px 12px; rotate: 2deg; }
@@ -132,12 +158,14 @@
 #panel-studio .lab-sole__numeri span[data-k="tramonto"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14'%3E%3Cpath d='M4 12a6 6 0 0 1 12 0z M0 13h20v1H0z M3 3l2 2 M17 3l-2 2' stroke='%23000' stroke-width='1.6'/%3E%3Cpath d='M10 4l2-2h-4z M9.2 0h1.6v2h-1.6z'/%3E%3C/svg%3E"); }
 #panel-studio .lab-sole__numeri span[data-k="durata"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14'%3E%3Cpath d='M6 0h8v1.5L10.8 7 14 12.5V14H6v-1.5L9.2 7 6 1.5z M8 12.5h4L10 9.5z' fill-rule='evenodd'/%3E%3C/svg%3E"); }
 #panel-studio .lab-sole__numeri span[data-k="altezza"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14'%3E%3Cpath d='M1 13h18M1 13A12 12 0 0 1 19 13M1 13L14 4' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3Ccircle cx='14.5' cy='3.6' r='2.6'/%3E%3C/svg%3E"); }
+#panel-studio .lab-sole__numeri em { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; }
 #panel-studio .lab-sole__numeri i {
-  position: absolute; left: 10px; top: 5px; color: var(--tinta); font: 400 9px/1 var(--pzk-mac); font-style: normal; letter-spacing: .16em;
+  position: absolute; left: 10px; top: 5px; right: 30px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--tinta); font: 400 9px/1 var(--pzk-mac); font-style: normal; letter-spacing: .16em;
 }
 #panel-studio .lab-sole__numeri b {
   color: var(--pzk-ink); font: 400 clamp(19px, 5.4cqi, 26px)/1 var(--pzk-fa); letter-spacing: .01em; text-transform: none;
-  font-variant-numeric: tabular-nums; margin-bottom: 7px;
+  font-variant-numeric: tabular-nums; margin-bottom: 7px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 #panel-studio .lab__corpo:has(.lab-sole) { container-type: inline-size; }
 

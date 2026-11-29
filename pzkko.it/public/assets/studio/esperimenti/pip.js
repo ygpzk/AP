@@ -6,6 +6,9 @@
 // mangianastri sul guscio, gioca, prende il caffè, si chiude nel guscio, dorme sotto la luna). Quando si apre la
 // finestra il biglietto si strappa dal foglio e vola sopra le altre app; quando si chiude torna giù con lo scotch.
 // Tutto il disegno è CSS + SVG a pixel: nessun loop di animazione in JS (solo il battito di 1 s della barra).
+// 29.11: più vero. Carta da biglietto e plastica stampata (texture in vignette/pip/), il marchio in rilievo, le icone
+// a segmenti dei cristalli liquidi, i tasti A B C di gomma, il numero di serie in caratteri da stampante termica, e i
+// suoni (cicalino, strappo, scotch) sintetizzati con Web Audio solo dopo un gesto.
 import { esc, ferma, ora } from '../utils.js'
 
 const STATO = {
@@ -246,6 +249,18 @@ const PEZZO = ['XX', 'XX', '.X', '.X']
 const INSALATA = ['..XXX..', '.XoXoX.', 'XoXoXoX', 'XooXooX', '.XoXoX.', '..XXX..']
 const CUORE = ['XX.XX', 'XXXXX', '.XXX.', '..X..']
 
+// le icone stampate sui cristalli liquidi, come nei tamagotchi veri: segmenti fissi che si accendono uno alla volta
+// (spenti restano un'ombra appena visibile). Una per umore, nello stesso ordine della striscia.
+const ICONE = [
+  ['online', ['X.X..X.', 'X.X.XX.', 'XXX.XX.', '.X..XX.', '.X...X.', '.X...X.', '.X...X.']],
+  ['musica', ['...XXXX', '...X..X', '...X..X', '...X..X', '.XXX.XX', 'XXXX.XX', '.XX....']],
+  ['gioco', ['.......', '.XXXXX.', 'XX.XX.X', 'X...XXX', 'XX.XX.X', '.XX.XX.', '.......']],
+  ['idle', ['.X.X...', 'X.X....', '.......', 'XXXXX..', 'XXXXXXX', 'XXXXX.X', '.XXX...']],
+  ['dnd', ['..XXX..', '.X...X.', '.X...X.', 'XXXXXXX', 'XXX.XXX', 'XXX.XXX', 'XXXXXXX']],
+  ['offline', ['..XXX..', '.XX....', 'XX.....', 'XX.....', 'XX.....', '.XX....', '..XXX..']],
+]
+const icone = (umore) => `<svg class="lab-pip__icone" viewBox="0 0 72 7" aria-hidden="true" focusable="false" shape-rendering="crispEdges">${ICONE.map(([u, r], i) => sprite(r, i * 13, 0, u === umore ? 'lab-pip__on' : '')).join('')}</svg>`
+
 // il suolo dei cristalli: un tratteggio a pixel
 const TERRA = `<path class="lab-pip__px2" d="${Array.from({ length: 27 }, (_, i) => `M${i * 3} 31h2v1h-2z`).join('')}"/>`
 
@@ -298,6 +313,96 @@ const LUMACHINA = `<svg class="lab-pip__lumachina" viewBox="0 0 30 20" aria-hidd
 
 const FORBICI = `<svg class="lab-pip__forbici" viewBox="0 0 32 20" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="5" r="3.6"/><circle cx="6" cy="15" r="3.6"/><path d="M9 7l20 8M9 13l20-8"/></g><circle cx="16.5" cy="10" r="1.3" fill="currentColor"/></svg>`
 
+// il numero stampato sotto il codice a barre: uno al giorno (non cambia a ogni giro, così il biglietto non si ridisegna)
+const seriale = () => String(Math.floor(Date.now() / 864e5) * 7 % 9999991).padStart(7, '0').replace(/^(\d{3})/, '$1 ')
+
+// ── i suoni (28.11): tutti sintetizzati con Web Audio, solo dopo un gesto, brevi e a volume basso ────────────────
+// bip del cicalino piezo del tamagotchi, strappo della carta perforata, nastro adesivo che riattacca il biglietto.
+function suonatore() {
+  let ac = null, uscita = null, rumore = null, spento = false
+  const pronto = () => {
+    if (spento) return null
+    if (!ac) {
+      const AC = window.AudioContext || window.webkitAudioContext
+      if (!AC) return null
+      ac = new AC()
+      // un compressore leggero e un volume generale moderato
+      const comp = ac.createDynamicsCompressor()
+      comp.threshold.value = -18; comp.ratio.value = 4
+      uscita = ac.createGain(); uscita.gain.value = 0.32
+      uscita.connect(comp).connect(ac.destination)
+      // un secondo di rumore bianco, riusato da carta e nastro
+      rumore = ac.createBuffer(1, ac.sampleRate, ac.sampleRate)
+      const d = rumore.getChannelData(0)
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
+    }
+    if (ac.state === 'suspended') ac.resume().catch(() => {})
+    return ac
+  }
+  // il cicalino: onda quadra filtrata (il piezo non ha bassi), attacco secco
+  const bip = (f, t0, dur, vol = 0.16, fine = f) => {
+    const o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter()
+    o.type = 'square'
+    o.frequency.setValueAtTime(f, t0)
+    if (fine !== f) o.frequency.exponentialRampToValueAtTime(fine, t0 + dur)
+    lp.type = 'lowpass'; lp.frequency.value = 4200
+    g.gain.setValueAtTime(0, t0)
+    g.gain.linearRampToValueAtTime(vol, t0 + 0.004)
+    g.gain.setValueAtTime(vol, t0 + dur - 0.012)
+    g.gain.linearRampToValueAtTime(0, t0 + dur)
+    o.connect(lp).connect(g).connect(uscita)
+    o.start(t0); o.stop(t0 + dur + 0.02)
+  }
+  // un soffio di rumore filtrato, con la sua busta
+  const soffio = (t0, dur, { tipo = 'bandpass', f = 2000, f2 = f, q = 1, vol = 0.3, attacco = 0.01, grana = 0 } = {}) => {
+    const s = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain()
+    s.buffer = rumore
+    s.playbackRate.value = 0.8 + Math.random() * 0.4
+    bp.type = tipo; bp.Q.value = q
+    bp.frequency.setValueAtTime(f, t0)
+    bp.frequency.exponentialRampToValueAtTime(f2, t0 + dur)
+    g.gain.setValueAtTime(0, t0)
+    g.gain.linearRampToValueAtTime(vol, t0 + attacco)
+    // la grana: le fibre della carta che cedono una alla volta
+    if (grana) for (let x = t0 + attacco; x < t0 + dur - 0.02; x += 0.012 + Math.random() * 0.02) g.gain.setValueAtTime(vol * (0.25 + Math.random() * (Math.random() < grana ? 1 : 0.45)), x)
+    g.gain.linearRampToValueAtTime(0, t0 + dur)
+    s.connect(bp).connect(g).connect(uscita)
+    s.start(t0, Math.random() * 0.3); s.stop(t0 + dur + 0.05)
+  }
+  const tonfo = (t0, f = 150, vol = 0.35) => {
+    const o = ac.createOscillator(), g = ac.createGain()
+    o.type = 'sine'
+    o.frequency.setValueAtTime(f, t0); o.frequency.exponentialRampToValueAtTime(f * 0.4, t0 + 0.12)
+    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.14)
+    o.connect(g).connect(uscita); o.start(t0); o.stop(t0 + 0.16)
+  }
+  const MELODIE = [[2093, 2637], [2637, 2093], [1568, 2093, 2637], [2349, 2349], [3136, 2637, 2093], [2093, 3136]]
+  const suona = (cosa, n = 0) => {
+    try {
+      if (!pronto()) return
+      const t0 = ac.currentTime + 0.01
+      if (cosa === 'bip') MELODIE[n % MELODIE.length].forEach((f, i) => bip(f, t0 + i * 0.085, 0.06))
+      else if (cosa === 'basta') [3136, 2637, 2093, 1568, 1046].forEach((f, i) => bip(f, t0 + i * 0.06, 0.05, 0.15))
+      else if (cosa === 'no') { bip(392, t0, 0.13, 0.13); bip(330, t0 + 0.17, 0.2, 0.13) }
+      else if (cosa === 'dorme') { bip(1046, t0, 0.22, 0.06, 523); bip(784, t0 + 0.3, 0.3, 0.04, 392) }
+      else if (cosa === 'strappo') {
+        // la carta che si strappa lungo la perforazione, poi il biglietto che vola via
+        soffio(t0, 0.42, { f: 3200, f2: 1800, q: 0.9, vol: 0.5, grana: 0.35 })
+        soffio(t0 + 0.02, 0.38, { tipo: 'highpass', f: 5000, q: 0.5, vol: 0.12, grana: 0.6 })
+        soffio(t0 + 0.38, 0.5, { f: 500, f2: 2400, q: 1.4, vol: 0.16, attacco: 0.2 })
+        bip(1568, t0 + 0.45, 0.05, 0.07); bip(2093, t0 + 0.52, 0.07, 0.07)
+      } else if (cosa === 'scotch') {
+        // lo scotch che si svolge dal rotolo, poi il palmo che lo preme sul foglio
+        soffio(t0, 0.2, { tipo: 'bandpass', f: 1400, f2: 2600, q: 2.5, vol: 0.32, grana: 0.9 })
+        tonfo(t0 + 0.24, 170, 0.4)
+        soffio(t0 + 0.24, 0.06, { tipo: 'lowpass', f: 900, q: 0.7, vol: 0.25, attacco: 0.003 })
+      }
+    } catch {}
+  }
+  const chiudi = () => { spento = true; try { ac?.close() } catch {} ac = null }
+  return { suona, chiudi, attivo: () => !!ac }
+}
+
 function scheletro(a, lang, piccolo = false) {
   const m = a.track
   const umore = umoreDi(a)
@@ -314,10 +419,15 @@ function scheletro(a, lang, piccolo = false) {
   return `<div class="lab-pip${piccolo ? ' lab-pip--mini' : ''}" data-online="${a.online}" data-stato="${esc(a.status)}" data-umore="${umore}">
     <header class="lab-pip__capo"><span class="lab-pip__marca"><b>pzkko</b> ${esc(t(lang, 'biglietto'))}</span><span class="lab-pip__live"><i></i>${esc(t(lang, 'live'))}</span></header>
     <div class="lab-pip__schermo">
-      ${scena(umore, lang)}
-      <span class="lab-pip__lcd" aria-hidden="true">${esc(t(lang, 'lcd')[umore])}</span>
-      <span class="lab-pip__ora" aria-hidden="true" data-ora>${esc(ora(Date.now(), lang))}</span>
-      <button type="button" class="lab-pip__bestia" data-bestia aria-label="${esc(t(lang, 'tocca'))}"></button>
+      <span class="lab-pip__marchio" aria-hidden="true"><b>lumacotchi</b><i></i></span>
+      <div class="lab-pip__vetro">
+        ${scena(umore, lang)}
+        ${icone(umore)}
+        <span class="lab-pip__lcd" aria-hidden="true">${esc(t(lang, 'lcd')[umore])}</span>
+        <span class="lab-pip__ora" aria-hidden="true" data-ora>${esc(ora(Date.now(), lang))}</span>
+        <button type="button" class="lab-pip__bestia" data-bestia aria-label="${esc(t(lang, 'tocca'))}"></button>
+      </div>
+      <span class="lab-pip__tasti" aria-hidden="true"><i data-l="A"></i><i data-l="B"></i><i data-l="C"></i></span>
       <span class="lab-pip__fumetto" data-fumetto aria-live="polite"></span>
       ${cartello}
     </div>
@@ -326,7 +436,7 @@ function scheletro(a, lang, piccolo = false) {
     ${custom}
     ${musica}${gioco}${musica || gioco ? '' : `<p class="lab-pip__vuoto">${esc(t(lang, 'nulla'))}</p>`}
     ${apps}
-    <footer class="lab-pip__piede"><span>${esc(t(lang, 'piede'))}</span><i aria-hidden="true"></i></footer>
+    <footer class="lab-pip__piede"><span>${esc(t(lang, 'piede'))}</span><span class="lab-pip__codice" aria-hidden="true"><i></i><small>${seriale()}</small></span></footer>
     ${timbro}
   </div>`
 }
@@ -344,6 +454,7 @@ export default {
     const supportato = 'documentPictureInPicture' in window
     let finestra = null, host = null, battitoPip = 0, battito = 0, visibile = false, corrente = api.adesso()
     let ultimoHtml = '', scotch = 0, tocchi = 0, timerTocco = 0, timerStacco = 0
+    const audio = suonatore()
 
     el.innerHTML = `<p class="lab__nota">${esc(t(lang, 'supporto'))}</p>
       <div class="lab-pip__anteprima" data-ante data-staccato="0" data-scotch="0">
@@ -407,10 +518,12 @@ export default {
       tocchi++
       const s = pip.dataset.stato
       const pool = t(lang, 'tocchi')
+      const basta = tocchi > 6 && tocchi % 4 === 3
       fumetto.textContent = s === 'offline' ? t(lang, 'toccoDorme')
         : s === 'dnd' ? t(lang, 'toccoDnd')
-        : tocchi > 6 && tocchi % 4 === 3 ? t(lang, 'basta')
+        : basta ? t(lang, 'basta')
         : pool[(tocchi - 1) % pool.length]
+      audio.suona(s === 'offline' ? 'dorme' : s === 'dnd' ? 'no' : basta ? 'basta' : 'bip', tocchi - 1)
       pip.dataset.tocco = ''
       void pip.offsetWidth
       pip.dataset.tocco = '1'
@@ -424,6 +537,8 @@ export default {
       if (si) { ante.dataset.staccato = '1'; return }
       // torna giù col suo pezzo di scotch in più (al massimo tre)
       scotch = Math.min(3, scotch + 1)
+      // lo scotch si sente solo se l'audio è già acceso da un gesto (mai da solo)
+      if (audio.attivo()) setTimeout(() => audio.suona('scotch'), 380)
       ante.dataset.staccato = 'torna'
       ante.dataset.scotch = String(scotch)
       timerStacco = setTimeout(() => { ante.dataset.staccato = '0' }, 900)
@@ -439,6 +554,7 @@ export default {
 
     async function apri() {
       if (!supportato || finestra) return
+      audio.suona('strappo')
       try {
         finestra = await documentPictureInPicture.requestWindow({ width: 360, height: 560 })
         const doc = finestra.document
@@ -503,6 +619,7 @@ export default {
       togli()
       chiudi()
       clearInterval(battito); clearTimeout(timerTocco); clearTimeout(timerStacco)
+      audio.chiudi()
       ante.removeEventListener('click', tocca)
     }
   },

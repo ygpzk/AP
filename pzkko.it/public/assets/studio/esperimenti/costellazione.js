@@ -20,6 +20,7 @@ const T = {
     scala: 'scala: 1 cm = 1 notte insonne',
     eclittica: 'eclittica (circa)',
     timbro: 'Osservatorio pzk · visto',
+    epoca: 'EQUINOZIO 2000.0',
     chi: 'L’astronoma dice',
     oroscopo: (c) => `Oroscopo · ${c}`,
     battuta: 'Un’altra battuta dell’astronoma',
@@ -45,6 +46,7 @@ const T = {
     scala: 'scale: 1 cm = 1 sleepless night',
     eclittica: 'ecliptic (roughly)',
     timbro: 'pzk observatory · ok',
+    epoca: 'EQUINOX 2000.0',
     chi: 'The astronomer says',
     oroscopo: (c) => `Horoscope · ${c}`,
     battuta: 'Another joke from the astronomer',
@@ -125,6 +127,22 @@ const FIGURE = {
 
 // la carta: blu di Prussia, inchiostro d'oro, il rosso dei timbri
 const CARTA = { fondo1: '#16264a', fondo2: '#0a1228', oro: '#e2c27a', crema: '#f3e6c4', rosso: '#ff6a4d' }
+// i caratteri di un atlante vero: le coordinate in un mono da strumento, i nomi latini in corsivo inciso, il titolo in
+// gotico, i nomi delle stelle a macchina e le annotazioni a pennarello (lo stile pzk)
+const F = {
+  mono: '"gg mono", "Cascadia Mono", Consolas, monospace',
+  inciso: 'Georgia, "Times New Roman", "Liberation Serif", serif',
+  mac: '"Special Elite", "Courier New", monospace',
+  marker: '"Permanent Marker", "Comic Sans MS", cursive',
+  gotico: '"Medieval", Georgia, serif',
+}
+// i colori veri delle stelle, per classe spettrale (O-B azzurre, A bianche, G gialle, K arancio, M rosse), con quanto
+// sono frequenti in un cielo a occhio nudo
+const SPETTRO = [['#9db4ff', 0.07], ['#c4d3ff', 0.15], ['#f4f6ff', 0.3], ['#fff2e0', 0.22], ['#ffdcae', 0.16], ['#ffc07a', 0.1]]
+const tinta = (u) => { let s = 0; for (const [col, p] of SPETTRO) { s += p; if (u < s) return col } return '#ffb46a' }
+const BORDO = 14.5 // la cornice graduata: fuori le coordinate, dentro la scala a blocchi
+// una scala pentatonica (la minore) su due ottave e mezza: le stelle alte suonano acute
+const NOTE = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24, 27].map((s) => 220 * 2 ** (s / 12))
 // la spirale del guscio dell'astronoma: una spirale di Archimede vera, non quattro archi in fila
 const SPIRALE = (() => {
   const giri = 4.4 * Math.PI, punti = []
@@ -274,9 +292,9 @@ export default {
     const ostacoli = () => {
       const sm = W < 380
       return {
-        cart: { x: 10, y: 10, w: sm ? 128 : 168, h: sm ? 44 : 54 },
-        rosa: { x: W - (sm ? 34 : 44), y: H - (sm ? 34 : 44), r: sm ? 22 : 30 },
-        scala: { x: 14, y: H - 26, w: sm ? 140 : 176, h: 16 },
+        cart: { x: 18, y: 18, w: sm ? 128 : 172, h: sm ? 46 : 58 },
+        rosa: { x: W - (sm ? 40 : 52), y: H - (sm ? 40 : 52), r: sm ? 22 : 30 },
+        scala: { x: 21, y: H - 33, w: sm ? 140 : 176, h: 16 },
       }
     }
     function passo(temp, fermo = null) {
@@ -334,76 +352,213 @@ export default {
     // ── il fondo della carta: si disegna una volta per misura ──
     const fondo = document.createElement('canvas')
     let polvere = []
+    // la fotografia vera della Via Lattea, sotto l'incisione: arriva dal sito (img-src self) e, quando c'è, la carta si
+    // rifà; finché non arriva (o se manca) resta la Via Lattea disegnata a mano qui sotto
+    const foto = new Image()
+    foto.decoding = 'async'
+    foto.onload = () => { if (vivo && !primaVolta) { rifaiFondo(); disegna() } }
+    foto.src = '/assets/studio/vignette/costellazione/cielo.webp'
     function rifaiFondo() {
       fondo.width = Math.round(W * dpr); fondo.height = Math.round(H * dpr)
       const c = fondo.getContext('2d')
       c.setTransform(dpr, 0, 0, dpr, 0, 0)
+      const sm = W < 380
       const g = c.createRadialGradient(W * 0.45, H * 0.4, 10, W * 0.5, H * 0.5, Math.max(W, H) * 0.75)
       g.addColorStop(0, CARTA.fondo1); g.addColorStop(1, CARTA.fondo2)
       c.fillStyle = g; c.fillRect(0, 0, W, H)
-      // macchie di umido e di caffè: la carta è vecchia
+
+      const conFoto = foto.complete && foto.naturalWidth > 0
+      if (conFoto) {
+        // la foto a tutta carta (cover), poi velata di blu di Prussia: è una stampa, non uno schermo
+        const sc = Math.max(W / foto.naturalWidth, H / foto.naturalHeight)
+        const fw = foto.naturalWidth * sc, fh = foto.naturalHeight * sc
+        c.save()
+        c.globalAlpha = 0.92; c.drawImage(foto, (W - fw) / 2, (H - fh) / 2, fw, fh)
+        c.globalAlpha = 0.24; c.globalCompositeOperation = 'color'; c.fillStyle = CARTA.fondo1; c.fillRect(0, 0, W, H)
+        c.globalAlpha = 0.16; c.globalCompositeOperation = 'source-over'; c.fillStyle = CARTA.fondo2; c.fillRect(0, 0, W, H)
+        c.restore()
+      }
+
+      // la Via Lattea: una fascia storta di nubi chiare e di stelline fittissime, tagliata dalla fenditura di polvere
+      const rv = caso(semi(`via·${Math.round(W)}·${Math.round(H)}`))
+      const gauss = () => (rv() + rv() + rv() + rv() - 2) / 2
+      const asse = (x) => H * 0.1 + (x / W) * H * 0.72 + Math.sin((x / W) * 3.4 + 0.5) * H * 0.05
+      const larga = Math.min(W, H) * 0.2
+      if (!conFoto) {
+      c.save(); c.globalCompositeOperation = 'lighter'
+      for (let i = 0; i < 130; i++) {
+        const x = rv() * W, y = asse(x) + gauss() * larga * 0.8, r = larga * (0.16 + rv() * 0.5)
+        const m = c.createRadialGradient(x, y, 0, x, y, r)
+        m.addColorStop(0, rv() < 0.3 ? 'rgba(225, 195, 165, .045)' : 'rgba(150, 172, 240, .05)')
+        m.addColorStop(1, 'rgba(150, 172, 240, 0)')
+        c.fillStyle = m; c.fillRect(x - r, y - r, r * 2, r * 2)
+      }
+      for (let i = 0, fitte = Math.round((W * H) / 40); i < fitte; i++) {
+        const x = rv() * W, y = asse(x) + gauss() * larga * 0.75
+        c.globalAlpha = 0.06 + rv() * rv() * 0.5
+        c.fillStyle = rv() < 0.28 ? '#ffe2c0' : '#dfe6ff'
+        const s = rv() < 0.9 ? 0.6 : 1.1
+        c.fillRect(x, y, s, s)
+      }
+      c.restore()
+      for (let i = 0; i < 90; i++) {
+        const x = rv() * W, y = asse(x) + H * 0.015 + Math.sin(x * 0.035) * 5 + gauss() * larga * 0.16, r = larga * (0.05 + rv() * 0.15)
+        const m = c.createRadialGradient(x, y, 0, x, y, r)
+        m.addColorStop(0, 'rgba(4, 8, 20, .26)'); m.addColorStop(1, 'rgba(4, 8, 20, 0)')
+        c.fillStyle = m; c.fillRect(x - r, y - r, r * 2, r * 2)
+      }
+      }
+
+      // le macchie di umido: la stampa è vecchia
       const r2 = caso(semi(`macchie${Math.round(W)}`))
       for (let i = 0; i < 7; i++) {
         const x = r2() * W, y = r2() * H, r = 30 + r2() * 70
         const m = c.createRadialGradient(x, y, 0, x, y, r)
-        m.addColorStop(0, 'rgba(150, 120, 60, .09)'); m.addColorStop(0.7, 'rgba(150, 120, 60, .04)'); m.addColorStop(1, 'rgba(150, 120, 60, 0)')
+        m.addColorStop(0, 'rgba(150, 120, 60, .07)'); m.addColorStop(0.7, 'rgba(150, 120, 60, .03)'); m.addColorStop(1, 'rgba(150, 120, 60, 0)')
         c.fillStyle = m; c.fillRect(x - r, y - r, r * 2, r * 2)
       }
-      // il reticolo del planisfero: paralleli e meridiani da un polo fuori dalla carta
+
+      // il reticolo equatoriale: paralleli ogni 10°, meridiani ogni mezz'ora, dal polo fuori dalla carta
       const px = W * 0.56, py = -H * 0.85
-      c.strokeStyle = rgba(CARTA.oro, 0.13); c.lineWidth = 0.8
-      for (let R = H * 0.95; R < H * 2.2; R += H * 0.19) { c.beginPath(); c.arc(px, py, R, 0, Math.PI); c.stroke() }
-      c.strokeStyle = rgba(CARTA.oro, 0.09)
-      for (let a = 0.55; a < 2.6; a += 0.16) { c.beginPath(); c.moveTo(px, py); c.lineTo(px + Math.cos(a) * H * 3, py + Math.sin(a) * H * 3); c.stroke() }
+      const paralleli = []
+      c.lineWidth = 0.7
+      for (let i = 0, R = H * 0.95; R < H * 2.2; i++, R += H * 0.19) {
+        const dec = 50 - i * 10
+        c.strokeStyle = rgba(CARTA.oro, dec === 0 ? 0.32 : 0.13)
+        c.setLineDash(dec === 0 ? [6, 3, 1, 3] : [])
+        c.beginPath(); c.arc(px, py, R, 0, Math.PI); c.stroke()
+        paralleli.push({ R, dec })
+      }
+      c.setLineDash([])
+      const meridiani = []
+      for (let k = -14; k <= 14; k++) {
+        const a = Math.PI / 2 + (k * Math.PI) / 24
+        if (a < 0.4 || a > 2.75) continue
+        c.strokeStyle = rgba(CARTA.oro, k % 2 ? 0.06 : 0.12)
+        c.beginPath(); c.moveTo(px, py); c.lineTo(px + Math.cos(a) * H * 3, py + Math.sin(a) * H * 3); c.stroke()
+        if (!(k % 2)) meridiani.push({ a, ore: (((6 + k / 2) % 24) + 24) % 24 })
+      }
       // l'eclittica, tratteggiata e un po' storta
       c.save(); c.setLineDash([5, 4]); c.strokeStyle = rgba(CARTA.rosso, 0.38); c.lineWidth = 1
       c.beginPath()
-      for (let x = 12; x <= W - 12; x += 4) { const y = H * 0.58 + Math.sin((x / W) * Math.PI * 2 + 0.7) * H * 0.16; x === 12 ? c.moveTo(x, y) : c.lineTo(x, y) }
+      for (let x = 16; x <= W - 16; x += 4) { const y = H * 0.58 + Math.sin((x / W) * Math.PI * 2 + 0.7) * H * 0.16; x === 16 ? c.moveTo(x, y) : c.lineTo(x, y) }
       c.stroke(); c.restore()
-      // la polvere di stelle
+
+      // il campo di stelle: tante deboli, poche luminose, ognuna col colore della sua classe
       const r3 = caso(semi('polvere'))
-      polvere = Array.from({ length: Math.round((W * H) / 1500) }, () => ({ x: r3() * W, y: r3() * H, r: 0.3 + r3() * r3() * 1.2, a: 0.25 + r3() * 0.55 }))
-      for (const p of polvere) { c.globalAlpha = p.a; c.fillStyle = CARTA.crema; c.beginPath(); c.arc(p.x, p.y, p.r, 0, Math.PI * 2); c.fill() }
+      for (let i = 0, nS = Math.round((W * H) / (conFoto ? 1100 : 520)); i < nS; i++) {
+        const x = r3() * W, y = r3() * H, m = r3() ** 4, col = tinta(r3())
+        const r = 0.28 + m * 1.5
+        if (m > 0.3) {
+          const a = c.createRadialGradient(x, y, 0, x, y, r * 5)
+          a.addColorStop(0, rgba(col, 0.28 * m)); a.addColorStop(1, rgba(col, 0))
+          c.fillStyle = a; c.fillRect(x - r * 5, y - r * 5, r * 10, r * 10)
+        }
+        c.globalAlpha = 0.3 + m * 0.7; c.fillStyle = col
+        c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill()
+        if (m > 0.55) {
+          c.globalAlpha = 0.3; c.strokeStyle = col; c.lineWidth = 0.5
+          c.beginPath(); c.moveTo(x - r * 5, y); c.lineTo(x + r * 5, y); c.moveTo(x, y - r * 5); c.lineTo(x, y + r * 5); c.stroke()
+        }
+      }
       c.globalAlpha = 1
-      // la grana della carta
+      // la grana della carta e la vignettatura della stampa
       const gr = caso(semi('grana'))
-      for (let i = 0; i < (W * H) / 90; i++) {
-        c.fillStyle = gr() < 0.5 ? 'rgba(255, 245, 220, .035)' : 'rgba(0, 0, 0, .06)'
+      for (let i = 0; i < (W * H) / 70; i++) {
+        c.fillStyle = gr() < 0.5 ? 'rgba(255, 245, 220, .035)' : 'rgba(0, 0, 0, .07)'
         c.fillRect(gr() * W, gr() * H, 1, 1)
       }
-      // la cornice graduata
+      const vg = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.hypot(W, H) * 0.58)
+      vg.addColorStop(0, 'rgba(2, 5, 16, 0)'); vg.addColorStop(1, 'rgba(2, 5, 16, .42)')
+      c.fillStyle = vg; c.fillRect(0, 0, W, H)
+
+      // la cornice: il filetto esterno, la fascia delle coordinate, la scala a blocchi e il filetto interno
       const o = ostacoli()
-      c.strokeStyle = rgba(CARTA.oro, 0.85); c.lineWidth = 1
-      c.strokeRect(3.5, 3.5, W - 7, H - 7)
-      c.strokeRect(9.5, 9.5, W - 19, H - 19)
-      const tacca = 12
-      for (let x = 10, i = 0; x < W - 10; x += tacca, i++) {
-        if (i % 2) { c.fillStyle = rgba(CARTA.oro, 0.7); c.fillRect(x, 4, Math.min(tacca, W - 10 - x), 5); c.fillRect(x, H - 9, Math.min(tacca, W - 10 - x), 5) }
+      c.fillStyle = 'rgba(5, 9, 24, .94)'
+      c.fillRect(0, 0, W, BORDO); c.fillRect(0, H - BORDO, W, BORDO); c.fillRect(0, 0, BORDO, H); c.fillRect(W - BORDO, 0, BORDO, H)
+      c.strokeStyle = rgba(CARTA.oro, 0.9); c.lineWidth = 1
+      c.strokeRect(1.5, 1.5, W - 3, H - 3)
+      c.strokeRect(BORDO, BORDO, W - BORDO * 2, H - BORDO * 2)
+      c.strokeStyle = rgba(CARTA.oro, 0.55); c.lineWidth = 0.6
+      c.strokeRect(BORDO - 3, BORDO - 3, W - (BORDO - 3) * 2, H - (BORDO - 3) * 2)
+      c.fillStyle = rgba(CARTA.oro, 0.75)
+      const tacca = 12, a0 = BORDO - 3
+      for (let x = a0, i = 0; x < W - a0; x += tacca, i++) {
+        if (i % 2) { const w = Math.min(tacca, W - a0 - x); c.fillRect(x, a0, w, 3); c.fillRect(x, H - BORDO, w, 3) }
       }
-      for (let y = 10, i = 0; y < H - 10; y += tacca, i++) {
-        if (i % 2) { c.fillStyle = rgba(CARTA.oro, 0.7); c.fillRect(4, y, 5, Math.min(tacca, H - 10 - y)); c.fillRect(W - 9, y, 5, Math.min(tacca, H - 10 - y)) }
+      for (let y = a0, i = 0; y < H - a0; y += tacca, i++) {
+        if (i % 2) { const h = Math.min(tacca, H - a0 - y); c.fillRect(a0, y, 3, h); c.fillRect(W - BORDO, y, 3, h) }
       }
+      // le coordinate vere dove il reticolo tocca la cornice: ascensione retta sopra e sotto, declinazione ai lati
+      c.font = `400 ${sm ? 6.5 : 7}px ${F.mono}`; c.textBaseline = 'middle'; c.textAlign = 'center'
+      c.fillStyle = rgba(CARTA.oro, 0.88); c.strokeStyle = rgba(CARTA.oro, 0.7); c.lineWidth = 0.8
+      const cartella = (testo, x, y, rot, min, max, ultimo) => {
+        const w = c.measureText(testo).width
+        if (rot ? (y - w / 2 < min || y + w / 2 > max) : (x - w / 2 < min || x + w / 2 > max)) return ultimo
+        if (Math.abs((rot ? y : x) - ultimo) < w + 10) return ultimo
+        c.save(); c.translate(x, y); if (rot) c.rotate(rot)
+        c.fillText(testo, 0, 0.5); c.restore()
+        return rot ? y : x
+      }
+      for (const [yb, yt] of [[BORDO, BORDO / 2 - 1], [H - BORDO, H - BORDO / 2 + 1]]) {
+        let ultimo = -99
+        for (const m of meridiani) {
+          const tt = (yb - py) / Math.sin(m.a), x = px + Math.cos(m.a) * tt
+          c.beginPath(); c.moveTo(x, yb); c.lineTo(x, yb + (yb < H / 2 ? 4 : -4)); c.stroke()
+          ultimo = cartella(`${m.ore}ʰ`, x, yt, 0, 20, W - 108, ultimo)
+        }
+      }
+      for (const [xb, xt, rot] of [[BORDO, BORDO / 2 - 1, -Math.PI / 2], [W - BORDO, W - BORDO / 2 + 1, Math.PI / 2]]) {
+        let ultimo = -99
+        for (const p of paralleli) {
+          const q = p.R * p.R - (xb - px) ** 2
+          if (q < 0) continue
+          const y = py + Math.sqrt(q)
+          c.beginPath(); c.moveTo(xb, y); c.lineTo(xb + (xb < W / 2 ? 4 : -4), y); c.stroke()
+          ultimo = cartella(`${p.dec > 0 ? '+' : p.dec < 0 ? '−' : ''}${Math.abs(p.dec)}°`, xt, y, rot, 22, H - 22, ultimo)
+        }
+      }
+      c.textBaseline = 'alphabetic'
+      // l'epoca, in basso a destra nella fascia: un dettaglio da atlante vero
+      c.textAlign = 'right'; c.fillStyle = rgba(CARTA.crema, 0.55)
+      c.fillText(t(lang, 'epoca'), W - 24, H - BORDO / 2 + 1.5)
+
       // il cartiglio col titolo
       const q = o.cart
-      c.fillStyle = 'rgba(8, 14, 32, .82)'; c.fillRect(q.x + 4, q.y + 4, q.w - 4, q.h - 4)
-      c.strokeStyle = rgba(CARTA.oro, 0.9); c.lineWidth = 1
-      c.strokeRect(q.x + 6.5, q.y + 6.5, q.w - 8, q.h - 8)
-      c.strokeRect(q.x + 9.5, q.y + 9.5, q.w - 14, q.h - 14)
-      c.textAlign = 'center'; c.fillStyle = CARTA.oro
-      const sm = W < 380
-      c.font = `400 ${sm ? 15 : 19}px "Medieval", "Special Elite", serif`
-      c.fillText(t(lang, 'titolo'), q.x + 4 + (q.w - 4) / 2, q.y + (sm ? 27 : 32))
-      c.font = `400 ${sm ? 7.5 : 8.5}px "Special Elite", "Courier New", monospace`
-      c.fillStyle = rgba(CARTA.crema, 0.8)
-      c.fillText(t(lang, 'sotto'), q.x + 4 + (q.w - 4) / 2, q.y + (sm ? 39 : 46))
+      c.textAlign = 'center'
+      c.fillStyle = 'rgba(6, 11, 28, .9)'; c.fillRect(q.x, q.y, q.w, q.h)
+      c.strokeStyle = rgba(CARTA.oro, 0.95); c.lineWidth = 1.2
+      c.strokeRect(q.x + 0.5, q.y + 0.5, q.w - 1, q.h - 1)
+      c.lineWidth = 0.6; c.strokeRect(q.x + 3.5, q.y + 3.5, q.w - 7, q.h - 7)
+      c.fillStyle = CARTA.oro
+      for (const [cx, cy] of [[q.x + 3.5, q.y + 3.5], [q.x + q.w - 3.5, q.y + 3.5], [q.x + 3.5, q.y + q.h - 3.5], [q.x + q.w - 3.5, q.y + q.h - 3.5]]) {
+        c.beginPath(); c.moveTo(cx, cy - 3); c.lineTo(cx + 1, cy - 1); c.lineTo(cx + 3, cy); c.lineTo(cx + 1, cy + 1)
+        c.lineTo(cx, cy + 3); c.lineTo(cx - 1, cy + 1); c.lineTo(cx - 3, cy); c.lineTo(cx - 1, cy - 1); c.closePath(); c.fill()
+      }
+      const adatta = (testo, peso, grande, piccolo, famiglia, largo) => {
+        let s = grande
+        c.font = `${peso} ${s}px ${famiglia}`
+        while (s > piccolo && c.measureText(testo).width > largo) { s -= 0.5; c.font = `${peso} ${s}px ${famiglia}` }
+        return s
+      }
+      adatta(t(lang, 'titolo'), 400, sm ? 15 : 19, 9, F.gotico, q.w - 18)
+      c.fillText(t(lang, 'titolo'), q.x + q.w / 2, q.y + (sm ? 23 : 29), q.w - 14)
+      c.strokeStyle = rgba(CARTA.oro, 0.6); c.lineWidth = 0.6
+      c.beginPath(); c.moveTo(q.x + q.w * 0.22, q.y + (sm ? 28 : 35)); c.lineTo(q.x + q.w * 0.78, q.y + (sm ? 28 : 35)); c.stroke()
+      adatta(t(lang, 'sotto'), 'italic 400', sm ? 8 : 9.5, 6, F.inciso, q.w - 16)
+      c.fillStyle = rgba(CARTA.crema, 0.85)
+      c.fillText(t(lang, 'sotto'), q.x + q.w / 2, q.y + (sm ? 38 : 48), q.w - 12)
       c.textAlign = 'left'
       // la scala, onesta
       const s = o.scala
       c.fillStyle = rgba(CARTA.oro, 0.9)
       for (let i = 0; i < 4; i++) { if (i % 2 === 0) c.fillRect(s.x + i * 14, s.y + 3, 14, 3) }
-      c.strokeStyle = rgba(CARTA.oro, 0.9); c.strokeRect(s.x + 0.5, s.y + 2.5, 56, 4)
-      c.font = '400 8px "Special Elite", "Courier New", monospace'; c.fillStyle = rgba(CARTA.crema, 0.75)
-      c.fillText(t(lang, 'scala'), s.x, s.y + 15)
+      c.strokeStyle = rgba(CARTA.oro, 0.9); c.lineWidth = 1; c.strokeRect(s.x + 0.5, s.y + 2.5, 56, 4)
+      c.font = `400 6px ${F.mono}`; c.fillStyle = rgba(CARTA.crema, 0.6)
+      c.fillText('0', s.x - 1, s.y); c.fillText('1', s.x + 54, s.y)
+      adatta(t(lang, 'scala'), 'italic 400', 8.5, 6, F.inciso, s.w)
+      c.fillStyle = rgba(CARTA.crema, 0.78)
+      c.fillText(t(lang, 'scala'), s.x, s.y + 15, s.w)
       // la rosa dei venti
       rosa(c, o.rosa.x, o.rosa.y, o.rosa.r)
     }
@@ -444,32 +599,43 @@ export default {
     function stella(c, n, a) {
       const r = n.r * (1 + n.luce * 0.45)
       c.globalAlpha = a
-      const alone = c.createRadialGradient(n.x, n.y, 0, n.x, n.y, r * 5 + n.luce * 14)
-      alone.addColorStop(0, rgba(n.vista, 0.5 + n.luce * 0.3)); alone.addColorStop(0.35, rgba(n.vista, 0.14 + n.luce * 0.12)); alone.addColorStop(1, rgba(n.vista, 0))
-      c.fillStyle = alone; c.beginPath(); c.arc(n.x, n.y, r * 5 + n.luce * 14, 0, Math.PI * 2); c.fill()
+      // l'alone: forte al centro e poi giù in fretta, come la luce vera che si sparge nell'atmosfera
+      const R = r * 6 + n.luce * 16
+      const alone = c.createRadialGradient(n.x, n.y, 0, n.x, n.y, R)
+      alone.addColorStop(0, rgba(n.vista, 0.6 + n.luce * 0.3)); alone.addColorStop(0.12, rgba(n.vista, 0.3 + n.luce * 0.2))
+      alone.addColorStop(0.38, rgba(n.vista, 0.07 + n.luce * 0.1)); alone.addColorStop(1, rgba(n.vista, 0))
+      c.fillStyle = alone; c.beginPath(); c.arc(n.x, n.y, R, 0, Math.PI * 2); c.fill()
       if (n.pianeta) {
-        // un pianeta: palla illuminata da sinistra e l'anello, metà dietro e metà davanti
+        // un pianeta: palla illuminata da sinistra, il terminatore e l'anello, metà dietro e metà davanti
         c.strokeStyle = rgba(mescola(n.vista, '#ffffff', 0.4), 0.9); c.lineWidth = 1.2
         c.beginPath(); c.ellipse(n.x, n.y, r * 2.3, r * 0.7, -0.35, Math.PI, Math.PI * 2); c.stroke()
-        const g = c.createRadialGradient(n.x - r * 0.4, n.y - r * 0.4, r * 0.2, n.x, n.y, r * 1.2)
-        g.addColorStop(0, mescola(n.vista, '#ffffff', 0.55)); g.addColorStop(1, mescola(n.colore, '#0a1228', 0.35))
+        const g = c.createRadialGradient(n.x - r * 0.4, n.y - r * 0.4, r * 0.15, n.x, n.y, r * 1.15)
+        g.addColorStop(0, mescola(n.vista, '#ffffff', 0.6)); g.addColorStop(0.6, n.vista); g.addColorStop(1, mescola(n.colore, '#050914', 0.6))
         c.fillStyle = g; c.beginPath(); c.arc(n.x, n.y, r * 1.1, 0, Math.PI * 2); c.fill()
+        c.strokeStyle = rgba('#ffffff', 0.18); c.lineWidth = 0.6
+        c.beginPath(); c.ellipse(n.x, n.y - r * 0.3, r * 0.95, r * 0.18, 0, 0, Math.PI * 2); c.stroke()
+        c.strokeStyle = rgba(mescola(n.vista, '#ffffff', 0.4), 0.9); c.lineWidth = 1.2
         c.beginPath(); c.ellipse(n.x, n.y, r * 2.3, r * 0.7, -0.35, 0, Math.PI); c.stroke()
       } else {
-        // una stella: i raggi a croce (più lunghi per le più luminose), poi il nucleo bianco
-        const raggio = r * (2.6 + Math.min(2, n.grado * 0.12) + n.luce * 1.6)
-        const spessore = Math.max(0.7, r * 0.26)
-        c.fillStyle = rgba(mescola(n.vista, '#ffffff', 0.55), 0.9)
-        const croce = (ang, l, s) => {
+        // una stella: le punte di diffrazione (aghi sottili che sfumano, più lunghi per le più luminose) e il disco
+        // incandescente, bianco al centro e del suo colore sul bordo
+        const L = r * (3.4 + Math.min(2.4, n.grado * 0.14) + n.luce * 2.2)
+        const w = Math.max(0.55, r * 0.2)
+        const luce = mescola(n.vista, '#ffffff', 0.6)
+        const ago = (ang, l, s, al) => {
           c.save(); c.translate(n.x, n.y); c.rotate(ang)
+          const lg = c.createLinearGradient(-l, 0, l, 0)
+          lg.addColorStop(0, rgba(luce, 0)); lg.addColorStop(0.5, rgba(luce, al)); lg.addColorStop(1, rgba(luce, 0))
+          c.fillStyle = lg
           c.beginPath(); c.moveTo(-l, 0); c.lineTo(0, -s); c.lineTo(l, 0); c.lineTo(0, s); c.closePath(); c.fill()
-          c.beginPath(); c.moveTo(0, -l); c.lineTo(s, 0); c.lineTo(0, l); c.lineTo(-s, 0); c.closePath(); c.fill()
           c.restore()
         }
-        croce(0, raggio, spessore)
-        if (n.featured || n.grado >= 8 || n.luce > 0.05) croce(Math.PI / 4, raggio * 0.55, spessore * 0.8)
-        c.fillStyle = n.vista; c.beginPath(); c.arc(n.x, n.y, r, 0, Math.PI * 2); c.fill()
-        c.fillStyle = '#fffdf6'; c.beginPath(); c.arc(n.x, n.y, r * 0.5, 0, Math.PI * 2); c.fill()
+        ago(0, L, w, 0.95); ago(Math.PI / 2, L, w, 0.95)
+        if (n.featured || n.grado >= 8 || n.luce > 0.05) { ago(Math.PI / 4, L * 0.5, w * 0.8, 0.5); ago(-Math.PI / 4, L * 0.5, w * 0.8, 0.5) }
+        const d = c.createRadialGradient(n.x, n.y, 0, n.x, n.y, r * 1.2)
+        d.addColorStop(0, '#ffffff'); d.addColorStop(0.32, '#fffdf6'); d.addColorStop(0.55, mescola(n.vista, '#ffffff', 0.45))
+        d.addColorStop(0.85, n.vista); d.addColorStop(1, rgba(n.vista, 0))
+        c.fillStyle = d; c.beginPath(); c.arc(n.x, n.y, r * 1.2, 0, Math.PI * 2); c.fill()
       }
       // la stella scelta da tastiera: il mirino del cannocchiale
       if (n === scelto) {
@@ -546,6 +712,11 @@ export default {
           c.strokeStyle = rgba(CARTA.rosso, solo ? 0.42 : 0.92)
           c.lineWidth = solo ? 0.9 : 1.6
           c.setLineDash(solo ? [2, 3] : [])
+          if (!solo) {
+            // un filo d'inchiostro rosso che brilla appena: prima l'alone largo, poi il tratto
+            c.save(); c.strokeStyle = rgba(CARTA.rosso, 0.18); c.lineWidth = 5
+            c.beginPath(); c.moveTo(e.a.x, e.a.y); c.lineTo(e.b.x, e.b.y); c.stroke(); c.restore()
+          }
           c.beginPath(); c.moveTo(e.a.x, e.a.y); c.lineTo(e.b.x, e.b.y); c.stroke()
           if (!solo) {
             const tag = e.tag.filter((x) => !(via && via.tag.includes(x)))
@@ -568,7 +739,8 @@ export default {
       ]
       const tocca = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y
       const libero = (r, stelle = true) => {
-        if (r.x < 12 || r.y < 12 || r.x + r.w > W - 12 || r.y + r.h > H - 12) return false
+        const m = BORDO + 3
+        if (r.x < m || r.y < m || r.x + r.w > W - m || r.y + r.h > H - m) return false
         if (occupati.some((q) => tocca(r, q))) return false
         if (stelle) for (const n of nodi) {
           const cx = limita(n.x, r.x, r.x + r.w), cy = limita(n.y, r.y, r.y + r.h)
@@ -582,7 +754,8 @@ export default {
         c.strokeText(testo, x, y); c.fillStyle = colore; c.fillText(testo, x, y)
         c.globalAlpha = 1
       }
-      const fontStella = (forte) => `400 ${forte ? 13 : W < 380 ? 10 : 11}px "Special Elite", "Courier New", monospace`
+      let rettoFuoco = null
+      const fontStella = (forte) => `400 ${forte ? 13 : W < 380 ? 10 : 11}px ${F.mac}`
       const etichettaStella = (n, forza) => {
         const forte = n === f
         c.font = fontStella(forte)
@@ -594,11 +767,12 @@ export default {
         ]
         const ordine = [n.posto, ...posti.keys()].filter((v, i, a) => a.indexOf(v) === i)
         let scelta = ordine.find((i) => libero({ x: posti[i][0] - 2, y: posti[i][1] - h, w: w + 4, h: h + 3 }))
-        if (scelta == null && forza) scelta = ordine.find((i) => posti[i][0] > 12 && posti[i][0] + w < W - 12) ?? 0
+        if (scelta == null && forza) scelta = ordine.find((i) => posti[i][0] > BORDO + 3 && posti[i][0] + w < W - BORDO - 3) ?? 0
         if (scelta == null) return
         n.posto = scelta
         const [x, y] = posti[scelta]
         occupati.push({ x: x - 2, y: y - h, w: w + 4, h: h + 3 })
+        if (forte) rettoFuoco = { x: x - 3, y: y - h, w: w + 6, h: h + 4 }
         if (forte) {
           // l'evidenziatore giallo sotto il nome della stella accesa
           c.globalAlpha = pScritte * 0.85; c.fillStyle = 'rgba(255, 212, 0, .55)'
@@ -614,10 +788,10 @@ export default {
           bx = g.membri.reduce((s, n) => s + n.x, 0) / g.membri.length
           by = g.membri.reduce((s, n) => s + n.y, 0) / g.membri.length
         } else { bx = (g.box.x0 + g.box.x1) / 2; by = (g.box.y0 + g.box.y1) / 2 }
-        const fN = `400 ${W < 380 ? 12 : 14}px "Permanent Marker", "Comic Sans MS", cursive`
-        const fL = `400 ${W < 380 ? 7 : 8}px "Special Elite", "Courier New", monospace`
+        const fN = `400 ${W < 380 ? 12 : 14}px ${F.marker}`
+        const fL = `italic 400 ${W < 380 ? 7.5 : 8.5}px ${F.inciso}`
         c.font = fN; const w1 = c.measureText(g.nome).width
-        c.font = fL; const w2 = c.measureText(g.def.lat).width + g.def.lat.length * 1.2
+        c.font = fL; const w2 = c.measureText(g.def.lat).width + g.def.lat.length * 1.6
         const w = Math.max(w1, w2), h = 24
         const sotto = g.nebula ? 0 : (g.box.y1 - g.box.y0) / 2 + 14
         const sopraY = g.nebula ? 0 : (g.box.y1 - g.box.y0) / 2 + 20
@@ -631,7 +805,7 @@ export default {
         c.textAlign = 'center'
         scritta(g.nome, 0, 0, fN, acceso ? '#ffe9a8' : CARTA.oro, pScritte * (acceso ? 1 : f ? 0.45 : 0.9))
         c.font = fL
-        if ('letterSpacing' in c) c.letterSpacing = '1.2px'
+        if ('letterSpacing' in c) c.letterSpacing = '1.6px'
         c.globalAlpha = pScritte * (acceso ? 0.95 : f ? 0.35 : 0.7); c.fillStyle = CARTA.crema
         c.fillText(g.def.lat, 0, 10)
         if ('letterSpacing' in c) c.letterSpacing = '0px'
@@ -643,7 +817,7 @@ export default {
       if (via) nomeCostellazione(via)
       for (const n of [...nodi].sort((a, b) => (b.featured - a.featured) || (b.grado - a.grado))) if (n !== f) etichettaStella(n, n.featured)
       // l'eclittica ha la sua didascalia, se c'è posto
-      c.font = '400 8px "Special Elite", "Courier New", monospace'
+      c.font = `italic 400 8.5px ${F.inciso}`
       const te = t(lang, 'eclittica'), we = c.measureText(te).width
       for (const xe of [W * 0.62, W * 0.3, W * 0.8]) {
         const ye = H * 0.58 + Math.sin((xe / W) * Math.PI * 2 + 0.7) * H * 0.16 - 5
@@ -651,12 +825,24 @@ export default {
       }
       // i cartellini delle tecnologie sui fili rossi
       if (cartellini.length) {
-        c.font = '400 9px "Special Elite", "Courier New", monospace'
+        c.font = `400 9px ${F.mac}`
+        const largo = W - BORDO * 2 - 12, messi = []
         for (const q of cartellini) {
-          const w = c.measureText(q.testo).width + 8
-          c.fillStyle = 'rgba(255, 253, 246, .94)'; c.fillRect(q.x - w / 2, q.y - 7, w, 13)
-          c.strokeStyle = CARTA.rosso; c.lineWidth = 1; c.strokeRect(q.x - w / 2 + 0.5, q.y - 6.5, w - 1, 12)
-          c.fillStyle = '#7a0a12'; c.textAlign = 'center'; c.fillText(q.testo, q.x, q.y + 3); c.textAlign = 'left'
+          // il cartellino resta sempre dentro la cornice: si sposta, e se è troppo lungo si accorcia coi puntini
+          let testo = q.testo
+          while (testo.length > 3 && c.measureText(testo).width + 8 > largo) testo = `${testo.slice(0, -2)}…`
+          const w = c.measureText(testo).width + 8
+          const x = limita(q.x, BORDO + 4 + w / 2, W - BORDO - 4 - w / 2)
+          // due cartellini non si coprono: si prova un po' sopra e un po' sotto, se no quel filo resta senza
+          const y = [0, -15, 15, -30, 30].map((d) => limita(q.y + d, BORDO + 11, H - BORDO - 10))
+            .find((yy) => !messi.some((m) => Math.abs(m.x - x) < (m.w + w) / 2 + 2 && Math.abs(m.y - yy) < 14)
+              && !(rettoFuoco && tocca({ x: x - w / 2, y: yy - 7, w, h: 13 }, rettoFuoco)))
+          // la stessa tecnologia scritta due volte a un passo di distanza è rumore: basta una
+          if (y == null || messi.some((m) => m.testo === testo && Math.hypot(m.x - x, m.y - y) < 90)) continue
+          messi.push({ x, y, w, testo })
+          c.fillStyle = 'rgba(255, 253, 246, .94)'; c.fillRect(x - w / 2, y - 7, w, 13)
+          c.strokeStyle = CARTA.rosso; c.lineWidth = 1; c.strokeRect(x - w / 2 + 0.5, y - 6.5, w - 1, 12)
+          c.fillStyle = '#7a0a12'; c.textAlign = 'center'; c.fillText(testo, x, y + 3); c.textAlign = 'left'
         }
       }
     }
@@ -745,6 +931,7 @@ export default {
       sopra = null
       parla(null)
       bottone.classList.remove('is-ride'); void bottone.offsetWidth; bottone.classList.add('is-ride')
+      suonaAstronoma()
     })
     const annuncia = (n) => { voce.textContent = n ? t(lang, 'sr', n.titolo, kind(lang, n.kind), nomeCost(n), t(lang, 'nFili', n.grado)) : '' }
     const accendi = (n, toccato = false) => {
@@ -753,6 +940,99 @@ export default {
       sveglia()
       disegna()
     }
+
+    // ── i suoni: tutto sintetizzato con Web Audio, niente file. Il contesto nasce solo al primo gesto (clic, dito o
+    // tasto sulla scheda), il volume è basso e un'eco filtrata dà lo spazio. Ogni stella ha la sua nota: più è alta
+    // sulla carta, più è acuta.
+    let ac = null, uscita = null, bordone = null, ultimoDing = 0
+    function audio() {
+      if (ac) return ac.state === 'closed' ? null : ac
+      const AC = window.AudioContext || window.webkitAudioContext
+      if (!AC) return null
+      try { ac = new AC() } catch { ac = null; return null }
+      const comp = ac.createDynamicsCompressor()
+      comp.threshold.value = -18; comp.ratio.value = 4
+      comp.connect(ac.destination)
+      uscita = ac.createGain(); uscita.gain.value = 0.2
+      uscita.connect(comp)
+      // l'eco dello spazio: un ritardo che si ripete, sempre più buio
+      const eco = ac.createDelay(1), ritorno = ac.createGain(), buio = ac.createBiquadFilter(), umido = ac.createGain()
+      eco.delayTime.value = 0.27; ritorno.gain.value = 0.42; buio.type = 'lowpass'; buio.frequency.value = 2400; umido.gain.value = 0.5
+      uscita.connect(eco); eco.connect(buio); buio.connect(ritorno); ritorno.connect(eco); buio.connect(umido); umido.connect(comp)
+      return ac
+    }
+    const sblocca = (e) => { if (!e.isTrusted || (!ac && !navigator.userActivation?.isActive && navigator.userActivation)) return; const a = audio(); if (a && a.state === 'suspended') a.resume().catch(() => {}) }
+    const pronto = () => ac && ac.state === 'running' && uscita
+    const notaDi = (n) => NOTE[limita(Math.round((1 - n.y / H) * (NOTE.length - 1)), 0, NOTE.length - 1)]
+    // una campanella di vetro: parziali inarmonici come un bicchiere colpito, che si spengono in fretta
+    function campanella(freq, quando = 0, forza = 1) {
+      if (!pronto()) return
+      const t0 = ac.currentTime + quando
+      for (const [mult, vol, dur] of [[1, 0.5, 1.4], [2.76, 0.18, 0.7], [5.4, 0.08, 0.35], [8.93, 0.03, 0.18]]) {
+        const o = ac.createOscillator(), g = ac.createGain()
+        o.type = 'sine'; o.frequency.value = freq * mult; o.detune.value = (Math.random() - 0.5) * 8
+        g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol * forza * 0.5, t0 + 0.004)
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur)
+        o.connect(g); g.connect(uscita); o.start(t0); o.stop(t0 + dur + 0.05)
+      }
+    }
+    // lo scintillio: una manciata di note altissime a caso dalla scala, come polvere che cade
+    function scintilla(quante = 6, forza = 0.5) {
+      for (let i = 0; i < quante; i++) campanella(NOTE[6 + Math.floor(Math.random() * 6)] * 2, i * 0.045 + Math.random() * 0.02, forza * (1 - i / (quante + 2)))
+    }
+    const ding = (n, forza = 0.6) => {
+      const ora = performance.now()
+      if (!n || ora - ultimoDing < 55) return
+      ultimoDing = ora
+      campanella(notaDi(n), 0, n.pianeta ? forza * 0.7 : forza)
+      if (n.pianeta && pronto()) campanella(notaDi(n) * 0.5, 0.06, forza * 0.5)
+    }
+    // il bordone spaziale: tre denti di sega stonati sotto un filtro che segue la stella trascinata
+    function bordoneSu(n) {
+      if (!pronto() || bordone) return
+      const t0 = ac.currentTime, g = ac.createGain(), filtro = ac.createBiquadFilter()
+      filtro.type = 'lowpass'; filtro.Q.value = 6; filtro.frequency.value = 500
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.09, t0 + 0.35)
+      filtro.connect(g); g.connect(uscita)
+      const base = notaDi(n) / 2
+      const osc = [-9, 0, 7, 1200].map((d, i) => {
+        const o = ac.createOscillator(); o.type = i === 3 ? 'triangle' : 'sawtooth'; o.frequency.value = base; o.detune.value = d
+        o.connect(filtro); o.start(t0); return o
+      })
+      bordone = { g, filtro, osc }
+    }
+    function bordoneMuovi(n) {
+      if (!bordone || !pronto()) return
+      const t0 = ac.currentTime
+      bordone.filtro.frequency.setTargetAtTime(300 + (n.x / W) * 2600, t0, 0.06)
+      for (const o of bordone.osc) o.frequency.setTargetAtTime(notaDi(n) / 2, t0, 0.12)
+    }
+    function bordoneGiu() {
+      if (!bordone) return
+      const b = bordone
+      bordone = null
+      if (!ac || ac.state === 'closed') return
+      const t0 = ac.currentTime
+      b.g.gain.cancelScheduledValues(t0); b.g.gain.setValueAtTime(b.g.gain.value, t0); b.g.gain.linearRampToValueAtTime(0, t0 + 0.5)
+      for (const o of b.osc) o.stop(t0 + 0.55)
+    }
+    // aprire un progetto: un arpeggio che sale e la polvere di stelle
+    function suonaApri(n) {
+      const i0 = NOTE.indexOf(notaDi(n))
+      for (let k = 0; k < 4; k++) campanella(NOTE[Math.min(NOTE.length - 1, i0 + k * 2)] || 880, k * 0.07, 0.7)
+      scintilla(7, 0.4)
+    }
+    // l'astronoma: il guscio fa «boing» e il cannocchiale tintinna
+    function suonaAstronoma() {
+      if (!pronto()) return
+      const t0 = ac.currentTime, o = ac.createOscillator(), g = ac.createGain()
+      o.type = 'sine'; o.frequency.setValueAtTime(520, t0); o.frequency.exponentialRampToValueAtTime(140, t0 + 0.32)
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.22, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.42)
+      o.connect(g); g.connect(uscita); o.start(t0); o.stop(t0 + 0.45)
+      campanella(NOTE[9] * 2, 0.12, 0.5)
+    }
+    el.addEventListener('pointerdown', sblocca, true)
+    el.addEventListener('keydown', sblocca, true)
 
     // ── il mouse, il dito e la tastiera ──
     const punto = (e) => {
@@ -769,12 +1049,12 @@ export default {
       if (trascino) {
         trascino.x = limita(p.x, 20, W - 20); trascino.y = limita(p.y, 20, H - 20)
         if (Math.hypot(p.x - partenza.x, p.y - partenza.y) > 4) { mosso = true; spostata = true; tip.hidden = true }
-        moto = 200; sveglia()
+        moto = 200; sveglia(); bordoneMuovi(trascino)
         return
       }
       if (e.pointerType === 'touch') return
       const n = trova(p)
-      if (n !== sopra) { sopra = n; canvas.style.cursor = n ? 'pointer' : 'grab'; accendi(n || scelto) }
+      if (n !== sopra) { sopra = n; canvas.style.cursor = n ? 'pointer' : 'grab'; accendi(n || scelto); ding(n, 0.45) }
     })
     canvas.addEventListener('pointerleave', () => { if (!trascino && sopra) { sopra = null; accendi(scelto) } })
     canvas.addEventListener('pointerdown', (e) => {
@@ -783,6 +1063,7 @@ export default {
       trascino = n; partenza = p; mosso = false
       canvas.setPointerCapture?.(e.pointerId)
       canvas.style.cursor = 'grabbing'
+      ding(n, 0.7); bordoneSu(n)
       sveglia()
     })
     canvas.addEventListener('pointerup', (e) => {
@@ -790,15 +1071,17 @@ export default {
       trascino = null
       try { canvas.releasePointerCapture?.(e.pointerId) } catch {}
       canvas.style.cursor = n ? 'pointer' : 'grab'
+      bordoneGiu()
       if (n && !mosso) {
         // col dito il primo tocco mostra il cartellino, il secondo apre
         if (e.pointerType === 'touch' && tocco !== n) { tocco = n; sopra = n; accendi(n, true); return }
         tocco = null
+        suonaApri(n)
         api.open(n.key)
-      } else if (n) { moto = 200; rifaiOrdine(); accendi(sopra || scelto) }
+      } else if (n) { moto = 200; rifaiOrdine(); accendi(sopra || scelto); campanella(notaDi(n), 0, 0.7); scintilla(4, 0.3) }
       sveglia()
     })
-    canvas.addEventListener('pointercancel', () => { trascino = null; moto = 200; sveglia() })
+    canvas.addEventListener('pointercancel', () => { trascino = null; moto = 200; bordoneGiu(); sveglia() })
     const DIREZIONI = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }
     function versoDi(da, [ux, uy]) {
       let m = null, ms = Infinity
@@ -815,7 +1098,7 @@ export default {
     canvas.addEventListener('keydown', (e) => {
       if (!['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'Enter', ' ', 'Escape', 'Home', 'End'].includes(e.key)) return
       e.preventDefault()
-      if (e.key === 'Enter' || e.key === ' ') { if (scelto) api.open(scelto.key); return }
+      if (e.key === 'Enter' || e.key === ' ') { if (scelto) { suonaApri(scelto); api.open(scelto.key) } return }
       if (e.key === 'Escape') { scelto = null; sopra = null; accendi(null); annuncia(null); return }
       const i = scelto ? nodi.indexOf(scelto) : -1
       let n
@@ -828,7 +1111,7 @@ export default {
         if (!n) n = nodi[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1) + nodi.length) % nodi.length]
       }
       scelto = n; sopra = null
-      accendi(n); annuncia(n)
+      accendi(n); annuncia(n); ding(n, 0.5)
     })
     canvas.addEventListener('focus', () => { if (!scelto) scelto = nodi.find((n) => n.featured) || nodi[0]; accendi(scelto); annuncia(scelto) })
     canvas.addEventListener('blur', () => { scelto = null; sopra = null; tocco = null; accendi(null) })
@@ -843,13 +1126,18 @@ export default {
     api.stato(stato, t(lang, 'fili', nodi.length, archi.length), 'ok')
     misura()
     // i caratteri della carta arrivano dopo: quando ci sono, si ridisegna tutto
-    Promise.all(['400 19px "Medieval"', '400 14px "Permanent Marker"', '400 11px "Special Elite"']
+    Promise.all(['400 19px "Medieval"', '400 14px "Permanent Marker"', '400 11px "Special Elite"', '400 7px "gg mono"']
       .map((f) => document.fonts?.load?.(f).catch(() => {})))
       .then(() => { if (vivo) { rifaiFondo(); disegna() } })
 
     return () => {
       vivo = false; cancelAnimationFrame(raf); raf = 0
       ro.disconnect()
+      el.removeEventListener('pointerdown', sblocca, true)
+      el.removeEventListener('keydown', sblocca, true)
+      bordoneGiu()
+      if (ac && ac.state !== 'closed') ac.close().catch(() => {})
+      ac = null; uscita = null
     }
   },
 }
