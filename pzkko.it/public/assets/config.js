@@ -123,7 +123,8 @@ export const PODCAST = {
     { n: 1, titolo: 'Attualità, Sessualità e Ambiente', inizio: '2026-11-26T23:00:00+01:00', fine: '2026-11-27T01:30:00+01:00', spettatori: 17 },
     { n: 2, stato: 'rimandata' },
   ],
-  // il voto della bacheca: uno ogni sei ore, senza account (resta nel browser di chi vota)
+  // il voto della bacheca: da mezza a cinque stelle, uno ogni sei ore e senza account; il browser tiene il proprio voto,
+  // i conteggi (media e numero di voti) stanno sul server, in pzkko/voti.json
   voto: { ogniOre: 6 },
 }
 
