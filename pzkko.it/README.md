@@ -119,8 +119,12 @@ sono solo l'aggancio in `renderBoard` e `mioRedattore()`.
   la testa dello script). I soprannomi e l'ordine stanno in `PODCAST.cast`; al
   clic su un redattore si apre la sua scheda: le stesse classi della scheda del
   profilo, coi suoi colori calcolati come li calcola Discord.
-- **Il voto** è nel browser (localStorage), senza account: si può dare una volta
-  ogni sei ore (`PODCAST.voto.ogniOre`) e il pulsante mostra il tempo che manca.
+- **Il voto** va da mezza a cinque stelle, senza account: il browser tiene il
+  proprio voto e l'attesa di sei ore (`PODCAST.voto.ogniOre`), mentre i conteggi
+  veri stanno sul server dei dati in `pzkko/voti.json` (`api/voti.mjs`): per ogni
+  mezzo punto quanti voti, la media e il totale, uguali per tutti. Il server non
+  sa chi ha votato; la media e il numero di voti compaiono sotto la domanda. Se
+  il pc è spento il voto resta in attesa nel browser e parte alla visita dopo.
 
 ## Instagram in bacheca (24.11.2026)
 
