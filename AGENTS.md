@@ -1,64 +1,39 @@
 # Istruzioni per gli agenti
 
-## L'archivio è su D:
+Il repository è **pubblico**. Contiene siti e programmi, non documenti.
 
-L'archivio personale di Alberto **non sta nel repository**: vive su `D:`. La mappa completa, con la struttura e le regole di salvataggio, è in:
+## Chiedi sempre
 
-- `D:\LEGGIMI.md` (fonte principale)
-- `ARCHIVIO-D.local.md` nel repo (copia locale, ignorata da git)
+Prima di ogni azione che scrive qualcosa fuori dal pc (commit, push, rami, pull request, issue, release, deploy, impostazioni di GitHub o Vercel) **chiedi e aspetta il sì**. Leggere e indagare non richiede permesso.
 
-**Prima di cercare o salvare qualcosa nell'archivio, leggi `D:\LEGGIMI.md`.** Se non c'è, usa `ARCHIVIO-D.local.md`; se mancano entrambi, chiedi all'utente invece di indovinare.
+## GitHub
 
-## Regole fisse (SEMPRE)
+1. **Niente pull request, rami o push per una richiesta veloce.** Un'immagine, un PDF, un preventivo, un meme, una prova, una domanda: il risultato si consegna nella conversazione. Vale sempre, e a maggior ragione quando la richiesta arriva dal telefono o da una sessione nel cloud.
+2. Una pull request si apre **solo** se l'utente la chiede con queste parole. «Fammi X» non è una richiesta di pull request.
+3. Se l'unico modo per consegnare un file è pubblicarlo nel repository, **fermati e dillo**: non pubblicarlo.
+4. Nel repository entrano solo i sorgenti dei progetti elencati nel README. Mai documenti personali, foto, preventivi, dati sanitari, dati di terzi, materiale di prova.
+5. Un solo autore: i commit portano l'identità git dell'utente. Niente righe `Co-Authored-By`, niente autore «Claude», niente firme «Generated with» in commit, pull request e issue.
+6. Non creare rami `claude/*`. Si lavora su `main`, dopo il sì.
 
-### Prima di esportare o salvare
+## README
 
-1. **Leggi il file** che stai per salvare (o almeno controllane tipo, contenuto e contesto): non esportare alla cieca.
-2. **Rileggi `D:\LEGGIMI.md`**, in particolare la tabella «Dove salvare». Sempre, anche se pensi di ricordarla.
-3. Scegli la destinazione e il nome `AAAA-MM-GG - TIPO - Controparte - Oggetto.ext`.
-4. Salva.
+Il README descrive **com'è il repository adesso**: sempre al presente, senza storia, senza date di ciò che è cambiato, senza «prima», «ancora», «è stato».
+
+## Archivio
+
+L'archivio personale non sta nel repository. La mappa e le regole di salvataggio sono in un file locale (`*.local.md`, ignorato da git): **leggilo prima di cercare o salvare qualcosa**; se manca, chiedi all'utente invece di indovinare.
+
+### Prima di salvare
+
+1. Leggi il file che stai per salvare: non esportare alla cieca.
+2. Rileggi la tabella «Dove salvare» della mappa, anche se pensi di ricordarla.
+3. Nome del file: `AAAA-MM-GG - TIPO - Controparte - Oggetto.ext`.
+4. Se il contesto non basta, chiedi: non salvare nella radice del disco e non inventare una nuova area.
 
 ### Dopo aver salvato
 
-1. Verifica che il file esista e che il percorso sia quello giusto.
-2. Apri Esplora risorse nella cartella, con il file selezionato:
-   `explorer.exe /select,"<percorso completo>"`
-   (se è una cartella: `explorer.exe "<cartella>"`).
-3. Nel messaggio finale dai **sempre** un link cliccabile:
-   `[Apri il file](file:///D:/percorso/file.ext)`
-   con gli spazi codificati come `%20`.
+1. Verifica che il file esista nel percorso giusto.
+2. Apri Esplora risorse con il file selezionato: `explorer.exe /select,"<percorso completo>"`.
+3. Nel messaggio finale dai un link cliccabile: `[Apri il file](file:///<percorso>)`, con gli spazi come `%20`.
 
-Queste due cose si fanno **sempre**, senza eccezioni.
-
-## Quando l'utente dice «salvalo in D»
-
-1. Deduci il tipo: documento finito, sorgente, email, PDF da inviare, foto, musica, sito, pratica di famiglia, documento personale…
-2. Deduci il contesto: Alberto, famiglia Pecchini, Cascina Fontana, cliente, evento…
-3. Scegli la cartella con la tabella «Dove salvare» di `D:\LEGGIMI.md`.
-4. Nomina il file `AAAA-MM-GG - TIPO - Controparte - Oggetto.ext`.
-5. Se il contesto non basta, **chiedi**: non salvare nella radice di `D:` e non inventare una nuova area.
-
-Regola pratica: i sorgenti (HTML, script, JSON) restano nella pratica in `06 Claude`; i PDF pronti da inviare vanno in `03 Documenti da inviare`. Non mettere tutto nella stessa cartella.
-
-## Le destinazioni più comuni
-
-| Cosa | Dove |
-|---|---|
-| Documento di famiglia, società, immobile, veicolo, lavoro di Primo | `D:\pecchini\<area>\<anno>\<categoria>\` |
-| Pratica preparata da Claude per la famiglia | `D:\pecchini\06 Claude\...` |
-| Email Proton / PEC | `D:\pecchini\06 Claude\01 Email Proton\...` / `02 Email PEC\...` |
-| PDF finito da inviare | `D:\pecchini\06 Claude\03 Documenti da inviare\` |
-| Documento personale di Alberto | `D:\a\documenti personali\` |
-| Scuola o università | `D:\a\scuola\...` |
-| Sito web | `D:\a\website\materiale <CLIENTE>\` o `D:\a\claude\03 Siti web\...` |
-| Grafica, banner, meme | `D:\a\claude\04 Grafica` o la cartella del cliente |
-| Foto e video generici | `D:\disco immagini\Rullino\Anno YYYY\MM\` |
-| Foto e video di un evento | `D:\disco immagini\rullino con etichetta\<evento>\` |
-| Screenshot, meme, export social | `D:\disco immagini\rullino con etichetta\<fonte>\` |
-| Musica / font | `D:\disco documenti\MUSICA\...` / `D:\disco documenti\FONT` |
-| File che non sai classificare | `D:\disco documenti\` (e dillo all'utente) |
-| Dati di pzkko.it | `D:\pzkko-server\dati\` solo tramite il server |
-
-## Il repository
-
-Il repository contiene siti e programmi, non l'archivio. Non copiare file da `D:` nel repository e non committare documenti personali, foto o dati dell'archivio.
+Non copiare file dall'archivio nel repository.
