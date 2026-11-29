@@ -143,6 +143,7 @@ const FONTI = [
   ['Permanent Marker', '/fonts/permanent-marker.woff2'],
   ['Cartolina Saluti', '/fonts/shrikhand.woff2'],
   ['Cartolina Penna', '/fonts/caveat.woff2'],
+  ['Cartolina Datario', '/fonts/oswald-600.woff2'],
 ]
 const F = {
   fa: 'Anton, Impact, \'Arial Narrow\', sans-serif',
@@ -150,7 +151,11 @@ const F = {
   marker: '\'Permanent Marker\', \'Comic Sans MS\', cursive',
   saluti: '\'Cartolina Saluti\', Georgia, serif',
   penna: '\'Cartolina Penna\', \'Segoe Print\', \'Comic Sans MS\', cursive',
+  // il datario del timbro postale: un bastone stretto e pesante, come i caratteri d'ottone dei datari veri
+  datario: '\'Cartolina Datario\', \'Arial Narrow\', sans-serif',
 }
+// il cartoncino vero (fibre, macchie d'umido, bordi bruniti): un webp fatto una volta, dentro lo SVG come data URL
+const CARTONCINO = '/assets/studio/vignette/cartolina/carta.webp'
 const INK = '#1d1820', ROSSO = '#b3121f', PENNA = '#1446a0', CARTA = '#f1e6cd', CREMA = '#fff6e2'
 
 const cacheImg = new Map()
@@ -242,6 +247,90 @@ function fitta(testo, font, max, n) {
   if (out.length <= n) return out
   const resto = out.slice(n - 1).join(' ')
   return [...out.slice(0, n - 1), taglia(`${resto}`, font, max).replace(/…?$/, '…')]
+}
+/** Un testo che non deve uscire dal suo spazio: se è più largo di `max`, si stringe (textLength) invece di sbordare. */
+const stringi = (testo, font, max) => (larga(String(testo || ''), font) > max ? `textLength="${max}" lengthAdjust="spacingAndGlyphs"` : '')
+
+// ── i suoni: tutti sintetizzati qui (Web Audio), solo dopo un gesto, a volume moderato ──
+let ac = null, rumore = null
+function audio() {
+  try {
+    if (!ac) {
+      const C = window.AudioContext || window.webkitAudioContext
+      if (!C) return null
+      ac = new C()
+      const m = ac.createGain(); m.gain.value = 0.5
+      const k = ac.createDynamicsCompressor(); k.threshold.value = -14; k.ratio.value = 4
+      m.connect(k).connect(ac.destination)
+      ac.__m = m
+    }
+    if (ac.state === 'suspended') ac.resume().catch(() => {})
+    return ac
+  } catch { return null }
+}
+function fruscio(c) {
+  if (rumore && rumore.sampleRate === c.sampleRate) return rumore
+  const n = Math.floor(c.sampleRate * 1.2)
+  rumore = c.createBuffer(1, n, c.sampleRate)
+  const d = rumore.getChannelData(0)
+  let b = 0
+  for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; b = 0.97 * b + 0.03 * w; d[i] = w * 0.6 + b * 2.4 } // bianco + un po' di marrone: carta, non radio
+  return rumore
+}
+/** Un colpo di rumore filtrato: `f` = [tipo, freq da, freq a, Q], inviluppo attacco/durata, guadagno. */
+function soffio(c, t, { f = ['bandpass', 1800, 1800, 0.8], a = 0.005, d = 0.1, g = 0.3, off = 0 }) {
+  const s = c.createBufferSource(); s.buffer = fruscio(c)
+  const fl = c.createBiquadFilter(); fl.type = f[0]; fl.Q.value = f[3]
+  fl.frequency.setValueAtTime(f[1], t); fl.frequency.exponentialRampToValueAtTime(Math.max(30, f[2]), t + a + d)
+  const v = c.createGain(); v.gain.setValueAtTime(0.0001, t)
+  v.gain.exponentialRampToValueAtTime(g, t + a); v.gain.exponentialRampToValueAtTime(0.0001, t + a + d)
+  s.connect(fl).connect(v).connect(c.__m)
+  s.start(t, off); s.stop(t + a + d + 0.05)
+}
+function tono(c, t, { tipo = 'sine', da = 200, a: fa = 60, d = 0.15, g = 0.3, att = 0.003 }) {
+  const o = c.createOscillator(); o.type = tipo
+  o.frequency.setValueAtTime(da, t); o.frequency.exponentialRampToValueAtTime(fa, t + d)
+  const v = c.createGain(); v.gain.setValueAtTime(0.0001, t)
+  v.gain.exponentialRampToValueAtTime(g, t + att); v.gain.exponentialRampToValueAtTime(0.0001, t + d)
+  o.connect(v).connect(c.__m); o.start(t); o.stop(t + d + 0.03)
+}
+const SUONI = {
+  // il timbro d'ottone che batte sul cartoncino: tonfo sordo, lo schiocco del legno, un mezzo rimbalzo
+  timbro(c, t, forte = 1) {
+    tono(c, t, { da: 150, a: 46, d: 0.16, g: 0.55 * forte })
+    soffio(c, t, { f: ['lowpass', 1400, 300, 0.7], d: 0.07, g: 0.5 * forte })
+    soffio(c, t, { f: ['highpass', 3200, 2600, 0.7], a: 0.001, d: 0.018, g: 0.22 * forte })
+    tono(c, t + 0.085, { da: 120, a: 60, d: 0.07, g: 0.12 * forte })
+    soffio(c, t + 0.085, { f: ['lowpass', 900, 300, 0.7], d: 0.04, g: 0.12 * forte })
+  },
+  // la chiocciola parla: due o tre sillabe molli, bava compresa
+  chiocciola(c, t) {
+    const n = 2 + Math.floor(Math.random() * 2)
+    for (let i = 0; i < n; i++) {
+      const p = 300 + Math.random() * 260, u = t + i * 0.13
+      tono(c, u, { tipo: 'triangle', da: p, a: p * (1.35 + Math.random() * 0.4), d: 0.1, g: 0.16, att: 0.012 })
+      soffio(c, u, { f: ['bandpass', 500 + Math.random() * 300, 1500, 6], a: 0.01, d: 0.11, g: 0.12 })
+    }
+  },
+  // la cartolina che scivola fuori dalla busta, e si posa
+  carta(c, t) {
+    soffio(c, t, { f: ['bandpass', 1400, 4200, 0.9], a: 0.06, d: 0.32, g: 0.2, off: Math.random() * 0.6 })
+    soffio(c, t + 0.05, { f: ['highpass', 5200, 3800, 0.6], a: 0.04, d: 0.22, g: 0.07, off: Math.random() * 0.6 })
+    tono(c, t + 0.4, { da: 110, a: 55, d: 0.08, g: 0.16 })
+    soffio(c, t + 0.4, { f: ['lowpass', 900, 300, 0.7], d: 0.05, g: 0.14 })
+  },
+  // nella cassetta della posta: lo sportello che sbatte, la cartolina che parte
+  spedisci(c, t) {
+    SUONI.carta(c, t)
+    soffio(c, t + 0.52, { f: ['bandpass', 600, 3000, 1.2], a: 0.08, d: 0.3, g: 0.16 })
+    tono(c, t + 0.86, { tipo: 'square', da: 340, a: 300, d: 0.05, g: 0.05 })
+    tono(c, t + 0.86, { da: 90, a: 50, d: 0.12, g: 0.3 })
+  },
+}
+function suona(nome, ...x) {
+  const c = audio()
+  if (!c || !SUONI[nome]) return
+  try { SUONI[nome](c, c.currentTime + 0.01, ...x) } catch {}
 }
 
 const statoParola = (s, lang) => (s === 'online' ? t(lang, 'online') : s === 'idle' ? t(lang, 'inPausa') : s === 'dnd' ? t(lang, 'nonDisturbare') : t(lang, 'offline'))
@@ -340,6 +429,8 @@ const nuvola = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fil
 /** La cartolina intera. `d` sono i dati già pronti; `perFile` = lo SVG che si scarica (font dentro, niente scherzi). */
 function svg(d, perFile = false) {
   const { a, lang, c, avatar, arte, fontiCss } = d
+  // il bordo del cartoncino: angoli arrotondati e consumati (ognuno a modo suo), una piega sull'angolo in basso a destra
+  const sagoma = 'M15 0 H1188 Q1200 0 1200 11 V614 Q1200 630 1185 630 H10 Q0 630 0 619 V318 l1.4 -3 l-1.4 -3 V15 Q0 0 15 0 Z'
   const m = a.track
   const st = chiaveStato(a)
   const dove = a.luogo === 'ufficio' || a.luogo === 'giro' ? a.luogo : ''
@@ -398,13 +489,13 @@ function svg(d, perFile = false) {
     ${fotoImg ? `<image href="${fotoImg}" x="10" y="10" width="158" height="158" preserveAspectRatio="xMidYMid slice"/>` : ''}
     <rect x="10" y="10" width="158" height="158" fill="url(#${id('lucida')})"/>
     ${m ? `<g transform="translate(22 199)">${nota(0, 0, 0.62).replace('class="cart-nota"', '')}</g>` : ''}
-    <text x="${m ? 98 : 89}" y="203" text-anchor="middle" font-family="${F.penna}" font-size="${m ? 28 : 25}" font-weight="700" fill="${PENNA}">${esc(didascalia)}</text>
+    <text x="${m ? 104 : 89}" y="203" text-anchor="middle" font-family="${F.penna}" font-size="${m ? 28 : 25}" font-weight="700" fill="${PENNA}" ${stringi(didascalia, `700 ${m ? 28 : 25}px ${F.penna}`, m ? 118 : 150)}>${esc(didascalia)}</text>
     <rect x="-18" y="-10" width="62" height="22" transform="rotate(-32 12 0)" fill="#eadfb8" fill-opacity=".82"/>
     <rect x="140" y="-12" width="62" height="22" transform="rotate(28 170 0)" fill="#eadfb8" fill-opacity=".82"/>
   </g>`
 
   const fronte = `<g>
-    <rect x="18" y="18" width="656" height="594" rx="5" fill="#fffaf0"/>
+    <rect x="18" y="18" width="656" height="594" rx="5" fill="#fffcf3" opacity=".78"/>
     <g clip-path="url(#${id('pannello')})">
       <rect x="${P.x}" y="${P.y}" width="${P.w}" height="${P.h}" fill="url(#${id('cielo')})"/>
       <g fill="#ffffff" opacity=".13">${rays}</g>
@@ -426,6 +517,8 @@ function svg(d, perFile = false) {
         ${lettere(`fill="none" stroke="${c.scuro}" stroke-width="3" stroke-opacity=".75"`)}
       </g>
       ${nastro}
+      <rect x="${P.x}" y="${P.y}" width="${P.w}" height="${P.h}" fill="url(#${id('retino')})" pointer-events="none"/>
+      ${d.carta ? `<image href="${d.carta}" x="0" y="0" width="1200" height="630" preserveAspectRatio="none" opacity=".42" style="mix-blend-mode:multiply" pointer-events="none"/>` : ''}
     </g>
     <rect x="${P.x}" y="${P.y}" width="${P.w}" height="${P.h}" rx="3" fill="none" stroke="${INK}" stroke-opacity=".25" stroke-width="1.5"/>
   </g>`
@@ -466,16 +559,30 @@ function svg(d, perFile = false) {
   for (let x = 6; x < FW; x += 12) buchi.push([x, 0], [x, FH])
   for (let y = 6; y < FH; y += 12) buchi.push([0, y], [FW, y])
   const tintaF = c.franco, inkF = inchiostro(tintaF)
+  const fSu = `17px ${F.fa}`, fFr = `26px ${F.fa}`, fPo = `7.5px ${F.mac}`
+  // la carta del francobollo, coi denti veri: i buchi della perforatrice sono trasparenti (si vede il cartoncino sotto)
+  const mascheraF = `<mask id="${id('denti')}" maskUnits="userSpaceOnUse" x="-8" y="-8" width="${FW + 16}" height="${FH + 16}">
+    <rect x="-8" y="-8" width="${FW + 16}" height="${FH + 16}" fill="#000"/><rect width="${FW}" height="${FH}" fill="#fff"/>
+    <g fill="#000">${buchi.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.2"/>`).join('')}</g></mask>`
+  // la casella stampata per il francobollo, un po' storta rispetto a dove l'hanno incollato
+  const casella = `<rect x="${FX - 8}" y="${FY - 6}" width="${FW + 14}" height="${FH + 12}" fill="none" stroke="${INK}" stroke-opacity=".3" stroke-width="1" stroke-dasharray="2.5 2.5"/>`
   const francobollo = `<g transform="translate(${FX} ${FY}) rotate(3 66 82)"><g class="cart-francobollo">
-    <g filter="url(#${id('ombretta')})"><rect width="${FW}" height="${FH}" fill="#fffdf6"/></g>
-    <g fill="${CARTA}">${buchi.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5"/>`).join('')}</g>
-    <rect x="11" y="11" width="${FW - 22}" height="${FH - 22}" fill="${tintaF}"/>
-    <rect x="11" y="11" width="${FW - 22}" height="${FH - 22}" fill="url(#${id('trama')})"/>
-    <text x="${FW / 2}" y="34" text-anchor="middle" font-family="${F.fa}" font-size="17" fill="${inkF}" letter-spacing="1">${esc(t(lang, 'francoSu'))}</text>
-    <circle cx="${FW / 2}" cy="84" r="35" fill="${CREMA}"/>
-    ${avatar ? `<image href="${avatar}" x="${FW / 2 - 33}" y="51" width="66" height="66" clip-path="url(#${id('tondo')})"/>` : chiocciola('online', false, '', CREMA).replace('class="cart-chiocciola"', `transform="translate(${FW / 2 - 40} 104) scale(.42)"`)}
-    <circle cx="${FW / 2}" cy="84" r="35" fill="none" stroke="${inkF}" stroke-width="2"/>
-    <text x="${FW / 2}" y="${FH - 20}" text-anchor="middle" font-family="${F.fa}" font-size="26" fill="${inkF}">${esc(t(lang, 'franco'))}</text>
+    <g filter="url(#${id('ombretta')})"><g mask="url(#${id('denti')})">
+      <rect width="${FW}" height="${FH}" fill="#fbf6e8"/>
+      <rect width="${FW}" height="${FH}" fill="url(#${id('gomma')})"/>
+    </g></g>
+    <rect x="10" y="10" width="${FW - 20}" height="${FH - 20}" fill="${tintaF}"/>
+    <rect x="10" y="10" width="${FW - 20}" height="${FH - 20}" fill="url(#${id('incisa')})"/>
+    <rect x="14.5" y="14.5" width="${FW - 29}" height="${FH - 29}" fill="none" stroke="${inkF}" stroke-opacity=".55" stroke-width="1"/>
+    <text x="${FW / 2}" y="35" text-anchor="middle" font-family="${F.fa}" font-size="17" fill="${inkF}" letter-spacing="1" ${stringi(t(lang, 'francoSu'), fSu, 96)}>${esc(t(lang, 'francoSu'))}</text>
+    <circle cx="${FW / 2}" cy="82" r="36" fill="${inkF}" fill-opacity=".35"/>
+    <circle cx="${FW / 2}" cy="82" r="34" fill="${CREMA}"/>
+    ${avatar ? `<image href="${avatar}" x="${FW / 2 - 32}" y="50" width="64" height="64" clip-path="url(#${id('tondo')})" style="filter:saturate(.75) contrast(1.05)"/>` : chiocciola('online', false, '', CREMA).replace('class="cart-chiocciola"', `transform="translate(${FW / 2 - 40} 102) scale(.42)"`)}
+    <circle cx="${FW / 2}" cy="82" r="34" fill="url(#${id('incisa')})" opacity=".6"/>
+    <circle cx="${FW / 2}" cy="82" r="34" fill="none" stroke="${inkF}" stroke-width="2"/>
+    <text x="${FW / 2}" y="${FH - 26}" text-anchor="middle" font-family="${F.fa}" font-size="26" fill="${inkF}" ${stringi(t(lang, 'franco'), fFr, 100)}>${esc(t(lang, 'franco'))}</text>
+    <text x="${FW / 2}" y="${FH - 15}" text-anchor="middle" font-family="${F.mac}" font-size="7.5" fill="${inkF}" opacity=".8" letter-spacing=".8" ${stringi(t(lang, 'poste'), fPo, 96)}>${esc(t(lang, 'poste'))}</text>
+    <rect width="${FW}" height="${FH}" fill="url(#${id('lucida')})" mask="url(#${id('denti')})" opacity=".55"/>
   </g></g>`
 
   // il timbro postale con la data e l'ora vere
@@ -489,17 +596,22 @@ function svg(d, perFile = false) {
     for (let x = 742; x < 930; x += 24) p += ` q 6 -7 12 0 t 12 0`
     return `<path d="${p}"/>`
   }).join('')
-  const timbro = `<g opacity=".78" fill="none" stroke="#2a2438" stroke-width="2.4" stroke-linecap="round">${onde}</g>
-  <g transform="translate(992 170) rotate(-14)"${perFile ? '' : ` data-timbro role="button" tabindex="0" aria-label="${esc(t(lang, 'ripeti'))}" class="cart-tocca"`}>
-    <g class="cart-timbro" opacity=".8">
+  const INKT = '#231d33'
+  const fOra = `14px ${F.datario}`, testoOra = `${t(lang, 'ore')} ${oraIt(quando, lang)}`
+  const timbro = `<g filter="url(#${id('inchiostro')})"><g opacity=".8" fill="none" stroke="${INKT}" stroke-width="2.6" stroke-linecap="round">${onde}</g></g>
+  <g transform="translate(1002 172) rotate(-14)"${perFile ? '' : ` data-timbro role="button" tabindex="0" aria-label="${esc(t(lang, 'ripeti'))}" class="cart-tocca"`}>
+    <g class="cart-timbro" opacity=".84">
       <circle r="62" fill="#000" fill-opacity="0"/>
-      <circle r="58" fill="none" stroke="#2a2438" stroke-width="3"/>
-      <circle r="40" fill="none" stroke="#2a2438" stroke-width="1.8"/>
-      <path id="${id('anello')}" d="M-49 0 A49 49 0 1 1 49 0 A49 49 0 1 1 -49 0" fill="none"/>
-      <text font-family="${F.mac}" font-size="11.5" fill="#2a2438" letter-spacing="1.2"><textPath href="#${id('anello')}" startOffset="0" textLength="300" lengthAdjust="spacingAndGlyphs">${esc(anello)}</textPath></text>
-      <text y="-6" text-anchor="middle" font-family="${F.fa}" font-size="18" fill="#2a2438" textLength="70" lengthAdjust="spacingAndGlyphs">${esc(dataTimbro)}</text>
-      <path d="M-30 4 H30" stroke="#2a2438" stroke-width="1.4"/>
-      <text y="22" text-anchor="middle" font-family="${F.mac}" font-size="15" fill="#2a2438">${esc(t(lang, 'ore'))} ${esc(oraIt(quando, lang))}</text>
+      <g filter="url(#${id('inchiostro')})">
+      <circle r="58" fill="none" stroke="${INKT}" stroke-width="3.2"/>
+      <circle r="39" fill="none" stroke="${INKT}" stroke-width="2"/>
+      <path id="${id('anello')}" d="M-48.5 0 A48.5 48.5 0 1 1 48.5 0 A48.5 48.5 0 1 1 -48.5 0" fill="none"/>
+      <text font-family="${F.datario}" font-size="11.5" fill="${INKT}" letter-spacing="1.4"><textPath href="#${id('anello')}" startOffset="0" textLength="298" lengthAdjust="spacingAndGlyphs">${esc(anello)}</textPath></text>
+      <path d="M-34 -27 H34 M-34 7 H34" stroke="${INKT}" stroke-width="1.6"/>
+      <text y="-4" text-anchor="middle" font-family="${F.datario}" font-size="21" fill="${INKT}" letter-spacing=".5" textLength="66" lengthAdjust="spacingAndGlyphs">${esc(dataTimbro)}</text>
+      <text y="25" text-anchor="middle" font-family="${F.datario}" font-size="14" fill="${INKT}" letter-spacing="1" ${stringi(testoOra, fOra, 60)}>${esc(testoOra)}</text>
+      <path d="M-4 -33 l4 -4 l4 4" fill="none" stroke="${INKT}" stroke-width="1.6"/>
+      </g>
     </g>
     ${perFile ? '' : `<text class="cart-conta" x="20" y="88" font-family="${F.marker}" font-size="17" fill="${ROSSO}" transform="rotate(10)"></text>`}
   </g>`
@@ -508,18 +620,33 @@ function svg(d, perFile = false) {
   const [g1, g2] = (T[lang] || T.en).gomma[st]
   const fG = `26px ${F.fa}`
   const gl = larga(g1, fG) > 132 ? 132 : 0
-  const gomma = `<g transform="translate(784 548) rotate(-9)"><g class="cart-gomma" opacity=".82" fill="none" stroke="${ROSSO}">
+  const fG2 = `14px ${F.mac}`
+  const gomma = `<g transform="translate(784 548) rotate(-9)"><g class="cart-gomma" opacity=".86"><g filter="url(#${id('inchiostro2')})" fill="none" stroke="${ROSSO}">
     <rect x="-78" y="-36" width="156" height="72" rx="7" stroke-width="3.6"/>
     <rect x="-71" y="-29" width="142" height="58" rx="4" stroke-width="1.4"/>
     <text y="0" text-anchor="middle" font-family="${F.fa}" font-size="26" fill="${ROSSO}" stroke="none" letter-spacing="1" ${gl ? `textLength="${gl}" lengthAdjust="spacingAndGlyphs"` : ''}>${esc(g1)}</text>
-    <text y="20" text-anchor="middle" font-family="${F.mac}" font-size="14" fill="${ROSSO}" stroke="none">${esc(g2)}</text>
-  </g></g>`
+    <text y="20" text-anchor="middle" font-family="${F.mac}" font-size="14" fill="${ROSSO}" stroke="none" ${stringi(g2, fG2, 128)}>${esc(g2)}</text>
+  </g></g></g>`
 
   // l'indirizzo a penna, sulle righe
   const fInd = `26px ${F.penna}`
+  // l'ultima riga ha il CAP: va nelle cinque caselle stampate, come sulle cartoline italiane
+  const righeInd = [...t(lang, 'indirizzo')]
+  const capM = /\b\d{5}\b/.exec(righeInd[2] || '')
+  const cap = capM ? capM[0] : ''
+  if (cap) righeInd[2] = righeInd[2].replace(cap, '').replace(/\s{2,}/g, ' ').trim()
+  const capX = 896, capY = 572, capW = 19
+  const caselle = cap ? `<g fill="none" stroke="${INK}" stroke-opacity=".42" stroke-width="1.1">${[...cap].map((_, i) => `<rect x="${capX + i * capW}" y="${capY}" width="${capW}" height="24"/>`).join('')}</g>
+    <text x="${capX}" y="${capY + 33}" font-family="${F.mac}" font-size="7.5" fill="${INK}" opacity=".55" letter-spacing="1">C.A.P.</text>
+    ${[...cap].map((n, i) => `<text x="${capX + i * capW + capW / 2}" y="${capY + 20}" text-anchor="middle" font-family="${F.penna}" font-size="24" font-weight="700" fill="${PENNA}" transform="rotate(${((i * 37) % 7) - 3} ${capX + i * capW + capW / 2} ${capY + 12})">${n}</text>`).join('')}` : ''
+  const x3 = cap ? capX + cap.length * capW + 12 : 896
   const indirizzo = `<text x="888" y="510" font-family="${F.mac}" font-size="15" fill="${INK}" opacity=".75">${esc(t(lang, 'spett'))}</text>
-    <g stroke="${INK}" stroke-opacity=".38" stroke-width="1.3">${[536, 566, 596].map((y) => `<path d="M888 ${y} H1168"/>`).join('')}</g>
-    ${t(lang, 'indirizzo').map((r, i) => `<text x="${i === 0 ? 952 : 896}" y="${531 + i * 30}" font-family="${F.penna}" font-size="26" font-weight="500" fill="${PENNA}">${esc(taglia(r, fInd, i === 0 ? 212 : 268))}</text>`).join('')}`
+    <g stroke="#6b5a40" stroke-opacity=".5" stroke-width="1.1">${[536, 566].map((y) => `<path d="M888 ${y} H1168"/>`).join('')}<path d="M${cap ? x3 - 4 : 888} 596 H1168"/></g>
+    ${caselle}
+    ${righeInd.map((r, i) => {
+      const x = i === 0 ? 952 : i === 2 ? x3 : 896
+      return `<text x="${x}" y="${531 + i * 30}" font-family="${F.penna}" font-size="26" font-weight="500" fill="${PENNA}">${esc(taglia(r, fInd, 1164 - x))}</text>`
+    }).join('')}`
 
   const fLecc = `16px ${F.marker}`
   const lecc = `<g transform="translate(1028 222) rotate(-5)"><path d="M14 -16 q 8 -10 4 -22 m-8 6 l8 -6 l6 8" fill="none" stroke="${ROSSO}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><text x="26" y="0" font-family="${F.marker}" font-size="16" fill="${ROSSO}">${esc(taglia(t(lang, 'leccato'), fLecc, 136))}</text></g>`
@@ -528,10 +655,11 @@ function svg(d, perFile = false) {
   const caffe = `<g fill="none" stroke="#7a4a1e" opacity=".22"><circle cx="1110" cy="372" r="46" stroke-width="6"/><circle cx="1110" cy="372" r="41" stroke-width="1.5" stroke-dasharray="40 9 70 12"/><path d="M1060 392 q -6 10 2 16" stroke-width="4" stroke-linecap="round"/></g>`
   const retro = `<g>
     ${caffe}
-    <text x="${R0}" y="66" font-family="${F.mac}" font-size="27" fill="${INK}" letter-spacing="2.5">${esc(t(lang, 'cartolina'))}</text>
+    <text x="${R0}" y="66" font-family="${F.mac}" font-size="27" fill="${INK}" letter-spacing="2.5" ${stringi(t(lang, 'cartolina'), `27px ${F.mac}`, 300)}>${esc(t(lang, 'cartolina'))}</text>
     <path d="M${R0} 78 H1010 M${R0} 82 H1010" stroke="${INK}" stroke-width="1.2" opacity=".7"/>
-    <text x="${R0}" y="102" font-family="${F.mac}" font-size="14" fill="${INK}" opacity=".62">${esc(t(lang, 'sotto'))}</text>
+    <text x="${R0}" y="102" font-family="${F.mac}" font-size="14" fill="${INK}" opacity=".62" ${stringi(t(lang, 'sotto'), `14px ${F.mac}`, 310)}>${esc(t(lang, 'sotto'))}</text>
     <text x="${R0}" y="122" font-family="${F.mac}" font-size="14" fill="${INK}" opacity=".62">pzkko.it/#studio</text>
+    ${casella}
     ${francobollo}
     ${timbro}
     ${lecc}
@@ -570,17 +698,54 @@ function svg(d, perFile = false) {
       <clipPath id="${id('pannello')}"><rect x="${P.x}" y="${P.y}" width="${P.w}" height="${P.h}" rx="3"/></clipPath>
       <clipPath id="${id('tondo')}" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath>
       <filter id="${id('ombra')}" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="2" dy="7" stdDeviation="6" flood-color="#2a1a08" flood-opacity=".45"/></filter>
+      <clipPath id="${id('sagoma')}"><path d="${sagoma}"/></clipPath>
+      <radialGradient id="${id('consumo')}"><stop offset="0" stop-color="#fffaf0" stop-opacity=".75"/><stop offset=".55" stop-color="#fffaf0" stop-opacity=".25"/><stop offset="1" stop-color="#fffaf0" stop-opacity="0"/></radialGradient>
+      <linearGradient id="${id('gomma')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#b9a77a" stop-opacity=".25"/></linearGradient>
+      <pattern id="${id('incisa')}" patternUnits="userSpaceOnUse" width="3" height="3"><path d="M0 .6 H3" stroke="#000" stroke-opacity=".13" stroke-width=".7"/></pattern>
+      <pattern id="${id('retino')}" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(15)"><circle cx="1.25" cy="1.25" r=".9" fill="#1b1020" fill-opacity=".07"/><circle cx="3.75" cy="3.75" r=".6" fill="#fff" fill-opacity=".08"/></pattern>
+      ${mascheraF}
+      <filter id="${id('inchiostro')}" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="3" result="t"/>
+        <feDisplacementMap in="SourceGraphic" in2="t" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+        <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="12" result="m"/>
+        <feColorMatrix in="m" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.4 0 0 0 2.2" result="ma"/>
+        <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="1" seed="5" result="g"/>
+        <feColorMatrix in="g" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -4 0 0 0 3.35" result="ga"/>
+        <feComposite in="ma" in2="ga" operator="in" result="mm"/>
+        <feComposite in="d" in2="mm" operator="in"/>
+      </filter>
+      <filter id="${id('inchiostro2')}" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="8" result="t"/>
+        <feDisplacementMap in="SourceGraphic" in2="t" scale="2" xChannelSelector="R" yChannelSelector="G" result="d"/>
+        <feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="3" seed="21" result="m"/>
+        <feColorMatrix in="m" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.2 0 0 0 2.15" result="ma"/>
+        <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="1" seed="2" result="g"/>
+        <feColorMatrix in="g" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -4 0 0 0 3.4" result="ga"/>
+        <feComposite in="ma" in2="ga" operator="in" result="mm"/>
+        <feComposite in="d" in2="mm" operator="in"/>
+      </filter>
       <filter id="${id('ombretta')}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="1" dy="2" stdDeviation="2" flood-color="#2a1a08" flood-opacity=".35"/></filter>
     </defs>
+    <g clip-path="url(#${id('sagoma')})">
     <rect width="1200" height="630" fill="${CARTA}"/>
+    ${d.carta ? `<image href="${d.carta}" width="1200" height="630" preserveAspectRatio="none"/><rect width="1200" height="630" fill="#fbf1d8" opacity=".3"/>` : ''}
     ${fronte}
     ${bordo}
     ${retro}
     <g aria-hidden="true">${polaroid}</g>
     ${chioccioLa}
     ${fumetto}
-    ${d.grana ? `<rect width="1200" height="630" fill="url(#${id('grana')})" pointer-events="none"/>` : ''}
-    <rect width="1200" height="630" fill="url(#${id('vignetta')})" pointer-events="none"/>
+    ${d.grana ? `<rect width="1200" height="630" fill="url(#${id('grana')})" opacity=".55" pointer-events="none"/>` : ''}
+    <rect width="1200" height="630" fill="url(#${id('vignetta')})" opacity=".55" pointer-events="none"/>
+    <g pointer-events="none">
+      ${[[0, 0, 30], [1200, 0, 22], [0, 630, 24], [1200, 630, 34]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id('consumo')})"/>`).join('')}
+      <path d="M1138 630 L1200 572" stroke="#fffaf0" stroke-opacity=".55" stroke-width="1.6"/>
+      <path d="M1140 630 L1200 574" stroke="#4a3412" stroke-opacity=".16" stroke-width="1" transform="translate(1.6 1.4)"/>
+      <path d="M1158 630 L1200 591 V630 Z" fill="#5a3c14" fill-opacity=".07"/>
+      <path d="${sagoma}" fill="none" stroke="#fffaf0" stroke-opacity=".5" stroke-width="3"/>
+      <path d="${sagoma}" fill="none" stroke="#3a2a10" stroke-opacity=".28" stroke-width="1"/>
+    </g>
+    </g>
   </svg>`
 }
 
@@ -609,12 +774,13 @@ export default {
       const mio = ++seq
       const colori = a.track?.img ? await api.palette(a.track.img, ['#ff7a3d', '#2f8fbf', '#ffd23f', '#fff1c9', '#1f3b57']) : []
       const fonti = fontiInPagina()
-      const [avatar, arte] = await Promise.all([
+      const [avatar, arte, carta] = await Promise.all([
         dataUrl('/me.png', 'image/png'),
         a.track?.img ? dataUrl(api.immagine(a.track.img), 'image/png') : null,
+        dataUrl(CARTONCINO, 'image/webp'),
       ])
       if (!vivo || mio !== seq) return
-      dati = { a, lang, c: tinte(colori, !!a.track), avatar, arte, grana: granaCarta() }
+      dati = { a, lang, c: tinte(colori, !!a.track), avatar, arte, carta, grana: granaCarta() }
       ante.innerHTML = svg(dati)
       // le misure dei testi cambiano coi font veri: appena ci sono, si ridisegna una volta
       if (!fontiFatti) fonti.then(() => { fontiFatti = true; if (vivo && mio === seq && dati) ante.innerHTML = svg(dati) })
@@ -642,8 +808,6 @@ export default {
         const c = document.createElement('canvas')
         c.width = 1200; c.height = 630
         const x = c.getContext('2d')
-        x.fillStyle = CARTA
-        x.fillRect(0, 0, 1200, 630)
         x.drawImage(img, 0, 0, 1200, 630)
         return await new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('png'))), 'image/png'))
       } finally {
@@ -677,8 +841,7 @@ export default {
       if (!q) return
       if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return
       e.preventDefault()
-      if (q.hasAttribute('data-timbro')) ritimbra()
-      else parla()
+      if (q.hasAttribute('data-timbro')) { ritimbra(); suona('timbro', timbrate >= 7 ? 0.6 : 1) } else { parla(); suona('chiocciola') }
     }
     ante.addEventListener('click', tocca)
     ante.addEventListener('keydown', tocca)
@@ -688,6 +851,7 @@ export default {
 
     el.querySelector('[data-svg]').addEventListener('click', async () => {
       if (!dati) return
+      suona('carta')
       try {
         api.stato(statoEl, t(lang, 'preparo'), '')
         api.scarica(new Blob([await perFile()], { type: 'image/svg+xml' }), 'pzkko-cartolina.svg')
@@ -696,6 +860,7 @@ export default {
     })
     el.querySelector('[data-png]').addEventListener('click', async () => {
       if (!dati) return
+      suona('carta')
       try {
         api.stato(statoEl, t(lang, 'preparo'), '')
         api.scarica(await png(), 'pzkko-cartolina.png')
@@ -704,6 +869,7 @@ export default {
     })
     el.querySelector('[data-share]').addEventListener('click', async () => {
       if (!dati) return
+      suona('spedisci')
       try {
         api.stato(statoEl, t(lang, 'preparo'), '')
         const b = await png()
@@ -733,6 +899,7 @@ export default {
       togli(); togliVista?.()
       ante.removeEventListener('click', tocca)
       ante.removeEventListener('keydown', tocca)
+      if (ac) { const c = ac; ac = null; rumore = null; c.close().catch(() => {}) }
     }
   },
 }

@@ -1,83 +1,161 @@
 /* la vignetta «clip» dello Studio: solo le sue classi (.lab-clip* e dintorni), sotto #panel-studio
    (tranne .lab-pip*, che vale anche nella finestra Picture-in-Picture). Si carica da studio.css. */
-/* 10 · la clip (27.11.2026): una videocamera da tasca attaccata al foglio. Il canvas è lo schermo a cristalli
-   liquidi, sopra c'è il mirino (angoli, STBY/REC, timecode, batteria, conto alla rovescia da pellicola); la clip
-   girata esce come una polaroid col nastro e la didascalia a pennarello. Keyframe con il prefisso clip-. */
+/* 10 · la clip (27.11.2026, rifatta il 29.11): una videocamera da tasca attaccata al foglio. Il canvas è lo schermo a
+   cristalli liquidi dietro un vetro (riflesso, righe, grana: solo CSS, nella clip non finisce niente); sopra c'è il
+   pannellino LCD verdognolo coi segmenti (STBY/REC, SP, microfono spento, timecode, batteria), sotto la targhetta, il
+   tasto BEEP e la spia. Accanto il ciak vero, a gesso su lavagna: scena 10, la ripresa che conta da sola, MUTO/MOS
+   perché la clip non ha audio; la stecca sbatte quando parte il nastro. La clip girata esce come una polaroid.
+   Immagini (Replicate, gpt-image-2, poi webp): clip/plastica.webp (la plastica sabbiata del corpo), clip/lavagna.webp
+   (la lavagna del ciak). Font: gg mono per i segmenti, Ginto Nord per la marca, Caveat per il gesso, Oswald per le
+   scritte stampate del ciak. Keyframe con il prefisso clip-. */
+
+@font-face { font-family: "Clip Gesso"; src: url(/fonts/caveat.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Clip Oswald"; src: url(/fonts/oswald-600.woff2) format("woff2"); font-weight: 600; font-display: swap; }
 
 /* ── la videocamera ───────────────────────────────────────────────────────────────────────────────────────────── */
 #panel-studio .lab-clip {
   --n: 3deg;
+  --clip-vite: radial-gradient(circle, #8d8894 0 1.1px, #3b3940 1.5px 2.9px, #0c0b0e 3.2px 3.9px, transparent 4.3px);
   position: relative; container: clip / inline-size;
   width: min(100%, 470px); margin: 10px auto 0; padding: 32px 12px 30px 30px;
   border-radius: 16px 16px 22px 16px;
   background:
-    radial-gradient(120% 80% at 30% 0%, rgba(255, 255, 255, .13), transparent 55%),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 5px),
-    linear-gradient(160deg, #3a3740, #1c1b1f 60%, #151417);
+    var(--clip-vite) 11px 12px / 9px 9px no-repeat,
+    var(--clip-vite) 11px calc(100% - 11px) / 9px 9px no-repeat,
+    radial-gradient(120% 80% at 30% 0%, rgba(255, 255, 255, .15), transparent 55%),
+    linear-gradient(180deg, rgba(255, 255, 255, .06), transparent 12px),
+    url(clip/plastica.webp) 0 0 / 192px 192px,
+    linear-gradient(160deg, #3c3942, #1d1c20 60%, #141316);
+  background-blend-mode: normal, normal, normal, normal, overlay, normal;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 -3px 0 rgba(0, 0, 0, .45),
+    inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 -3px 0 rgba(0, 0, 0, .5), inset 1px 0 0 rgba(255, 255, 255, .05),
     0 2px 3px rgba(0, 0, 0, .3), 0 18px 26px -14px rgba(0, 0, 0, .7);
   rotate: -.8deg;
 }
-/* la cerniera dello schermo che si apre, a sinistra */
+/* la cerniera dello schermo che si apre, a sinistra: due nocche cromate e la gomma in mezzo */
 #panel-studio .lab-clip::before {
-  content: ""; position: absolute; left: 9px; top: 22%; bottom: 22%; width: 11px; border-radius: 4px;
-  background: repeating-linear-gradient(180deg, #4a4650 0 6px, #232126 6px 8px);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .5), 1px 0 0 rgba(255, 255, 255, .08);
+  content: ""; position: absolute; left: 8px; top: 22%; bottom: 22%; width: 12px; border-radius: 5px;
+  background:
+    linear-gradient(90deg, #5d5964, #c9c5cf 35%, #77727f 60%, #3a3740) top / 100% 15% no-repeat,
+    linear-gradient(90deg, #5d5964, #c9c5cf 35%, #77727f 60%, #3a3740) bottom / 100% 15% no-repeat,
+    repeating-linear-gradient(180deg, #403d46 0 3px, #19181c 3px 5px);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .55), 1px 0 0 rgba(255, 255, 255, .08);
+}
+/* lo schermo: il canvas dietro un vetro */
+#panel-studio .lab-clip__schermo {
+  position: relative; display: block; overflow: hidden; border-radius: 4px; background: #0b0a0d;
+  box-shadow: 0 0 0 2px #0b0a0d, 0 0 0 4px #2b2930, 0 0 0 5px rgba(255, 255, 255, .07);
 }
 #panel-studio .lab-clip__tela {
-  display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 4px; background: #f4ecda;
-  box-shadow: 0 0 0 2px #0b0a0d, 0 0 0 4px #2b2930; cursor: pointer;
+  display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 0; background: #f4ecda; box-shadow: none; cursor: pointer;
 }
-#panel-studio .lab-clip__marca {
-  position: absolute; left: 30px; bottom: 8px; color: #c9c4cf; font: 400 11px/1 var(--pzk-fa); letter-spacing: .14em; text-transform: uppercase;
+#panel-studio .lab-clip__vetro {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(122deg, rgba(255, 255, 255, .2) 0 14%, rgba(255, 255, 255, .05) 24%, rgba(255, 255, 255, 0) 36%),
+    repeating-linear-gradient(0deg, rgba(10, 8, 20, .075) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse 75% 75% at 50% 50%, transparent 62%, rgba(10, 8, 14, .3) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06), inset 0 3px 10px rgba(0, 0, 0, .35);
 }
-#panel-studio .lab-clip__marca b { margin-left: 5px; padding: 1px 4px; border: 1px solid #8b8593; border-radius: 2px; color: #8b8593; font-weight: 400; font-size: 9px; }
-#panel-studio .lab-clip__spia {
-  position: absolute; right: 16px; bottom: 10px; width: 9px; height: 9px; border-radius: 50%;
-  background: #4b1416; box-shadow: inset 0 1px 1px rgba(0, 0, 0, .6);
+/* la grana del sensore: si muove a scatti, piano (otto passi al secondo, niente lampi) */
+#panel-studio .lab-clip__vetro::after {
+  content: ""; position: absolute; inset: -40px; background: var(--pzk-grana) 0 0 / 180px 90px; opacity: .16; mix-blend-mode: multiply;
+  animation: clip-grana 1s steps(8, end) infinite;
 }
-#panel-studio .lab-clip[data-stato="rec"] .lab-clip__spia { background: #ff3b30; box-shadow: 0 0 6px 2px rgba(255, 59, 48, .7), inset 0 -1px 1px rgba(0, 0, 0, .3); }
-#panel-studio .lab-clip[data-stato="fatto"] .lab-clip__spia { background: #3ddc6b; box-shadow: 0 0 5px 1px rgba(61, 220, 107, .55); }
+#panel-studio .lab-clip[data-stato="rec"] .lab-clip__vetro::after { opacity: .24; }
+@keyframes clip-grana {
+  0% { transform: translate(0, 0); } 25% { transform: translate(-23px, 11px); } 50% { transform: translate(17px, -19px); } 75% { transform: translate(-9px, 27px); } 100% { transform: translate(0, 0); }
+}
 
-/* ── il mirino: la riga di stato sopra lo schermo, gli angoli sull'immagine ───────────────────────────────────── */
-/* l'immagine resta pulita (è quella che finisce nella clip): STBY/REC, timecode e batteria stanno nella fascia nera
-   in alto, la barra dei sei secondi in quella in basso; sull'immagine solo gli angoli e il conto alla rovescia */
+/* la targhetta, il tasto BEEP e la spia nella fascia in basso */
+#panel-studio .lab-clip__marca {
+  position: absolute; left: 30px; bottom: 8px; display: flex; align-items: center; gap: 6px; max-width: calc(100% - 110px); overflow: hidden; white-space: nowrap;
+  color: #d9d5de; font: 800 10px/1 "ABC Ginto Nord", "Arial Black", sans-serif; letter-spacing: .12em; text-transform: uppercase;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, .7), 0 1px 0 rgba(255, 255, 255, .08);
+}
+#panel-studio .lab-clip__marca b {
+  flex: none; padding: 2px 4px 1px; border: 1px solid #8b8593; border-radius: 2px; color: #a19aab;
+  font: 700 8px/1 "gg mono", ui-monospace, monospace; letter-spacing: .06em;
+}
+#panel-studio .lab-clip__beep {
+  position: absolute; right: 31px; bottom: 6px; min-height: 17px; padding: 2px 7px 1px; margin: 0;
+  border: 1px solid #050406; border-radius: 9px; cursor: pointer;
+  background: linear-gradient(180deg, #45424b, #232127 55%, #1a191d); color: #c8c3cf;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .17), 0 1px 0 rgba(255, 255, 255, .06), 0 1px 2px rgba(0, 0, 0, .6);
+  font: 700 8.5px/1 "gg mono", ui-monospace, monospace; letter-spacing: .1em;
+}
+#panel-studio .lab-clip__beep::before { content: ""; display: inline-block; width: 5px; height: 5px; margin: 0 4px 1px 0; border-radius: 50%; background: #7dff9a; box-shadow: 0 0 4px #3ddc6b; vertical-align: middle; }
+#panel-studio .lab-clip__beep[aria-pressed="false"] { color: #77727f; }
+#panel-studio .lab-clip__beep[aria-pressed="false"]::before { background: #3a3740; box-shadow: none; }
+#panel-studio .lab-clip__beep:active { transform: translateY(1px); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .7); }
+#panel-studio .lab-clip__beep:focus-visible { outline: 3px solid var(--pzk-giallo); outline-offset: 2px; }
+@media (hover: hover) { #panel-studio .lab-clip__beep:hover { color: #fff; } }
+#panel-studio .lab-clip__spia {
+  position: absolute; right: 15px; bottom: 10px; width: 9px; height: 9px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #7a2a2c, #3d0f11 70%); box-shadow: inset 0 1px 1px rgba(0, 0, 0, .6), 0 0 0 1.5px #0b0a0d, 0 1px 0 1.5px rgba(255, 255, 255, .06);
+}
+#panel-studio .lab-clip[data-stato="rec"] .lab-clip__spia { background: radial-gradient(circle at 35% 30%, #ffb3ad, #ff3b30 45%, #b3121f); box-shadow: 0 0 7px 2px rgba(255, 59, 48, .7), 0 0 0 1.5px #0b0a0d; }
+#panel-studio .lab-clip[data-stato="conto"] .lab-clip__spia { background: radial-gradient(circle at 35% 30%, #ffe9a6, #ffb11a 50%, #a35f00); box-shadow: 0 0 5px 1px rgba(255, 177, 26, .6), 0 0 0 1.5px #0b0a0d; }
+#panel-studio .lab-clip[data-stato="fatto"] .lab-clip__spia { background: radial-gradient(circle at 35% 30%, #c9ffd6, #3ddc6b 50%, #157a35); box-shadow: 0 0 5px 1px rgba(61, 220, 107, .55), 0 0 0 1.5px #0b0a0d; }
+
+/* ── il pannellino LCD in alto e il mirino sull'immagine ──────────────────────────────────────────────────────── */
+/* l'immagine resta pulita (è quella che finisce nella clip): sull'immagine solo gli angoli e il conto alla rovescia */
 #panel-studio .lab-clip__velo {
   position: absolute; inset: 0; pointer-events: none;
-  color: #fff; font: 400 clamp(9px, 2.9cqw, 13px)/1 var(--pzk-mac); letter-spacing: .08em;
-  text-shadow: 0 0 2px #000, 0 1px 3px rgba(0, 0, 0, .9);
+  color: #1c2416; font: 700 clamp(8.5px, 2.5cqw, 11.5px)/1 "gg mono", ui-monospace, "Cascadia Mono", monospace; letter-spacing: .06em;
 }
-#panel-studio .lab-clip__ang { position: absolute; width: 6%; aspect-ratio: 1; border: 2px solid rgba(255, 255, 255, .8); filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, .9)); }
+#panel-studio .lab-clip__lcd {
+  position: absolute; left: 30px; right: 12px; top: 6px; height: 20px; border-radius: 3px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, 0) 46%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .025) 0 1px, transparent 1px 3px),
+    linear-gradient(90deg, #8f9c7f, #b2bd9d 45%, #a6b292 70%, #8c997c);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(0, 0, 0, .4), 0 1px 0 rgba(255, 255, 255, .1);
+}
+/* i segmenti dell'LCD fanno l'ombra sul fondo, un pixel più in là */
+#panel-studio .lab-clip__sx, #panel-studio .lab-clip__dx, #panel-studio .lab-clip__fmt { text-shadow: 1px 1px 0 rgba(28, 36, 22, .2); }
+#panel-studio .lab-clip__sx { position: absolute; left: 36px; top: 6px; height: 20px; display: flex; gap: .7em; align-items: center; min-width: 0; }
+#panel-studio .lab-clip__dx { position: absolute; right: 18px; top: 6px; height: 20px; display: flex; gap: .8em; align-items: center; font-variant-numeric: tabular-nums; }
+#panel-studio .lab-clip__velo [data-rec] { display: inline-flex; align-items: center; gap: 4px; color: #8a0d14; }
+#panel-studio .lab-clip__velo [data-rec][hidden] { display: none; }
+#panel-studio .lab-clip__velo [data-rec]::before {
+  content: ""; width: .8em; height: .8em; border-radius: 50%; background: #e0141f; box-shadow: 0 0 0 1px rgba(80, 0, 0, .4);
+  animation: clip-bollino 1s steps(1, end) infinite;
+}
+#panel-studio .lab-clip[data-stato="rec"] .lab-clip__stby { display: none; }
+#panel-studio .lab-clip[data-stato="conto"] .lab-clip__stby { animation: clip-bollino .62s steps(1, end) infinite; }
+#panel-studio .lab-clip__sp { padding: 1px 3px 0; border: 1px solid currentColor; border-radius: 2px; font-size: .78em; line-height: 1.1; }
+/* il microfono spento: la clip è muta */
+#panel-studio .lab-clip__mic {
+  position: relative; width: .5em; height: .7em; margin: 0 2px .25em; border: 1.5px solid currentColor; border-radius: 1em; box-sizing: border-box;
+}
+#panel-studio .lab-clip__mic::before {
+  content: ""; position: absolute; left: 50%; top: 55%; width: .62em; height: .42em; translate: -50% 0; box-sizing: border-box;
+  border: 1.5px solid currentColor; border-top: 0; border-radius: 0 0 1em 1em;
+  box-shadow: 0 .14em 0 -.04em currentColor;
+}
+#panel-studio .lab-clip__mic::after { content: ""; position: absolute; left: 50%; top: -25%; width: 1.5px; height: 150%; margin-left: -.75px; background: currentColor; rotate: 45deg; }
+/* la batteria, un po' scarica come sempre */
+#panel-studio .lab-clip__batt {
+  position: relative; width: 1.9em; height: .95em; border: 1.5px solid currentColor; border-radius: 2px;
+  background: linear-gradient(90deg, currentColor 0 30%, transparent 30% 36%, currentColor 36% 66%, transparent 66%) content-box; padding: 1.5px; box-sizing: border-box;
+}
+#panel-studio .lab-clip__batt::after { content: ""; position: absolute; right: -4px; top: 25%; width: 2.5px; height: 50%; background: currentColor; border-radius: 0 1px 1px 0; }
+#panel-studio .lab-clip__fmt { position: absolute; left: 52%; top: 6px; height: 20px; display: flex; align-items: center; translate: -50% 0; color: rgba(28, 36, 22, .62); font-size: .82em; white-space: nowrap; }
+#panel-studio .lab-clip[data-stato="rec"] .lab-clip__fmt { visibility: hidden; }
+#panel-studio .lab-clip__ang { position: absolute; width: 6%; aspect-ratio: 1; border: 2px solid rgba(255, 255, 255, .85); filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, .9)); }
 #panel-studio .lab-clip__ang--a { left: 38px; top: 42px; border-right: 0; border-bottom: 0; }
 #panel-studio .lab-clip__ang--b { right: 20px; top: 42px; border-left: 0; border-bottom: 0; }
 #panel-studio .lab-clip__ang--c { left: 38px; bottom: 38px; border-right: 0; border-top: 0; }
 #panel-studio .lab-clip__ang--d { right: 20px; bottom: 38px; border-left: 0; border-top: 0; }
-#panel-studio .lab-clip__sx { position: absolute; left: 32px; top: 9px; display: flex; gap: 8px; align-items: center; }
-#panel-studio .lab-clip__dx { position: absolute; right: 14px; top: 9px; display: flex; gap: 9px; align-items: center; font-variant-numeric: tabular-nums; color: #e9e6ee; }
-#panel-studio .lab-clip__velo [data-rec] { display: inline-flex; align-items: center; gap: 5px; color: #ff4d4d; }
-#panel-studio .lab-clip__velo [data-rec][hidden] { display: none; }
-#panel-studio .lab-clip__velo [data-rec]::before {
-  content: ""; width: .85em; height: .85em; border-radius: 50%; background: #ff2d2d; box-shadow: 0 0 5px #ff2d2d;
-  animation: clip-bollino 1s steps(1, end) infinite;
-}
-#panel-studio .lab-clip[data-stato="rec"] .lab-clip__stby { display: none; }
-#panel-studio .lab-clip__stby { color: #9dff9d; }
-#panel-studio .lab-clip[data-stato="conto"] .lab-clip__stby { color: #ffd84d; }
-/* la batteria, un po' scarica come sempre */
-#panel-studio .lab-clip__batt {
-  position: relative; width: 1.9em; height: .95em; border: 1.5px solid currentColor; border-radius: 2px;
-  background: linear-gradient(90deg, currentColor 0 62%, transparent 62%) content-box; padding: 1.5px; box-sizing: border-box;
-}
-#panel-studio .lab-clip__batt::after { content: ""; position: absolute; right: -4px; top: 25%; width: 2.5px; height: 50%; background: currentColor; border-radius: 0 1px 1px 0; }
-#panel-studio .lab-clip__fmt { position: absolute; left: 50%; top: 10px; translate: -50% 0; color: #8b8593; font-size: .82em; white-space: nowrap; text-shadow: none; }
-#panel-studio .lab-clip[data-stato="rec"] .lab-clip__fmt { display: none; }
+#panel-studio .lab-clip[data-stato="rec"] .lab-clip__ang { border-color: rgba(255, 70, 60, .9); }
 #panel-studio .lab-clip__barra {
-  position: absolute; left: 130px; right: 36px; bottom: 12px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .25);
-  box-shadow: 0 0 2px rgba(0, 0, 0, .6); opacity: 0; transition: opacity .2s;
+  position: absolute; left: 132px; right: 84px; bottom: 12px; height: 5px; border-radius: 3px; background: rgba(0, 0, 0, .55);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 255, 255, .08); opacity: 0; transition: opacity .2s;
 }
-#panel-studio .lab-clip__barra i { position: absolute; inset: 0; border-radius: inherit; background: #ff3b30; transform: scaleX(0); transform-origin: 0 50%; }
+#panel-studio .lab-clip__barra i { position: absolute; inset: 1px; border-radius: inherit; background: linear-gradient(#ff8077, #ff3b30 50%, #c4121c); transform: scaleX(0); transform-origin: 0 50%; }
 #panel-studio .lab-clip[data-stato="rec"] .lab-clip__barra { opacity: 1; }
+#panel-studio .lab-clip[data-stato="rec"] .lab-clip__marca b { visibility: hidden; }
 /* il conto alla rovescia: la coda della pellicola, cerchio, mirino e lancetta che spazza */
 #panel-studio .lab-clip__conto {
   position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 42%; aspect-ratio: 1; margin: -21% 0 0 -21%;
@@ -87,7 +165,7 @@
     linear-gradient(#fff, #fff) center / 2px 100% no-repeat,
     radial-gradient(circle, transparent 58%, rgba(255, 255, 255, .9) 58.5% 60%, transparent 60.5%),
     rgba(20, 16, 24, .55);
-  color: #fff; font: 400 clamp(40px, 22cqw, 110px)/1 var(--pzk-fa); text-shadow: 0 2px 0 rgba(0, 0, 0, .6);
+  color: #fff; font: 400 clamp(40px, 22cqw, 110px)/1 var(--pzk-fa); letter-spacing: 0; text-shadow: 0 2px 0 rgba(0, 0, 0, .6);
   overflow: hidden; animation: clip-conto .62s cubic-bezier(.2, 1.4, .4, 1);
 }
 #panel-studio .lab-clip__conto[hidden] { display: none; }
@@ -101,11 +179,80 @@
 @keyframes clip-conto { from { transform: scale(1.25); opacity: .2; } to { transform: none; opacity: 1; } }
 @keyframes clip-bollino { 50% { opacity: .15; } }
 
-/* la didascalia a pennarello sotto la videocamera */
+/* ── il banco: il ciak e la didascalia a pennarello ───────────────────────────────────────────────────────────── */
+#panel-studio .lab-clip__banco {
+  container: clipbanco / inline-size;
+  display: flex; align-items: center; gap: 12px 16px; width: min(100%, 470px); margin: 30px auto 0; min-width: 0;
+}
+#panel-studio .lab-clip__ciak {
+  --clip-aperto: -9deg;
+  position: relative; flex: 0 0 auto; width: clamp(140px, 40%, 176px); padding-top: 21px; rotate: -3.5deg;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .35)) drop-shadow(0 8px 8px rgba(30, 20, 10, .3));
+}
+#panel-studio .lab-clip__ciak[data-stato="conto"] { --clip-aperto: -15deg; }
+#panel-studio .lab-clip__ciak[data-stato="rec"] { --clip-aperto: 0deg; }
+#panel-studio .lab-clip__ciak[data-batte="1"] { animation: clip-scossa .32s cubic-bezier(.3, 1.6, .5, 1); }
+/* le due stecche a strisce: quella sotto è fissa, quella sopra ha la cerniera a sinistra */
+#panel-studio .lab-clip__asta {
+  position: absolute; left: 0; right: 0; top: 10px; height: 11px; border-radius: 1px 2px 0 0;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .18), transparent 40%, rgba(0, 0, 0, .25)),
+    repeating-linear-gradient(-58deg, #f3efe6 0 9px, #141414 9px 18px);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .6);
+}
+#panel-studio .lab-clip__asta--su {
+  top: 0; transform-origin: 4px 100%; rotate: var(--clip-aperto);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .2), transparent 40%, rgba(0, 0, 0, .25)),
+    repeating-linear-gradient(58deg, #f3efe6 0 9px, #141414 9px 18px);
+  transition: rotate .45s cubic-bezier(.3, 1.4, .5, 1);
+}
+#panel-studio .lab-clip__ciak[data-stato="rec"] .lab-clip__asta--su { transition: rotate .09s cubic-bezier(.7, 0, 1, .6); }
+/* la cerniera */
+#panel-studio .lab-clip__asta--su::after {
+  content: ""; position: absolute; left: 0; bottom: -3px; width: 8px; height: 8px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #e8e5ee, #8b8593 55%, #3a3740); box-shadow: 0 0 0 1px #0b0a0d;
+}
+/* la lavagna: gesso sopra, scritte stampate sotto */
+#panel-studio .lab-clip__lav {
+  position: relative; display: grid; min-width: 0; border-radius: 0 0 3px 3px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .35), transparent 10px), url(clip/lavagna.webp) center / cover, #1d1d1d;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .7), inset 0 0 14px rgba(0, 0, 0, .55);
+  color: #f2efe8;
+}
+#panel-studio .lab-clip__riga, #panel-studio .lab-clip__griglia > span {
+  display: flex; align-items: baseline; gap: 6px; min-width: 0; padding: 3px 7px 2px;
+}
+#panel-studio .lab-clip__griglia { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid rgba(242, 239, 232, .72); }
+#panel-studio .lab-clip__griglia > span { flex-direction: column; gap: 0; padding: 3px 6px 2px; }
+#panel-studio .lab-clip__griglia > span + span { border-left: 1px solid rgba(242, 239, 232, .72); }
+#panel-studio .lab-clip__lav b {
+  flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: rgba(242, 239, 232, .9); font: 600 7.5px/1.2 "Clip Oswald", "Arial Narrow", sans-serif; letter-spacing: .14em; text-transform: uppercase;
+}
+#panel-studio .lab-clip__lav em {
+  min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: #f7f4ee; font: 700 17px/1 "Clip Gesso", var(--pzk-marker); font-style: normal; letter-spacing: .01em;
+  text-shadow: 0 0 1px rgba(255, 255, 255, .55), 0 0 6px rgba(255, 255, 255, .12); opacity: .93;
+}
+#panel-studio .lab-clip__griglia em { font-size: 21px; line-height: .95; }
+#panel-studio .lab-clip__riga:last-child { padding-bottom: 4px; }
+/* MUTO / MOS: cerchiato col gesso */
+#panel-studio .lab-clip__mos {
+  flex: none; margin-left: auto; padding: 1px 6px 0; border: 1.5px solid rgba(247, 244, 238, .8); border-radius: 50%;
+  color: #f7f4ee; font: 700 13px/1.1 "Clip Gesso", var(--pzk-marker); font-style: normal; rotate: -8deg; opacity: .9; white-space: nowrap;
+}
+@keyframes clip-scossa { 0% { translate: 0 0; } 30% { translate: 0 2px; } 60% { translate: -1px -1px; } 100% { translate: 0 0; } }
+
 #panel-studio .lab-clip__dida {
-  margin: 8px 0 0; text-align: center; color: var(--pzk-rosso); font: 400 14px/1.2 var(--pzk-marker); transform: rotate(-1.2deg);
+  flex: 1 1 0; min-width: 0; margin: 0; text-align: left; color: var(--pzk-rosso); font: 400 14px/1.25 var(--pzk-marker);
+  transform: rotate(-1.2deg); overflow-wrap: break-word; hyphens: auto;
 }
 #panel-studio .lab-clip__dida::before { content: "↑ "; }
+@container clipbanco (max-width: 300px) {
+  #panel-studio .lab-clip__banco { flex-direction: column; }
+  #panel-studio .lab-clip__dida { text-align: center; }
+}
 
 /* ── la clip girata: una polaroid col nastro ──────────────────────────────────────────────────────────────────── */
 #panel-studio .lab-clip__foto {
@@ -123,19 +270,26 @@
 @keyframes clip-foto { from { transform: translateY(-14px) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
 
 @container clip (max-width: 390px) { #panel-studio .lab-clip__fmt { display: none; } }
+@container clip (max-width: 300px) { #panel-studio .lab-clip__sp { display: none; } }
 @media (max-width: 420px) {
-  #panel-studio .lab-clip { padding: 28px 9px 26px 22px; }
+  #panel-studio .lab-clip { padding: 28px 9px 26px 22px; background-position: 8px 9px, 8px calc(100% - 8px), 0 0, 0 0, 0 0, 0 0; }
   #panel-studio .lab-clip::before { left: 6px; width: 9px; }
-  #panel-studio .lab-clip__marca { left: 22px; }
-  #panel-studio .lab-clip__sx { left: 24px; top: 8px; }
-  #panel-studio .lab-clip__dx { right: 11px; top: 8px; }
+  #panel-studio .lab-clip__marca { left: 22px; bottom: 7px; }
+  #panel-studio .lab-clip__beep { right: 27px; bottom: 5px; }
+  #panel-studio .lab-clip__spia { right: 12px; bottom: 9px; }
+  #panel-studio .lab-clip__lcd { left: 22px; right: 9px; top: 5px; height: 18px; }
+  #panel-studio :is(.lab-clip__sx, .lab-clip__dx, .lab-clip__fmt) { top: 5px; height: 18px; }
+  #panel-studio .lab-clip__sx { left: 27px; }
+  #panel-studio .lab-clip__dx { right: 15px; }
   #panel-studio .lab-clip__ang--a, #panel-studio .lab-clip__ang--c { left: 29px; }
   #panel-studio .lab-clip__ang--b, #panel-studio .lab-clip__ang--d { right: 16px; }
   #panel-studio .lab-clip__ang--a, #panel-studio .lab-clip__ang--b { top: 35px; }
   #panel-studio .lab-clip__ang--c, #panel-studio .lab-clip__ang--d { bottom: 33px; }
-  #panel-studio .lab-clip__barra { left: 110px; bottom: 10px; }
+  #panel-studio .lab-clip__barra { left: 112px; right: 76px; bottom: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #panel-studio .lab-clip__velo [data-rec]::before, #panel-studio .lab-clip__conto, #panel-studio .lab-clip__conto::before, #panel-studio .lab-clip__foto { animation: none; }
+  #panel-studio .lab-clip__velo [data-rec]::before, #panel-studio .lab-clip__conto, #panel-studio .lab-clip__conto::before, #panel-studio .lab-clip__foto,
+  #panel-studio .lab-clip__vetro::after, #panel-studio .lab-clip[data-stato="conto"] .lab-clip__stby, #panel-studio .lab-clip__ciak { animation: none; }
+  #panel-studio .lab-clip__asta--su { transition: none; }
   #panel-studio .lab-clip__conto::before { --clip-giro: 360deg; }
 }

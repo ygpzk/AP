@@ -360,6 +360,92 @@ const LUMACA = `<svg class="lab-quadro__lumaca" viewBox="0 0 96 70" aria-hidden=
   <text class="lab-quadro__zzz" x="31" y="16">z<tspan dx="1" dy="-5">z</tspan><tspan dx="1" dy="-5">z</tspan></text>
 </svg>`
 
+// il cartello del museo: la mano nel cerchio rosso sbarrato
+const VIETATO = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.2" fill="#fff" stroke="#b3121f" stroke-width="2.6"/>
+  <path d="M9.4 17.6c-1.6-1-2.7-2.6-3.3-4.1-.3-.7.5-1.2 1-.7l1.3 1.3V8.2c0-.6.9-.6.9 0v3.6h.4V6.9c0-.6.9-.6.9 0v4.9h.4V6.5c0-.6.9-.6.9 0v5.3h.4V7.3c0-.6.9-.6.9 0v6.4c0 1.8-.6 3.2-1.6 3.9z" fill="#161616"/>
+  <path d="M5 5l14 14" stroke="#b3121f" stroke-width="2.6"/></svg>`
+
+// ── i suoni del museo: tutti sintetizzati, solo dopo un clic (Web Audio, niente file) ──────────────────────────
+// la ditata nel colore fresco (uno «splotch» bagnato), il fischietto del custode (pallina che frulla), e quando il
+// custode dorme il russare; da «arte partecipativa» in poi il fischio si arrende e scende.
+function suoni() {
+  let ac = null, rumore = null
+  const apri = () => {
+    if (!ac) {
+      const AC = window.AudioContext || window.webkitAudioContext
+      if (!AC) return null
+      ac = new AC()
+      rumore = ac.createBuffer(1, ac.sampleRate * 1.2, ac.sampleRate)
+      const d = rumore.getChannelData(0)
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
+    }
+    if (ac.state === 'suspended') ac.resume()
+    return ac
+  }
+  const uscita = (t) => { const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.connect(ac.destination); return g }
+  /** colore fresco sotto il dito: rumore filtrato che scende, più un tonfo morbido */
+  function ditata() {
+    if (!apri()) return
+    const t = ac.currentTime + 0.01
+    const n = ac.createBufferSource(); n.buffer = rumore
+    const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 2.2
+    f.frequency.setValueAtTime(2400, t); f.frequency.exponentialRampToValueAtTime(320, t + 0.22)
+    const g = uscita(t)
+    g.gain.linearRampToValueAtTime(0.32, t + 0.012); g.gain.exponentialRampToValueAtTime(0.001, t + 0.26)
+    n.connect(f).connect(g); n.start(t, Math.random() * 0.8); n.stop(t + 0.3)
+    const o = ac.createOscillator(); o.type = 'sine'
+    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.12)
+    const g2 = uscita(t)
+    g2.gain.linearRampToValueAtTime(0.22, t + 0.006); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.14)
+    o.connect(g2); o.start(t); o.stop(t + 0.16)
+  }
+  /** il fischietto: un sibilo acuto con la pallina che frulla (modulazione a 38 Hz) e un po' di fiato */
+  function fischio(volte, arreso) {
+    if (!apri()) return
+    let t = ac.currentTime + 0.14
+    for (let k = 0; k < volte; k++) {
+      const dur = arreso ? 0.62 : k === volte - 1 ? 0.34 : 0.15
+      const o = ac.createOscillator(); o.type = 'sine'
+      const f0 = arreso ? 2300 : 2750 + k * 40
+      o.frequency.setValueAtTime(f0, t)
+      if (arreso) o.frequency.exponentialRampToValueAtTime(700, t + dur)
+      const lfo = ac.createOscillator(); lfo.frequency.value = 38
+      const prof = ac.createGain(); prof.gain.value = 0.5
+      const am = ac.createGain(); am.gain.value = 0.5
+      lfo.connect(prof).connect(am.gain)
+      const g = uscita(t)
+      g.gain.linearRampToValueAtTime(0.075, t + 0.02); g.gain.setValueAtTime(0.075, t + dur - 0.04); g.gain.linearRampToValueAtTime(0, t + dur)
+      o.connect(am).connect(g)
+      const n = ac.createBufferSource(); n.buffer = rumore
+      const hf = ac.createBiquadFilter(); hf.type = 'highpass'; hf.frequency.value = 3500
+      const gn = uscita(t)
+      gn.gain.linearRampToValueAtTime(0.03, t + 0.02); gn.gain.linearRampToValueAtTime(0, t + dur)
+      n.connect(hf).connect(gn)
+      for (const s of [o, lfo, n]) { s.start(t); s.stop(t + dur + 0.02) }
+      t += dur + 0.07
+    }
+  }
+  /** il custode dorme: due respiri russati, rumore scuro che si apre e si chiude */
+  function russa() {
+    if (!apri()) return
+    let t = ac.currentTime + 0.12
+    for (let k = 0; k < 2; k++) {
+      const n = ac.createBufferSource(); n.buffer = rumore; n.loop = true
+      const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 6
+      f.frequency.setValueAtTime(180, t); f.frequency.linearRampToValueAtTime(520, t + 0.45); f.frequency.linearRampToValueAtTime(160, t + 0.8)
+      const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(62, t); o.frequency.linearRampToValueAtTime(74, t + 0.8)
+      const of = ac.createBiquadFilter(); of.type = 'lowpass'; of.frequency.value = 380
+      const g = uscita(t)
+      g.gain.linearRampToValueAtTime(0.13, t + 0.3); g.gain.linearRampToValueAtTime(0, t + 0.82)
+      n.connect(f).connect(g); o.connect(of).connect(g)
+      for (const s of [n, o]) { s.start(t); s.stop(t + 0.85) }
+      t += 1.05
+    }
+  }
+  const chiudi = () => { if (ac) { ac.close().catch(() => {}); ac = null } }
+  return { ditata, fischio, russa, chiudi }
+}
+
 export default {
   id: 'quadro',
   titolo: { it: 'Quadro vivo', en: 'Living painting' },
@@ -367,7 +453,7 @@ export default {
     it: 'La copertina di Spotify diventa cinque colori, e i cinque colori diventano un quadro a olio che si dipinge da solo mentre il brano suona. Cambia brano, cambia capolavoro.',
     en: 'The Spotify cover becomes five colours, and the five colours become an oil painting that paints itself while the track plays. Change track, change masterpiece.',
   },
-  tecnologie: ['Canvas 2D', 'Canvas color extraction', 'ResizeObserver'],
+  tecnologie: ['Canvas 2D', 'Canvas color extraction', 'ResizeObserver', 'Web Audio'],
   monta(el, api) {
     const lang = api.lang
     const L = (k) => t(lang, k)
@@ -375,6 +461,7 @@ export default {
     el.innerHTML = `<div class="lab-quadro">
       <span class="lab-quadro__lampada" aria-hidden="true"><i></i></span>
       <canvas class="lab-quadro__tela" role="img" aria-label="${esc(L('nota'))}"></canvas>
+      <span class="lab-quadro__vetro" aria-hidden="true"></span>
       <span class="lab-quadro__placca" aria-hidden="true">${esc(L('placca'))} · ${anno}</span>
       ${LUMACA}
       <p class="lab-quadro__fumetto" data-fumetto aria-live="polite"></p>
@@ -392,7 +479,7 @@ export default {
       </div>
       <div class="lab-quadro__banco">
         <span class="lab-quadro__tavolozza" aria-hidden="true"><span class="lab-quadro__palette" data-palette></span></span>
-        <span class="lab-quadro__vietato" aria-hidden="true">${esc(L('vietato'))}</span>
+        <span class="lab-quadro__vietato" aria-hidden="true">${VIETATO}<span>${esc(L('vietato'))}</span></span>
         <button type="button" class="lab__bottone lab__bottone--fantasma lab-quadro__tocca" data-tocca>✋ ${esc(L('tocca'))}</button>
       </div>
     </div>
@@ -413,6 +500,7 @@ export default {
     let quadro = null // { seme, tipo, P, campo, tratti, a, w, h }
     const buf = document.createElement('canvas')
     let bctx = null, fatti = 0, frazione = 0, raf = 0, attivo = true, ultimo = 0, seq = 0, ultimaP = -1, ultimoTimbro = ''
+    const sfx = suoni() // l'AudioContext nasce al primo clic sull'opera
     const ditate = [] // le ditate di chi tocca l'opera (restano finché non cambia il quadro)
     let tocchi = 0, tFumetto = 0
     const inizio = performance.now()
@@ -660,7 +748,13 @@ export default {
       if (ditate.length > 24) ditate.shift()
       ditata(bctx, d, quadro.w, quadro.h)
       const D = T[lang] || T.en
-      parla(a.status === 'offline' && tocchi === 0 ? D.dorme : D.guardia[Math.min(tocchi, D.guardia.length - 1)])
+      const dorme = a.status === 'offline' && tocchi === 0
+      parla(dorme ? D.dorme : D.guardia[Math.min(tocchi, D.guardia.length - 1)])
+      // i suoni: il dito nel colore fresco, poi il custode (fischia sempre più forte, poi si arrende; o russa)
+      sfx.ditata()
+      if (dorme) sfx.russa()
+      else if (tocchi >= 4) sfx.fischio(1, true)
+      else sfx.fischio(Math.min(3, tocchi + 1), false)
       tocchi++
       box.dataset.scossa = String(tocchi % 2)
       disegna(performance.now())
@@ -698,7 +792,7 @@ export default {
     accendi()
     if (DBG.get('qtocca')) { const tt = setInterval(() => { if (!quadro) return; clearInterval(tt); const st = document.createElement('style'); st.textContent = '#panel-studio .lab-quadro__fumetto{transition:none!important}'; document.head.append(st); for (let i = 0; i < +DBG.get('qtocca'); i++) suTasto() }, 200) } // DBG
     return () => {
-      togli(); spegni(); ro.disconnect(); clearTimeout(tFumetto)
+      togli(); spegni(); ro.disconnect(); clearTimeout(tFumetto); sfx.chiudi()
       canvas.removeEventListener('click', suTela)
       tocca.removeEventListener('click', suTasto)
     }

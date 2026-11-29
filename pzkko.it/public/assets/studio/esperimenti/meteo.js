@@ -1,11 +1,15 @@
 // 09 · Meteo vivo. Il meteo vero di Mantova dalla funzione /api/meteo/ (Open-Meteo,
 // in cache dieci minuti sul server): temperatura, vento, pioggia delle ultime ore
 // e un disegno che cambia con il codice WMO. Se il ponte non risponde, lo dice.
-// La grafica (27.11): il «Telemuro», un vecchio televisore col meteorologo-chiocciola davanti
-// alla cartina di Mantova, una scena per ogni famiglia del tempo; sotto il ritaglio della
-// «Gazzetta del Muro» col termometro a mercurio e tre strumenti veri: la manica a vento
-// (si gonfia e si gira col vento vero), il pluviometro (si riempie con la pioggia delle
-// ultime 12 ore) e un ottotipo «M AN TOVA» che si sfoca con la visibilità.
+// La grafica (29.11, rifatta «più vera»): la finestra di casa sul lago di Mezzo, con Mantova controluce (castello,
+// torre della Gabbia, cupola di Sant'Andrea) e il cielo che cambia col codice: nuvole volumetriche (rumore frattale),
+// pioggia e gocce sul vetro che rovesciano il paesaggio come lenti, neve, nebbia che si mangia la città, lampi.
+// Sul vetro il termometro a ventosa, sul davanzale la chiocciola. Sotto, una stazione meteo a cristalli liquidi con le
+// cifre a sette segmenti (quelle spente si vedono in filigrana, come sui display veri) e il nastro a matrice di punti;
+// le note sono etichette Dymo; poi il ritaglio della «Gazzetta del Muro». Con «ascolta fuori» il tempo si sente:
+// suoni sintetizzati con Web Audio, solo dopo il clic, fermi quando la scheda non si vede.
+// Le materie vere (Replicate, gpt-image-2, poi webp in vignette/meteo/): pietra e mattoni della città e le increspature
+// del lago sono texture grigie in «overlay», quindi prendono il colore che il tempo dà alla sagoma e all'acqua.
 // Le battute sono battute; i numeri sono solo quelli di /api/meteo/.
 import { esc } from '../utils.js'
 
@@ -42,6 +46,10 @@ const T = {
     figuraGiu: 'Il Telemuro senza segnale, col monoscopio e un biglietto «torno subito»: il meteo non risponde.',
     figuraAttesa: 'Il Telemuro si sta sintonizzando.',
     bussola: ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'],
+    ascolta: 'ascolta fuori',
+    zitto: 'chiudi la finestra',
+    stazione: 'stazione meteo',
+    postitFinestra: 'la chiocciola è di guardia',
   },
   en: {
     nota: 'The real weather in Mantova, from Open-Meteo through /api/meteo/. The function caches the answer for ten minutes: the service does not see every visit. The jokes, though, are ours.',
@@ -75,6 +83,10 @@ const T = {
     figuraGiu: 'The Telemuro TV with no signal, a test card and a «back soon» note: the weather is not answering.',
     figuraAttesa: 'The Telemuro TV is tuning in.',
     bussola: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'],
+    ascolta: 'listen outside',
+    zitto: 'close the window',
+    stazione: 'weather station',
+    postitFinestra: 'snail on duty',
   },
 }
 const t = (lang, k) => (T[lang] || T.en)[k] ?? T.en[k]
@@ -212,213 +224,380 @@ const etichetta = (c, lang) => (CODICI[c] ? CODICI[c][lang === 'it' ? 0 : 1] : '
 
 // ── i disegni ─────────────────────────────────────────────────────────────────────────────────────────────────────
 const f1 = (n) => Math.round(n * 10) / 10
-const INK = '#24406e' // l'inchiostro blu dei manifesti
+// un generatore pseudo-casuale fisso: la scena è sempre la stessa a ogni montaggio (niente salti tra un rendering e l'altro)
+const semi = (s) => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646 }
 
-// la spirale del guscio
+// il cielo: gradiente, sole con l'alone, luna con i crateri, stelle
+function cielo() {
+  const r = semi(11)
+  const stelle = Array.from({ length: 46 }, (_, i) => {
+    const x = f1(r() * 400), y = f1(r() * 120), s = f1(0.35 + r() * (i % 7 ? 0.6 : 1.2))
+    return `<circle cx="${x}" cy="${y}" r="${s}" style="--d:${f1(r() * 5)}s"/>`
+  }).join('')
+  return `<svg class="lab-meteo__cielo" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="mt-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="lab-meteo__c1"/><stop offset=".62" class="lab-meteo__c2"/><stop offset=".72" class="lab-meteo__c3"/></linearGradient>
+      <radialGradient id="mt-alone" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fffbe8" stop-opacity=".95"/><stop offset=".18" stop-color="#fff3c4" stop-opacity=".55"/><stop offset=".45" stop-color="#ffe6a0" stop-opacity=".16"/><stop offset="1" stop-color="#ffe6a0" stop-opacity="0"/></radialGradient>
+      <radialGradient id="mt-luna" cx=".42" cy=".4" r=".62"><stop offset="0" stop-color="#fbf7ea"/><stop offset=".7" stop-color="#e4dfcf"/><stop offset="1" stop-color="#c9c3b1"/></radialGradient>
+      <radialGradient id="mt-alone-luna" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#dfe8ff" stop-opacity=".4"/><stop offset="1" stop-color="#dfe8ff" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="400" height="250" fill="url(#mt-cielo)"/>
+    <g class="lab-meteo__stelle" fill="#fff">${stelle}</g>
+    <g class="lab-meteo__sole"><circle cx="300" cy="62" r="70" fill="url(#mt-alone)"/><circle cx="300" cy="62" r="13" fill="#fffdf2"/></g>
+    <g class="lab-meteo__luna"><circle cx="304" cy="54" r="46" fill="url(#mt-alone-luna)"/><circle cx="304" cy="54" r="12.5" fill="url(#mt-luna)"/>
+      <g fill="#b9b29e" opacity=".55"><circle cx="300" cy="50" r="2.6"/><circle cx="309" cy="58" r="1.8"/><circle cx="302.5" cy="60" r="1.2"/><circle cx="310" cy="48" r="1"/><ellipse cx="297" cy="56" rx="1.6" ry="1.1"/></g></g>
+  </svg>`
+}
+
+// le nuvole: macchie sfocate, spostate da un rumore frattale (feTurbulence + feDisplacementMap), in tre strati
+// (ombra sotto, corpo, luce sopra): da lontano sembrano cumuli veri. Si disegnano una volta e scorrono in un div.
+function nubi() {
+  const r = semi(7)
+  const sbuffo = (cx, cy, w, h, n) => Array.from({ length: n }, () => {
+    const x = f1(cx + (r() - 0.5) * w), y = f1(cy + (r() - 0.5) * h * 0.5), rx = f1(w * (0.16 + r() * 0.16)), ry = f1(h * (0.32 + r() * 0.22))
+    return `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`
+  }).join('')
+  const cumulo = (cx, cy, w, h, n) => `<g filter="url(#mt-nf2)" class="lab-meteo__n-ombra" transform="translate(4 9)">${sbuffo(cx, cy, w, h, n)}</g>
+    <g filter="url(#mt-nf)" class="lab-meteo__n-corpo">${sbuffo(cx, cy, w, h, n)}</g>
+    <g filter="url(#mt-nf3)" class="lab-meteo__n-luce" transform="translate(-6 -10)">${sbuffo(cx, cy - h * 0.12, w * 0.7, h * 0.6, Math.ceil(n * 0.6))}</g>`
+  const coltre = Array.from({ length: 7 }, (_, i) => cumulo(40 + i * 95, 22 + (i % 2) * 18, 190, 80, 6)).join('')
+  return `<svg viewBox="0 0 640 250" preserveAspectRatio="xMinYMid slice" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="mt-nf" x="-40%" y="-60%" width="180%" height="220%"><feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b"/><feTurbulence type="fractalNoise" baseFrequency=".016" numOctaves="5" seed="3" result="n"/><feDisplacementMap in="b" in2="n" scale="62" xChannelSelector="R" yChannelSelector="G"/></filter>
+      <filter id="mt-nf2" x="-40%" y="-60%" width="180%" height="220%"><feGaussianBlur in="SourceGraphic" stdDeviation="10" result="b"/><feTurbulence type="fractalNoise" baseFrequency=".013" numOctaves="4" seed="9" result="n"/><feDisplacementMap in="b" in2="n" scale="70" xChannelSelector="R" yChannelSelector="G"/></filter>
+      <filter id="mt-nf3" x="-40%" y="-60%" width="180%" height="220%"><feGaussianBlur in="SourceGraphic" stdDeviation="4" result="b"/><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="4" seed="5" result="n"/><feDisplacementMap in="b" in2="n" scale="40" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="1.4"/></filter>
+    </defs>
+    <g class="lab-meteo__poche">${cumulo(120, 70, 150, 54, 6)}${cumulo(430, 46, 120, 40, 5)}${cumulo(600, 84, 110, 34, 4)}</g>
+    <g class="lab-meteo__coltre">${coltre}</g>
+  </svg>`
+}
+
+// Mantova vista dal lago di Mezzo: il castello di San Giorgio, la torre della Gabbia, la cupola di Sant'Andrea col
+// campanile, il palazzo Ducale; sotto il lago col riflesso, davanti le canne (girate col vento: data-verso).
+function citta() {
+  const r = semi(23)
+  // la sagoma, da sinistra a destra (orizzonte a y=172)
+  const merli = (x0, x1, y, w = 4) => { let d = ''; for (let x = x0; x < x1 - 1; x += w * 2) d += `h${w}v-3h${w}v3`; return `M${x0} ${y}${d}` }
+  const sagoma = [
+    'M-2 172V160h14v-4h10v6h12v-9h8v9h10',
+    // il castello: quattro torri merlate e la cortina
+    'V146h4v-12h16v12h3', `V146`, 'h42V134h16v12h2', 'V160h10v-6h12v6h8',
+    // il duomo e la torre della Gabbia (con la gabbia)
+    'V150h6v-14h8v14h12V156h6V102h3l1-4 1 4h3v54h4V146h14v10h6',
+    // Sant'Andrea: tamburo, cupola, lanterna, croce; il campanile gotico
+    'V140h6v-10h3v-4c0-16 12-26 22-28v-6h-2v-3h2v-5h2v5h2v3h-2v6c10 2 22 12 22 28v4h3v10h4V152h6v-46l5-10 5 10v46h6',
+    // palazzo Ducale: la facciata lunga merlata e la torre
+    'V148h8V128h10v20h46v-4h4v4h20v12h10v-6h16v6V172z',
+  ].join('')
+  const luccichii = Array.from({ length: 18 }, () => {
+    const x = f1(r() * 380), y = f1(178 + r() * 66), l = f1(4 + r() * 16 * ((y - 170) / 70))
+    return `<line x1="${x}" y1="${y}" x2="${f1(x + l)}" y2="${y}" style="--d:${f1(r() * 4)}s"/>`
+  }).join('')
+  // i tetti lontani (più chiari: c'è aria in mezzo) e la riva alberata davanti alle mura
+  let tetti = 'M-2 172V164', xt = -2
+  while (xt < 402) {
+    const w = 5 + r() * 12, h = 158 - r() * 9
+    tetti += `H${f1(xt)}V${f1(h)}${r() < 0.35 ? `l${f1(w / 2)} -3 ${f1(w / 2)} 3` : `h${f1(w)}`}`
+    xt += w
+  }
+  tetti += 'V172z'
+  const alberi = Array.from({ length: 46 }, () => `<ellipse cx="${f1(r() * 404 - 2)}" cy="${f1(169 + r() * 3)}" rx="${f1(5 + r() * 9)}" ry="${f1(2.5 + r() * 4)}"/>`).join('')
+  const costoloni = [-2, -1, 0, 1, 2].map((k) => `<path d="M${260 + k * 3} 99Q${260 + k * 9} 106 ${260 + k * 10.5} 126"/>`).join('')
+  const finestre = Array.from({ length: 34 }, () => {
+    const x = f1(4 + r() * 392), y = f1(150 + r() * 18)
+    return `<rect x="${x}" y="${y}" width="1.6" height="2.2"/>`
+  }).join('')
+  const merlature = [merli(56, 72, 134, 2.7), merli(117, 133, 134, 2.7), merli(75, 117, 146, 3), merli(331, 377, 148, 3)].join('')
+  const canne = Array.from({ length: 26 }, (_, i) => {
+    const x = f1(i * 4.6 + r() * 3), h = 26 + r() * 46, c = f1(x + 8 + r() * 10)
+    return `<path d="M${x} 84Q${f1(x + 2)} ${f1(84 - h * 0.5)} ${c} ${f1(84 - h)}" style="--d:${f1(r() * 2)}s"/>${i % 3 ? '' : `<ellipse cx="${c}" cy="${f1(84 - h + 5)}" rx="1.5" ry="5" transform="rotate(${f1(18 + r() * 10)} ${c} ${f1(84 - h + 5)})"/>`}`
+  }).join('')
+  return `<svg class="lab-meteo__citta" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="mt-lago" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="lab-meteo__l1"/><stop offset="1" class="lab-meteo__l2"/></linearGradient>
+      <linearGradient id="mt-foschia" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="lab-meteo__c3" stop-opacity="0"/><stop offset="1" class="lab-meteo__c3"/></linearGradient>
+      <path id="mt-sagoma" d="${sagoma}${merlature}"/>
+      <filter id="mt-acqua" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".004 .16" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter>
+      <clipPath id="mt-dentro"><use href="#mt-sagoma"/></clipPath>
+      <linearGradient id="mt-luce" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#fff" stop-opacity=".05"/><stop offset=".8" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient>
+      <filter id="mt-chioma" x="-5%" y="-40%" width="110%" height="180%"><feTurbulence type="fractalNoise" baseFrequency=".25" numOctaves="2" seed="6" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter>
+      <pattern id="mt-pietra-p" width="70" height="70" patternUnits="userSpaceOnUse"><image href="/assets/studio/vignette/meteo/pietra.webp" width="70" height="70" preserveAspectRatio="none"/></pattern>
+      <clipPath id="mt-sotto"><rect y="172" width="400" height="80"/></clipPath>
+    </defs>
+    <g class="lab-meteo__sagome">
+      <path d="${tetti}" class="lab-meteo__lontano"/>
+      <use href="#mt-sagoma" class="lab-meteo__sagoma"/>
+      <rect width="400" height="172" fill="url(#mt-pietra-p)" clip-path="url(#mt-dentro)" class="lab-meteo__pietra"/>
+      <g clip-path="url(#mt-dentro)"><rect width="400" height="172" fill="url(#mt-luce)"/><g class="lab-meteo__costoloni">${costoloni}</g></g>
+      <g class="lab-meteo__alberi" filter="url(#mt-chioma)">${alberi}</g>
+      <g class="lab-meteo__luci">${finestre}</g>
+      <rect y="120" width="400" height="53" fill="url(#mt-foschia)" class="lab-meteo__velo"/>
+    </g>
+    <rect y="172" width="400" height="80" fill="url(#mt-lago)"/>
+    <image class="lab-meteo__onde" href="/assets/studio/vignette/meteo/acqua.webp" y="172" width="400" height="80" preserveAspectRatio="none"/>
+    <g clip-path="url(#mt-sotto)" filter="url(#mt-acqua)" class="lab-meteo__riflesso-citta"><use href="#mt-sagoma" transform="translate(0 344) scale(1 -1)" class="lab-meteo__sagoma"/><g class="lab-meteo__luci" transform="translate(0 344) scale(1 -1)">${finestre}</g></g>
+    <g class="lab-meteo__luccichii" stroke-linecap="round">${luccichii}</g>
+    <g class="lab-meteo__cerchi" fill="none">${Array.from({ length: 9 }, (_, i) => `<ellipse cx="${f1(20 + r() * 360)}" cy="${f1(186 + r() * 56)}" rx="7" ry="1.6" style="--d:${f1((i * 0.37) % 1.8)}s"/>`).join('')}</g>
+    <path class="lab-meteo__saetta" d="M214 -2l-7 30 6 2-12 34 5 1-9 29 3 1-6 22 4-23-4-1 9-28-5-1 11-33-6-2z"/>
+    <svg x="-6" y="168" width="128" height="86" viewBox="0 0 120 86" class="lab-meteo__canne"><g data-verso><g class="lab-meteo__steli">${canne}</g></g></svg>
+  </svg>`
+}
+
+// il termometro da finestra a ventosa (quadrante -10…40 °C, la lancetta segue --t)
+function quadrante() {
+  const tacche = Array.from({ length: 26 }, (_, i) => {
+    const a = (-135 + i * (270 / 25)) * (Math.PI / 180), lunga = i % 5 === 0
+    return `<line x1="${f1(30 + Math.sin(a) * 23)}" y1="${f1(30 - Math.cos(a) * 23)}" x2="${f1(30 + Math.sin(a) * (lunga ? 18.5 : 20.5))}" y2="${f1(30 - Math.cos(a) * (lunga ? 18.5 : 20.5))}" stroke-width="${lunga ? 1.1 : 0.6}"/>`
+  }).join('')
+  const numeri = [-10, 0, 10, 20, 30, 40].map((g, i) => {
+    const a = (-135 + i * 54) * (Math.PI / 180)
+    return `<text x="${f1(30 + Math.sin(a) * 13.6)}" y="${f1(30 - Math.cos(a) * 13.6 + 1.9)}">${g}</text>`
+  }).join('')
+  return `<svg class="lab-meteo__quadrante" viewBox="0 0 60 60" aria-hidden="true" focusable="false">
+    <defs><radialGradient id="mt-ghiera" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#d9dde2"/><stop offset="1" stop-color="#8b939c"/></radialGradient>
+      <radialGradient id="mt-vetrino" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="30" cy="30" r="29" fill="url(#mt-ghiera)"/>
+    <circle cx="30" cy="30" r="25.6" fill="#fbfaf4" stroke="#7d848c" stroke-width=".6"/>
+    <path d="M10.5 41A22 22 0 0 1 14 15" fill="none" stroke="#3f7fcc" stroke-width="2.2" opacity=".55"/>
+    <path d="M46 15A22 22 0 0 1 49.5 41" fill="none" stroke="#d6402b" stroke-width="2.2" opacity=".55"/>
+    <g stroke="#1b1b1b">${tacche}</g>
+    <g class="lab-meteo__q-numeri">${numeri}</g>
+    <text x="30" y="44.6" class="lab-meteo__q-unita">°C</text>
+    <g class="lab-meteo__ago"><path d="M30 33.5L29.2 30 30 9.5 30.8 30z" fill="#c8141f"/><path d="M30 30v5" stroke="#1b1b1b" stroke-width="1.6" stroke-linecap="round"/></g>
+    <circle cx="30" cy="30" r="2.3" fill="#2b2b2b"/><circle cx="29.4" cy="29.4" r=".7" fill="#9aa"/>
+    <circle cx="30" cy="30" r="25.6" fill="url(#mt-vetrino)"/>
+  </svg>`
+}
+
+// la chiocciola sul davanzale (la mascotte del muro, qui in versione «vera»: guscio con le bande e la spirale)
 function spirale(cx, cy, giri, r0, r1) {
-  const n = 120
+  const n = 90
   let d = ''
   for (let i = 0; i <= n; i++) {
-    const a = (i / n) * giri * Math.PI * 2 + 2.2
-    const r = r0 + (r1 - r0) * (i / n)
-    d += `${i ? 'L' : 'M'}${f1(cx + Math.cos(a) * r)} ${f1(cy + Math.sin(a) * r)}`
+    const a = (i / n) * giri * Math.PI * 2 + 2.4
+    const rr = r0 + (r1 - r0) * (i / n)
+    d += `${i ? 'L' : 'M'}${f1(cx + Math.cos(a) * rr)} ${f1(cy + Math.sin(a) * rr)}`
   }
   return d
 }
-
-// il televisore: mobile di legno, antenna a baffo con la stagnola, manopole, piedini
-function mobile(lang) {
-  const griglia = Array.from({ length: 9 }, (_, i) => `<rect x="322" y="${190 + i * 6}" width="54" height="2.6" rx="1.3"/>`).join('')
-  const tacche = Array.from({ length: 12 }, (_, i) => {
-    const a = (i / 12) * Math.PI * 2
-    return `<line x1="${f1(349 + Math.cos(a) * 21)}" y1="${f1(104 + Math.sin(a) * 21)}" x2="${f1(349 + Math.cos(a) * 24)}" y2="${f1(104 + Math.sin(a) * 24)}"/>`
-  }).join('')
-  const ghiaccioli = Array.from({ length: 14 }, (_, i) => {
-    const x = 20 + i * 26 + (i % 3) * 4, h = 6 + ((i * 7) % 5) * 2.4
-    return `<path d="M${x} 270l3 ${h}l3 -${h}z"/>`
-  }).join('')
-  return `<svg class="lab-meteo__mobile" viewBox="0 0 400 300" aria-hidden="true" focusable="false">
+function lumaca() {
+  return `<svg class="lab-meteo__lumaca" viewBox="0 0 90 52" aria-hidden="true" focusable="false">
     <defs>
-      <linearGradient id="mt-legno" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6438"/><stop offset=".55" stop-color="#7b4a25"/><stop offset="1" stop-color="#5c3417"/></linearGradient>
-      <pattern id="mt-venature" width="64" height="11" patternUnits="userSpaceOnUse"><path d="M0 5c10-4 18 3 32 0s22-3 32 0" fill="none" stroke="rgba(40,18,4,.28)" stroke-width="1"/><path d="M0 9c14-2 20 2 34 0s20-1 30 0" fill="none" stroke="rgba(255,220,170,.08)" stroke-width="1"/></pattern>
-      <radialGradient id="mt-manopola" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f4f1ea"/><stop offset=".6" stop-color="#b9b2a4"/><stop offset="1" stop-color="#6d665b"/></radialGradient>
+      <radialGradient id="mt-guscio" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#e9b77a"/><stop offset=".55" stop-color="#a8632d"/><stop offset="1" stop-color="#5a2d12"/></radialGradient>
+      <linearGradient id="mt-pelle" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9a68a"/><stop offset="1" stop-color="#7d6a52"/></linearGradient>
     </defs>
-    <g class="lab-meteo__antenna">
-      <path d="M205 30L150 3M205 30L262 6" stroke="#2c2c2c" stroke-width="2.4" stroke-linecap="round"/>
-      <circle cx="150" cy="3" r="3.2" fill="#2c2c2c"/>
-      <path d="M255 2l9-2 5 5-2 7-8 2-6-4z" fill="#cfd3da" stroke="#8b919b" stroke-width=".8"/><path d="M258 4l5 1-2 5z" fill="#eef1f5"/>
+    <ellipse cx="44" cy="49.5" rx="40" ry="2.4" fill="rgba(0,0,0,.28)"/>
+    <path d="M4 49c8-1 18-1 28-1" stroke="rgba(255,255,255,.5)" stroke-width="1.6" stroke-linecap="round" class="lab-meteo__bava"/>
+    <g class="lab-meteo__testa">
+      <path d="M14 49c2-5 14-6 30-6h18c4-6 5-14 9-18 4-3 9-1 9 5 0 8-4 13-6 19-1 2-3 2-6 2H16c-2 0-3-1-2-2z" fill="url(#mt-pelle)"/>
+      <path d="M71 26C69 18 67 13 64 9M76 26C78 18 81 13 84 10" fill="none" stroke="#7d6a52" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="64" cy="9" r="2" fill="#2b2118"/><circle cx="84" cy="10" r="2" fill="#2b2118"/>
+      <path d="M20 46c10-2 24-2 40-2" stroke="rgba(255,255,255,.28)" stroke-width="1"/>
     </g>
-    <ellipse cx="205" cy="31" rx="17" ry="7" fill="#2a2522"/>
-    <rect x="4" y="30" width="392" height="242" rx="18" fill="url(#mt-legno)"/>
-    <rect x="4" y="30" width="392" height="242" rx="18" fill="url(#mt-venature)"/>
-    <rect x="5.5" y="31.5" width="389" height="239" rx="17" fill="none" stroke="rgba(255,230,190,.25)" stroke-width="1.5"/>
-    <rect x="9" y="37" width="295" height="225" rx="30" fill="#1b1a19" stroke="#0d0c0b" stroke-width="2"/>
-    <rect x="310" y="44" width="80" height="214" rx="7" fill="#2d2622"/>
-    <text x="350" y="64" text-anchor="middle" class="lab-meteo__marca">TELEMURO</text>
-    <g stroke="#d9c9a3" stroke-width="1.2" opacity=".7">${tacche}</g>
-    <circle cx="349" cy="104" r="18" fill="url(#mt-manopola)" stroke="#111" stroke-width="1.5"/>
-    <path d="M349 104l0-15" stroke="#3a2c22" stroke-width="3" stroke-linecap="round" class="lab-meteo__lancetta"/>
-    <text x="349" y="136" text-anchor="middle" class="lab-meteo__targhetta">${lang === 'it' ? 'CANALE' : 'CHANNEL'}</text>
-    <circle cx="349" cy="158" r="12" fill="url(#mt-manopola)" stroke="#111" stroke-width="1.5"/>
-    <path d="M349 158l8-6" stroke="#3a2c22" stroke-width="2.4" stroke-linecap="round"/>
-    <text x="349" y="181" text-anchor="middle" class="lab-meteo__targhetta">VOLUME</text>
-    <g fill="#16110e">${griglia}</g>
-    <circle cx="380" cy="250" r="2.6" fill="#ff3b2f" class="lab-meteo__spia"/>
-    <path d="M34 272h34l-4 16h-26zM332 272h34l-4 16h-26z" fill="#3b2412"/>
-    <path class="lab-meteo__cumulo lab-meteo__cumulo--tv" data-f="neve" d="M10 34c8-14 30-10 40-4 14-12 42-10 52-2 16-10 44-8 56 0 12-8 26-10 36-4 18-10 48-10 62 0 14-10 40-10 52-2 18-12 46-8 54 2 8 0 14 4 22 12z" fill="#fbfdff" stroke="#c6d6e6" stroke-width="1.2"/>
-    <g data-tt="gelo" fill="#d9f0ff" stroke="#9cc6e6" stroke-width=".8">${ghiaccioli}</g>
+    <circle cx="36" cy="27" r="19" fill="url(#mt-guscio)"/>
+    <path d="${spirale(36, 27, 2.5, 1.5, 17)}" fill="none" stroke="#4a210b" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+    <path d="${spirale(36, 27, 2.5, 1.5, 17)}" fill="none" stroke="#f3cf9c" stroke-width=".7" stroke-linecap="round" transform="translate(-.9 -.9)" opacity=".7"/>
+    <ellipse cx="28" cy="15" rx="7" ry="3.4" fill="#fff" opacity=".35" transform="rotate(-28 28 15)"/>
   </svg>`
 }
 
-// la cartina con il meteorologo
-function mappa(lang) {
-  const raggi = Array.from({ length: 12 }, (_, i) => {
-    const a = (i * Math.PI) / 6
-    return `<line x1="${f1(Math.cos(a) * 22)}" y1="${f1(Math.sin(a) * 22)}" x2="${f1(Math.cos(a) * (i % 2 ? 28 : 31))}" y2="${f1(Math.sin(a) * (i % 2 ? 28 : 31))}"/>`
-  }).join('')
-  const nuvola = (cls, fill, x, y, s) => `<g class="${cls}"><g transform="translate(${x} ${y}) scale(${s})"><path d="M-26 12h50a12 12 0 0 0 1-24A20 20 0 0 0-14-14a13 13 0 0 0-12 26z" fill="${fill}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M-18 4a8 8 0 0 1 8-7" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/></g></g>`
-  const campi = Array.from({ length: 16 }, (_, i) => {
-    const x = (i * 53) % 260, y = 20 + ((i * 37) % 150)
-    return `<rect x="${x}" y="${y}" width="${28 + (i % 4) * 9}" height="${16 + (i % 3) * 7}" transform="rotate(${(i % 5) - 2} ${x} ${y})"/>`
-  }).join('')
-  return `<svg class="lab-meteo__mappa" viewBox="0 0 280 210" aria-hidden="true" focusable="false">
-    <defs>
-      <pattern id="mt-righe" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="5" stroke="rgba(36,64,110,.12)" stroke-width="1.4"/></pattern>
-      <radialGradient id="mt-sole" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff2a6"/><stop offset=".6" stop-color="#ffd23f"/><stop offset="1" stop-color="#f5a300"/></radialGradient>
-      <linearGradient id="mt-cielo-notte" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2b55"/><stop offset="1" stop-color="#2f4a7a"/></linearGradient>
-    </defs>
-    <rect width="280" height="210" fill="#c7dea2"/>
-    <g fill="#d6e8b4" opacity=".9">${campi}</g>
-    <rect width="280" height="210" fill="url(#mt-righe)"/>
-    <g stroke="rgba(36,64,110,.13)" stroke-width="1">${[35, 70, 105, 140, 175].map((y) => `<line x1="0" y1="${y}" x2="280" y2="${y}"/>`).join('')}${[40, 80, 120, 160, 200, 240].map((x) => `<line x1="${x}" y1="0" x2="${x}" y2="210"/>`).join('')}</g>
-    <path d="M-6 150C38 136 70 164 112 151S182 132 212 143 262 160 290 140" fill="none" stroke="#3f7fcc" stroke-width="7" stroke-linecap="round"/>
-    <path d="M-6 150C38 136 70 164 112 151S182 132 212 143 262 160 290 140" fill="none" stroke="#8ec1f2" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 9" class="lab-meteo__corrente"/>
-    <path d="M176-4C182 26 170 50 172 74" fill="none" stroke="#3f7fcc" stroke-width="3" stroke-linecap="round"/>
-    <path d="M170 86C170 70 196 62 214 72S230 98 222 110" fill="none" stroke="#3f7fcc" stroke-width="9" stroke-linecap="round"/>
-    <path d="M222 110C228 124 236 134 234 147" fill="none" stroke="#3f7fcc" stroke-width="3" stroke-linecap="round"/>
-    <text x="252" y="141" class="lab-meteo__fiume">Po</text>
-    <text x="180" y="12" class="lab-meteo__fiume lab-meteo__fiume--piccolo">↑ Verona</text>
-    <text x="8" y="58" class="lab-meteo__fiume lab-meteo__fiume--piccolo">${esc(t(lang, 'lontano'))}</text>
-    <g class="lab-meteo__castello" fill="#efe3c6" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"><path d="M183 92V80h3v2h2v-2h3v12zM201 92V80h3v2h2v-2h3v12z"/><path d="M189 92V85h1.6v1.5h1.8V85h1.6v1.5h1.8V85h1.6v1.5h1.8V85h1.6v1.5h1.8V85H203v7z"/><path d="M194 92v-3a2 2 0 0 1 4 0v3" fill="${INK}"/></g>
-    <circle cx="196" cy="98" r="5" fill="none" stroke="#b3121f" stroke-width="2" class="lab-meteo__onda"/>
-    <circle cx="196" cy="98" r="5.2" fill="#b3121f" stroke="#fff" stroke-width="2"/>
-    <text x="196" y="125" text-anchor="middle" class="lab-meteo__citta">MANTOVA</text>
+// ── la stazione meteo a cristalli liquidi: cifre a sette segmenti disegnate (con i segmenti spenti in filigrana,
+// come sui display veri), pittogrammi, bussola a 16 settori, barre della pioggia. Tutto in SVG con viewBox fisso:
+// i numeri non possono uscire dal riquadro.
+const SEG = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', '-': 'g', ' ': '', L: 'def', o: 'cdeg', E: 'adefg', r: 'eg', n: 'ceg' }
+function cifra(ch, dp, x, y, h, spente = true) {
+  const s = h / 18, t = 2.3, g = 0.45, xl = 1, xr = 9, top = 1, mid = 9, bot = 17
+  const H = (x0, x1, yy) => `${x0},${yy} ${x0 + t / 2},${yy - t / 2} ${x1 - t / 2},${yy - t / 2} ${x1},${yy} ${x1 - t / 2},${yy + t / 2} ${x0 + t / 2},${yy + t / 2}`
+  const V = (xx, y0, y1) => `${xx},${y0} ${xx + t / 2},${y0 + t / 2} ${xx + t / 2},${y1 - t / 2} ${xx},${y1} ${xx - t / 2},${y1 - t / 2} ${xx - t / 2},${y0 + t / 2}`
+  const P = { a: H(xl + g, xr - g, top), g: H(xl + g, xr - g, mid), d: H(xl + g, xr - g, bot), f: V(xl, top + g, mid - g), b: V(xr, top + g, mid - g), e: V(xl, mid + g, bot - g), c: V(xr, mid + g, bot - g) }
+  const accesi = SEG[ch] ?? ''
+  let o = `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s.toFixed(3)}) skewX(-7)">`
+  for (const k of 'abcdefg') if (accesi.includes(k)) o += `<polygon points="${P[k]}" class="on"/>`; else if (spente) o += `<polygon points="${P[k]}"/>`
+  if (dp || spente) o += `<circle cx="10.6" cy="17" r="1.25" class="${dp ? 'on' : ''}"/>`
+  return o + '</g>'
+}
+// scrive un numero allineato a destra su n celle (il punto decimale non occupa una cella, come sugli LCD)
+function cifre(str, n, x, y, h) {
+  const celle = []
+  for (const ch of String(str)) { if (ch === '.' || ch === ',') { if (celle.length) celle[celle.length - 1].dp = true } else celle.push({ ch, dp: false }) }
+  while (celle.length < n) celle.unshift({ ch: ' ', dp: false })
+  const passo = h * 0.68
+  return celle.slice(-n).map((c, i) => cifra(c.ch, c.dp, x + i * passo, y, h)).join('')
+}
 
-    <g class="lab-meteo__simbolo" transform="translate(236 50)">
-      <g data-f="sereno poco" class="lab-meteo__sole" data-giorno-si>
-        <g class="lab-meteo__raggi" stroke="#f5a300" stroke-width="3.2" stroke-linecap="round">${raggi}</g>
-        <circle r="19" fill="url(#mt-sole)" stroke="#d48600" stroke-width="2"/>
-        <circle cx="-6" cy="-3" r="1.8" fill="${INK}"/><circle cx="6" cy="-3" r="1.8" fill="${INK}"/>
-        <path d="M-7 5q7 7 14 0" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>
-        <circle cx="-11" cy="4" r="3" fill="#ff8a5c" opacity=".6"/><circle cx="11" cy="4" r="3" fill="#ff8a5c" opacity=".6"/>
-      </g>
-      <g data-f="sereno poco" class="lab-meteo__luna" data-giorno-no>
-        <path d="M6-20A20 20 0 1 0 14 14 16 16 0 1 1 6-20z" fill="#fff3b8" stroke="#d4b545" stroke-width="2"/>
-        <circle cx="-4" cy="-2" r="1.6" fill="${INK}"/><path d="M-9 6q4 3 8 0" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/>
-        <path class="lab-meteo__stella" d="M-34 -14l1.6 3.4 3.6.4-2.7 2.4.8 3.6-3.3-1.9-3.3 1.9.8-3.6-2.7-2.4 3.6-.4z" fill="#fff6c8"/>
-        <path class="lab-meteo__stella lab-meteo__stella--2" d="M24 22l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z" fill="#fff6c8"/>
-      </g>
-      <g data-f="poco">${nuvola('lab-meteo__nuvola', '#ffffff', 10, 14, .78)}</g>
-      <g data-f="nuvoloso nebbia">${nuvola('lab-meteo__nuvola lab-meteo__nuvola--dietro', '#c9ced6', -20, -6, .7)}${nuvola('lab-meteo__nuvola', '#e6e9ee', 6, 8, .95)}</g>
-      <g data-f="pioggia neve temporale">${nuvola('lab-meteo__nuvola lab-meteo__nuvola--dietro', '#7d8796', -18, -8, .7)}${nuvola('lab-meteo__nuvola', '#a3abb8', 4, 4, 1)}</g>
-      <g data-f="pioggia" fill="#3f7fcc"><path class="lab-meteo__goccina" d="M-12 22q3 5 0 8-3-3 0-8z"/><path class="lab-meteo__goccina" d="M2 24q3 5 0 8-3-3 0-8z"/><path class="lab-meteo__goccina" d="M16 22q3 5 0 8-3-3 0-8z"/></g>
-      <g data-f="neve" stroke="#fff" stroke-width="2" stroke-linecap="round" class="lab-meteo__fiocco"><path d="M0 18v16M-7 22l14 8M-7 30l14-8"/></g>
-      <path data-f="temporale" class="lab-meteo__saetta" d="M4 10l-12 18h9l-5 15 16-21h-9l6-12z" fill="#ffd400" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
+function stazioneSvg(lang) {
+  const it = lang === 'it'
+  const settori = Array.from({ length: 16 }, (_, i) => {
+    const a0 = ((i * 22.5 - 9) * Math.PI) / 180, a1 = ((i * 22.5 + 9) * Math.PI) / 180, R = 15, r = 11
+    const p = (a, rr) => `${f1(Math.sin(a) * rr)},${f1(-Math.cos(a) * rr)}`
+    return `<polygon points="${p(a0, r)} ${p(a0, R)} ${p(a1, R)} ${p(a1, r)}" data-settore="${i}"/>`
+  }).join('')
+  const barre = Array.from({ length: 8 }, (_, i) => `<rect x="${i * 4.4}" y="${f1(16 - (i + 1) * 2)}" width="3.2" height="${f1((i + 1) * 2)}" data-barra="${i}"/>`).join('')
+  const vis = Array.from({ length: 5 }, (_, i) => `<rect x="${i * 6}" y="0" width="4.6" height="9" data-vis="${i}"/>`).join('')
+  const segnale = [0, 1, 2, 3].map((i) => `<rect x="${i * 3}" y="${8 - i * 2.4}" width="2" height="${f1(2 + i * 2.4)}"/>`).join('')
+  return `<svg class="lab-meteo__lcd" viewBox="0 0 300 132" aria-hidden="true" focusable="false">
+    <g class="lab-meteo__stampa">
+      <text x="8" y="12">${it ? 'ESTERNO' : 'OUTDOOR'}</text><text x="72" y="12" class="lab-meteo__stampa-tondo">${it ? 'MANTOVA' : 'MANTUA'}</text>
+      <g transform="translate(250 4)" class="lab-meteo__rcc">${segnale}<text x="14" y="8">RCC</text></g>
+      <line x1="6" y1="78" x2="294" y2="78"/><line x1="102" y1="82" x2="102" y2="128"/><line x1="200" y1="82" x2="200" y2="128"/><line x1="186" y1="16" x2="186" y2="74"/>
+      <text x="8" y="91">${it ? 'VENTO' : 'WIND'}</text><text x="108" y="91">${it ? 'PIOGGIA 12h' : 'RAIN 12h'}</text><text x="206" y="91">${it ? 'VISIBILITÀ' : 'VISIBILITY'}</text>
+      <text x="40" y="126" class="lab-meteo__stampa-unita">km/h</text><text x="137" y="126" class="lab-meteo__stampa-unita">mm</text><text x="254" y="126" class="lab-meteo__stampa-unita" data-lcd-unita>km</text>
     </g>
-
-    <path data-f="neve" class="lab-meteo__cumulo" d="M-4 212V166c14-10 28-4 42-9s30 5 44 0 26-9 44-3 30 5 44-2 28-7 44 0 22 2 34-3v61z" fill="#fbfdff" stroke="#c6d6e6" stroke-width="1"/>
-    <g data-f="pioggia" class="lab-meteo__pozza"><ellipse cx="82" cy="172" rx="66" ry="6" fill="#6aa7e8" opacity=".6"/><ellipse class="lab-meteo__cerchio" cx="34" cy="172" rx="8" ry="2" fill="none" stroke="#e6f3ff" stroke-width="1"/><ellipse class="lab-meteo__cerchio lab-meteo__cerchio--2" cx="128" cy="173" rx="8" ry="2" fill="none" stroke="#e6f3ff" stroke-width="1"/></g>
-
-    <g transform="translate(4 -30)"><g class="lab-meteo__lumaca">
-      <ellipse cx="72" cy="201" rx="60" ry="5" fill="rgba(20,30,50,.22)"/>
-      <g class="lab-meteo__bacchetta" data-f="sereno poco nuvoloso neve"><line x1="128" y1="157" x2="185" y2="127" stroke="#6b3f1f" stroke-width="2.6" stroke-linecap="round"/><circle cx="185" cy="127" r="2.8" fill="#b3121f"/></g>
-      <g class="lab-meteo__corpo" data-no="temporale">
-        <path d="M10 198c2-8 26-11 58-10h36c5-16 1-34 6-46 6-12 22-10 24 4 2 14-4 32 0 48 2 6-4 7-10 7H16c-6 0-7-1-6-3z" fill="#efe3c6" stroke="${INK}" stroke-width="2.3" stroke-linejoin="round"/>
-        <g fill="#d6c59c"><circle cx="30" cy="194" r="1.4"/><circle cx="50" cy="193" r="1.2"/><circle cx="92" cy="194" r="1.4"/><circle cx="120" cy="184" r="1.2"/></g>
-        <path d="M114 142C110 128 106 120 104 112M126 142C127 130 131 122 134 114" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
-        <g class="lab-meteo__occhi">
-          <circle cx="104" cy="108" r="5.6" fill="#fff" stroke="${INK}" stroke-width="2"/><circle cx="105.6" cy="108.6" r="2.4" fill="#161616"/>
-          <circle cx="134" cy="110" r="5.6" fill="#fff" stroke="${INK}" stroke-width="2"/><circle cx="135.6" cy="110.6" r="2.4" fill="#161616"/>
-        </g>
-        <g data-f="nuvoloso" fill="#efe3c6" stroke="${INK}" stroke-width="1.6"><path d="M98.4 108a5.6 5.6 0 0 1 11.2 0z"/><path d="M128.4 110a5.6 5.6 0 0 1 11.2 0z"/></g>
-        <g data-f="sereno" class="lab-meteo__occhiali"><path d="M96 104h16l-1 7c-1 3-13 3-14 0zM126 106h16l-1 7c-1 3-13 3-14 0z" fill="#111" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/><path d="M112 106c4-2 10-1 14 1" fill="none" stroke="#111" stroke-width="1.8"/><path d="M99 106l4 0M129 108l4 0" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".8"/></g>
-        <path data-no="sereno poco pioggia" d="M116 156q6 5 12 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>
-        <path data-f="sereno poco pioggia" d="M115 154q7 10 14 0z" fill="#8a2230" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>
-        <circle cx="132" cy="160" r="3.2" fill="#f2a0a0" opacity=".75"/>
-        <path data-tt="caldo afa" class="lab-meteo__sudore" d="M104 134q3 5 0 8-3-3 0-8z" fill="#8ec1f2" stroke="${INK}" stroke-width=".8"/>
-        <g data-no="neve"><path d="M112 172l8 4-8 4zM128 172l-8 4 8 4z" fill="#b3121f" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/><circle cx="120" cy="176" r="2.2" fill="#7d0b14"/></g>
-        <g data-f="neve"><path d="M106 168c8 5 22 5 30 0l1 8c-9 5-23 5-31 0z" fill="#b3121f" stroke="${INK}" stroke-width="1.4"/><path d="M110 172v6M116 173v6M122 173v6M128 172v6" stroke="#fff" stroke-width="2"/><path class="lab-meteo__sciarpa" d="M130 174l8 18 6-3-6-16z" fill="#b3121f" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/><circle cx="130" cy="150" r="3" fill="#e0453c"/></g>
-      </g>
-      <g class="lab-meteo__guscio">
-        <circle cx="58" cy="158" r="37" fill="#e8733a" stroke="${INK}" stroke-width="2.4"/>
-        <path d="${spirale(58, 158, 2.6, 2, 33)}" fill="none" stroke="#a8401c" stroke-width="3.2" stroke-linecap="round"/>
-        <path d="${spirale(58, 158, 2.6, 2, 33)}" fill="none" stroke="#ffb27a" stroke-width="1" stroke-linecap="round" transform="translate(-1.2 -1.2)"/>
-        <ellipse cx="44" cy="136" rx="12" ry="6" fill="#fff" opacity=".35" transform="rotate(-30 44 136)"/>
-        <path data-f="neve" class="lab-meteo__cumulo lab-meteo__cumulo--guscio" d="M26 140c4-12 18-18 32-18s28 6 32 18c-6-4-12-2-16 0-6-4-14-4-18 0-6-4-14-4-18 0-4-2-8-2-12 0z" fill="#fbfdff" stroke="#c6d6e6" stroke-width="1"/>
-        <g data-f="temporale" class="lab-meteo__sbircia"><ellipse cx="92" cy="176" rx="9" ry="7" fill="#1c1510"/><circle cx="89" cy="175" r="2.4" fill="#fff"/><circle cx="96" cy="175" r="2.4" fill="#fff"/><circle cx="89.8" cy="175.4" r="1.1" fill="#111"/><circle cx="96.8" cy="175.4" r="1.1" fill="#111"/></g>
-      </g>
-      <g data-f="pioggia" class="lab-meteo__ombrello">
-        <path d="M120 162V86" stroke="#2c2c2c" stroke-width="2.4" stroke-linecap="round"/><path d="M120 162q0 6-5 6" fill="none" stroke="#2c2c2c" stroke-width="2.4" stroke-linecap="round"/>
-        <path d="M82 92Q84 58 120 54 156 58 158 92q-6-6-12.7 0-6-6-12.7 0-6-6-12.6 0-6-6-12.7 0-6-6-12.6 0-6-6-12.7 0z" fill="#b3121f" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M120 54C112 66 108 80 107.3 92M120 54C128 66 132 80 132.7 92" fill="none" stroke="#fff" stroke-width="2" opacity=".85"/>
-        <path d="M120 54v-6" stroke="#2c2c2c" stroke-width="2.4" stroke-linecap="round"/>
-      </g>
-    </g></g>
-  </svg>`
-}
-
-// la manica a vento (segmenti a strisce che si stringono)
-function manica() {
-  const seg = Array.from({ length: 5 }, (_, i) => {
-    const x0 = 16 + i * 18, x1 = x0 + 18
-    const h = (x) => 10 - (4.6 * (x - 16)) / 90
-    return `<path d="M${x0} ${f1(16 - h(x0))}L${x1} ${f1(16 - h(x1))}L${x1} ${f1(16 + h(x1))}L${x0} ${f1(16 + h(x0))}z" fill="${i % 2 ? '#f6f1e6' : '#d6402b'}"/>`
-  }).join('')
-  return `<svg class="lab-meteo__disegno" viewBox="0 0 120 84" aria-hidden="true" focusable="false">
-    <g data-verso>
-      <path d="M8 82h14" stroke="#4a4a4a" stroke-width="3" stroke-linecap="round"/>
-      <line x1="14" y1="10" x2="14" y2="82" stroke="#6a6a6a" stroke-width="3.2" stroke-linecap="round"/>
-      <line x1="13" y1="10" x2="13" y2="82" stroke="#bbb" stroke-width="1"/>
-      <g class="lab-meteo__manica"><g class="lab-meteo__sventola">${seg}<path d="M16 6L106 11.4 106 20.6 16 26z" fill="none" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><ellipse cx="16" cy="16" rx="2.4" ry="10" fill="#e9e2d0" stroke="#161616" stroke-width="1.3"/></g></g>
-      <circle cx="14" cy="9" r="2.6" fill="#b3121f"/>
+    <g class="lab-meteo__seg" data-lcd-temp>${cifre('--.-', 3, 14, 20, 50)}</g>
+    <g class="lab-meteo__seg lab-meteo__seg--meno" data-lcd-meno><polygon points="6,44 7,43 13,43 14,44 13,45 7,45"/></g>
+    <text x="134" y="34" class="lab-meteo__lcd-gradi">°C</text>
+    <g class="lab-meteo__seg" data-lcd-ora transform="translate(198 58)">${cifre('--', 2, 0, 0, 14)}<g class="lab-meteo__duepunti"><circle cx="21.5" cy="4" r="1.1"/><circle cx="21.5" cy="10" r="1.1"/></g>${cifre('--', 2, 25, 0, 14)}</g>
+    <g class="lab-meteo__pitto" transform="translate(246 31) scale(.85)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g data-lcd="sereno poco"><circle cx="-14" cy="-10" r="7"/>${Array.from({ length: 8 }, (_, i) => { const a = (i * Math.PI) / 4; return `<line x1="${f1(-14 + Math.cos(a) * 10)}" y1="${f1(-10 + Math.sin(a) * 10)}" x2="${f1(-14 + Math.cos(a) * 13)}" y2="${f1(-10 + Math.sin(a) * 13)}"/>` }).join('')}</g>
+      <path data-lcd="notte" d="M-12-21a10 10 0 1 0 9 14 8 8 0 1 1-9-14z"/>
+      <path data-lcd="poco nuvoloso nebbia pioggia neve temporale" d="M-16 8h34a8 8 0 0 0 0-16 12 12 0 0 0-23-3 9 9 0 0 0-11 19z"/>
+      <g data-lcd="pioggia temporale"><line x1="-10" y1="13" x2="-13" y2="20"/><line x1="0" y1="13" x2="-3" y2="20"/><line x1="10" y1="13" x2="7" y2="20"/></g>
+      <g data-lcd="neve"><path d="M-8 12v8M-11.5 14l7 4M-11.5 18l7-4M8 12v8M4.5 14l7 4M4.5 18l7-4"/></g>
+      <path data-lcd="temporale" d="M4 10l-6 8h5l-4 7"/>
+      <g data-lcd="nebbia"><line x1="-18" y1="13" x2="20" y2="13"/><line x1="-14" y1="18" x2="24" y2="18"/></g>
     </g>
+    <g class="lab-meteo__seg" data-lcd-vento>${cifre('--', 3, 8, 98, 22)}</g>
+    <g class="lab-meteo__bussola" transform="translate(80 106)">${settori}<text x="0" y="-16.6">N</text></g>
+    <g class="lab-meteo__seg" data-lcd-pioggia>${cifre('--.-', 3, 108, 98, 22)}</g>
+    <g class="lab-meteo__barre" transform="translate(160 99)">${barre}</g>
+    <g class="lab-meteo__seg" data-lcd-vis>${cifre('--', 3, 206, 98, 22)}</g>
+    <g class="lab-meteo__visbarre" transform="translate(256 98)">${vis}</g>
   </svg>`
 }
 
-// il pluviometro: imbuto e cilindro graduato
-function pluviometro() {
-  const tacche = Array.from({ length: 11 }, (_, i) => {
-    const y = 80 - i * 5.4
-    return `<line x1="44" y1="${f1(y)}" x2="${i % 5 ? 49 : 52}" y2="${f1(y)}"/>`
+// ── i suoni: tutto sintetizzato con Web Audio, niente file. Pioggia = rumore rosa filtrato più le gocce sul
+// davanzale; tuono = rumore bruno passa-basso con l'inviluppo lungo; vento = rumore passa-banda che sale e scende;
+// neve = un fruscio ovattato; sereno = uccelli di giorno, grilli o civetta di notte; ponte giù = la sveglia in casa.
+function creaSuono() {
+  let ctx = null, uscita = null, rosa = null, bruno = null, acceso = false
+  let nodi = [], timer = []
+  const ora = () => ctx.currentTime
+  const rumore = (tipo) => {
+    const n = ctx.sampleRate * 4, b = ctx.createBuffer(1, n, ctx.sampleRate), x = b.getChannelData(0)
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, ult = 0
+    for (let i = 0; i < n; i++) {
+      const w = Math.random() * 2 - 1
+      if (tipo === 'bruno') { ult = (ult + 0.02 * w) / 1.02; x[i] = ult * 3.5; continue }
+      b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759; b2 = 0.969 * b2 + w * 0.153852
+      b3 = 0.8665 * b3 + w * 0.3104856; b4 = 0.55 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.016898
+      x[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11; b6 = w * 0.115926
+    }
+    return b
+  }
+  const tieni = (...n) => { nodi.push(...n); return n[0] }
+  const fonte = (buf) => { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.start(0, Math.random() * 3); return tieni(s) }
+  const filtro = (tipo, f, q = 0.7) => { const b = ctx.createBiquadFilter(); b.type = tipo; b.frequency.value = f; b.Q.value = q; return tieni(b) }
+  const guad = (v) => { const g = ctx.createGain(); g.gain.value = v; return tieni(g) }
+  const catena = (...n) => { for (let i = 0; i < n.length - 1; i++) n[i].connect(n[i + 1]); return n[n.length - 1] }
+  const lfo = (f, quanto, dove) => { const o = ctx.createOscillator(); o.frequency.value = f; const g = guad(quanto); o.connect(g).connect(dove); o.start(); tieni(o) }
+  const ogni = (min, max, f) => { const giro = () => { if (!acceso) return; if (ctx.state === 'running') f(); timer.push(setTimeout(giro, min + Math.random() * (max - min))) }; timer.push(setTimeout(giro, Math.random() * min)) }
+  // un evento breve che si spegne da solo (non resta in «nodi»)
+  const colpo = (buf, tipo, f, q, v, dur, att = 0.002) => {
+    const s = ctx.createBufferSource(); s.buffer = buf; const b = ctx.createBiquadFilter(); b.type = tipo; b.frequency.value = f; b.Q.value = q
+    const g = ctx.createGain(); const t = ora(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+    s.connect(b).connect(g).connect(uscita); s.start(t, Math.random() * 3); s.stop(t + dur + 0.05)
+  }
+  const fischio = (f0, f1v, dur, v, quando = 0, tipo = 'sine') => {
+    const o = ctx.createOscillator(); o.type = tipo; const g = ctx.createGain(); const t = ora() + quando
+    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1v, t + dur)
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + Math.min(0.02, dur / 4)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+    o.connect(g).connect(uscita); o.start(t); o.stop(t + dur + 0.05)
+  }
+  const vento = (forza) => {
+    const v = Math.max(0.15, Math.min(1, forza))
+    const bp = filtro('bandpass', 380 + v * 300, 1.1), g = guad(0.18 + v * 0.5)
+    catena(fonte(rosa), bp, g, uscita)
+    lfo(0.07 + v * 0.12, 0.12 + v * 0.3, g.gain); lfo(0.05, 120 + v * 260, bp.frequency)
+  }
+  const tuono = () => {
+    const t = ora(), s = ctx.createBufferSource(); s.buffer = bruno
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(900, t); lp.frequency.exponentialRampToValueAtTime(110, t + 2.5)
+    const g = ctx.createGain(), dur = 4 + Math.random() * 2.5
+    // il brontolio: tanti piccoli rimbalzi dentro l'inviluppo
+    const curva = new Float32Array(64)
+    for (let i = 0; i < 64; i++) { const k = i / 63; curva[i] = (k < 0.04 ? k / 0.04 : Math.exp(-(k - 0.04) * 3.2)) * (0.55 + Math.random() * 0.45) * 1.3 }
+    g.gain.setValueAtTime(0, t); g.gain.setValueCurveAtTime(curva, t + 0.01, dur)
+    s.connect(lp).connect(g).connect(uscita); s.start(t, Math.random() * 3); s.stop(t + dur + 0.1)
+    colpo(rosa, 'highpass', 1800, 0.5, 0.35, 0.35, 0.004) // lo schiocco vicino
+  }
+  function scena(f, d, notte) {
+    if (!ctx) return
+    ferma()
+    const t = Number.isFinite(d?.temperatura) ? d.temperatura : 12, v = Number.isFinite(d?.vento) ? d.vento / 35 : 0.2
+    if (f === 'pioggia' || f === 'temporale') {
+      const forte = f === 'temporale' ? 1 : Math.min(1, 0.45 + (Number.isFinite(d?.pioggia12) ? d.pioggia12 / 15 : 0.2))
+      catena(fonte(rosa), filtro('highpass', 900, 0.5), filtro('lowpass', 7000, 0.4), guad(0.55 * forte), uscita) // lo scroscio
+      catena(fonte(rosa), filtro('lowpass', 520, 0.6), guad(0.5 * forte), uscita) // il corpo
+      ogni(30, 160 / forte, () => colpo(rosa, 'bandpass', 2400 + Math.random() * 4200, 4, 0.05 + Math.random() * 0.12, 0.03)) // gocce sul vetro
+      ogni(700, 2600, () => fischio(900 + Math.random() * 500, 420, 0.12, 0.035)) // la gronda
+      vento(v * 0.8)
+      if (f === 'temporale') ogni(6500, 11000, () => { tuono(); if (Math.random() < 0.4) timer.push(setTimeout(() => acceso && tuono(), 1600)) })
+    } else if (f === 'neve') {
+      catena(fonte(rosa), filtro('lowpass', 260, 0.5), guad(0.32), uscita) // ovattato
+      vento(v * 0.5)
+      ogni(2500, 6000, () => colpo(rosa, 'bandpass', 900, 2, 0.04, 0.5, 0.08)) // un ramo che si scarica
+    } else if (f === 'nebbia') {
+      catena(fonte(bruno), filtro('lowpass', 180, 0.7), guad(0.45), uscita)
+      ogni(1800, 5200, () => fischio(1400 + Math.random() * 600, 700, 0.09, 0.05)) // gocciola dal tetto
+    } else if (f === 'giu') {
+      let tic = 0
+      ogni(1000, 1001, () => colpo(rosa, 'bandpass', (tic++ % 2) ? 2100 : 1500, 9, 0.22, 0.05)) // la sveglia in casa
+    } else if (f !== 'attesa') {
+      vento(v)
+      if (!notte && t > 2) ogni(1400, 5200, () => { // uccelli: due-quattro cinguettii veloci
+        const n = 2 + Math.floor(Math.random() * 3), base = 2600 + Math.random() * 1600
+        for (let i = 0; i < n; i++) fischio(base, base * (1.25 + Math.random() * 0.4), 0.07 + Math.random() * 0.05, 0.045, i * 0.12)
+      })
+      else if (notte && t > 13) ogni(380, 900, () => { for (let i = 0; i < 3; i++) fischio(4300, 4250, 0.035, 0.03, i * 0.055, 'triangle') }) // grilli
+      else if (notte) ogni(5500, 12000, () => { fischio(400, 360, 0.42, 0.07); fischio(390, 330, 0.7, 0.06, 0.6) }) // la civetta
+    }
+  }
+  function ferma() {
+    for (const id of timer) clearTimeout(id)
+    timer = []
+    for (const n of nodi) { try { n.stop?.() } catch {} try { n.disconnect() } catch {} }
+    nodi = []
+  }
+  return {
+    get acceso() { return acceso },
+    async accendi(f, d, notte) {
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext
+        if (!AC) return false
+        ctx = new AC()
+        const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4
+        uscita = ctx.createGain(); uscita.gain.value = 0
+        uscita.connect(comp).connect(ctx.destination)
+        rosa = rumore('rosa'); bruno = rumore('bruno')
+      }
+      acceso = true
+      await ctx.resume().catch(() => {})
+      uscita.gain.cancelScheduledValues(ora()); uscita.gain.setValueAtTime(uscita.gain.value, ora()); uscita.gain.linearRampToValueAtTime(0.32, ora() + 0.8)
+      scena(f, d, notte)
+      return true
+    },
+    spegni() {
+      acceso = false
+      if (!ctx) return
+      uscita.gain.cancelScheduledValues(ora()); uscita.gain.setValueAtTime(uscita.gain.value, ora()); uscita.gain.linearRampToValueAtTime(0, ora() + 0.3)
+      const c = ctx
+      setTimeout(() => { if (!acceso) { ferma(); c.suspend().catch(() => {}) } }, 360)
+    },
+    cambia(f, d, notte) { if (acceso) scena(f, d, notte) },
+    pausa(si) { if (!ctx || !acceso) return; if (si) ctx.suspend().catch(() => {}); else ctx.resume().catch(() => {}) },
+    chiudi() { acceso = false; ferma(); ctx?.close().catch(() => {}); ctx = null },
+  }
+}
+
+// le gocce sul vetro: ferme (lenti che rovesciano il paesaggio) e qualcuna che scivola giù con la scia
+function gocce() {
+  const r = semi(31)
+  const ferme = Array.from({ length: 44 }, () => {
+    const s = f1(2.4 + Math.pow(r(), 2.2) * 9)
+    return `<i style="--x:${f1(r() * 97)}%;--y:${f1(r() * 94)}%;--s:${s}px"></i>`
   }).join('')
-  return `<svg class="lab-meteo__disegno" viewBox="0 0 76 88" aria-hidden="true" focusable="false">
-    <g data-f="pioggia temporale" fill="#3f7fcc"><path class="lab-meteo__stilla" d="M36 -6q3 5 0 8-3-3 0-8z"/><path class="lab-meteo__stilla lab-meteo__stilla--2" d="M30 -6q3 5 0 8-3-3 0-8z"/><path class="lab-meteo__stilla lab-meteo__stilla--3" d="M42 -6q3 5 0 8-3-3 0-8z"/></g>
-    <rect x="25.6" y="26" width="18.8" height="56" fill="#3f7fcc" class="lab-meteo__acqua"/>
-    <path d="M12 8h46l-13 16h-20z" fill="rgba(214,236,255,.55)" stroke="#161616" stroke-width="1.5" stroke-linejoin="round"/>
-    <rect x="24" y="24" width="22" height="60" rx="3" fill="rgba(214,236,255,.28)" stroke="#161616" stroke-width="1.5"/>
-    <path d="M27 28v52" stroke="#fff" stroke-width="2" opacity=".7" stroke-linecap="round"/>
-    <g stroke="#161616" stroke-width="1">${tacche}</g>
-    <text x="54" y="82" class="lab-meteo__scala">0</text><text x="54" y="55" class="lab-meteo__scala">10</text><text x="54" y="28" class="lab-meteo__scala">20</text>
-    <path d="M18 84h34" stroke="#4a4a4a" stroke-width="3" stroke-linecap="round"/>
-  </svg>`
-}
-
-// il termometro a mercurio, da -10 a 40 °C
-function termometro() {
-  const y = (g) => f1(120 - ((g + 10) / 50) * 106)
-  const tacche = [-10, 0, 10, 20, 30, 40].map((g) => `<line x1="30" y1="${y(g)}" x2="36" y2="${y(g)}"/><text x="38" y="${f1(+y(g) + 3)}" class="lab-meteo__scala">${g}</text>`).join('')
-  const fini = Array.from({ length: 26 }, (_, i) => `<line x1="30" y1="${y(-10 + i * 2)}" x2="33" y2="${y(-10 + i * 2)}"/>`).join('')
-  return `<svg class="lab-meteo__termometro" viewBox="0 0 54 150" aria-hidden="true" focusable="false">
-    <rect x="4" y="2" width="46" height="146" rx="6" fill="#f7f3ea" stroke="#161616" stroke-width="1.4"/>
-    <circle cx="27" cy="6.5" r="1.8" fill="#888"/>
-    <rect x="16" y="10" width="10" height="118" rx="5" fill="#fff" stroke="#161616" stroke-width="1.3"/>
-    <rect x="18.6" y="14" width="4.8" height="106" rx="2.4" fill="#c8141f" class="lab-meteo__mercurio"/>
-    <rect x="18.6" y="116" width="4.8" height="16" fill="#c8141f"/>
-    <circle cx="21" cy="134" r="8.4" fill="#c8141f" stroke="#161616" stroke-width="1.3"/>
-    <circle cx="18.4" cy="131.4" r="2.2" fill="#fff" opacity=".6"/>
-    <g stroke="#161616" stroke-width=".8">${fini}</g><g stroke="#161616" stroke-width="1.1">${tacche}</g>
-    <text x="38" y="141" class="lab-meteo__scala">°C</text>
-  </svg>`
+  const corrono = Array.from({ length: 6 }, (_, i) => `<b style="--x:${f1(6 + i * 16 + r() * 8)}%;--y:${f1(r() * 30)}%;--s:${f1(5 + r() * 3)}px;--d:${f1(4 + r() * 5)}s;--r:${f1(r() * 6)}s"></b>`).join('')
+  return ferme + corrono
 }
 
 export default {
@@ -432,34 +611,49 @@ export default {
   monta(el, api) {
     const lang = api.lang
     const L = lang === 'it' ? 'it' : 'en'
-    const gocce = Array.from({ length: 7 }, (_, i) => `<i style="--x:${8 + ((i * 37) % 86)}%;--y:${38 + ((i * 23) % 50)}%;--d:${(i * 1.37) % 6}s"></i>`).join('')
     el.innerHTML = `<div class="lab-meteo" data-meteo="attesa" data-giorno="1" data-temp="" style="--t:0;--v:0;--p:0;--sfoca:0px">
       <figure class="lab-meteo__icona" role="img" aria-label="${esc(t(lang, 'figuraAttesa'))}" data-icona>
-        <div class="lab-meteo__tv">
-          ${mobile(lang)}
-          <div class="lab-meteo__schermo">
-            ${mappa(lang)}
-            <div class="lab-meteo__strato lab-meteo__pioggia" data-f="pioggia temporale"></div>
-            <div class="lab-meteo__strato lab-meteo__neve" data-f="neve"></div>
-            <div class="lab-meteo__strato lab-meteo__nebbia" data-f="nebbia"><i></i><i></i><i></i></div>
-            <div class="lab-meteo__strato lab-meteo__fari" data-f="nebbia"><i></i><i></i></div>
-            <div class="lab-meteo__strato lab-meteo__lampo" data-f="temporale"><svg viewBox="0 0 280 210" aria-hidden="true" focusable="false"><path d="M168 -4l-16 44 14-2-22 50 12-2-20 46 40-58-14 2 22-44-14 2 16-38z" fill="#fffbe0" stroke="#ffd400" stroke-width="2.5" stroke-linejoin="round"/></svg></div>
-            <div class="lab-meteo__bollino"><span>${esc(t(lang, 'diretta'))}</span><b>CH 9</b></div>
-            <div class="lab-meteo__sottopancia"><b>${esc(t(lang, 'meteo'))}</b><span class="lab-meteo__nastro"><span data-ticker>${esc(t(lang, 'sintonizzo'))}</span></span></div>
-            <div class="lab-meteo__strato lab-meteo__statico" data-f="attesa"><b>${esc(t(lang, 'sintonizzo'))}</b></div>
-            <div class="lab-meteo__strato lab-meteo__mono" data-f="giu">
-              <div class="lab-meteo__barre"></div>
-              <div class="lab-meteo__tondo"><b>TELEMURO</b><span>${esc(t(lang, 'segnale'))}</span></div>
-              <p class="lab-meteo__biglietto"><b>${esc(t(lang, 'torno'))}</b><span>${esc(t(lang, 'calma'))}</span></p>
+        <div class="lab-meteo__finestra">
+          <div class="lab-meteo__vetri">
+            <div class="lab-meteo__fuori">
+              ${cielo()}
+              <div class="lab-meteo__nubi">${nubi()}</div>
+              ${citta()}
+              <div class="lab-meteo__strato lab-meteo__pioggia" data-f="pioggia temporale"><i></i><i></i></div>
+              <div class="lab-meteo__strato lab-meteo__neve" data-f="neve"><i></i><i></i></div>
+              <div class="lab-meteo__strato lab-meteo__nebbia" data-f="nebbia"><i></i><i></i><i></i></div>
+              <div class="lab-meteo__strato lab-meteo__lampo" data-f="temporale"></div>
             </div>
-            <div class="lab-meteo__vetro"></div>
+            <div class="lab-meteo__persiane"><i></i><i></i></div>
+            <div class="lab-meteo__strato lab-meteo__appannato"><svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><path d="M62 52v40M62 54c16-6 22 14 0 16M84 54h18l-18 18h18M112 40v32M128 52l-15 10 15 10" class="lab-meteo__dito"/></svg></div>
+            <div class="lab-meteo__strato lab-meteo__brina"></div>
+            <div class="lab-meteo__strato lab-meteo__gocce" data-f="pioggia temporale" aria-hidden="true">${gocce()}</div>
+            <div class="lab-meteo__strato lab-meteo__riflesso"></div>
+            <p class="lab-meteo__biglietto" data-f="giu"><b>${esc(t(lang, 'torno'))}</b><span>${esc(t(lang, 'calma'))}</span></p>
+            <p class="lab-meteo__guardo" data-f="attesa"><span>${esc(t(lang, 'attesa'))}</span></p>
           </div>
-          <span class="lab-meteo__postit">${esc(t(lang, 'postit'))}</span>
+          <div class="lab-meteo__telaio" aria-hidden="true"><i class="lab-meteo__montante"></i><i class="lab-meteo__traverso lab-meteo__traverso--s"></i><i class="lab-meteo__traverso lab-meteo__traverso--d"></i><b class="lab-meteo__maniglia"></b></div>
+          ${quadrante()}
         </div>
+        <div class="lab-meteo__davanzale">${lumaca()}<span class="lab-meteo__postit">${esc(t(lang, 'postitFinestra'))}</span></div>
       </figure>
-      <div class="lab-meteo__comandi"><button type="button" class="lab__bottone lab__bottone--fantasma" data-chiedi>${esc(t(lang, 'chiedi'))}</button></div>
+      <div class="lab-meteo__comandi">
+        <button type="button" class="lab__bottone lab__bottone--fantasma" data-chiedi>${esc(t(lang, 'chiedi'))}</button>
+        <button type="button" class="lab__bottone lab__bottone--fantasma lab-meteo__ascolta" data-ascolta aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 6h3l4-3v10L5 10H2z" fill="currentColor"/><path d="M11 5.5c1.2 1.4 1.2 3.6 0 5M12.8 3.6c2.2 2.4 2.2 6.4 0 8.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" class="lab-meteo__onde"/></svg><span data-ascolta-testo>${esc(t(lang, 'ascolta'))}</span></button>
+      </div>
+      <div class="lab-meteo__numeri">
+        <div class="lab-meteo__stazione">
+          <div class="lab-meteo__marca" aria-hidden="true"><b>pzk</b><span>${esc(t(lang, 'stazione'))}</span><i></i></div>
+          <div class="lab-meteo__schermo">${stazioneSvg(lang)}</div>
+          <div class="lab-meteo__matrice" aria-hidden="true"><span class="lab-meteo__nastro"><span data-ticker>${esc(t(lang, 'sintonizzo'))}</span></span></div>
+        </div>
+        <div class="lab-meteo__etichette">
+          <span class="lab-meteo__strumento" data-s="vento"><small>${esc(t(lang, 'vento'))}</small><b data-vento>—</b><em data-nota-vento></em></span>
+          <span class="lab-meteo__strumento" data-s="pioggia"><small>${esc(t(lang, 'pioggia'))}</small><b data-pioggia>—</b><em data-nota-pioggia></em></span>
+          <span class="lab-meteo__strumento" data-s="vis"><small>${esc(t(lang, 'visibilita'))}</small><b data-visibilita>—</b><em data-nota-vis></em></span>
+        </div>
+      </div>
       <div class="lab-meteo__testo">
-        ${termometro()}
         <div class="lab-meteo__articolo">
           <p class="lab-meteo__testata"><span>${esc(t(lang, 'testata'))}</span><i>${esc(t(lang, 'sezione'))}</i></p>
           <div class="lab-meteo__riga"><b data-gradi>—</b><span data-cielo>${esc(t(lang, 'attesa'))}</span></div>
@@ -469,18 +663,13 @@ export default {
           <span class="lab-meteo__timbro" data-f="giu" aria-hidden="true">${esc(t(lang, 'timbro'))}</span>
         </div>
       </div>
-      <div class="lab-meteo__numeri">
-        <span class="lab-meteo__strumento" data-s="vento">${manica()}<b data-vento>—</b><small>${esc(t(lang, 'vento'))}</small><em data-nota-vento></em></span>
-        <span class="lab-meteo__strumento" data-s="pioggia">${pluviometro()}<b data-pioggia>—</b><small>${esc(t(lang, 'pioggia'))}</small><em data-nota-pioggia></em></span>
-        <span class="lab-meteo__strumento" data-s="vis"><span class="lab-meteo__ottotipo" aria-hidden="true"><span>M</span><span>A N</span><span>T O V A</span></span><b data-visibilita>—</b><small>${esc(t(lang, 'visibilita'))}</small><em data-nota-vis></em></span>
-      </div>
-      <div class="lab-meteo__gocce" data-f="pioggia temporale" aria-hidden="true">${gocce}</div>
     </div>
     <p class="lab__nota">${esc(t(lang, 'nota'))}</p>`
     const box = el.querySelector('[data-meteo]')
     const $ = (s) => el.querySelector(s)
     const stato = el.closest('.lab__card')?.querySelector('.lab__stato')
     let ultimo = 0, inCorso = false, vivo = true, chiave = 'attesa', giro = Math.floor(Math.random() * 3), dati = null, annuisce = 0
+    const suono = creaSuono()
 
     const numero = (n, cifre = 0) => n.toLocaleString(lang === 'it' ? 'it-IT' : 'en-GB', { maximumFractionDigits: cifre })
     const scegli = () => {
@@ -500,6 +689,30 @@ export default {
     function battuta() {
       $('[data-battuta]').textContent = scegli()
       nastro()
+    }
+
+    // la stazione LCD: legge i numeri veri (o li spegne a «--» se il ponte è giù, come fa un sensore perso)
+    function stazione(d) {
+      const ok = (n) => d && Number.isFinite(n)
+      const g = ok(d?.temperatura) ? Math.round(d.temperatura * 10) / 10 : null
+      $('[data-lcd-temp]').innerHTML = cifre(g === null ? '--.-' : Math.abs(g).toFixed(1), 3, 14, 20, 50)
+      $('[data-lcd-meno]').dataset.on = g !== null && g < 0 ? '1' : '0'
+      const hh = d && typeof d.ora === 'string' && /T(\d\d):(\d\d)/.exec(d.ora)
+      $('[data-lcd-ora]').innerHTML = `${cifre(hh ? hh[1] : '--', 2, 0, 0, 14)}<g class="lab-meteo__duepunti"><circle cx="21.5" cy="4" r="1.1"/><circle cx="21.5" cy="10" r="1.1"/></g>${cifre(hh ? hh[2] : '--', 2, 25, 0, 14)}`
+      $('[data-lcd-vento]').innerHTML = cifre(ok(d?.vento) ? String(Math.round(d.vento)) : '--', 3, 8, 98, 22)
+      const settore = ok(d?.direzione) ? Math.round((((d.direzione % 360) + 360) % 360) / 22.5) % 16 : -1
+      for (const s of el.querySelectorAll('[data-settore]')) s.classList.toggle('on', +s.dataset.settore === settore)
+      $('[data-lcd-pioggia]').innerHTML = cifre(ok(d?.pioggia12) ? (Math.min(d.pioggia12, 99.9)).toFixed(1) : '--.-', 3, 108, 98, 22)
+      const pb = ok(d?.pioggia12) ? Math.ceil(Math.min(1, d.pioggia12 / 20) * 8) : 0
+      for (const b of el.querySelectorAll('[data-barra]')) b.classList.toggle('on', +b.dataset.barra < pb)
+      const km = ok(d?.visibilita) ? d.visibilita / 1000 : null
+      $('[data-lcd-vis]').innerHTML = cifre(km === null ? '--' : km < 1 ? String(Math.round(d.visibilita / 10) * 10) : String(Math.min(999, Math.round(km))), 3, 206, 98, 22)
+      $('[data-lcd-unita]').textContent = km !== null && km < 1 ? 'm' : 'km'
+      const vb = km === null ? 0 : km >= 20 ? 5 : km >= 10 ? 4 : km >= 4 ? 3 : km >= 1 ? 2 : 1
+      for (const b of el.querySelectorAll('[data-vis]')) b.classList.toggle('on', +b.dataset.vis < vb)
+      // la pioggia e la neve pendono col vento (verso dove va)
+      const verso = ok(d?.direzione) && ((d.direzione % 360) + 360) % 360 > 0 && ((d.direzione % 360) + 360) % 360 < 180 ? -1 : 1
+      box.style.setProperty('--dx', String(verso))
     }
 
     function disegna(d) {
@@ -547,6 +760,8 @@ export default {
       } else { box.style.setProperty('--sfoca', '0px'); $('[data-visibilita]').textContent = '—'; $('[data-nota-vis]').textContent = '' }
       $('[data-icona]').setAttribute('aria-label', t(lang, 'figura')(etichetta(d.codice, lang), gradi))
       battuta()
+      stazione(d)
+      suono.cambia(f, d, notte)
     }
 
     function giu() {
@@ -561,6 +776,8 @@ export default {
       $('[data-luogo]').textContent = `Mantova · ${t(lang, 'adesso')}`
       $('[data-icona]').setAttribute('aria-label', t(lang, 'figuraGiu'))
       battuta()
+      stazione(null)
+      suono.cambia('giu', null, false)
     }
 
     async function chiedi(forza = false) {
@@ -599,8 +816,18 @@ export default {
       annuisce = setTimeout(() => box.classList.remove('is-annuisce'), 900)
     }
     bottone.addEventListener('click', chiediBattuta)
-    // le animazioni si fermano quando la scheda non si vede
-    const smetti = api.quandoVisibile(box, (si) => { box.dataset.fermo = si ? '0' : '1' })
+    // «ascolta fuori»: il suono del tempo vero, solo dopo il clic; un secondo clic lo spegne
+    const ascolta = $('[data-ascolta]')
+    const ascoltaTesto = $('[data-ascolta-testo]')
+    const premi = async () => {
+      if (suono.acceso) suono.spegni()
+      else await suono.accendi(box.dataset.meteo, dati, box.dataset.giorno === '0')
+      ascolta.setAttribute('aria-pressed', suono.acceso ? 'true' : 'false')
+      ascoltaTesto.textContent = t(lang, suono.acceso ? 'zitto' : 'ascolta')
+    }
+    ascolta.addEventListener('click', premi)
+    // le animazioni (e l'audio) si fermano quando la scheda non si vede
+    const smetti = api.quandoVisibile(box, (si) => { box.dataset.fermo = si ? '0' : '1'; suono.pausa(!si) })
 
     chiedi(true)
     const timer = setInterval(() => { if (!document.hidden) chiedi() }, 10 * 60_000)
@@ -612,6 +839,8 @@ export default {
       clearTimeout(annuisce)
       document.removeEventListener('visibilitychange', vis)
       bottone.removeEventListener('click', chiediBattuta)
+      ascolta.removeEventListener('click', premi)
+      suono.chiudi()
       smetti?.()
     }
   },

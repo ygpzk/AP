@@ -58,6 +58,8 @@ const T = {
     sigla: 'sigla di 6 secondi',
     battute: ['piano, vado a 0,03 km/h', 'il boombox è in comodato d\'uso', 'non toccare, è arte', 'bis! bis!', 'questo pezzo lo conosco', 'la multa la paga il guscio', 'sono in tour, scusate'],
     sonno: ['zzz… richiama dopo', 'cinque minuti ancora', 'sogno insalata'],
+    beep: 'Suoni della videocamera',
+    ciak: { prod: 'prod.', scena: 'scena', ciak: 'ciak', rullo: 'rullo', data: 'data', muto: 'muto', titolo: 'pzkko tv' },
   },
   en: {
     registra: 'Record 6 seconds',
@@ -103,6 +105,8 @@ const T = {
     sigla: '6-second opening titles',
     battute: ['easy, I do 0.03 km/h', 'the boombox is on loan', 'hands off, this is art', 'encore! encore!', 'I know this one', 'the shell pays the fine', 'on tour, sorry'],
     sonno: ['zzz… call back later', 'five more minutes', 'dreaming of lettuce'],
+    beep: 'Camcorder sounds',
+    ciak: { prod: 'prod.', scena: 'scene', ciak: 'take', rullo: 'roll', data: 'date', muto: 'MOS', titolo: 'pzkko tv' },
   },
 }
 const t = (lang, k) => (T[lang] || T.en)[k] ?? T.en[k]
@@ -221,20 +225,35 @@ export default {
     const lang = api.lang
     const tx = (k) => t(lang, k)
     const supportato = !!window.MediaRecorder && !!HTMLCanvasElement.prototype.captureStream
+    const cq = tx('ciak')
+    const oggi = new Date()
+    const dataCiak = `${String(oggi.getDate()).padStart(2, '0')}.${String(oggi.getMonth() + 1).padStart(2, '0')}.${String(oggi.getFullYear()).slice(2)}`
     el.innerHTML = `<div class="lab-clip" data-stato="stby">
-      <canvas class="lab-clip__tela" width="720" height="720" role="img" aria-label="${esc(tx('etichetta'))}"></canvas>
+      <span class="lab-clip__schermo"><canvas class="lab-clip__tela" width="720" height="720" role="img" aria-label="${esc(tx('etichetta'))}"></canvas><i class="lab-clip__vetro" aria-hidden="true"></i></span>
       <div class="lab-clip__velo" aria-hidden="true">
         <i class="lab-clip__ang lab-clip__ang--a"></i><i class="lab-clip__ang lab-clip__ang--b"></i><i class="lab-clip__ang lab-clip__ang--c"></i><i class="lab-clip__ang lab-clip__ang--d"></i>
-        <span class="lab-clip__sx"><span data-rec hidden>REC</span><span class="lab-clip__stby" data-stby>STBY</span></span>
+        <span class="lab-clip__lcd"></span>
+        <span class="lab-clip__sx"><span data-rec hidden>REC</span><span class="lab-clip__stby" data-stby>STBY</span><span class="lab-clip__sp">SP</span><i class="lab-clip__mic"></i></span>
         <span class="lab-clip__dx"><span data-tempo>00:00:00:00</span><i class="lab-clip__batt"></i></span>
         <span class="lab-clip__conto" data-conto hidden></span>
         <span class="lab-clip__barra"><i data-barra></i></span>
         <span class="lab-clip__fmt">720 · 30p · 6s</span>
       </div>
       <span class="lab-clip__marca" aria-hidden="true">pzk·cam <b>HD 720</b></span>
+      <button type="button" class="lab-clip__beep" data-beep aria-pressed="true" aria-label="${esc(tx('beep'))}" title="${esc(tx('beep'))}">BEEP</button>
       <span class="lab-clip__spia" aria-hidden="true"></span>
     </div>
-    <p class="lab-clip__dida">${esc(tx('dida'))}</p>
+    <div class="lab-clip__banco">
+      <div class="lab-clip__ciak" data-ciak data-stato="stby" aria-hidden="true">
+        <span class="lab-clip__asta lab-clip__asta--su"></span><span class="lab-clip__asta"></span>
+        <span class="lab-clip__lav">
+          <span class="lab-clip__riga"><b>${esc(cq.prod)}</b><em>${esc(cq.titolo)}</em></span>
+          <span class="lab-clip__griglia"><span><b>${esc(cq.rullo)}</b><em>A·07</em></span><span><b>${esc(cq.scena)}</b><em>10</em></span><span><b>${esc(cq.ciak)}</b><em data-ciakn>1</em></span></span>
+          <span class="lab-clip__riga"><b>${esc(cq.data)}</b><em>${dataCiak}</em><i class="lab-clip__mos">${esc(cq.muto)}</i></span>
+        </span>
+      </div>
+      <p class="lab-clip__dida">${esc(tx('dida'))}</p>
+    </div>
     <div class="lab__azioni">
       <button type="button" class="lab__bottone" data-registra ${supportato ? '' : 'disabled'}>● ${esc(tx('registra'))}</button>
       <button type="button" class="lab__bottone lab__bottone--fantasma" data-scarica hidden>${esc(tx('scarica'))}</button>
@@ -259,6 +278,112 @@ export default {
     const tempoLabel = el.querySelector('[data-tempo]')
     const contoLabel = el.querySelector('[data-conto]')
     const barra = el.querySelector('[data-barra]')
+    const ciak = el.querySelector('[data-ciak]')
+    const ciakN = el.querySelector('[data-ciakn]')
+    const btnBeep = el.querySelector('[data-beep]')
+    let nCiak = 1
+
+    // ── i suoni della videocamera (29.11.2026): Web Audio sintetizzato, solo dopo un clic, volume basso. Escono dalle
+    //    casse e basta: la clip si registra dal canvas (captureStream), quindi resta muta come prima.
+    let actx = null, uscita = null, rumoreBuf = null, motore = null, beepSi = true
+    function audio() {
+      if (!beepSi || !vivo) return null
+      const AC = window.AudioContext || window.webkitAudioContext
+      if (!AC) return null
+      if (!actx) {
+        try {
+          actx = new AC()
+          const comp = actx.createDynamicsCompressor()
+          comp.threshold.value = -16; comp.ratio.value = 4
+          uscita = actx.createGain(); uscita.gain.value = 0.34
+          uscita.connect(comp); comp.connect(actx.destination)
+          rumoreBuf = actx.createBuffer(1, actx.sampleRate, actx.sampleRate)
+          const d = rumoreBuf.getChannelData(0), r = caso(909)
+          for (let i = 0; i < d.length; i++) d[i] = r() * 2 - 1
+        } catch { actx = null; return null }
+      }
+      if (actx.state === 'suspended') actx.resume().catch(() => {})
+      return actx
+    }
+    /** un tono con l'inviluppo a scatto: attacco rapido, coda esponenziale */
+    function tono(a, f, dur, { tipo = 'sine', vol = 0.3, da = 0, f2 = 0, filtro = 0 } = {}) {
+      const t0 = a.currentTime + da
+      const o = a.createOscillator(), g = a.createGain()
+      o.type = tipo; o.frequency.setValueAtTime(f, t0)
+      if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur)
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.004)
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur)
+      let ultimo = o
+      if (filtro) { const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = filtro; o.connect(lp); ultimo = lp }
+      ultimo.connect(g); g.connect(uscita)
+      o.start(t0); o.stop(t0 + dur + 0.02)
+    }
+    /** un colpo di rumore filtrato: legno, plastica, molle */
+    function colpo(a, dur, { da = 0, vol = 0.5, tipo = 'bandpass', f = 2000, q = 0.9 } = {}) {
+      const t0 = a.currentTime + da
+      const s = a.createBufferSource(); s.buffer = rumoreBuf
+      const bp = a.createBiquadFilter(); bp.type = tipo; bp.frequency.value = f; bp.Q.value = q
+      const g = a.createGain()
+      g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur)
+      s.connect(bp); bp.connect(g); g.connect(uscita)
+      s.start(t0, Math.random() * 0.5); s.stop(t0 + dur + 0.02)
+    }
+    const suono = {
+      // il bip del conto alla rovescia: due corti, l'ultimo più alto e più lungo
+      conto(n) { const a = audio(); if (!a) return; tono(a, n === 1 ? 1760 : 1175, n === 1 ? 0.2 : 0.09, { tipo: 'square', vol: 0.09, filtro: 3200 }) },
+      // il ciak: la stecca di legno che sbatte (tonfo + schiocco + l'eco corta della lavagna)
+      ciak() {
+        const a = audio(); if (!a) return
+        tono(a, 210, 0.09, { f2: 70, vol: 0.55 })
+        colpo(a, 0.05, { vol: 0.9, f: 2400, q: 0.7 })
+        colpo(a, 0.035, { da: 0.018, vol: 0.35, f: 5200, q: 1.4 })
+        colpo(a, 0.12, { da: 0.03, vol: 0.12, tipo: 'lowpass', f: 900, q: 0.5 })
+      },
+      // il doppio bip di quando parte il nastro
+      rec() { const a = audio(); if (!a) return; tono(a, 2350, 0.055, { vol: 0.12, da: 0.14 }); tono(a, 2350, 0.055, { vol: 0.12, da: 0.24 }) },
+      // il meccanismo che gira: ronzio del motore, fruscio del nastro e lo scatto della griffa (18 al secondo)
+      motore(on) {
+        if (!on) {
+          if (motore && actx) { const t = actx.currentTime; motore.g.gain.cancelScheduledValues(t); motore.g.gain.setTargetAtTime(0.0001, t, 0.08); const m = motore; setTimeout(() => { try { m.nodi.forEach((x) => x.stop()) } catch {} }, 600) }
+          motore = null; return
+        }
+        const a = audio(); if (!a || motore) return
+        const t = a.currentTime
+        const g = a.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + 0.35); g.connect(uscita)
+        const hum = a.createOscillator(); hum.type = 'sawtooth'; hum.frequency.value = 96
+        const hl = a.createBiquadFilter(); hl.type = 'lowpass'; hl.frequency.value = 340
+        const hg = a.createGain(); hg.gain.value = 0.035
+        const wow = a.createOscillator(); wow.frequency.value = 3.1; const wg = a.createGain(); wg.gain.value = 2.2
+        wow.connect(wg); wg.connect(hum.frequency)
+        hum.connect(hl); hl.connect(hg); hg.connect(g)
+        const fr = a.createBufferSource(); fr.buffer = rumoreBuf; fr.loop = true
+        const fl = a.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = 1800; fl.Q.value = 0.6
+        const fg = a.createGain(); fg.gain.value = 0.03
+        fr.connect(fl); fl.connect(fg); fg.connect(g)
+        const griffa = a.createOscillator(); griffa.type = 'sawtooth'; griffa.frequency.value = 18
+        const gh = a.createBiquadFilter(); gh.type = 'highpass'; gh.frequency.value = 2600
+        const gg = a.createGain(); gg.gain.value = 0.05
+        griffa.connect(gh); gh.connect(gg); gg.connect(g)
+        ;[hum, wow, fr, griffa].forEach((x) => x.start(t))
+        motore = { g, nodi: [hum, wow, fr, griffa] }
+      },
+      // fine: l'otturatore che chiude («ka-chick») e il bip che scende
+      fine() {
+        const a = audio(); if (!a) return
+        colpo(a, 0.03, { vol: 0.6, f: 3400, q: 1.1 })
+        colpo(a, 0.045, { da: 0.075, vol: 0.45, f: 1600, q: 1 })
+        tono(a, 1900, 0.08, { vol: 0.08, da: 0.2 }); tono(a, 1270, 0.14, { vol: 0.08, da: 0.3 })
+      },
+      // il tocco sullo schermo: la chiocciola fa «blup»
+      tocca() { const a = audio(); if (!a) return; const f = 420 + Math.random() * 160; tono(a, f, 0.16, { f2: f * 1.9, vol: 0.16, tipo: 'triangle' }); tono(a, f * 2.2, 0.09, { vol: 0.05, da: 0.09 }) },
+      clic() { const a = audio(); if (!a) return; colpo(a, 0.02, { vol: 0.35, f: 4200, q: 2 }) },
+    }
+    btnBeep.addEventListener('click', () => {
+      beepSi = !beepSi
+      btnBeep.setAttribute('aria-pressed', String(beepSi))
+      if (!beepSi) suono.motore(false)
+      else { suono.clic(); if (registrando) suono.motore(true) }
+    })
     const stato = el.closest('.lab__card')?.querySelector('.lab__stato')
     let corrente = api.adesso()
     let colori = [api.tema().p, api.tema().a, '#5b2c7a', '#f5ffcc', '#2b1438']
@@ -999,7 +1124,7 @@ export default {
       return MIME.find((m) => MediaRecorder.isTypeSupported?.(m)) || ''
     }
     const pausa = (ms) => new Promise((r) => { contoTimer = window.setTimeout(r, ms) })
-    function mostraStato(s) { scatola.dataset.stato = s }
+    function mostraStato(s) { scatola.dataset.stato = s; ciak.dataset.stato = s }
 
     async function registra() {
       if (!supportato || registrando || contando) return
@@ -1014,6 +1139,7 @@ export default {
           contoLabel.hidden = false
           contoLabel.textContent = String(n)
           contoLabel.style.animation = 'none'; void contoLabel.offsetWidth; contoLabel.style.animation = ''
+          suono.conto(n)
           await pausa(620)
           if (!vivo) return
         }
@@ -1021,6 +1147,10 @@ export default {
         contando = false
         registrando = true
         mostraStato('rec')
+        // il ciak: numero della ripresa, la stecca che sbatte, il nastro che parte
+        ciakN.textContent = String(nCiak++)
+        ciak.dataset.batte = '0'; void ciak.offsetWidth; ciak.dataset.batte = '1'
+        suono.ciak(); suono.rec(); suono.motore(true)
         recLabel.hidden = false
         btn.textContent = `● ${tx('registrando')}`
         api.stato(stato, tx('registrando'), '')
@@ -1038,6 +1168,7 @@ export default {
         registratore.onstop = () => {
           if (!vivo) return
           registrando = false
+          suono.motore(false); suono.fine()
           recLabel.hidden = true
           mostraStato('fatto')
           btn.disabled = false
@@ -1064,6 +1195,7 @@ export default {
         fineTimer = window.setTimeout(() => { try { registratore?.stop() } catch {} }, L)
       } catch (e) {
         console.error(e)
+        suono.motore(false)
         registrando = false
         contando = false
         contoLabel.hidden = true
@@ -1091,6 +1223,7 @@ export default {
       const lista = lay?.modo === 'off' ? tx('sonno') : tx('battute')
       const adesso = performance.now()
       parla = { da: adesso, fino: adesso + 2300, testo: lista[nBattuta++ % lista.length] }
+      suono.tocca()
       accendi()
     }
     canvas.addEventListener('click', tocca)
@@ -1109,6 +1242,9 @@ export default {
       try { if (registratore?.state !== 'inactive') registratore?.stop() } catch {}
       try { stream?.getTracks().forEach((x) => x.stop()) } catch {}
       if (url) URL.revokeObjectURL(url)
+      motore = null
+      try { actx?.close() } catch {}
+      actx = null
     }
   },
 }
