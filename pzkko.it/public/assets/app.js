@@ -1482,12 +1482,20 @@ function renderViews() {
 // All'arrivo, a pagina ferma: l'invito per chi non ha un conto, le novità per chi ce l'ha, e col tasto della lettera
 // (?premio=…) la decisione di pzkko sul regalo. Le scritte in italiano e in inglese (le altre lingue vedono l'inglese) ──
 const ACC = {
-  it: { join: 'Entra in pzkko.it', sub: '1.000 $pzk di benvenuto', news: 'Novità', gift: 'Regalo: +2.000 $pzk', giftWait: 'Regalo: pzkko controlla', gifts: (n) => `Regali da decidere (${n})`, out: 'Esci dal conto', bye: 'Uscito dal conto' },
-  en: { join: 'Join pzkko.it', sub: '1,000 $pzk to start', news: 'What’s new', gift: 'Gift: +2,000 $pzk', giftWait: 'Gift: pzkko is checking', gifts: (n) => `Gifts to decide (${n})`, out: 'Log out', bye: 'Logged out' },
+  it: { join: 'Entra in pzkko.it', sub: '1.000 $pzk di benvenuto', wallet: 'Portafoglio', news: 'Novità', gift: 'Regalo: +2.000 $pzk', giftWait: 'Regalo: pzkko controlla', gifts: (n) => `Regali da decidere (${n})`, out: 'Esci dal conto', bye: 'Uscito dal conto' },
+  en: { join: 'Join pzkko.it', sub: '1,000 $pzk to start', wallet: 'Wallet', news: 'What’s new', gift: 'Gift: +2,000 $pzk', giftWait: 'Gift: pzkko is checking', gifts: (n) => `Gifts to decide (${n})`, out: 'Log out', bye: 'Logged out' },
 }
 const acc = () => ACC[lang] || ACC.en
 const I_ACC = svg('<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/>', { s: 16, w: 2.4 })
+const I_WALLET = svg('<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5"/><path d="M16 13.500h2"/>', { s: 16, w: 2.4 })
 let pzkMod = null
+// (30.11) il portafoglio anche da qui: lo stesso foglio col saldo a led e la moneta che si apre dal muro
+// (portafoglio/portafoglio.js), sopra il profilo. Arriva solo al primo clic; lo aprono la voce del menu del conto
+// e l'evento pzkko-wallet dei giochi (games/pzk.js, apriWallet)
+let portafoglio = null
+const apriPortafoglio = (sezione) => (portafoglio ??= import('/portafoglio/portafoglio.js').catch((e) => { portafoglio = null; throw e }))
+  .then((m) => m.apri(sezione)).catch((e) => console.error(e))
+document.addEventListener('pzkko-wallet', (e) => apriPortafoglio(e.detail?.sezione))
 const account = () => { if (pzkMod) return pzkMod.conto(); try { return JSON.parse(localStorage.getItem('pzkko-wallet') || 'null')?.conto ?? null } catch { return null } }
 const premiDaDecidere = () => { if (pzkMod) return pzkMod.premi(); try { return JSON.parse(localStorage.getItem('pzkko-wallet') || 'null')?.premi ?? [] } catch { return [] } } // (25.11) i regali di instagram da decidere, solo nel conto di pzkko
 const access = (what, ...a) => import('/accesso/accesso.js').then((m) => m[what](...a)).catch((e) => console.error(e))
@@ -1506,10 +1514,12 @@ $('#acc-btn').addEventListener('click', (e) => {
   if (!c) return access('accedi')
   const st = c.seguo?.stato, regali = premiDaDecidere().length
   showMenu(e.currentTarget, `
+    <button role="menuitem" tabindex="-1" data-v="portafoglio">${I_WALLET}${esc(acc().wallet)}</button>
     <button role="menuitem" tabindex="-1" data-v="novita">${I.search}${esc(acc().news)}</button>
     ${regali ? `<button role="menuitem" tabindex="-1" data-v="premi">${I_ACC}${esc(acc().gifts(regali))}</button>` : ''}
     ${st === 'dato' ? '' : `<button role="menuitem" tabindex="-1" data-v="premio">${I_ACC}${esc(st === 'attesa' ? acc().giftWait : acc().gift)}</button>`}<hr>
     <button role="menuitem" tabindex="-1" data-v="esci">${I.copy}${esc(acc().out)}</button>`, async (v) => {
+    if (v === 'portafoglio') return apriPortafoglio()
     if (v !== 'esci') return access(v)
     const p = pzkMod ?? await import('/games/pzk.js')
     await p.esci(); renderAcc(); toast(acc().bye)
