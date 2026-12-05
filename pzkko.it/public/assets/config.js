@@ -179,7 +179,7 @@ export const PROJECTS = [
   { key: 'matricios', title: 'Matrici OS', kind: 'tool', art: ['#0d3b1e', '#020a05', '8Bit', 'righe'], tags: [['C#', 'csharp'], ['Windows', '#0078d4'], ['Terminal', '#3fb950']], code: `${GH}/MatriciOS`, download: 'https://github.com/ygpzk/AP/raw/main/MatriciOS/MatriciOS.exe' },
   // (22.11) la regia delle sovrimpressioni: installer .exe, guida dentro il sito e tutti i comandi
   { key: 'direttaos', title: 'Diretta OS', kind: 'tool', nuovo: '2026-11-22', art: ['#ccff00', '#9d00ff', 'Pricedown', 'griglia'], tags: [['Node.js', 'nodejs'], ['PowerShell', 'powershell'], ['FFmpeg', 'ffmpeg']],
-    play: [['Guida all’installazione', '/direttaos/']] },
+    play: [['Guida all’installazione', '/direttaos/']], download: 'https://github.com/ygpzk/AP/releases/latest/download/DirettaOS-Setup.exe' },
   { key: 'lezioni', title: 'pzk$meeting', kind: 'tool', art: ['#ffd60a', '#b88700', 'Tempo', 'punti'], tags: [['Python', 'python'], ['Whisper', '#10a37f'], ['LaTeX', 'latex']],
     play: [['pzk$meeting', '/tools/lezioni/']] },
   { key: 'parole', title: 'Parole', kind: 'game', art: ['#e8501c', '#3b0f24', 'Jellybean', 'tessere'], tags: [['JavaScript', 'javascript'], ['$pzk', '#7cc400'], ['Dizionario italiano', '#e8501c']],

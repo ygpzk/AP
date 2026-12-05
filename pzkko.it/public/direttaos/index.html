@@ -307,7 +307,7 @@ pre .p { color: #d9a6ff; }
     </section>
 
     <div class="stats">
-      <div class="stat"><b>30 fps</b><span>il giro delle sovrimpressioni, leggero</span></div>
+      <div class="stat"><b>60 fps</b><span>il giro delle sovrimpressioni, al passo con Camo</span></div>
       <div class="stat"><b>1920 × 1080</b><span>la tela trasparente per Camo e OBS</span></div>
       <div class="stat"><b>0 cloud</b><span>il server ascolta solo su 127.0.0.1</span></div>
       <div class="stat"><b>40+</b><span>pezzi, scene, podcast e TV 4K</span></div>
@@ -338,7 +338,7 @@ pre .p { color: #d9a6ff; }
         <div class="req__row"><b>Windows 10 o 11</b><span class="pill pill--yes">sì</span><span class="muted">64 bit, Windows 10 1809 o più nuovo</span></div>
         <div class="req__row"><b>Node.js 20+</b><span class="pill pill--yes">sì</span><span class="muted">l’installer lo propone con winget; altrimenti <a href="https://nodejs.org" target="_blank" rel="noopener noreferrer">nodejs.org</a> (LTS)</span></div>
         <div class="req__row"><b>PowerShell 5</b><span class="pill pill--yes">sì</span><span class="muted">c’è già in Windows 10/11</span></div>
-        <div class="req__row"><b>ffmpeg</b><span class="pill pill--opt">consigliato</span><span class="muted">webcam «Camo», lente e volti; senza, il resto funziona</span></div>
+        <div class="req__row"><b>ffmpeg</b><span class="pill pill--opt">consigliato</span><span class="muted">legge la webcam «Camo»: l’occhio, il monitor dal vivo, la foto della stanza; senza, il resto funziona (la lente la dice Camo)</span></div>
         <div class="req__row"><b>Camo Studio</b><span class="pill pill--opt">consigliato</span><span class="muted">per la webcam del telefono e il livello web</span></div>
         <div class="req__row"><b>OBS Studio</b><span class="pill pill--opt">alternativo</span><span class="muted">va bene una sorgente browser 1920 × 1080</span></div>
         <div class="req__row"><b>Webcam</b><span class="pill pill--opt">consigliata</span><span class="muted">la webcam virtuale «Camo» o una webcam normale</span></div>
@@ -350,12 +350,12 @@ pre .p { color: #d9a6ff; }
         <div><span class="sec__num">03 / INSTALLAZIONE</span><h2>Cinque minuti, passo per passo</h2></div>
         <p>Il setup è autocontenuto: dentro c’è tutto il programma, le pagine, i caratteri e gli oggetti. Non scarica il progetto da GitHub.</p>
       </div>
-      <p class="small" style="margin:0 0 18px;color:var(--dim)"><b>Installer in aggiornamento:</b> il download è chiuso finché il setup non è rifatto senza i riferimenti al vecchio sito. I passi restano qui per quando torna.</p>
+      <p class="small" style="margin:0 0 18px;color:var(--dim)"><b>Il setup</b> è la versione 1.0.2, 46,3 MB: lo scarichi dal <a href="#scarica">pulsante in fondo alla pagina</a>, che lo prende dalle release di GitHub.</p>
       <div class="grid g2" style="align-items:start">
         <div class="steps">
-          <div class="step rise"><div><h3>Scarica e apri</h3><p>Scarica <code>DirettaOS-Setup.exe</code> e fai doppio clic. Se SmartScreen chiede qualcosa: <b>Ulteriori informazioni → Esegui comunque</b> (non è firmato con un certificato a pagamento).</p></div></div>
+          <div class="step rise"><div><h3>Scarica e apri</h3><p>Scarica <code>DirettaOS-Setup.exe</code> dal <a href="#scarica">pulsante in fondo alla pagina</a> e fai doppio clic. Se SmartScreen chiede qualcosa: <b>Ulteriori informazioni → Esegui comunque</b> (non è firmato con un certificato a pagamento).</p></div></div>
           <div class="step rise"><div><h3>Scegli la cartella</h3><p>Invio va bene: <code>%LOCALAPPDATA%\Programs\Diretta OS</code>. Non serve l’amministratore.</p></div></div>
-          <div class="step rise"><div><h3>Node.js e ffmpeg</h3><p>Se mancano, l’installer propone di metterli con <b>winget</b>. Puoi anche installarli a mano, o fare dopo con <code>DirettaOS.exe extra</code>.</p></div></div>
+          <div class="step rise"><div><h3>Node.js e ffmpeg</h3><p>Se mancano, l’installer propone di metterli con <b>winget</b>. Puoi anche installarli a mano: <code>DirettaOS.exe doctor</code> dice se ci sono.</p></div></div>
           <div class="step rise"><div><h3>Avvia e apri</h3><p>Scegli <b>2 Avvia il server</b>, poi <b>3 Apri la regia</b>. In alternativa: <code>DirettaOS.exe start</code> e <code>DirettaOS.exe open</code>.</p></div></div>
           <div class="step rise"><div><h3>Metti il livello in Camo o OBS</h3><p>Livello web / sorgente browser <b>1920 × 1080</b> su <code>http://localhost:2350/o/tutto</code>. Un livello solo.</p></div></div>
         </div>
@@ -388,7 +388,7 @@ DirettaOS-Setup.exe install "D:\Diretta OS" --silent --portable</pre>
       <div class="grid g2">
         <div class="code rise">
           <div class="code__bar"><span>DirettaOS.exe</span><span>menu</span></div>
-          <pre>  DIRETTA OS v1.0.0
+          <pre>  DIRETTA OS v1.0.2
   la regia delle sovrimpressioni
 
   Installazione      C:\Users\⬦\Programs\Diretta OS
@@ -426,7 +426,7 @@ DirettaOS-Setup.exe install "D:\Diretta OS" --silent --portable</pre>
     <section id="camo">
       <div class="sec__head rise">
         <div><span class="sec__num">05 / CAMO E OBS</span><h2>Il livello web</h2></div>
-        <p>La tela è 1920 × 1080 e trasparente: sotto ci va la webcam, sopra i pezzi. La pagina va a 30 fotogrammi; con <code>?fps=60</code> va a 60.</p>
+        <p>La tela è 1920 × 1080 e trasparente: sotto ci va la webcam, sopra i pezzi. La pagina va ai fotogrammi del profilo di Camo, al massimo 60; con <code>?fps=30</code> va a 30.</p>
       </div>
       <div class="grid g2">
         <article class="card rise"><h3>Camo Studio</h3><p>1. Apri Camo e collega il telefono.<br>2. Aggiungi un <b>livello web</b> a tutto schermo, 1920 × 1080.<br>3. Indirizzo: <code>http://localhost:2350/o/tutto</code>.<br>4. Mettilo sopra la webcam. Un livello solo: ogni livello è un browser che gira.</p></article>
@@ -434,8 +434,8 @@ DirettaOS-Setup.exe install "D:\Diretta OS" --silent --portable</pre>
       </div>
       <div class="code rise" style="margin-top:14px">
         <div class="code__bar"><span>Indirizzo del livello</span><button class="copy" data-copy="http://localhost:2350/o/tutto">copia</button></div>
-        <pre>http://localhost:2350/o/tutto      <span class="c"># tutti i pezzi (30 fps)</span>
-http://localhost:2350/o/tutto?fps=60 <span class="c"># a 60 fps</span></pre>
+        <pre>http://localhost:2350/o/tutto        <span class="c"># tutti i pezzi (fino a 60 fps)</span>
+http://localhost:2350/o/tutto?fps=30 <span class="c"># a 30 fps, più leggero</span></pre>
       </div>
     </section>
 
@@ -448,14 +448,14 @@ http://localhost:2350/o/tutto?fps=60 <span class="c"># a 60 fps</span></pre>
         <div class="steps">
           <div class="step rise"><div><h3>Stessa Wi-Fi</h3><p>In regia apri <b>In rete → collega un pc</b> (o il riquadro <b>Vista esterna</b>). Sul portatile apri l’indirizzo che vedi: <code>https://&lt;ip-del-pc&gt;:2371/</code>.</p></div></div>
           <div class="step rise"><div><h3>Accetta il certificato</h3><p>La prima volta il browser dice che la connessione non è privata: è il certificato fatto in casa, serve perché la webcam si accende solo su HTTPS. <b>Avanzate → Procedi</b>.</p></div></div>
-          <div class="step rise"><div><h3>Scrivi il codice</h3><p>Il codice di sei cifre è in regia: vale dieci minuti e una volta sola. Poi consenti la webcam sul portatile.</p></div></div>
-          <div class="step rise"><div><h3>Accendi «esterna»</h3><p>Scegli nome, specchia e adatta l’immagine, poi accendi il pezzo <code>esterna</code>. Si sposta e si appende come gli altri.</p></div></div>
+          <div class="step rise"><div><h3>Consenti la webcam</h3><p>Niente codice: il primo portatile che apre la pagina si collega da solo. Il browser chiede la webcam: consenti.</p></div></div>
+          <div class="step rise"><div><h3>«esterna» in onda</h3><p>Al primo fotogramma il pezzo <code>esterna</code> va in onda da solo. In regia scegli nome, specchia e adatta l’immagine: si sposta e si appende come gli altri.</p></div></div>
         </div>
         <div class="rise">
           <div class="code"><div class="code__bar"><span>La pagina del portatile</span><button class="copy" data-copy="https://&lt;ip-del-pc&gt;:2371/">copia</button></div><pre>https://&lt;ip-del-pc&gt;:2371/   <span class="c"># HTTPS, solo rete locale</span></pre></div>
           <div class="code"><div class="code__bar"><span>Dal terminale</span><button class="copy" data-copy="DirettaOS.exe piece esterna on">copia</button></div><pre><span class="g">C:\&gt;</span> DirettaOS.exe piece esterna on
 <span class="g">C:\&gt;</span> DirettaOS.exe piece esterna off</pre></div>
-          <div class="note note--purple"><b>Solo la webcam.</b> La pagina del portatile non può aprire la regia, non può comandare niente e non vede la webcam del PC. Un portatile alla volta, cookie <code>HttpOnly</code> e <code>Secure</code>, codice mono-uso; se cambi rete il certificato si rifà e l’avviso torna.</div>
+          <div class="note note--purple"><b>Solo la webcam.</b> La pagina del portatile non può aprire la regia, non può comandare niente e non vede la webcam del PC. Un portatile alla volta (un altro prende il posto solo dopo un minuto di silenzio), cookie <code>HttpOnly</code> e <code>Secure</code>; se cambi rete il certificato si rifà e l’avviso torna.</div>
         </div>
       </div>
     </section>
@@ -484,7 +484,7 @@ http://localhost:2350/o/tutto?fps=60 <span class="c"># a 60 fps</span></pre>
             <tr><td><span class="cmd"><code>DirettaOS.exe config</code><button class="copy" data-copy="DirettaOS.exe config">copia</button></span></td><td>apre <code>config.json</code> nel Blocco note</td></tr>
             <tr><td><span class="cmd"><code>DirettaOS.exe configura</code><button class="copy" data-copy="DirettaOS.exe configura">copia</button></span></td><td>porte, città, microfono, cuffie, webcam Camo</td></tr>
             <tr><td><span class="cmd"><code>DirettaOS.exe backup</code><button class="copy" data-copy="DirettaOS.exe backup">copia</button></span></td><td>salva config, stato, foto e modelli in Documenti</td></tr>
-            <tr><td><span class="cmd"><code>DirettaOS.exe extra</code><button class="copy" data-copy="DirettaOS.exe extra">copia</button></span></td><td>scarica modello volti e foto di tastiera, mouse e pad</td></tr>
+            <tr><td><span class="cmd"><code>DirettaOS.exe extra</code><button class="copy" data-copy="DirettaOS.exe extra">copia</button></span></td><td>scarica i modelli dei volti e delle persone e le vecchie foto di tastiera, mouse e pad</td></tr>
             <tr><td><span class="cmd"><code>DirettaOS.exe photo</code><button class="copy" data-copy="DirettaOS.exe photo">copia</button></span></td><td>scatta la foto della stanza dalla webcam Camo</td></tr>
             <tr><td><span class="cmd"><code>DirettaOS.exe autostart on</code> / <code>off</code><button class="copy" data-copy="DirettaOS.exe autostart on">copia</button></span></td><td>accende o spegne l’avvio con Windows</td></tr>
             <tr><td><span class="cmd"><code>DirettaOS.exe uninstall</code><button class="copy" data-copy="DirettaOS.exe uninstall">copia</button></span></td><td>disinstalla, tenendo i dati in Documenti</td></tr>
@@ -503,7 +503,7 @@ http://localhost:2350/o/tutto?fps=60 <span class="c"># a 60 fps</span></pre>
             <tr><td><span class="cmd"><code>DirettaOS.exe piece &lt;nome&gt; on|off</code><button class="copy" data-copy="DirettaOS.exe piece nome on">copia</button></span></td><td>accende o spegne un pezzo</td></tr>
             <tr><td><span class="cmd"><code>DirettaOS.exe piece esterna on|off</code><button class="copy" data-copy="DirettaOS.exe piece esterna on">copia</button></span></td><td>la webcam del portatile in Wi-Fi</td></tr>
             <tr><td><span class="cmd"><code>DirettaOS.exe all on|off</code><button class="copy" data-copy="DirettaOS.exe all on">copia</button></span></td><td>tutti i pezzi (tranne PC e podcast)</td></tr>
-            <tr><td><span class="cmd"><code>DirettaOS.exe via &lt;scena&gt;</code><button class="copy" data-copy="DirettaOS.exe via bosco">copia</button></span></td><td>accende un «torno subito»</td></tr>
+            <tr><td><span class="cmd"><code>DirettaOS.exe via &lt;scena&gt;</code><button class="copy" data-copy="DirettaOS.exe via pipi">copia</button></span></td><td>accende un «torno subito»</td></tr>
             <tr><td><span class="cmd"><code>DirettaOS.exe lens auto|05|10</code><button class="copy" data-copy="DirettaOS.exe lens auto">copia</button></span></td><td>lente automatica, 0,5× o 1,0×</td></tr>
             <tr><td><span class="cmd"><code>DirettaOS.exe letto HH:MM</code><button class="copy" data-copy="DirettaOS.exe letto 02:35">copia</button></span></td><td>cambia l’ora del letto</td></tr>
             <tr><td><span class="cmd"><code>DirettaOS.exe redbull +1|-1|0</code><button class="copy" data-copy="DirettaOS.exe redbull +1">copia</button></span></td><td>cambia il contatore di oggi</td></tr>
@@ -523,7 +523,7 @@ telefono  spacco  sistemo  riavvio</pre>
         <div class="code rise">
           <div class="code__bar"><span>Esempi</span></div>
           <pre><span class="g">C:\&gt;</span> DirettaOS.exe piece nome off
-<span class="g">C:\&gt;</span> DirettaOS.exe via bosco
+<span class="g">C:\&gt;</span> DirettaOS.exe via pipi
 <span class="g">C:\&gt;</span> DirettaOS.exe letto 03:10
 <span class="g">C:\&gt;</span> DirettaOS.exe tv meteo</pre>
         </div>
@@ -626,9 +626,10 @@ telefono  spacco  sistemo  riavvio</pre>
         <div><span class="sec__num">09 / EXTRA</span><h2>Le cose facoltative</h2></div>
         <p>Non stanno nel pacchetto perché non posso ridistribuirle. Le scarica il comando <code>extra</code>, dai loro indirizzi ufficiali.</p>
       </div>
-      <div class="grid g3">
+      <div class="grid g2">
         <article class="card rise"><h3>Il modello dei volti</h3><p><code>modelli\volti-rfb-320.onnx</code> (Ultra-Light Face Detector, MIT, 1,2 MB). Serve a Giugnoh che segue la testa e alla puff. Senza, il nome resta al suo posto.</p></article>
-        <article class="card rise"><h3>Le foto di tastiera, mouse e pad</h3><p><code>foto\tastiera.png</code>, <code>mouse.png</code>, <code>pad.png</code>: le foto ufficiali di Logitech e Sony, ritagliate come servono a <code>/o/tasti</code>.</p></article>
+        <article class="card rise"><h3>Il modello delle persone</h3><p><code>modelli\persone\pphumanseg-192.onnx</code> (PP-HumanSeg Mobile, Apache 2.0, 6,2 MB). Serve ai muri «dietro di me»: un pezzo appeso sparisce quando ci passi davanti. Senza, i pezzi restano davanti.</p></article>
+        <article class="card rise"><h3>Le vecchie foto di tastiera, mouse e pad</h3><p><code>foto\tastiera.png</code>, <code>mouse.png</code>, <code>pad.png</code>: le foto ufficiali di Logitech e Sony. Non servono più a <code>/o/tasti</code>: ora è tutto disegnato in stile PZK.</p></article>
         <article class="card rise"><h3>La foto della stanza</h3><p><code>riferimenti\05.jpg</code> e <code>10.jpg</code>: sono tue, l’inquadratura della stanza per le due lenti. Le fai con <code>DirettaOS.exe photo</code> da Camo.</p></article>
       </div>
       <div class="code rise" style="margin-top:14px">
@@ -644,7 +645,7 @@ telefono  spacco  sistemo  riavvio</pre>
         <p>L’aggiornamento sostituisce i file del programma e lascia stare i tuoi: config, stato, foto, modelli e lezioni.</p>
       </div>
       <div class="grid g3">
-        <article class="card rise"><h3>Aggiornare</h3><p>Scarica il nuovo <code>DirettaOS-Setup.exe</code>, aprilo e scegli <b>Installa / aggiorna</b>. Se <code>config.json</code> è diverso, il nuovo lo trovi come <code>config.json.nuovo</code>. Poi <code>restart</code> e ricarica i livelli in Camo.</p></article>
+        <article class="card rise"><h3>Aggiornare</h3><p>Scarica il nuovo <code>DirettaOS-Setup.exe</code> dal <a href="#scarica">pulsante in fondo alla pagina</a>, aprilo e scegli <b>Installa / aggiorna</b>. Se <code>config.json</code> è diverso, il nuovo lo trovi come <code>config.json.nuovo</code>. L’installer riavvia il server da solo e i livelli in Camo si ricaricano con i file nuovi.</p></article>
         <article class="card rise"><h3>Backup</h3><p><code>DirettaOS.exe backup</code> crea <code>Documenti\Diretta OS\backup-AAAA-MM-GG-HHMM.zip</code> con config, stato, foto della stanza, modelli, lezioni e copie.</p></article>
         <article class="card rise"><h3>Disinstallare</h3><p><code>DirettaOS.exe uninstall</code> ferma il server, toglie scorciatoie e avvio automatico e mette i dati in <code>Documenti\Diretta OS\backup-uninstall-⬦</code>. Con <code>--purge</code> cancella tutto.</p></article>
       </div>
@@ -670,7 +671,7 @@ telefono  spacco  sistemo  riavvio</pre>
         <details><summary>La lente sbaglia o l’inquadratura è cambiata</summary><p>Forza <code>lens 05</code> o <code>lens 10</code>, poi dalla regia «impara» la lente. Se hai cambiato stanza, rifai la foto con <code>DirettaOS.exe photo</code>.</p></details>
         <details><summary>Il nome non segue la testa</summary><p>Manca <code>modelli\volti-rfb-320.onnx</code>: lancia <code>DirettaOS.exe extra</code>. Senza modello il nome resta al suo posto.</p></details>
         <details><summary>La TV non si collega</summary><p>Stessa rete del PC, porta 2360, e il firewall di Windows deve lasciar passare la porta. L’indirizzo è <code>http://&lt;ip-del-pc&gt;:2360/</code>.</p></details>
-        <details><summary>La vista esterna non si collega</summary><p>Portatile e PC sulla stessa Wi-Fi, niente VPN che cambia la rete. Apri <code>https://&lt;ip-del-pc&gt;:2371/</code>, accetta il certificato e scrivi il codice che vedi in regia (vale dieci minuti). Se Windows chiede il firewall, consenti solo le reti private.</p></details>
+        <details><summary>La vista esterna non si collega</summary><p>Portatile e PC sulla stessa Wi-Fi, niente VPN che cambia la rete. Apri <code>https://&lt;ip-del-pc&gt;:2371/</code> e accetta il certificato: si collega da solo, senza codice. Se c’è già un altro portatile, il posto si libera dopo un minuto che non manda niente. Se Windows chiede il firewall, consenti solo le reti private.</p></details>
         <details><summary>Voglio ripartire da zero</summary><p>Fai <code>DirettaOS.exe backup</code>, poi cancella <code>app\stato.json</code> e riavvia. Config, foto e modelli restano.</p></details>
       </div>
     </section>
@@ -683,7 +684,7 @@ telefono  spacco  sistemo  riavvio</pre>
       <div class="grid g3">
         <article class="card rise"><h3>Solo locale</h3><p>Il server delle sovrimpressioni non è raggiungibile dagli altri PC. Controlla <code>Host</code> e <code>Origin</code>: un sito aperto nel browser non può comandarlo.</p></article>
         <article class="card rise"><h3>La TV in sola lettura</h3><p>La porta 2360 serve solo la pagina della TV e il flusso del podcast: niente regia, niente azioni, niente webcam.</p></article>
-        <article class="card rise"><h3>I tuoi file</h3><p>Foto della stanza, stato e modelli restano nella cartella di installazione. L’unica uscita è il meteo, i follower di Twitch e gli extra che chiedi tu.</p></article>
+        <article class="card rise"><h3>I tuoi file</h3><p>Foto della stanza, stato e modelli restano nella cartella di installazione. Le uniche uscite sono il meteo, i follower di Twitch, la prova di velocità quando il wi-fi è in onda e gli extra che chiedi tu.</p></article>
       </div>
     </section>
 
@@ -711,10 +712,14 @@ telefono  spacco  sistemo  riavvio</pre>
     <section id="scarica" style="border-bottom:0">
       <div class="card rise" style="display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;background:linear-gradient(110deg,rgba(204,255,0,.10),rgba(157,0,255,.10));border-color:rgba(204,255,0,.25)">
         <div>
-          <h2 style="margin:0 0 6px;font-size:clamp(24px,3vw,34px);letter-spacing:-.03em">Installer in aggiornamento</h2>
-          <p class="muted" style="margin:0">Sto rifacendo il setup per togliere i riferimenti al vecchio sito. La guida e i comandi restano qui; il download torna appena è pronto.</p>
+          <h2 style="margin:0 0 6px;font-size:clamp(24px,3vw,34px);letter-spacing:-.03em">Scarica Diretta OS 1.0.2</h2>
+          <p class="muted" style="margin:0"><code>DirettaOS-Setup.exe</code>, 46,3 MB, per Windows 10 e 11. Il file sta nelle release di GitHub: lì c’è anche la <a href="https://github.com/ygpzk/AP/releases/latest" target="_blank" rel="noopener noreferrer">pagina della versione</a>.</p>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn btn--big" href="https://github.com/ygpzk/AP/releases/latest/download/DirettaOS-Setup.exe">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5"/><path d="M4 20h16"/></svg>
+            Scarica il setup
+          </a>
           <a class="btn btn--ghost btn--big" href="https://github.com/ygpzk/AP" target="_blank" rel="noopener noreferrer">Codice su GitHub</a>
         </div>
       </div>
