@@ -9,7 +9,7 @@
   "poster": "film.webp",
   "w": 1280,
   "h": 720,
-  "seconds": 9.3
+  "seconds": 9.4
  },
  "shots": [
   {
@@ -34,5 +34,5 @@
    "en": "Edges: a Sobel filter on every frame"
   }
  ],
- "notes": "Catture vere dello Specchio (games/specchio/) in funzione il 28.11.2026, da ospite. La camera è quella finta di Edge: guarda un filmato fatto con i disegni del sito (la chiocciola, la ruota, la serranda), non una persona; gli effetti sono quelli veri dello shader, scelti coi loro tasti."
+ "notes": "Catture vere dello Specchio (games/specchio/) in funzione il 5.12.2026, da ospite. La camera è quella finta di Edge: guarda un filmato fatto con i disegni del sito (la chiocciola, la ruota, la serranda), non una persona; gli effetti sono quelli veri dello shader, scelti coi loro tasti."
 }

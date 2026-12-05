@@ -9,7 +9,7 @@
   "poster": "film.webp",
   "w": 1280,
   "h": 720,
-  "seconds": 9.5
+  "seconds": 10.5
  },
  "shots": [
   {
@@ -34,5 +34,5 @@
    "en": "The volcano is awake: fire rises from the crater and turns to smoke"
   }
  ],
- "notes": "Catture vere di Sabbia (games/sabbia/) in funzione il 28.11.2026, da ospite: materiali scelti coi loro tasti e disegnati col puntatore, la fisica è quella dell'automa."
+ "notes": "Catture vere di Sabbia (games/sabbia/) in funzione il 5.12.2026, da ospite: materiali scelti coi loro tasti e disegnati col puntatore, la fisica è quella dell'automa."
 }

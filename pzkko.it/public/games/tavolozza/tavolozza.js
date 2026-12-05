@@ -132,10 +132,13 @@ function disegna() {
     const aa = cw >= 4.5 || cb >= 4.5
     const aaa = cw >= 7 || cb >= 7
     return `<button type="button" class="tv-sw" data-copia="${c.hex}" style="--c:${mostrato};--t:${su}" aria-label="copia ${c.hex}">
-      <span class="tv-num">${String(i + 1).padStart(2, '0')}</span>
-      <b>${c.hex.toUpperCase()}</b>
-      <small>${c.testo}</small>
-      <span class="tv-contr">bianco ${cw.toFixed(1)} · nero ${cb.toFixed(1)} · <em class="${aaa ? 'is-aaa' : aa ? 'is-aa' : ''}">${aaa ? 'AAA' : aa ? 'AA' : '—'}</em></span>
+      <span class="tv-tinta" aria-hidden="true"></span>
+      <span class="tv-cartellino">
+        <span class="tv-num">${String(i + 1).padStart(2, '0')}</span>
+        <b>${c.hex.toUpperCase()}</b>
+        <small>${c.testo}</small>
+        <span class="tv-contr"><span>bianco ${cw.toFixed(1)}</span><span>nero ${cb.toFixed(1)}</span><em class="${aaa ? 'is-aaa' : aa ? 'is-aa' : ''}">${aaa ? 'AAA' : aa ? 'AA' : '—'}</em></span>
+      </span>
     </button>`
   }).join('')
   // la prova di stampa: un pezzo di interfaccia con i colori veri
@@ -144,10 +147,11 @@ function disegna() {
   const m = simula(c1.hex, matrice), m2 = simula(c2.hex, matrice), m3 = simula(c3.hex, matrice), m4 = simula(c4.hex, matrice), m5 = simula(c5.hex, matrice)
   el.prova.style.background = m
   el.prova.style.color = t1
-  el.prova.innerHTML = `<span class="tv-kicker" style="color:${m2}">tavolozza · ${S.armonia}</span>
+  el.prova.innerHTML = `<span class="tv-kicker" style="color:${m2}">${S.armonia}</span>
     <h3>prova di stampa</h3>
-    <p>Questo è il colore che hai scelto, con le sue ombre e le sue luci. Il testo prende il colore che si legge meglio.</p>
-    <div class="tv-tasti"><button type="button" style="background:${m3};color:${t3};border-color:${m3}" data-copia="${c3.hex}">tasto</button><button type="button" style="color:${t1};border-color:${t1}" data-copia="${c5.hex}">secondario</button><span style="color:${m4}">un'ombra</span></div>`
+    <p>Ma la volpe, col suo balzo, ha raggiunto il quieto Fido.</p>
+    <div class="tv-tasti"><button type="button" style="background:${m3};color:${t3};border-color:${m3}" data-copia="${c3.hex}">tasto</button><button type="button" style="color:${t1};border-color:${t1}" data-copia="${c5.hex}">secondario</button><span style="color:${m4}">un'ombra</span></div>
+    <div class="tv-barra" aria-hidden="true">${[m, m2, m3, m4, m5].map((x) => `<i style="background:${x}"></i>`).join('')}</div>`
   el.stato.textContent = S.daltonismo === 'normale' ? 'colori veri' : `simulazione: ${S.daltonismo}`
 }
 
@@ -170,28 +174,28 @@ export async function apri() {
 
 async function costruisci() {
   ricorda()
-  const pannello = (t, c) => `<section class="lab-pannello">${t ? `<h3>${t}</h3>` : ''}${c}</section>`
+  // il campionario: in testa il colore di partenza; poi le cinque cartelle (si copiano col clic), sotto la prova di
+  // stampa sul suo foglio coi segni di taglio e, a lato, i comandi dell'armonia e della simulazione
   dlg = await creaFoglio({
     chiave: 'tavolozza',
     titolo: 'tavolozza',
     voce: 'colori veri, contrasti misurati, daltonismo simulato',
-    corpo: `<div class="lab-griglia">
-      <div class="lab-colonna">
-        <div class="lab-pannello tv-comandi">
-          <div class="lab-fila lab-fila--tra">
-            <div class="lab-fila"><input class="tv-colore" type="color" data-colore value="${S.base}" aria-label="il colore di partenza"><input class="tv-hex" type="text" data-hex value="${S.base}" spellcheck="false" aria-label="il colore in esadecimale"><button type="button" class="lab-tasto" data-caso>a caso</button></div>
-            <div class="lab-fila"><button type="button" class="lab-tasto" data-copia-css>copia le variabili</button><span class="lab-etichetta" data-stato>colori veri</span></div>
-          </div>
-        </div>
-        <div class="tv-swatches" data-swatches></div>
-        <div class="tv-prova" data-prova></div>
+    corpo: `<div class="tv-banco">
+      <div class="tv-comandi">
+        <div class="tv-base"><input class="tv-colore" type="color" data-colore value="${S.base}" aria-label="il colore di partenza"><input class="tv-hex" type="text" data-hex value="${S.base}" spellcheck="false" aria-label="il colore in esadecimale"></div>
+        <button type="button" class="lab-tasto" data-caso>a caso</button>
+        <p class="tv-vedi"><span>stai vedendo</span> <b data-stato>colori veri</b> <em class="tv-veri">i codici copiati restano quelli veri</em></p>
+        <button type="button" class="lab-tasto lab-tasto--pieno" data-copia-css>copia le variabili</button>
       </div>
-      <aside class="lab-colonna lab-colonna--lato">
-        ${pannello('armonia', `<div class="tv-armonie" role="group" aria-label="l'armonia">${ARMONIE.map(([a, n]) => `<button type="button" class="lab-tasto" data-armonia="${a}" aria-pressed="${S.armonia === a}">${n}</button>`).join('')}</div>`)}
-        ${pannello('cromia e rotazione', `<label class="tv-riga">cromia<input class="lab-range" type="range" data-cromia min="0.2" max="1.4" step="0.01" value="${S.cromia}" aria-label="la cromia"><b class="lab-valore" data-cromia-val>${S.cromia.toFixed(2)}</b></label><label class="tv-riga">ruota<input class="lab-range" type="range" data-ruota min="-180" max="180" step="1" value="${S.ruota}" aria-label="la rotazione"><b class="lab-valore" data-ruota-val>${S.ruota}°</b></label>`)}
-        ${pannello('daltonismo', `<div class="tv-daltonismo" role="group" aria-label="la simulazione">${DALTONISMO.map(([id, n]) => `<button type="button" class="lab-tasto" data-dalto="${id}" aria-pressed="${S.daltonismo === id}">${n}</button>`).join('')}</div><p class="lab-nota">Le matrici sono applicate al RGB lineare: è una simulazione, non un test clinico.</p>`)}
-        ${pannello('come si legge', `<p class="lab-nota"><b>oklch(L C h)</b>: L è la luce (0…1), C la cromia (0 è grigio), h l'angolo del colore. Il contrasto è quello WCAG: <b>AA</b> da 4,5:1, <b>AAA</b> da 7:1. Il testo di ogni riquadro prende il bianco o il nero che si legge meglio.</p>`)}
-      </aside>
+      <div class="tv-swatches" data-swatches></div>
+      <div class="tv-sotto">
+        <div class="tv-pagina"><div class="tv-prova" data-prova></div></div>
+        <div class="tv-leve">
+          <div class="tv-gruppo"><h3 class="lab-seri">armonia</h3><div class="tv-armonie" role="group" aria-label="l'armonia">${ARMONIE.map(([a, n]) => `<button type="button" class="lab-tasto lab-tasto--piccolo" data-armonia="${a}" aria-pressed="${S.armonia === a}">${n}</button>`).join('')}</div></div>
+          <div class="tv-gruppo"><label class="tv-riga"><span class="lab-seri">cromia</span><input class="lab-range" type="range" data-cromia min="0.2" max="1.4" step="0.01" value="${S.cromia}" aria-label="la cromia"><b class="lab-valore" data-cromia-val>${S.cromia.toFixed(2)}</b></label><label class="tv-riga"><span class="lab-seri">ruota</span><input class="lab-range" type="range" data-ruota min="-180" max="180" step="1" value="${S.ruota}" aria-label="la rotazione"><b class="lab-valore" data-ruota-val>${S.ruota}°</b></label></div>
+          <div class="tv-gruppo"><h3 class="lab-seri">daltonismo</h3><div class="tv-daltonismo" role="group" aria-label="la simulazione">${DALTONISMO.map(([id, n]) => `<button type="button" class="lab-tasto lab-tasto--piccolo" data-dalto="${id}" aria-pressed="${S.daltonismo === id}">${n}</button>`).join('')}</div></div>
+        </div>
+      </div>
     </div>`,
   })
   const q = (s) => dlg.corpo.querySelector(s)

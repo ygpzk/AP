@@ -1,35 +1,142 @@
-/* SYNTH: il banco. La carta è quella del laboratorio; qui c'è il pannello scuro dell'oscilloscopio, la tastiera e i
-   cursori. Claude Code: .sy-* è il disegno, i ganci sono data-osc, data-piano, data-midi, data-s. */
+/* SYNTH: il banco. Una cassa nera con le guance di legno (art/roulette/legno.webp), il vetro dell'oscilloscopio con la
+   nota sotto, cinque sezioni serigrafate con le manopole, e la tastiera vera col feltro rosso. Tutto qui dentro sta in
+   .fg.lab[data-app="synth"]; i pezzi comuni (manopola, chiave, spia, vetro) sono in lab/lab.css.
+   I ganci restano: data-osc dentro .sy-scena, data-nota e data-hz in .sy-display, data-piano coi data-midi,
+   data-onde/data-onda, data-s e data-v, data-arp, data-modo, data-midi-btn, data-midi-led, data-midi-stato. */
 
-.sy-scena{background:#0f120e;border:1.5px solid #2a2e26;min-height:170px}
-.sy-scena canvas{width:100%;height:100%}
-.sy-display{position:absolute;left:12px;bottom:9px;display:flex;align-items:baseline;gap:8px;pointer-events:none;color:#ccff00;text-shadow:0 0 8px rgba(204,255,0,.35)}
-.sy-display b{font:400 30px/1 "Anton",Impact,sans-serif;letter-spacing:.02em}
-.sy-display span{font:400 12px/1 "Special Elite","Courier New",monospace;color:#9fb35e}
-.sy-eti{position:absolute;top:7px;right:10px;font:400 10px/1 "Special Elite","Courier New",monospace;letter-spacing:.14em;text-transform:uppercase;color:#687a35;pointer-events:none}
+.fg.lab[data-app="synth"]{--lab-accento:#ccff00}
+.fg.lab[data-app="synth"] .sy-strumento{display:flex;align-items:stretch;flex:1;min-height:0}
 
-.sy-piano{position:relative;height:clamp(92px,13.5vh,108px);min-height:92px;margin-top:2px;border:1.5px solid var(--lab-inchiostro);background:#f7f3e7;touch-action:none;user-select:none}
-.sy-tasto{position:absolute;top:0;border:0;padding:0;cursor:pointer;touch-action:none;transition:background .05s,transform .05s}
-.sy-bianco{height:100%;background:linear-gradient(#fffdf5,#efe9d8);border-right:1px solid rgba(22,22,22,.35);border-radius:0 0 4px 4px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;z-index:1}
-.sy-bianco span{font:400 9px/1 "Special Elite","Courier New",monospace;color:#8a8479;pointer-events:none}
-.sy-bianco:first-child{border-left:0}
-.sy-bianco.is-on{background:linear-gradient(#fff0a8,#f0d24a);box-shadow:inset 0 -4px 0 rgba(22,22,22,.12)}
-.sy-nero{height:62%;background:linear-gradient(#2c2c2c,#0c0c0c);border-radius:0 0 3px 3px;z-index:2;box-shadow:0 2px 3px rgba(0,0,0,.35)}
-.sy-nero.is-on{background:linear-gradient(#6b6b6b,#262626);box-shadow:inset 0 -3px 0 rgba(255,255,255,.12)}
-.sy-slider{display:grid;grid-template-columns:74px minmax(0,1fr) 48px;align-items:center;gap:6px;margin-top:5px}
-.sy-slider span{font:400 11px/1.1 "Special Elite","Courier New",monospace;color:var(--lab-matita);text-transform:lowercase}
-.sy-slider .lab-valore{font-size:11px;text-align:right;color:var(--lab-inchiostro);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sy-slider .lab-range{height:18px}
-.lab-colonna--lato .lab-pannello{padding:8px 10px}
-.lab-colonna--lato .lab-pannello h3{font-size:13px;margin-bottom:5px}
-
-@media (max-width:900px){
-  .sy-piano{height:112px}
-  .lab-colonna--lato{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .lab-colonna--lato .lab-pannello{min-width:0}
+/* le guance di legno, che stringono la cassa */
+.fg.lab[data-app="synth"] .sy-guancia{
+  position:relative;z-index:2;flex:none;width:30px;margin:0 -7px;
+  border:2px solid #1c0a07;border-radius:9px;
+  background:url(/art/roulette/legno.webp) 40% 0/1100px auto;
+  box-shadow:inset 3px 0 0 rgba(255,220,200,.14),inset -4px 0 8px rgba(0,0,0,.5),0 14px 24px -10px rgba(0,0,0,.55);
 }
-@media (max-width:560px){
-  .lab-colonna--lato{grid-template-columns:minmax(0,1fr)}
-  .sy-piano{height:94px}
-  .sy-display b{font-size:24px}
+.fg.lab[data-app="synth"] .sy-guancia:last-child{background-position:70% 0}
+
+.fg.lab[data-app="synth"] .sy-cassa{
+  --cassa:#262724;--seri:#e3dbc4;--tacca:rgba(227,219,196,.5);
+  flex:1;min-width:0;display:flex;flex-direction:column;gap:16px;padding:16px 22px 18px;color:#e3dbc4;
+}
+
+/* in testa: la nota, il vetro dell'oscilloscopio, l'uscita; sotto le quattro sezioni in fila */
+.fg.lab[data-app="synth"] .sy-testa{flex:1;min-height:150px;display:grid;grid-template-columns:172px minmax(0,1fr) auto;gap:14px 16px}
+.fg.lab[data-app="synth"] .sy-scena{min-height:0}
+.fg.lab[data-app="synth"] .sy-display{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px 14px;text-align:center}
+.fg.lab[data-app="synth"] .sy-display>*{position:relative;z-index:3}
+.fg.lab[data-app="synth"] .sy-display b{font-size:58px;line-height:.86}
+.fg.lab[data-app="synth"] .sy-display span{font:400 13px/1 var(--pzk-mac);letter-spacing:.06em;color:rgba(204,255,0,.66)}
+.fg.lab[data-app="synth"] .sy-file{flex:none;display:flex;justify-content:space-between;gap:12px 22px}
+
+.fg.lab[data-app="synth"] .sy-sezione{display:flex;flex-direction:column;gap:9px;min-width:0}
+.fg.lab[data-app="synth"] .sy-sezione>h3{display:flex;align-items:center;gap:8px}
+.fg.lab[data-app="synth"] .sy-sezione>h3::after{content:"";flex:1;min-width:12px;height:1px;background:rgba(227,219,196,.28)}
+.fg.lab[data-app="synth"] .sy-sezione__dentro{flex:1;display:flex;align-items:flex-start;gap:8px 10px}
+.fg.lab[data-app="synth"] .sy-manopola .lab-valore{color:#e3dbc4}
+.fg.lab[data-app="synth"] .sy-sezione--uscita{min-width:150px}
+.fg.lab[data-app="synth"] .sy-sezione--uscita .sy-sezione__dentro{flex-direction:column;align-items:center;justify-content:center;gap:22px}
+
+/* le quattro onde: chiavi col segno dell'onda serigrafato */
+.fg.lab[data-app="synth"] .sy-onde{display:grid;grid-template-columns:repeat(2,50px);gap:7px 8px;padding-top:12px}
+.fg.lab[data-app="synth"] .sy-onda{min-height:30px;padding:0 6px;gap:5px}
+.fg.lab[data-app="synth"] .sy-onda svg{width:22px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* l'arpeggiatore: la chiave e i tre giri, la manopola del tempo a lato */
+.fg.lab[data-app="synth"] .sy-arp__tasti{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-top:12px}
+.fg.lab[data-app="synth"] .sy-arp{min-width:92px}
+.fg.lab[data-app="synth"] .sy-modi{display:flex;gap:5px}
+.fg.lab[data-app="synth"] .sy-modi .lab-chiave{min-height:28px;padding:0 7px;gap:5px;font-size:12px}
+.fg.lab[data-app="synth"] .sy-modi .lab-chiave::before{width:6px;height:6px}
+
+/* l'uscita: il volume e la presa MIDI con la sua spia */
+.fg.lab[data-app="synth"] .sy-midi{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
+.fg.lab[data-app="synth"] .sy-midi__tasto{gap:8px;min-width:80px;font-size:13px;text-transform:uppercase;letter-spacing:.12em}
+.fg.lab[data-app="synth"] .sy-midi__tasto .lab-led{box-shadow:inset 0 -1px 2px rgba(0,0,0,.45),0 0 0 1.5px rgba(0,0,0,.55)}
+.fg.lab[data-app="synth"] .sy-midi__tasto .lab-led.is-on{box-shadow:inset 0 -1px 2px rgba(0,0,0,.35),0 0 0 1.5px rgba(0,0,0,.55),0 0 7px 1px rgba(47,179,95,.6)}
+.fg.lab[data-app="synth"] .sy-midi__tasto .lab-led.is-attesa{box-shadow:inset 0 -1px 2px rgba(0,0,0,.35),0 0 0 1.5px rgba(0,0,0,.55),0 0 7px 1px rgba(224,138,0,.55)}
+.fg.lab[data-app="synth"] .sy-midi__stato{max-width:140px;margin:0;font:400 11px/1.25 var(--pzk-mac);text-align:center;color:rgba(227,219,196,.72);overflow-wrap:anywhere}
+
+/* ── la tastiera: avorio e ebano, il feltro rosso in cima ───────────────────────────────────────────────────── */
+.fg.lab[data-app="synth"] .sy-piano{
+  position:relative;flex:none;height:clamp(130px,24vh,190px);margin:0 -4px -4px;
+  border-radius:0 0 5px 5px;background:#0d0d0c;
+  box-shadow:inset 0 0 0 2px #0a0a09,0 1px 0 rgba(255,255,255,.08);
+  touch-action:none;user-select:none;-webkit-user-select:none;
+}
+.fg.lab[data-app="synth"] .sy-piano::before{content:"";position:absolute;z-index:3;left:2px;right:2px;top:0;height:8px;border-radius:2px 2px 0 0;background:linear-gradient(#5f0e16,#8b1a24 60%,#4a0a10);box-shadow:0 2px 3px rgba(0,0,0,.5);pointer-events:none}
+.fg.lab[data-app="synth"] .sy-tasto{position:absolute;top:8px;padding:0;border:0;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;transition:box-shadow .05s,background .05s,translate .05s}
+.fg.lab[data-app="synth"] .sy-tasto:focus-visible{outline-offset:-4px}
+.fg.lab[data-app="synth"] .sy-bianco{
+  z-index:1;bottom:2px;
+  border:1px solid #2a2520;border-top:0;border-radius:0 0 5px 5px;
+  background:linear-gradient(180deg,#e9e2cf,#fffdf6 22%,#f6f0e1 86%,#e4dbc4);
+  box-shadow:inset 0 -6px 0 #d9cfb6,inset 0 -7px 0 #c2b79c,0 2px 2px rgba(0,0,0,.45);
+}
+.fg.lab[data-app="synth"] .sy-bianco span{display:none}
+.fg.lab[data-app="synth"] .sy-bianco.is-on{
+  background:linear-gradient(180deg,#cfc6b0,#ece4d0 30%,#e6ddc8 86%,#d8cdb3);
+  box-shadow:inset 0 -2px 0 #d9cfb6,inset 0 -3px 0 #c2b79c,inset 0 10px 12px -8px rgba(0,0,0,.45);
+}
+.fg.lab[data-app="synth"] .sy-nero{
+  z-index:2;height:58%;
+  border:1px solid #000;border-top:0;border-radius:0 0 4px 4px;
+  background:linear-gradient(90deg,#141413,#2e2e2b 30%,#222220 70%,#0e0e0d);
+  box-shadow:inset 0 -9px 0 #3a3a36,inset 0 -10px 0 #121211,0 3px 4px rgba(0,0,0,.55);
+}
+.fg.lab[data-app="synth"] .sy-nero.is-on{translate:0 1px;box-shadow:inset 0 -4px 0 #3a3a36,inset 0 -5px 0 #121211,inset 0 8px 8px -6px rgba(0,0,0,.8),0 1px 2px rgba(0,0,0,.5)}
+
+/* le lettere della tastiera del computer, stampate sui tasti (solo dove c'è una tastiera) */
+@media (hover:hover) and (pointer:fine){
+  .fg.lab[data-app="synth"] .sy-tasto:is([data-midi="60"],[data-midi="61"],[data-midi="62"],[data-midi="63"],[data-midi="64"],[data-midi="65"],[data-midi="66"],[data-midi="67"],[data-midi="68"],[data-midi="69"],[data-midi="70"],[data-midi="71"],[data-midi="72"])::after{
+    position:absolute;left:0;right:0;bottom:13px;font:400 10px/1 var(--pzk-mac);letter-spacing:.06em;text-align:center;text-transform:uppercase;color:#a0967f;pointer-events:none;
+  }
+  .fg.lab[data-app="synth"] .sy-nero:is([data-midi="61"],[data-midi="63"],[data-midi="66"],[data-midi="68"],[data-midi="70"])::after{bottom:15px;color:#8f8a7d}
+  .fg.lab[data-app="synth"] .sy-tasto[data-midi="60"]::after{content:"a"}
+  .fg.lab[data-app="synth"] .sy-tasto[data-midi="61"]::after{content:"w"}
+  .fg.lab[data-app="synth"] .sy-tasto[data-midi="62"]::after{content:"s"}
+  .fg.lab[data-app="synth"] .sy-tasto[data-midi="63"]::after{content:"e"}
+  .fg.lab[data-app="synth"] .sy-tasto[data-midi="64"]::after{content:"d"}
+  .fg.lab[data-app="synth"] .sy-tasto[data-midi="65"]::after{content:"f"}
+  .fg.lab[data-app="synth"] .sy-tasto[data-midi="66"]::after{content:"t"}
+  .fg.lab[data-app="synth"] .sy-tasto[data-midi="67"]::after{content:"g"}
+  .fg.lab[data-app="synth"] .sy-tasto[data-midi="68"]::after{content:"y"}
+  .fg.lab[data-app="synth"] .sy-tasto[data-midi="69"]::after{content:"h"}
+  .fg.lab[data-app="synth"] .sy-tasto[data-midi="70"]::after{content:"u"}
+  .fg.lab[data-app="synth"] .sy-tasto[data-midi="71"]::after{content:"j"}
+  .fg.lab[data-app="synth"] .sy-tasto[data-midi="72"]::after{content:"k"}
+}
+
+/* ── le finestre strette: le sezioni vanno a capo, poi il telefono ──────────────────────────────────────────── */
+@media (max-width:1060px){
+  .fg.lab[data-app="synth"] .sy-file{flex-wrap:wrap;justify-content:flex-start}
+  .fg.lab[data-app="synth"] .sy-sezione{flex:1 1 auto}
+}
+@media (max-width:840px),(max-height:640px){
+  .fg.lab[data-app="synth"] .sy-guancia{width:16px;margin:0 -5px;border-radius:6px}
+  .fg.lab[data-app="synth"] .sy-strumento{flex:none}
+  .fg.lab[data-app="synth"] .sy-cassa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row dense;align-content:start;gap:14px 12px;padding:12px 12px 14px}
+  .fg.lab[data-app="synth"] :is(.sy-testa,.sy-file){display:contents}
+  .fg.lab[data-app="synth"] .sy-scena{grid-column:1/-1;order:1;height:150px}
+  .fg.lab[data-app="synth"] .sy-display{grid-column:1/-1;order:2;flex-direction:row;align-items:baseline;justify-content:flex-start;gap:12px;padding:8px 12px 7px}
+  .fg.lab[data-app="synth"] .sy-display b{font-size:30px}
+  .fg.lab[data-app="synth"] .sy-piano{order:3;grid-column:1/-1;height:118px;margin:0}
+  .fg.lab[data-app="synth"] .sy-sezione{order:4}
+  .fg.lab[data-app="synth"] :is(.sy-sezione--osc,.sy-sezione--inv,.sy-sezione--arp){grid-column:1/-1}
+  .fg.lab[data-app="synth"] .sy-sezione--filtro{grid-column:1;order:5}
+  .fg.lab[data-app="synth"] .sy-sezione--uscita{grid-column:2;order:5;min-width:0}
+  .fg.lab[data-app="synth"] .sy-sezione--arp{order:6}
+  .fg.lab[data-app="synth"] .sy-sezione--uscita .sy-sezione__dentro{flex-direction:row;align-items:flex-start;justify-content:space-between}
+  .fg.lab[data-app="synth"] :is(.sy-sezione--osc,.sy-sezione--inv,.sy-sezione--arp) .sy-sezione__dentro{justify-content:space-between}
+  .fg.lab[data-app="synth"] .sy-midi{padding-top:14px}
+}
+@media (max-width:420px){
+  .fg.lab[data-app="synth"] .lab-manopola{--d:38px}
+  .fg.lab[data-app="synth"] .sy-sezione__dentro{gap:6px}
+  .fg.lab[data-app="synth"] .sy-onde{grid-template-columns:repeat(2,46px)}
+  .fg.lab[data-app="synth"] .sy-midi__tasto{min-width:0;padding:0 8px}
+}
+@media (prefers-reduced-motion:reduce){
+  .fg.lab[data-app="synth"] .sy-tasto{transition:none}
 }

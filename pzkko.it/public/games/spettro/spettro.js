@@ -136,10 +136,21 @@ function disegna() {
   for (const f of [100, 300, 1000, 3000, 10000]) {
     const x = Math.log10(f / 40) / Math.log10(16000 / 40) * w
     ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, fondo); ctx.stroke()
-    ctx.fillStyle = 'rgba(204,255,0,.35)'
-    ctx.font = '9px "Special Elite","Courier New",monospace'
+    ctx.fillStyle = 'rgba(204,255,0,.5)'
+    ctx.font = '10px "Special Elite","Courier New",monospace'
     ctx.fillText(f >= 1000 ? `${f / 1000}k` : String(f), x + 3, fondo - 4)
   }
+  // la scala dei dB: le righe dove cadono -90, -70, -50 e -30 dB con la stessa curva delle barre (solo disegno; i limiti
+  // sono quelli di serie dell'analizzatore, da -100 a -30 dB)
+  ctx.setLineDash([2, 5])
+  for (const d of [-90, -70, -50]) {
+    const y = fondo - ((d + 100) / 70) ** 1.35 * fondo
+    ctx.strokeStyle = 'rgba(204,255,0,.12)'
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke()
+    ctx.fillStyle = 'rgba(204,255,0,.45)'
+    ctx.fillText(`${d} dB`, 6, y - 4)
+  }
+  ctx.setLineDash([])
   if (analizzatore && !S.congelato) {
     const n = freqByte.length
     const colonne = Math.max(48, Math.floor(w / 4))
@@ -226,32 +237,33 @@ export async function apri() {
 }
 
 async function costruisci() {
-  const pannello = (t, c) => `<section class="lab-pannello">${t ? `<h3>${t}</h3>` : ''}${c}</section>`
+  // l'analizzatore da banco: il vetro a sinistra (spettro, forma d'onda, il cursore della nota e il livello), a destra il
+  // pannello: l'interruttore armato del microfono, l'accordo, la croma come dodici spie a tastiera, i tre numeri.
   dlg = await creaFoglio({
     chiave: 'spettro',
     titolo: 'spettro',
     voce: 'il microfono diventa uno strumento da banco',
-    corpo: `<div class="lab-griglia lab-griglia--larga">
-      <div class="lab-colonna">
-        <div class="lab-pannello sp-comandi">
-          <div class="lab-fila lab-fila--tra">
-            <div class="lab-fila"><button type="button" class="lab-tasto lab-tasto--pieno" data-mic aria-pressed="false">accendi il microfono</button><button type="button" class="lab-tasto" data-congela aria-pressed="false">congela</button><button type="button" class="lab-tasto" data-picchi>azzera picchi</button></div>
-            <span class="lab-etichetta" data-stato>spento</span>
-          </div>
-        </div>
-        <div class="lab-scena sp-scena">
-          <canvas data-tela></canvas>
-          <div class="sp-lettura"><b data-nota>—</b><span data-freq>—</span><span data-cents></span></div>
-          <div class="sp-livello"><i data-barra></i><b data-db>—</b></div>
-          <div class="sp-vuoto" data-vuoto>accendi il microfono per vedere lo spettro.</div>
-        </div>
+    corpo: `<div class="sp-strumento lab-cassa">
+      <div class="lab-scena sp-scena lab-vetro">
+        <canvas data-tela aria-label="lo spettro del microfono"></canvas>
+        <div class="sp-lettura"><b data-nota>—</b><span data-freq>—</span><span data-cents></span></div>
+        <div class="sp-livello"><i data-barra></i><b data-db>—</b></div>
+        <div class="sp-vuoto" data-vuoto>accendi il microfono: il suono resta qui</div>
       </div>
-      <aside class="lab-colonna lab-colonna--lato lab-scorri">
-        ${pannello('accordo probabile', `<p class="sp-accordo" data-accordo>—</p><div class="sp-croma" data-croma>${NOMI.map((n, i) => `<span data-c="${i}" title="${n}"><i></i><em>${n}</em></span>`).join('')}</div>`)}
-        ${pannello('la nota', `<div class="sp-numeri"><div><b data-nota2>—</b><span>nota</span></div><div><b data-freq2>—</b><span>frequenza</span></div><div><b data-cents2>—</b><span>centesimi</span></div></div>`)}
-        ${pannello('cosa fa', `<p class="lab-nota">Lo spettro è una FFT da 4096 punti: 46 ms di suono, circa 11 Hz per bin. Le barre sono in scala logaritmica, la nota è il picco fra 70 e 1800 Hz, l'accordo è la somma delle crome pesate.</p>`)}
-        ${pannello('privacy', `<p class="lab-nota">L'audio resta nel browser: non si registra, non si salva, non si manda a nessun server. Se chiudi il banco, il microfono si spegne.</p>`)}
-      </aside>
+      <div class="sp-pannello">
+        <div class="sp-accensione">
+          <button type="button" class="sp-armato" data-mic aria-pressed="false">microfono</button>
+          <p class="sp-stato" data-stato>spento</p>
+        </div>
+        <div class="sp-finestra sp-finestra--accordo lab-vetro"><span class="lab-seri">accordo</span><p class="sp-accordo" data-accordo>—</p></div>
+        <div class="sp-croma" data-croma>${NOMI.map((n, i) => `<span data-c="${i}" title="${n}"><i></i><em>${n}</em></span>`).join('')}</div>
+        <div class="sp-numeri">
+          <div class="sp-finestra sp-finestra--nota lab-vetro"><span class="lab-seri">nota</span><b data-nota2>—</b></div>
+          <div class="sp-finestra lab-vetro"><span class="lab-seri">frequenza</span><b data-freq2>—</b></div>
+          <div class="sp-finestra lab-vetro"><span class="lab-seri">cent</span><b data-cents2>—</b></div>
+        </div>
+        <div class="sp-tasti"><button type="button" class="lab-chiave" data-congela aria-pressed="false">congela</button><button type="button" class="lab-chiave lab-chiave--senza" data-picchi>azzera picchi</button></div>
+      </div>
     </div>`,
   })
   const q = (s) => dlg.corpo.querySelector(s)

@@ -78,7 +78,7 @@ function suono() {
 
 export default {
   vista: { w: 1280 },
-  note: 'Catture vere dello spettro (games/spettro/) in funzione il 28.11.2026, da ospite. Il microfono è quello finto del browser: ascolta un suono preparato apposta (quattro accordi arpeggiati con la batteria, una nota sola, un fruscio). Barre, picchi, nota, decibel e accordo li calcola l’app dal vivo.',
+  note: 'Catture vere dello spettro (games/spettro/) in funzione il 5.12.2026, da ospite. Il microfono è quello finto del browser: ascolta un suono preparato apposta (quattro accordi arpeggiati con la batteria, una nota sola, un fruscio). Barre, picchi, nota, decibel e accordo li calcola l’app dal vivo.',
   async prepara({ cartella }) {
     const file = join(cartella, 'spettro-microfono.wav')
     writeFileSync(file, suono())
@@ -90,12 +90,28 @@ export default {
     await p.finche(`document.querySelector('${D} [data-mic]')`)
     await p.clic(`${D} [data-mic]`, { dopo: 100 })
     await p.finche(`document.querySelector('${D} [data-stato]').textContent === 'ascolto'`)
-    await p.dormi(250)
-    const t0 = Date.now()
+    // Nei primi secondi col microfono acceso la ripresa a volte dà due o tre fotogrammi al secondo, dopo una sessantina:
+    // si lascia girare il suono e si riprende dal giro dopo. Per sapere dove comincia ci si aggancia a quello che l'app
+    // legge: la nota sola (la4 fermo per più di 0,8 s, gli arpeggi durano 0,3 s) e poi il fruscio, che arriva a 11,6 s
+    await p.dormi(4000)
+    await p.js(`new Promise((fatto) => {
+      const nota = () => document.querySelector('${D} [data-nota2]').textContent
+      let da = 0, sentita = false
+      const guarda = () => {
+        if (nota() === 'la4') { da ||= performance.now(); if (performance.now() - da > 800) sentita = true }
+        else if (sentita) return fatto(true)
+        else da = 0
+        requestAnimationFrame(guarda)
+      }
+      guarda()
+    })`)
+    const t0 = Date.now() + Math.round((LUNGO - GIRO - NOTA) * 1000) - 100
     const fino = async (ms) => { const resta = ms - (Date.now() - t0); if (resta > 0) await p.dormi(resta) }
-    // 0–7,2 s il giro di quattro accordi; 7,2–9,6 il picco che sale; 9,6–11,6 una nota sola; 11,6–13,2 il fruscio
-    await p.film(async () => { await fino(8200) })
-    await fino(8300)
+    await fino(0)
+    // 0–7,2 s il giro di quattro accordi; 7,2–9,6 il picco che sale; 9,6–11,6 una nota sola; 11,6–13,2 il fruscio.
+    // Il filmato prende i quattro accordi e quasi tutto il picco che sale
+    await p.film(async () => { await fino(9000) })
+    await fino(9100)
     await p.foto(1, { it: 'Le barre seguono il giro di accordi e l’app scrive la nota più forte', en: 'The bars follow the chord progression and the app writes the strongest note' })
     await fino(10200)
     await p.foto(2, { it: 'Una nota sola: l’app scrive «la» e la frequenza', en: 'A single note: the app writes “la” and its frequency' })

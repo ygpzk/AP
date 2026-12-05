@@ -1,26 +1,78 @@
-/* PLOTTER: il foglio da disegno. Carta chiara dentro la cornice scura, i comandi in colonna, i colori come pastiglie.
-   Claude Code: .pl-* è il disegno, i ganci sono data-tela, data-algo, data-seme, data-densita, data-palette, data-svg. */
+/* PLOTTER: il plotter da tavolo. La scocca color sabbia coi due binari ai lati, il piano col foglio (il canvas è in
+   proporzione col foglio, 1040:728, così attorno resta solo un filo di piano), il display a cristalli liquidi davanti.
+   La penna vera (art/penne) traccia sul foglio finché il disegno cresce: la disegna il canvas, col carrello.
+   A lato, sulla carta: le quattro punte (ognuna col suo segno), il seme col dado, la manopola della densità, i tre
+   astucci d'inchiostro, le azioni. I ganci restano: data-tela, data-stato, data-algo, data-spiega (per chi legge con
+   la voce), data-seme, data-dado, data-densita, data-densita-val, data-palette, data-disegna, data-ferma, data-svg,
+   data-copia. */
 
-.pl-scena{background:#dcd5c3;border:1.5px solid #2a2e26;min-height:380px}
-.pl-scena canvas{width:100%;height:100%}
-.pl-algo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.pl-algo .lab-tasto{padding:6px 4px}
-.pl-seme{display:flex;gap:6px;align-items:center}
-.pl-input{width:100%;min-width:0;padding:5px 7px;border:1.5px solid var(--lab-filo);background:rgba(255,255,255,.55);font:400 15px/1 "Special Elite","Courier New",monospace;color:var(--lab-inchiostro)}
-.pl-dens{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:7px}
-.pl-dens .lab-range{height:18px}
-.pl-dens .lab-valore{text-align:right;font-size:11px}
-.pl-palette{display:flex;gap:7px}
-.pl-pal{display:flex;flex:1;gap:2px;padding:3px;border:1.5px solid var(--lab-filo);background:rgba(255,255,255,.4);cursor:pointer}
-.pl-pal[aria-pressed="true"]{border-color:var(--lab-inchiostro);box-shadow:inset 0 0 0 1px var(--lab-inchiostro)}
-.pl-pal i{display:block;flex:1;height:18px}
-.lab-colonna--lato .lab-pannello{padding:8px 10px}
+.fg.lab[data-app="plotter"]{--lab-accento:#1446a0}
+.fg.lab[data-app="plotter"] .pl-banco{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:24px;align-items:start;align-content:center}
 
-@media (max-width:900px){
-  .pl-scena{min-height:320px}
-  .lab-colonna--lato{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;overflow:visible}
+/* ── la scocca ──────────────────────────────────────────────────────────────────────────────────────────────── */
+.fg.lab[data-app="plotter"] .pl-plotter{
+  position:relative;isolation:isolate;display:flex;flex-direction:column;min-width:0;width:100%;
+  max-width:calc((100dvh - 230px) * 1.4286 + 52px);justify-self:center;
+  padding:14px 26px 0;border:2px solid #2b2720;border-radius:9px 9px 13px 13px;
+  background:linear-gradient(180deg,#eee8d8,#dcd4bf 62%,#cbc2aa);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.75),inset 0 -4px 0 rgba(0,0,0,.12),0 18px 28px -14px rgba(0,0,0,.55);
 }
-@media (max-width:560px){
-  .lab-colonna--lato{grid-template-columns:minmax(0,1fr)}
-  .pl-scena{min-height:270px}
+.fg.lab[data-app="plotter"] .pl-plotter::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--pzk-grana) 0 0/180px 90px;opacity:.14;pointer-events:none}
+/* i due binari, dove corre il carrello */
+.fg.lab[data-app="plotter"] .pl-plotter::before{
+  content:"";position:absolute;z-index:1;left:8px;right:8px;top:12px;bottom:56px;pointer-events:none;
+  background:linear-gradient(90deg,#2c2925,#5d574d 45%,#2c2925) left/11px 100% no-repeat,linear-gradient(90deg,#2c2925,#5d574d 45%,#2c2925) right/11px 100% no-repeat;
+  border-radius:3px;
+}
+.fg.lab[data-app="plotter"] .pl-scena{
+  flex:none;width:100%;aspect-ratio:1040/728;background:#dcd5c3;
+  box-shadow:0 0 0 1px rgba(0,0,0,.28),inset 0 0 0 1px rgba(0,0,0,.1);
+}
+.fg.lab[data-app="plotter"] .pl-fronte{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;padding:10px 0 11px}
+/* le feritoie dell'aria, a sinistra */
+.fg.lab[data-app="plotter"] .pl-fronte::before{content:"";flex:none;width:96px;height:14px;border-radius:2px;background:repeating-linear-gradient(90deg,#3b3731 0 3px,transparent 3px 7px);opacity:.55}
+.fg.lab[data-app="plotter"] .pl-lcd{
+  min-width:0;max-width:70%;margin:0;padding:6px 12px 5px;
+  border:2px solid #3b3731;border-radius:3px;
+  background:linear-gradient(180deg,#a8b58c,#c4cfa6);box-shadow:inset 0 2px 5px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.6);
+  font:400 13px/1.2 var(--pzk-mac);letter-spacing:.04em;color:#1d2911;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.fg.lab[data-app="plotter"] .pl-lcd b{font-weight:400}
+
+/* ── i comandi, sulla carta ─────────────────────────────────────────────────────────────────────────────────── */
+.fg.lab[data-app="plotter"] .pl-comandi{display:flex;flex-direction:column;gap:20px;min-width:0;padding-top:4px}
+.fg.lab[data-app="plotter"] .pl-algo{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+.fg.lab[data-app="plotter"] .pl-punta{justify-content:flex-start;min-height:34px;padding:0 10px;gap:9px;font-size:14px}
+.fg.lab[data-app="plotter"] .pl-punta svg{flex:none;width:24px;height:20px;fill:none;stroke:#1c1710;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fg.lab[data-app="plotter"] .pl-regola{display:flex;align-items:flex-end;gap:10px}
+.fg.lab[data-app="plotter"] .pl-seme{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.fg.lab[data-app="plotter"] .pl-input{width:100%;min-width:0;font-size:18px;letter-spacing:.06em}
+.fg.lab[data-app="plotter"] .pl-dado{min-height:36px;padding:0 6px}
+.fg.lab[data-app="plotter"] .pl-dado svg{width:22px;height:22px;fill:none;stroke:#1c1710;stroke-width:1.7}
+.fg.lab[data-app="plotter"] .pl-dado circle{fill:#1c1710;stroke:none}
+.fg.lab[data-app="plotter"] .pl-manopola{--tacca:rgba(22,22,22,.5);min-width:76px;margin-left:4px}
+.fg.lab[data-app="plotter"] .pl-manopola .lab-valore{color:var(--pzk-ink);font-size:12px}
+/* gli astucci: quattro pennarelli per tavolozza */
+.fg.lab[data-app="plotter"] .pl-palette{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fg.lab[data-app="plotter"] .pl-pal{min-height:42px;padding:0 6px;gap:3px}
+.fg.lab[data-app="plotter"] .pl-pal::before{margin-right:4px}
+.fg.lab[data-app="plotter"] .pl-pal i{display:block;flex:none;width:7px;height:24px;border-radius:3px 3px 1px 1px;background:var(--c);box-shadow:inset 0 -6px 0 rgba(0,0,0,.28),inset 1px 0 0 rgba(255,255,255,.25)}
+.fg.lab[data-app="plotter"] .pl-azioni{display:flex;flex-wrap:wrap;align-items:center;gap:12px 10px}
+
+/* ── finestre strette e telefono ────────────────────────────────────────────────────────────────────────────── */
+@media (max-width:900px){
+  .fg.lab[data-app="plotter"] .pl-banco{grid-template-columns:minmax(0,1fr)}
+  .fg.lab[data-app="plotter"] .pl-plotter{max-width:none}
+  .fg.lab[data-app="plotter"] .pl-comandi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px}
+}
+@media (max-width:840px),(max-height:640px){
+  .fg.lab[data-app="plotter"] .pl-banco{flex:none;gap:18px}
+  .fg.lab[data-app="plotter"] .pl-plotter{padding:10px 16px 0;border-radius:8px 8px 11px 11px}
+  .fg.lab[data-app="plotter"] .pl-plotter::before{left:4px;right:4px;top:8px;bottom:48px;background-size:8px 100%}
+  .fg.lab[data-app="plotter"] .pl-fronte{min-height:48px;padding:8px 0 9px}
+  .fg.lab[data-app="plotter"] .pl-fronte::before{width:60px}
+  .fg.lab[data-app="plotter"] .pl-lcd{font-size:12px}
+  .fg.lab[data-app="plotter"] .pl-comandi{grid-template-columns:minmax(0,1fr);gap:18px}
+  .fg.lab[data-app="plotter"] .pl-algo{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fg.lab[data-app="plotter"] .pl-punta{padding:0 8px;gap:7px}
 }

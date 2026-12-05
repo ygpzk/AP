@@ -1,10 +1,16 @@
 @import url("/games/pzk-stile.css");
-/* Il banco del laboratorio (26.11): la base comune delle dieci app nuove. Resta il foglio col nastro dei tavoli
-   (../foglio.css), ma più largo, perché questi strumenti hanno bisogno di spazio: il synth, la batteria, lo spettro e la
-   sabbia non stanno in 800 × 600. Ogni app ha il suo foglio (games/<app>/<app>.css).
-   Lo stile è quello di tutte le app di pzkko.it (../pzk-stile.css: tasti a macchina, tasto nero storto, puntine,
-   foglietti col nastro, post-it, timbri): qui c'è solo l'impaginazione del banco e la cornice degli schermi.
-   Claude Code: le classi .lab-* sono i ganci del disegno; il comportamento è in lab.js e nelle app. */
+/* Il banco del laboratorio: la base comune delle dieci app del profilo (synth, batteria, theremin, spettro, specchio,
+   sabbia, plotter, livella, dettatura, tavolozza). Il foglio col nastro è quello dei tavoli (../foglio.css), più largo;
+   ogni app porta il suo oggetto nel suo foglio (games/<app>/<app>.css), e lì tutto sta dentro .fg.lab[data-app="…"].
+
+   Qui ci sono i pezzi che le dieci app hanno UGUALI, come nello Studio (regime standard): stessi oggetti, stesso stile.
+     - il tasto della pagina (.lab-tasto, .lab-tasto--pieno): la famiglia di studio/comuni.css, uguale;
+     - la chiave da banco (.lab-chiave): il tasto di un oggetto (synth, batteria, analizzatore…), sporge e premuto scende,
+       con la sua spia dentro;
+     - la manopola (.lab-manopola): un range vero, trasparente, sopra la ghiera (la lancetta la gira lab.js);
+     - la spia (.lab-led), il vetro ai fosfori (.lab-vetro), la cifra (.lab-cifra), la serigrafia (.lab-seri),
+       la cassa di lamiera con le viti (.lab-cassa).
+   Niente regole globali: questo foglio si carica sopra il profilo, che può essere chiaro o scuro, e non lo tocca. */
 
 .fg.lab{
   width:min(1120px,calc(100vw - 44px));
@@ -17,6 +23,8 @@
   --lab-accento:#b3121f;
   --lab-ok:#23864a;
   --lab-attesa:#c96a00;
+  /* il foglio è carta anche col tema scuro: i campi, le tendine e le barre restano chiari */
+  color-scheme:light;
 }
 .fg.lab::before{left:-5.5%;right:-5.6%;top:-9.2%;bottom:-9.4%}
 .fg.lab .fg-dentro{padding:12px 26px 16px 24px}
@@ -24,83 +32,191 @@
 .fg.lab .fg-testa h2{font-size:42px}
 .fg.lab .fg-voce{font-size:17px}
 
-/* il corpo scorre; sopra lascia lo spazio per i pezzi di nastro dei foglietti */
-.lab-corpo{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;overflow:auto;padding:12px 6px 8px 4px;margin:0 -6px 0 -4px}
-.lab-corpo::-webkit-scrollbar{width:8px;height:8px}
-.lab-corpo::-webkit-scrollbar-thumb{background:rgba(22,22,22,.28);border:2px solid transparent;background-clip:content-box}
+/* il corpo scorre (sul telefono); sopra lascia lo spazio per i pezzi di nastro */
+.fg.lab .lab-corpo{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;overflow:auto;overscroll-behavior:contain;padding:12px 8px 10px 6px;margin:0 -8px 0 -6px}
+.fg.lab .lab-corpo::-webkit-scrollbar{width:8px;height:8px}
+.fg.lab .lab-corpo::-webkit-scrollbar-thumb{background:rgba(22,22,22,.28);border:2px solid transparent;background-clip:content-box}
 
-.lab-griglia{display:grid;grid-template-columns:minmax(0,1fr) 268px;gap:18px;min-height:0;flex:1}
-.lab-griglia--larga{grid-template-columns:minmax(0,1fr) 300px}
-.lab-griglia--sotto{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
-.lab-colonna{display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0}
-.lab-colonna--lato{overflow:auto;min-height:0;padding:10px 6px 8px;margin:-10px -6px -8px}
+/* l'impalcatura che i motori usano ancora (griglia, colonne, file) */
+.fg.lab .lab-griglia{display:grid;grid-template-columns:minmax(0,1fr) 268px;gap:18px;min-height:0;flex:1}
+.fg.lab .lab-griglia--larga{grid-template-columns:minmax(0,1fr) 300px}
+.fg.lab .lab-griglia--sotto{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+.fg.lab .lab-colonna{display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0}
+.fg.lab .lab-colonna--lato{overflow:auto;min-height:0;padding:10px 6px 8px;margin:-10px -6px -8px}
+.fg.lab .lab-fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.fg.lab .lab-fila--tra{justify-content:space-between}
+.fg.lab .lab-etichetta{display:flex;align-items:center;gap:6px;margin:0;font:400 13px/1.1 var(--pzk-mac);letter-spacing:0;text-transform:none;color:var(--lab-matita)}
+.fg.lab .lab-valore{font:400 13px/1 var(--pzk-mac);color:var(--lab-inchiostro);min-width:34px;text-align:right}
+.fg.lab .lab-range{width:100%}
+.fg.lab .lab-riga{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}
+.fg.lab .lab-conti{display:flex;gap:14px;flex-wrap:wrap;margin:0}
+.fg.lab .lab-conti dt{margin:0;font:400 11px/1 var(--pzk-mac);color:var(--lab-matita);text-transform:lowercase}
+.fg.lab .lab-conti dd{margin:2px 0 0;font:400 24px/1 var(--pzk-fa);color:var(--lab-inchiostro)}
+.fg.lab .lab-nota{margin:0}
+.fg.lab .lab-scorri{overflow:auto;min-height:0}
+.fg.lab .lab-solo-lettore{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.fg.lab .lab-vuoto{display:flex;align-items:center;justify-content:center;min-height:120px;padding:18px;border:2px dashed rgba(22,22,22,.3);color:var(--lab-matita);font:400 15px/1.4 var(--pzk-marker);text-align:center}
 
-/* ── lo schermo: una foto attaccata al foglio ─────────────────────────────────────────────────────────────────
-   Lo schermo vero (il canvas) sta dentro una cornice di carta bianca, con due pezzi di nastro agli angoli in alto,
-   come le foto del muro. Gli strumenti scuri (synth, theremin, spettro, specchio, sabbia) hanno lo schermo nero a
-   fosfori; il plotter ha il foglio da disegno; la livella e la tavolozza restano sulla carta (niente cornice). */
-.lab-scena{position:relative;min-width:0;min-height:0;flex:1;display:flex;overflow:hidden}
-.lab-scena>canvas{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0}
-.fg.lab :is(.sy-scena,.th-scena,.sp-scena,.sc-scena,.sb-scena,.pl-scena){
-  overflow:visible;isolation:isolate;
-  border:7px solid var(--pzk-foglietto);border-bottom-width:9px;border-radius:1px;
-  box-shadow:var(--pzk-ombra-schermo),inset 0 0 0 1px rgba(0,0,0,.35),inset 0 0 40px rgba(0,0,0,.55);
+/* lo schermo: il canvas riempie il suo riquadro, senza misura sua */
+.fg.lab .lab-scena{position:relative;min-width:0;min-height:0;display:flex;overflow:hidden}
+.fg.lab .lab-scena>canvas{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0}
+
+/* ── il tasto della pagina: la famiglia di studio/comuni.css ────────────────────────────────────────────────────
+   Stessa altezza, stesso carattere, stessa inclinazione; cambia solo quanto pesa. Il principale è il nero storto del
+   muro e acceso diventa rosso; il secondario è carta col filo nero, e acceso scende e prende l'evidenziatore. */
+.fg.lab .lab-tasto,.fg.lab .lab-tasto--pieno{
+  --t-h:34px;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  box-sizing:border-box;min-height:var(--t-h);padding:0 11px;
+  border:2px solid var(--pzk-ink);border-radius:2px;
+  background:var(--pzk-foglietto);color:var(--pzk-ink);
+  box-shadow:2px 3px 0 rgba(0,0,0,.16);
+  font:400 17px/1 var(--pzk-fa);letter-spacing:.012em;text-transform:lowercase;text-decoration:none;white-space:nowrap;
+  cursor:pointer;rotate:-1.5deg;transform:none;translate:0 0;
+  transition:translate .16s cubic-bezier(.22,1,.36,1),background .12s,color .12s,box-shadow .12s,opacity .15s;
 }
-.fg.lab :is(.sy-scena,.th-scena,.sp-scena,.sc-scena,.sb-scena,.pl-scena)>canvas{z-index:-1}
-.fg.lab .pl-scena{box-shadow:var(--pzk-ombra-schermo),inset 0 0 0 1px rgba(0,0,0,.12)}
-.fg.lab :is(.sy-scena,.th-scena,.sp-scena,.sc-scena,.sb-scena,.pl-scena)::before,
-.fg.lab :is(.sy-scena,.th-scena,.sp-scena,.sc-scena,.sb-scena,.pl-scena)::after{
-  content:"";position:absolute;z-index:3;top:-15px;width:62px;height:19px;pointer-events:none;
-  background:var(--pzk-nastro);clip-path:var(--pzk-code);
+.fg.lab .lab-tasto--pieno{--t-h:36px;padding:0 14px;border:0;border-radius:0;background:var(--pzk-ink);color:#fff;box-shadow:3px 3px 0 rgba(0,0,0,.18);font-size:19px}
+@media (hover:hover){
+  .fg.lab .lab-tasto:not(:disabled):hover{transform:none;translate:0 -2px;background:#fff;box-shadow:2px 5px 0 rgba(0,0,0,.14)}
+  .fg.lab .lab-tasto--pieno:not(:disabled):hover{transform:none;translate:0 -2px;background:var(--pzk-ink);color:#fff;box-shadow:3px 5px 0 rgba(0,0,0,.16)}
 }
-.fg.lab :is(.sy-scena,.th-scena,.sp-scena,.sc-scena,.sb-scena,.pl-scena)::before{left:-24px;rotate:-38deg}
-.fg.lab :is(.sy-scena,.th-scena,.sp-scena,.sc-scena,.sb-scena,.pl-scena)::after{right:-24px;rotate:38deg}
+.fg.lab .lab-tasto:not(:disabled):active,.fg.lab .lab-tasto--pieno:not(:disabled):active{transform:none;translate:0 2px;box-shadow:1px 1px 0 rgba(0,0,0,.2)}
+.fg.lab .lab-tasto:is([aria-pressed="true"],.is-on),
+.fg.lab .lab-tasto:not(:disabled):is([aria-pressed="true"],.is-on):hover{
+  background:linear-gradient(transparent 8%,var(--pzk-giallo) 8% 92%,transparent 92%),var(--pzk-foglietto);
+  color:var(--pzk-ink);border-color:var(--pzk-ink);transform:none;translate:0 2px;box-shadow:0 0 0 rgba(0,0,0,.2);
+}
+.fg.lab .lab-tasto--pieno:is([aria-pressed="true"],.is-on),
+.fg.lab .lab-tasto--pieno:not(:disabled):is([aria-pressed="true"],.is-on):hover{background:var(--pzk-rosso);color:#fff}
+.fg.lab .lab-tasto:disabled,.fg.lab .lab-tasto--pieno:disabled{opacity:.35;cursor:default;transform:none;translate:0 0}
+.fg.lab .lab-tasto--pieno.lab-tasto:disabled{box-shadow:3px 3px 0 rgba(0,0,0,.18)}
+.fg.lab a.lab-tasto{text-decoration:none}
+/* la misura piccola, per le file lunghe (gli effetti, i materiali, le armonie) */
+.fg.lab .lab-tasto--piccolo{--t-h:30px;padding:0 9px;font-size:15px}
 
-/* le scritte sullo schermo: fosfori per i numeri, la targhetta dell'etichettatrice per il nome */
-.fg.lab :is(.sy-eti,.sb-eti,.sc-eti){padding:3px 6px 2px;border-radius:2px;background:#1b1b1b;color:#e9e4d6;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 1px 2px rgba(0,0,0,.6);font:400 10px/1 var(--pzk-mac);letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+/* ── la chiave da banco: il tasto di un oggetto ─────────────────────────────────────────────────────────────────
+   Una chiave color avorio su una base scura: sporge di 4 px e, premuta (o accesa), scende. Ha la sua spia dentro, che
+   si accende quando la chiave resta giù. Niente aloni: si capisce che è accesa perché è giù e la spia è rossa. */
+.fg.lab .lab-chiave{
+  --ch-base:#1c1710;
+  --ch-spia:#ff3b2f;
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  box-sizing:border-box;min-width:0;min-height:32px;margin:0 0 4px;padding:0 10px;
+  border:1.5px solid var(--ch-base);border-radius:4px;
+  background:linear-gradient(180deg,#fffaee,#efe6d0 62%,#e0d3b6);color:#1c1710;
+  box-shadow:0 4px 0 var(--ch-base),0 5px 8px rgba(0,0,0,.3),inset 0 1px 0 #fff;
+  font:400 13px/1 var(--pzk-mac);letter-spacing:.02em;text-transform:lowercase;text-decoration:none;white-space:nowrap;
+  cursor:pointer;translate:0 0;-webkit-tap-highlight-color:transparent;
+  transition:translate .07s,box-shadow .07s,background .12s;
+}
+.fg.lab .lab-chiave::before{
+  content:"";flex:none;width:7px;height:7px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#8a7f6c,#4a4237 60%,#2a241c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.45);
+}
+.fg.lab .lab-chiave--senza::before{display:none}
+@media (hover:hover){.fg.lab .lab-chiave:not(:disabled):hover{background:linear-gradient(180deg,#fffdf6,#f4ecd8 62%,#e6dabf)}}
+.fg.lab .lab-chiave:not(:disabled):active,
+.fg.lab .lab-chiave:is([aria-pressed="true"],.is-on){
+  translate:0 3px;box-shadow:0 1px 0 var(--ch-base),0 2px 3px rgba(0,0,0,.28),inset 0 2px 4px rgba(90,70,30,.22);
+}
+.fg.lab .lab-chiave:is([aria-pressed="true"],.is-on)::before{
+  background:radial-gradient(circle at 35% 30%,#fff1e8,var(--ch-spia) 45%,#7a0a06);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),0 0 6px 1px color-mix(in srgb,var(--ch-spia) 70%,transparent);
+}
+.fg.lab .lab-chiave:disabled{opacity:.45;cursor:default}
+/* la chiave scura: per le casse chiare (la tavolozza dei comandi resta avorio) */
+.fg.lab .lab-chiave--nera{--ch-base:#000;background:linear-gradient(180deg,#3b3a36,#232220 62%,#171614);color:#efe7d2;box-shadow:0 4px 0 #000,0 5px 8px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18)}
+@media (hover:hover){.fg.lab .lab-chiave--nera:not(:disabled):hover{background:linear-gradient(180deg,#45443f,#2a2926 62%,#1b1a18)}}
 
-/* lo schermo vuoto («accendi il microfono…»): un post-it attaccato al vetro */
-.fg.lab :is(.sp-vuoto,.sc-vuoto){inset:auto;left:50%;top:50%;width:max-content;max-width:min(78%,360px);padding:14px 16px 13px;
-  background:linear-gradient(175deg,rgba(255,255,255,.45),rgba(255,255,255,0) 40%),#fff1a1;color:#2c2606;
+/* ── la manopola: ghiera con le tacche, bachelite, lancetta ─────────────────────────────────────────────────── */
+.fg.lab .lab-manopola{
+  --d:44px;
+  --tacca:rgba(233,226,207,.55);
+  display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;cursor:pointer;
+}
+/* la ghiera tiene le tacche (undici, su 270°), la bachelite sta sopra, la lancetta gira con --giro */
+.fg.lab .lab-manopola__ghiera{position:relative;display:block;width:calc(var(--d) + 16px);height:calc(var(--d) + 16px);border-radius:50%}
+.fg.lab .lab-manopola__ghiera::before{
+  content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:repeating-conic-gradient(from 225deg,var(--tacca) 0 1.6deg,transparent 1.6deg 27deg);
+  -webkit-mask:conic-gradient(from 225deg,#000 0 271deg,transparent 271deg);
+  mask:conic-gradient(from 225deg,#000 0 271deg,transparent 271deg);
+}
+.fg.lab .lab-manopola__ghiera::after{
+  content:"";position:absolute;inset:8px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 38% 30%,#5b5a55,#2a2927 52%,#111110 100%);
+  box-shadow:0 3px 4px rgba(0,0,0,.55),inset 0 1px 1px rgba(255,255,255,.28),inset 0 -2px 3px rgba(0,0,0,.5);
+}
+.fg.lab .lab-manopola__ghiera i{position:absolute;z-index:1;inset:8px;border-radius:50%;pointer-events:none;transform:rotate(var(--giro,-135deg))}
+.fg.lab .lab-manopola__ghiera i::before{content:"";position:absolute;left:50%;top:3px;width:3px;height:36%;margin-left:-1.5px;border-radius:2px;background:#f2ead6;box-shadow:0 0 1px rgba(0,0,0,.7)}
+.fg.lab .lab-manopola input[type="range"]{position:absolute;z-index:2;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:grab;touch-action:pan-y}
+.fg.lab .lab-manopola input[type="range"]:active{cursor:grabbing}
+.fg.lab .lab-manopola:has(input:focus-visible) .lab-manopola__ghiera{outline:3px solid var(--pzk-giallo);outline-offset:1px}
+.fg.lab .lab-manopola .lab-valore{min-width:0;font:400 11px/1 var(--pzk-mac);text-align:center;white-space:nowrap;color:inherit}
+
+/* ── la spia: un led vero, spento grigio ────────────────────────────────────────────────────────────────────── */
+.fg.lab .lab-led{
+  display:inline-block;flex:none;width:10px;height:10px;border-radius:50%;vertical-align:-1px;
+  overflow:hidden;white-space:nowrap;text-indent:200%;color:transparent;
+  background:radial-gradient(circle at 34% 28%,#cfcabd,#8e887c 60%,#5d584f);
+  box-shadow:inset 0 -1px 2px rgba(0,0,0,.45),0 0 0 2px rgba(255,253,246,.85),0 0 0 3px rgba(22,22,22,.3);
+}
+.fg.lab .lab-led.is-on{background:radial-gradient(circle at 34% 28%,#b9ffc9,#2fb35f 55%,#0d4425);box-shadow:inset 0 -1px 2px rgba(0,0,0,.35),0 0 0 2px rgba(255,253,246,.85),0 0 0 3px rgba(22,22,22,.3),0 0 8px 1px rgba(47,179,95,.55)}
+.fg.lab .lab-led.is-attesa{background:radial-gradient(circle at 34% 28%,#ffe59a,#e08a00 58%,#6b3500);box-shadow:inset 0 -1px 2px rgba(0,0,0,.35),0 0 0 2px rgba(255,253,246,.85),0 0 0 3px rgba(22,22,22,.3),0 0 8px 1px rgba(224,138,0,.5)}
+.fg.lab .lab-led.is-rosso{background:radial-gradient(circle at 34% 28%,#ffb3b8,#e0202e 58%,#5d0810);box-shadow:inset 0 -1px 2px rgba(0,0,0,.35),0 0 0 2px rgba(255,253,246,.85),0 0 0 3px rgba(22,22,22,.3),0 0 8px 1px rgba(224,32,46,.5)}
+
+/* ── il vetro ai fosfori: gli schermi degli strumenti ───────────────────────────────────────────────────────── */
+.fg.lab .lab-vetro{
+  position:relative;isolation:isolate;overflow:hidden;
+  border:3px solid #4b4f47;border-radius:5px;
+  background:radial-gradient(125% 100% at 50% 0,#1b2116,#090b07 72%);
+  box-shadow:inset 0 0 26px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.14);
+  color:var(--pzk-fosforo);
+}
+/* le righe del tubo, sopra il disegno */
+.fg.lab .lab-vetro::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px),radial-gradient(130% 100% at 50% 50%,transparent 60%,rgba(0,0,0,.45))}
+/* la cifra ai fosfori (la nota, il passo, il tempo) */
+.fg.lab .lab-cifra{font:400 34px/.9 var(--pzk-fa);letter-spacing:.02em;color:var(--pzk-fosforo);text-shadow:0 0 14px rgba(204,255,0,.42)}
+/* la serigrafia: i nomi stampati sulla lamiera */
+.fg.lab .lab-seri{display:block;margin:0;font:400 10.5px/1.1 var(--pzk-mac);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;color:var(--seri,#5a544c)}
+
+/* ── la cassa: lamiera verniciata, bordo scuro, quattro viti ────────────────────────────────────────────────── */
+.fg.lab .lab-cassa{
+  --cassa:#2c2e2a;
+  position:relative;isolation:isolate;
+  border:2px solid #111310;border-radius:7px;
+  background:radial-gradient(130% 80% at 50% -20%,rgba(255,255,255,.13),transparent 55%),repeating-linear-gradient(93deg,rgba(255,255,255,.02) 0 2px,transparent 2px 6px),var(--cassa);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.06),inset 0 -12px 20px rgba(0,0,0,.35),0 2px 0 rgba(0,0,0,.25),0 14px 24px -10px rgba(0,0,0,.5);
+}
+.fg.lab .lab-cassa::after{
+  content:"";position:absolute;inset:5px;z-index:5;pointer-events:none;
+  --v:radial-gradient(circle,#a3a89a 0,#5a6052 2px,#1d211a 3.4px,transparent 4px);
+  background:var(--v) 0 0/8px 8px no-repeat,var(--v) 100% 0/8px 8px no-repeat,var(--v) 0 100%/8px 8px no-repeat,var(--v) 100% 100%/8px 8px no-repeat;
+}
+
+/* il post-it sullo schermo spento (lo usano i motori: .sp-vuoto, .sc-vuoto) */
+.fg.lab .lab-postit{
+  padding:12px 15px 11px;background:linear-gradient(175deg,rgba(255,255,255,.45),rgba(255,255,255,0) 40%),#fff1a1;color:#2c2606;
   box-shadow:0 1px 1px rgba(0,0,0,.2),3px 10px 16px -8px rgba(0,0,0,.7);
-  font:400 16px/1.35 var(--pzk-marker);text-transform:lowercase;transform:translate(-50%,-50%) rotate(-2.5deg)}
-.fg.lab :is(.sp-vuoto,.sc-vuoto)[hidden]{display:none}
+  font:400 16px/1.3 var(--pzk-marker);text-transform:lowercase;rotate:-2deg;
+}
 
-.lab-fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.lab-fila--tra{justify-content:space-between}
-.lab-etichetta{display:flex;align-items:center;gap:6px;font:400 13px/1.1 var(--pzk-mac);color:var(--lab-matita)}
-.lab-valore{font:400 13px/1 var(--pzk-mac);color:var(--lab-inchiostro);min-width:34px;text-align:right}
-.lab-range{width:100%}
-.lab-range--mini{width:118px}
-.lab-riga{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}
-.lab-conti{display:flex;gap:14px;flex-wrap:wrap;margin:0}
-.lab-conti>div{min-width:56px}
-.lab-conti dt{margin:0;font:400 11px/1 var(--pzk-marker);color:var(--lab-matita);text-transform:lowercase}
-.lab-conti dd{margin:2px 0 0;font:400 24px/1 var(--pzk-fa);color:var(--lab-inchiostro)}
-.lab-led{display:inline-block}
-.lab-vuoto{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:120px;border:2px dashed rgba(22,22,22,.3);border-radius:2px;color:var(--lab-matita);font:400 15px/1.4 var(--pzk-marker);text-align:center;padding:18px}
-.lab-scorri{overflow:auto;min-height:0}
-.lab-scorri::-webkit-scrollbar{width:10px;height:10px}
-.lab-scorri::-webkit-scrollbar-thumb{background:rgba(22,22,22,.25);border:2px solid transparent;background-clip:content-box}
-.lab-solo-lettore{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-
-/* i foglietti a lato sono un po' più stretti: si tengono compatti */
-.fg.lab .lab-colonna--lato .lab-pannello{padding:10px 11px 9px}
-.fg.lab .lab-colonna--lato .lab-pannello>h3{font-size:13px;margin-bottom:6px}
-
+/* ── il telefono e le finestre basse: il foglio prende tutto lo schermo ─────────────────────────────────────── */
 @media (max-width:900px){
-  .lab-griglia,.lab-griglia--larga{grid-template-columns:minmax(0,1fr)}
-  .lab-griglia{grid-template-rows:minmax(180px,1fr) auto}
-  .lab-colonna--lato{max-height:none;overflow:visible;margin:0;padding:0}
+  .fg.lab .lab-griglia,.fg.lab .lab-griglia--larga{grid-template-columns:minmax(0,1fr)}
+  .fg.lab .lab-griglia{grid-template-rows:minmax(180px,1fr) auto}
+  .fg.lab .lab-colonna--lato{max-height:none;overflow:visible;margin:0;padding:0}
 }
 @media (max-width:840px),(max-height:640px){
   .fg.lab{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0}
   .fg.lab::before{inset:0;left:0;right:0;top:0;bottom:0;transform:none;filter:none;background:#f2eee3 radial-gradient(120% 80% at 50% 0,rgba(255,255,255,.55),transparent 60%)}
   .fg.lab .fg-dentro{padding:calc(6px + env(safe-area-inset-top)) 12px calc(8px + env(safe-area-inset-bottom)) 12px}
+  .fg.lab .fg-testa{min-height:46px}
   .fg.lab .fg-testa h2{font-size:32px}
   .fg.lab .fg-voce{font-size:14px}
-  .lab-corpo{overflow:auto}
-  .lab-griglia{min-height:0;flex:none}
-  .lab-scena{min-height:260px}
-  .fg.lab :is(.sy-scena,.th-scena,.sp-scena,.sc-scena,.sb-scena,.pl-scena){border-width:5px 5px 7px}
+  .fg.lab .lab-corpo{padding:10px 6px 12px;margin:0 -6px}
+  .fg.lab .lab-griglia{min-height:0;flex:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .fg.lab :is(.lab-tasto,.lab-tasto--pieno,.lab-chiave){transition:none}
 }

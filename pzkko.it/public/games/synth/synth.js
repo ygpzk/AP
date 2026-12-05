@@ -138,8 +138,7 @@ function segnaTasto(midi, acceso) {
   if (b) b.classList.toggle('is-on', acceso)
   if (acceso) {
     el.nota.textContent = nota(midi)
-    const n = SCALA[((midi % 12) + 12) % 12]
-    el.hz.textContent = `${hz(freqMidi(midi))} · ${n}`
+    el.hz.textContent = hz(freqMidi(midi))
   }
 }
 
@@ -182,32 +181,42 @@ export async function apri() {
 
 async function costruisci() {
   ricorda()
-  const pannello = (titolo, dentro) => `<section class="lab-pannello"><h3>${titolo}</h3>${dentro}</section>`
-  const slider = (id, testo, min, max, passo, val, unita = '') => `<label class="sy-slider"><span>${testo}</span><input class="lab-range" type="range" data-s="${id}" min="${min}" max="${max}" step="${passo}" value="${val}" aria-label="${testo}"><b class="lab-valore" data-v="${id}">${val}${unita}</b></label>`
+  // il banco: una cassa nera con le guance di legno; sopra il vetro dell'oscilloscopio e le cinque sezioni, sotto la
+  // tastiera. Le manopole sono range veri (data-s, data-v come prima): lab.js gira solo la lancetta.
+  const sezione = (classe, titolo, dentro) => `<section class="sy-sezione sy-sezione--${classe}"><h3 class="lab-seri">${titolo}</h3><div class="sy-sezione__dentro">${dentro}</div></section>`
+  const slider = (id, testo, min, max, passo, val, unita = '') => `<label class="lab-manopola sy-manopola"><span class="lab-seri">${testo}</span><span class="lab-manopola__ghiera"><i></i><input class="lab-range" type="range" data-s="${id}" min="${min}" max="${max}" step="${passo}" value="${val}" aria-label="${testo}"></span><b class="lab-valore" data-v="${id}">${val}${unita}</b></label>`
+  const ONDA_SEGNO = {
+    sine: 'M2 9C5 1 8 1 11 9S17 17 20 9',
+    triangle: 'M2 13L6.5 5 11 13 15.5 5 20 13',
+    sawtooth: 'M2 13L11 5V13L20 5V13',
+    square: 'M2 13V5H11V13H20V5',
+  }
   dlg = await creaFoglio({
     chiave: 'synth',
     titolo: 'synth',
     voce: 'tocca i tasti, o collega una tastiera MIDI',
-    corpo: `<div class="lab-griglia lab-griglia--larga">
-      <div class="lab-colonna">
-        <div class="lab-scena sy-scena"><canvas data-osc aria-label="la forma d'onda"></canvas>
-          <div class="sy-display"><b data-nota>—</b><span data-hz>nessuna nota</span></div>
-          <span class="sy-eti">oscilloscopio</span>
+    corpo: `<div class="sy-strumento">
+      <i class="sy-guancia" aria-hidden="true"></i>
+      <div class="sy-cassa lab-cassa">
+        <div class="sy-testa">
+          <div class="sy-display lab-vetro"><b class="lab-cifra" data-nota>—</b><span data-hz>—</span></div>
+          <div class="lab-scena sy-scena lab-vetro"><canvas data-osc aria-label="la forma d'onda"></canvas></div>
+          ${sezione('uscita', 'uscita', `${slider('volume', 'volume', 0, 1, 0.01, S.volume, '')}
+            <div class="sy-midi"><button type="button" class="lab-chiave lab-chiave--senza sy-midi__tasto" data-midi-btn>midi <span class="lab-led" data-midi-led></span></button><p class="sy-midi__stato" data-midi-stato>nessuna tastiera</p></div>`)}
+        </div>
+        <div class="sy-file">
+          ${sezione('osc', 'oscillatore', `<div class="sy-onde" data-onde role="group" aria-label="la forma d'onda">${ONDE.map(([o, n]) => `<button type="button" class="lab-chiave sy-onda" data-onda="${o}" aria-pressed="${S.onda === o}" aria-label="${n}" title="${n}"><svg viewBox="0 0 22 18" aria-hidden="true"><path d="${ONDA_SEGNO[o]}"/></svg></button>`).join('')}</div>
+            ${slider('detune', 'detune', 0, 30, 1, S.detune, '¢')}
+            ${slider('ottava', 'ottava', 0, 4, 1, S.ottava, '')}`)}
+          ${sezione('inv', 'inviluppo', `${slider('attacco', 'attacco', 0.003, 1.5, 0.001, S.attacco, 's')}${slider('decadimento', 'decad.', 0.02, 1.5, 0.01, S.decadimento, 's')}${slider('sostegno', 'sostegno', 0, 1, 0.01, S.sostegno, '')}${slider('rilascio', 'rilascio', 0.02, 2, 0.01, S.rilascio, 's')}`)}
+          ${sezione('filtro', 'filtro', `${slider('taglio', 'taglio', 80, 14000, 10, S.taglio, ' Hz')}${slider('risonanza', 'risonanza', 0.1, 22, 0.1, S.risonanza, '')}`)}
+          ${sezione('arp', 'arpeggiatore', `<div class="sy-arp__tasti"><button type="button" class="lab-chiave sy-arp" data-arp aria-pressed="${S.arp}">${S.arp ? 'acceso' : 'spento'}</button>
+            <div class="sy-modi" data-modi role="group" aria-label="il giro">${[['su', 'su'], ['giu', 'giù'], ['caso', 'caso']].map(([m, n]) => `<button type="button" class="lab-chiave" data-modo="${m}" aria-pressed="${S.modo === m}">${n}</button>`).join('')}</div></div>
+            ${slider('bpm', 'battiti', 50, 200, 1, S.bpm, '')}`)}
         </div>
         <div class="sy-piano" data-piano role="group" aria-label="la tastiera"></div>
-        <p class="lab-nota">sulla tastiera del computer: <b>a w s e d f t g y h u j k</b> · le impostazioni restano in questo browser.</p>
       </div>
-      <aside class="lab-colonna lab-colonna--lato lab-scorri">
-        ${pannello('oscillatore', `<div class="lab-fila" data-onde role="group" aria-label="la forma d'onda">${ONDE.map(([o, n]) => `<button type="button" class="lab-tasto" data-onda="${o}" aria-pressed="${S.onda === o}">${n}</button>`).join('')}</div>
-          ${slider('detune', 'detune', 0, 30, 1, S.detune, '¢')}
-          ${slider('ottava', 'ottava', 0, 4, 1, S.ottava, '')}`)}
-        ${pannello('inviluppo', `${slider('attacco', 'attacco', 0.003, 1.5, 0.001, S.attacco, 's')}${slider('decadimento', 'decadimento', 0.02, 1.5, 0.01, S.decadimento, 's')}${slider('sostegno', 'sostegno', 0, 1, 0.01, S.sostegno, '')}${slider('rilascio', 'rilascio', 0.02, 2, 0.01, S.rilascio, 's')}`)}
-        ${pannello('filtro', `${slider('taglio', 'taglio', 80, 14000, 10, S.taglio, ' Hz')}${slider('risonanza', 'risonanza', 0.1, 22, 0.1, S.risonanza, '')}${slider('volume', 'volume', 0, 1, 0.01, S.volume, '')}`)}
-        ${pannello('arpeggiatore', `<div class="lab-fila lab-fila--tra"><button type="button" class="lab-tasto" data-arp aria-pressed="${S.arp}">${S.arp ? 'acceso' : 'spento'}</button><span class="lab-etichetta">tieni le note</span></div>
-          ${slider('bpm', 'battiti', 50, 200, 1, S.bpm, '')}
-          <div class="lab-fila" data-modi role="group" aria-label="il giro">${[['su', 'su'], ['giu', 'giù'], ['caso', 'caso']].map(([m, n]) => `<button type="button" class="lab-tasto" data-modo="${m}" aria-pressed="${S.modo === m}">${n}</button>`).join('')}</div>`)}
-        ${pannello('midi', `<div class="lab-fila lab-fila--tra"><button type="button" class="lab-tasto" data-midi-btn>collega</button><span class="lab-led" data-midi-led></span></div><p class="lab-nota" data-midi-stato>nessuna tastiera collegata</p>`)}
-      </aside>
+      <i class="sy-guancia" aria-hidden="true"></i>
     </div>`,
   })
   const q = (s) => dlg.corpo.querySelector(s)

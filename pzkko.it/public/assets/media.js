@@ -37,29 +37,29 @@ export const MEDIA = {
  "batteria": {
   "cover": "/media/p/batteria/cover.webp?v=00d8fc42",
   "video": {
-   "src": "/media/p/batteria/film.mp4?v=e14cc639",
-   "poster": "/media/p/batteria/film.webp?v=7a44b2c0",
+   "src": "/media/p/batteria/film.mp4?v=c9cbf696",
+   "poster": "/media/p/batteria/film.webp?v=0459f2ff",
    "w": 1280,
    "h": 720,
-   "seconds": 9.2
+   "seconds": 9
   },
   "shots": [
    {
-    "src": "/media/p/batteria/f1.webp?v=7a9bc22c",
+    "src": "/media/p/batteria/f1.webp?v=1a86a703",
     "w": 1600,
     "h": 900,
     "it": "Un giro disegnato a mano: ogni passo si accende con un clic",
     "en": "A hand-drawn pattern: every step lights up with a click"
    },
    {
-    "src": "/media/p/batteria/f2.webp?v=c94e6fc6",
+    "src": "/media/p/batteria/f2.webp?v=b28cee2f",
     "w": 1600,
     "h": 900,
     "it": "Il giro «break» con lo swing: il passo che suona si accende",
     "en": "The “break” pattern with swing: the playing step lights up"
    },
    {
-    "src": "/media/p/batteria/f3.webp?v=099846f6",
+    "src": "/media/p/batteria/f3.webp?v=2d96a22f",
     "w": 1600,
     "h": 900,
     "it": "Il giro «house» pronto a partire, coi sei pezzi tutti sintetizzati",
@@ -235,29 +235,29 @@ export const MEDIA = {
  "dettatura": {
   "cover": "/media/p/dettatura/cover.webp?v=fd495c5f",
   "video": {
-   "src": "/media/p/dettatura/film.mp4?v=3395fa0b",
-   "poster": "/media/p/dettatura/film.webp?v=77ea9ff1",
+   "src": "/media/p/dettatura/film.mp4?v=19559a88",
+   "poster": "/media/p/dettatura/film.webp?v=8440febf",
    "w": 1280,
    "h": 720,
-   "seconds": 7.9
+   "seconds": 9.2
   },
   "shots": [
    {
-    "src": "/media/p/dettatura/f1.webp?v=c5813985",
+    "src": "/media/p/dettatura/f1.webp?v=d61f3817",
     "w": 1600,
     "h": 900,
     "it": "Il testo scritto a mano nel foglio della dettatura",
     "en": "Text typed by hand on the dictation sheet"
    },
    {
-    "src": "/media/p/dettatura/f2.webp?v=693a0a98",
+    "src": "/media/p/dettatura/f2.webp?v=e6009337",
     "w": 1600,
     "h": 900,
     "it": "Senza riconoscimento vocale resta il foglio a mano: il fallback dell’app",
     "en": "With no speech recognition the hand-written sheet remains: the app’s fallback"
    },
    {
-    "src": "/media/p/dettatura/f3.webp?v=47637621",
+    "src": "/media/p/dettatura/f3.webp?v=b9f5f67e",
     "w": 1600,
     "h": 900,
     "it": "La voce del sistema, la velocità e il tasto per leggere ad alta voce",
@@ -400,29 +400,29 @@ export const MEDIA = {
  "livella": {
   "cover": "/media/p/livella/cover.webp?v=6820b644",
   "video": {
-   "src": "/media/p/livella/film.mp4?v=25670c3d",
-   "poster": "/media/p/livella/film.webp?v=38b8b640",
+   "src": "/media/p/livella/film.mp4?v=e580764d",
+   "poster": "/media/p/livella/film.webp?v=736c43b3",
    "w": 1280,
    "h": 720,
-   "seconds": 10.9
+   "seconds": 10.8
   },
   "shots": [
    {
-    "src": "/media/p/livella/f1.webp?v=db3b7dad",
+    "src": "/media/p/livella/f1.webp?v=154ff4a4",
     "w": 1600,
     "h": 900,
     "it": "In bolla: la bolla è al centro e la scritta diventa verde",
     "en": "Level: the bubble sits in the centre and the label turns green"
    },
    {
-    "src": "/media/p/livella/f2.webp?v=df1023c0",
+    "src": "/media/p/livella/f2.webp?v=385216ba",
     "w": 1600,
     "h": 900,
     "it": "Piano inclinato di ventiquattro gradi: la bolla si sposta a destra",
     "en": "A twenty-four degree slope: the bubble moves right"
    },
    {
-    "src": "/media/p/livella/f3.webp?v=bec53acd",
+    "src": "/media/p/livella/f3.webp?v=2e171b98",
     "w": 1600,
     "h": 900,
     "it": "Inclinato in avanti: la bolla scende e i numeri dicono di quanto",
@@ -532,29 +532,29 @@ export const MEDIA = {
  "plotter": {
   "cover": "/media/p/plotter/cover.webp?v=58223f8c",
   "video": {
-   "src": "/media/p/plotter/film.mp4?v=9f02f94c",
-   "poster": "/media/p/plotter/film.webp?v=d9fc3700",
+   "src": "/media/p/plotter/film.mp4?v=874ffd8f",
+   "poster": "/media/p/plotter/film.webp?v=fef2f969",
    "w": 1280,
    "h": 720,
-   "seconds": 9
+   "seconds": 9.4
   },
   "shots": [
    {
-    "src": "/media/p/plotter/f1.webp?v=cc19dccb",
+    "src": "/media/p/plotter/f1.webp?v=d78143d1",
     "w": 1600,
     "h": 900,
     "it": "Armoniche: quattro pendoli per ogni curva",
     "en": "Harmonics: four pendulums for each curve"
    },
    {
-    "src": "/media/p/plotter/f2.webp?v=28399777",
+    "src": "/media/p/plotter/f2.webp?v=99da9a51",
     "w": 1600,
     "h": 900,
     "it": "Rose di Grandi sovrapposte, con l'inchiostro della sera",
     "en": "Overlapping Grandi roses in the evening ink"
    },
    {
-    "src": "/media/p/plotter/f3.webp?v=df7c6635",
+    "src": "/media/p/plotter/f3.webp?v=98b27016",
     "w": 1600,
     "h": 900,
     "it": "Truchet: piastrelle grandi con due archi ciascuna",
@@ -631,29 +631,29 @@ export const MEDIA = {
  "sabbia": {
   "cover": "/media/p/sabbia/cover.webp?v=75dce84a",
   "video": {
-   "src": "/media/p/sabbia/film.mp4?v=361a6de0",
-   "poster": "/media/p/sabbia/film.webp?v=bceb20a6",
+   "src": "/media/p/sabbia/film.mp4?v=761ea2a8",
+   "poster": "/media/p/sabbia/film.webp?v=035ad657",
    "w": 1280,
    "h": 720,
-   "seconds": 9.5
+   "seconds": 10.5
   },
   "shots": [
    {
-    "src": "/media/p/sabbia/f1.webp?v=33225218",
+    "src": "/media/p/sabbia/f1.webp?v=baf1d593",
     "w": 1600,
     "h": 900,
     "it": "Dopo l'incendio piove: l'acqua scende sulle dune e riempie la pozza",
     "en": "After the fire it rains: water runs down the dunes and fills the pool"
    },
    {
-    "src": "/media/p/sabbia/f2.webp?v=1044bbae",
+    "src": "/media/p/sabbia/f2.webp?v=b488d6a5",
     "w": 1600,
     "h": 900,
     "it": "Una clessidra di pietra: la sabbia passa dal collo",
     "en": "A stone hourglass: the sand runs through the neck"
    },
    {
-    "src": "/media/p/sabbia/f3.webp?v=0d7b3e80",
+    "src": "/media/p/sabbia/f3.webp?v=2c989c9c",
     "w": 1600,
     "h": 900,
     "it": "Il vulcano si è svegliato: il fuoco sale dal cratere e diventa fumo",
@@ -697,29 +697,29 @@ export const MEDIA = {
  "specchio": {
   "cover": "/media/p/specchio/cover.webp?v=eaec8085",
   "video": {
-   "src": "/media/p/specchio/film.mp4?v=6b994e87",
-   "poster": "/media/p/specchio/film.webp?v=8d13e657",
+   "src": "/media/p/specchio/film.mp4?v=cf049067",
+   "poster": "/media/p/specchio/film.webp?v=f2dd9d98",
    "w": 1280,
    "h": 720,
-   "seconds": 9.3
+   "seconds": 9.4
   },
   "shots": [
    {
-    "src": "/media/p/specchio/f1.webp?v=d5af786d",
+    "src": "/media/p/specchio/f1.webp?v=8269a2ba",
     "w": 1600,
     "h": 900,
     "it": "Caleidoscopio: il piano piegato in sei spicchi",
     "en": "Kaleidoscope: the plane folded into six wedges"
    },
    {
-    "src": "/media/p/specchio/f2.webp?v=2d926026",
+    "src": "/media/p/specchio/f2.webp?v=d63ba9b9",
     "w": 1600,
     "h": 900,
     "it": "Termico: la luminanza diventa una scala di calore",
     "en": "Thermal: luminance becomes a heat scale"
    },
    {
-    "src": "/media/p/specchio/f3.webp?v=aa92d054",
+    "src": "/media/p/specchio/f3.webp?v=5e18e417",
     "w": 1600,
     "h": 900,
     "it": "Contorni: un filtro di Sobel su ogni fotogramma",
@@ -730,29 +730,29 @@ export const MEDIA = {
  "spettro": {
   "cover": "/media/p/spettro/cover.webp?v=69716075",
   "video": {
-   "src": "/media/p/spettro/film.mp4?v=30cd31fc",
-   "poster": "/media/p/spettro/film.webp?v=b9b6cdd5",
+   "src": "/media/p/spettro/film.mp4?v=a1471e5e",
+   "poster": "/media/p/spettro/film.webp?v=436aaa59",
    "w": 1280,
    "h": 720,
-   "seconds": 9.5
+   "seconds": 10.8
   },
   "shots": [
    {
-    "src": "/media/p/spettro/f1.webp?v=b527ee16",
+    "src": "/media/p/spettro/f1.webp?v=1fbd33cf",
     "w": 1600,
     "h": 900,
     "it": "Le barre seguono il giro di accordi e l’app scrive la nota più forte",
     "en": "The bars follow the chord progression and the app writes the strongest note"
    },
    {
-    "src": "/media/p/spettro/f2.webp?v=01008b4a",
+    "src": "/media/p/spettro/f2.webp?v=9a34817b",
     "w": 1600,
     "h": 900,
     "it": "Una nota sola: l’app scrive «la» e la frequenza",
     "en": "A single note: the app writes “la” and its frequency"
    },
    {
-    "src": "/media/p/spettro/f3.webp?v=4d7f5c81",
+    "src": "/media/p/spettro/f3.webp?v=441b9866",
     "w": 1600,
     "h": 900,
     "it": "Il fruscio accende tutte le frequenze insieme",
@@ -796,29 +796,29 @@ export const MEDIA = {
  "synth": {
   "cover": "/media/p/synth/cover.webp?v=93df76ba",
   "video": {
-   "src": "/media/p/synth/film.mp4?v=2595eeeb",
-   "poster": "/media/p/synth/film.webp?v=eccb49a7",
+   "src": "/media/p/synth/film.mp4?v=fe0d6957",
+   "poster": "/media/p/synth/film.webp?v=cc590446",
    "w": 1280,
    "h": 720,
-   "seconds": 9
+   "seconds": 8.3
   },
   "shots": [
    {
-    "src": "/media/p/synth/f1.webp?v=7b9870af",
+    "src": "/media/p/synth/f1.webp?v=0d483d0b",
     "w": 1600,
     "h": 900,
     "it": "Una nota sola con l’onda quadra: l’oscilloscopio la disegna",
     "en": "A single note on the square wave, drawn by the oscilloscope"
    },
    {
-    "src": "/media/p/synth/f2.webp?v=f9286d5b",
+    "src": "/media/p/synth/f2.webp?v=80c03125",
     "w": 1600,
     "h": 900,
     "it": "Un accordo di quattro note con l’onda sinusoidale",
     "en": "A four-note chord on the sine wave"
    },
    {
-    "src": "/media/p/synth/f3.webp?v=f1351da8",
+    "src": "/media/p/synth/f3.webp?v=c3d79352",
     "w": 1600,
     "h": 900,
     "it": "L’onda triangolare due ottave più giù, con un accordo tenuto",
@@ -829,29 +829,29 @@ export const MEDIA = {
  "tavolozza": {
   "cover": "/media/p/tavolozza/cover.webp?v=3201b85f",
   "video": {
-   "src": "/media/p/tavolozza/film.mp4?v=d8506705",
-   "poster": "/media/p/tavolozza/film.webp?v=581d3356",
+   "src": "/media/p/tavolozza/film.mp4?v=f2b71671",
+   "poster": "/media/p/tavolozza/film.webp?v=020a5cb8",
    "w": 1280,
    "h": 720,
-   "seconds": 9.1
+   "seconds": 8.1
   },
   "shots": [
    {
-    "src": "/media/p/tavolozza/f1.webp?v=e41f61e6",
+    "src": "/media/p/tavolozza/f1.webp?v=6be37a49",
     "w": 1600,
     "h": 900,
     "it": "Una triade da un blu battuto a mano: cinque colori coi codici OKLCH e il contrasto WCAG",
     "en": "A triad from a hand-typed blue: five colours with OKLCH codes and WCAG contrast"
    },
    {
-    "src": "/media/p/tavolozza/f2.webp?v=cf5af203",
+    "src": "/media/p/tavolozza/f2.webp?v=76085961",
     "w": 1600,
     "h": 900,
     "it": "Una tetrade vista con la deuteranopia simulata",
     "en": "A tetrad seen through simulated deuteranopia"
    },
    {
-    "src": "/media/p/tavolozza/f3.webp?v=ad567627",
+    "src": "/media/p/tavolozza/f3.webp?v=1ad29744",
     "w": 1600,
     "h": 900,
     "it": "Monocroma su un verde con la cromia abbassata, e le variabili CSS copiate",
@@ -862,29 +862,29 @@ export const MEDIA = {
  "theremin": {
   "cover": "/media/p/theremin/cover.webp?v=167d13b7",
   "video": {
-   "src": "/media/p/theremin/film.mp4?v=a02749cf",
-   "poster": "/media/p/theremin/film.webp?v=e02a8252",
+   "src": "/media/p/theremin/film.mp4?v=1f40f6f3",
+   "poster": "/media/p/theremin/film.webp?v=ab92a564",
    "w": 1280,
    "h": 720,
-   "seconds": 9.6
+   "seconds": 10.5
   },
   "shots": [
    {
-    "src": "/media/p/theremin/f1.webp?v=8d313e26",
+    "src": "/media/p/theremin/f1.webp?v=2604ace7",
     "w": 1600,
     "h": 900,
     "it": "Una nota acuta e forte, con la scia sul campo",
     "en": "A high, loud note, with its trail on the field"
    },
    {
-    "src": "/media/p/theremin/f2.webp?v=e5f16dc3",
+    "src": "/media/p/theremin/f2.webp?v=48fcad90",
     "w": 1600,
     "h": 900,
     "it": "La scala cromatica col dente di sega: una nota grave, suonata piano",
     "en": "The chromatic scale on the sawtooth: a low note, played softly"
    },
    {
-    "src": "/media/p/theremin/f3.webp?v=4e555664",
+    "src": "/media/p/theremin/f3.webp?v=eb5cce1f",
     "w": 1600,
     "h": 900,
     "it": "Coi sensori di movimento: inclinando il telefono si sceglie la nota",

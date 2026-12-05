@@ -5,7 +5,7 @@ import { join } from 'node:path'
 
 export default {
   vista: { w: 1280 },
-  note: 'Catture vere dello Specchio (games/specchio/) in funzione il 28.11.2026, da ospite. La camera è quella finta di Edge: guarda un filmato fatto con i disegni del sito (la chiocciola, la ruota, la serranda), non una persona; gli effetti sono quelli veri dello shader, scelti coi loro tasti.',
+  note: 'Catture vere dello Specchio (games/specchio/) in funzione il 5.12.2026, da ospite. La camera è quella finta di Edge: guarda un filmato fatto con i disegni del sito (la chiocciola, la ruota, la serranda), non una persona; gli effetti sono quelli veri dello shader, scelti coi loro tasti.',
   async prepara({ ff, cartella, radice }) {
     const arte = (f) => join(radice, 'public', 'art', f)
     const camera = join(cartella, 'specchio-camera.mjpeg')

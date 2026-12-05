@@ -2,8 +2,14 @@
 // disegno, che si vede crescere tratto per tratto; si scrive un seme, si cambia l'inchiostro, si tira il dado.
 export default {
   vista: { w: 1280 },
-  note: 'Catture vere del Plotter (games/plotter/) in funzione il 28.11.2026, da ospite: algoritmi, seme, densità e inchiostro scelti coi loro comandi, i disegni li ha tracciati il suo Web Worker.',
+  note: 'Catture vere del Plotter (games/plotter/) in funzione il 5.12.2026, da ospite: algoritmi, seme, densità e inchiostro scelti coi loro comandi, i disegni li ha tracciati il suo Web Worker.',
   async scena(p) {
+    // Il disegno che cresce si ridisegna intero a ogni fotogramma: a piena scala la GPU del browser senza finestra resta
+    // indietro (anche 7 secondi per un clic mentre crescono le armoniche) e il filmato va a scatti. Il filmato quindi si
+    // gira a scala 1 (esce comunque a 1280×720), e le foto a piena scala, col plotter chiuso e riaperto: il canvas prende
+    // la scala quando nasce.
+    const scala = (s) => p.cdp('Emulation.setDeviceMetricsOverride', { width: p.w, height: p.h, deviceScaleFactor: s, mobile: false })
+    await scala(1)
     await p.apri('qui:plotter')
     await p.finche(`document.querySelector('dialog[open] [data-tela]')`)
     const D = 'dialog[open] '
@@ -55,11 +61,21 @@ export default {
       await vai(tela[0] - 60, tela[1] + 50, 500)
       await p.dormi(500)
       await inchiostro('botanica', 400, 100)
-      await algo('flusso', 450, 0)
+      // il dado: un seme nuovo, e la rosa si ridisegna (il flusso fitto, 160.000 tratti, anche a scala 1 darebbe cinque
+      // fotogrammi al secondo mentre cresce: resta nel primo fotogramma, già disegnato)
+      await premi('[data-dado]', 450, 0)
       await vai(tela[0] + 120, tela[1] + 60, 500)
       // il filmato dura sempre nove secondi circa, qualunque sia il carico del pc
       await p.dormi(Math.max(900, 8300 - (Date.now() - t0)))
     })
+
+    // si chiude il plotter col suo tasto, si torna alla scala di cattura.mjs e si riapre: riparte dall'ultimo disegno
+    await premi('[data-chiudi]', 300, 300)
+    await p.finche(`!document.querySelector('dialog[data-app="plotter"]')`)
+    await scala(Math.max(1.5, 1920 / p.w))
+    await p.apri('qui:plotter')
+    await p.finche(`document.querySelector('dialog[open] [data-tela]')`)
+    await pronto()
 
     // le tre foto: tre algoritmi, tre inchiostri, semi scritti a mano
     const fuori = () => vai(tela[0] + 60, tela[1] + 250, 200)
