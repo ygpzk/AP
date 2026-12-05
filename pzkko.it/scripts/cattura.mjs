@@ -6,11 +6,13 @@
 // Uso:  node scripts/cattura.mjs <chiave> --prova           → scrive in una cartella di prova (la stampa) e non tocca il sito
 //       node scripts/cattura.mjs <chiave>                   → scrive in public/media/p/<chiave>/ e aggiorna meta.json
 // Poi (una volta sola, alla fine): npm run media
+// Il browser: Edge, Chromium o Chrome, il primo che c'è; si può imporre con la variabile d'ambiente STUDIO_BROWSER
+// (la stessa di studio-foto.mjs).
 //
 import { spawn, execFileSync } from 'node:child_process'
 import { mkdtempSync, mkdirSync, rmSync, readFileSync, writeFileSync, existsSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, dirname, resolve } from 'node:path'
+import { join, dirname, resolve, basename } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const radice = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -24,8 +26,14 @@ const scena = (await import(pathToFileURL(scenaFile))).default
 const dest = prova ? resolve(arg('out', join(tmpdir(), 'catture-prova', chiave))) : join(radice, 'public', 'media', 'p', chiave)
 mkdirSync(dest, { recursive: true })
 
-const edge = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(existsSync)
-if (!edge) throw new Error('Edge non trovato')
+const edge = [process.env.STUDIO_BROWSER,
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+  join(process.env.LOCALAPPDATA || 'C:/', 'Chromium/Application/chrome.exe'),
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+].filter(Boolean).find(existsSync)
+if (!edge) throw new Error('nessun browser trovato (Edge, Chromium o Chrome): imposta STUDIO_BROWSER')
 const ffmpeg = (() => { try { return execFileSync('where', ['ffmpeg'], { encoding: 'utf8' }).split(/\r?\n/)[0].trim() } catch { return 'ffmpeg' } })()
 const ff = (args) => execFileSync(ffmpeg, ['-hide_banner', '-loglevel', 'error', '-y', ...args], { stdio: ['ignore', 'ignore', 'inherit'], timeout: 180000 })
 
@@ -323,9 +331,9 @@ try {
   try { ws?.close() } catch {}
   await dormi(500)
   try { execFileSync('taskkill', ['/F', '/T', '/PID', String(browser.pid)], { stdio: 'ignore' }) } catch {}
-  // Edge lascia vivi dei figli: si chiudono quelli col nostro profilo, e solo quelli
+  // il browser lascia vivi dei figli: si chiudono quelli col nostro profilo, e solo quelli
   try {
-    execFileSync('powershell.exe', ['-NoProfile', '-Command', `Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -like '*${profilo.split(/[\\/]/).pop()}*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`], { stdio: 'ignore', timeout: 30000 })
+    execFileSync('powershell.exe', ['-NoProfile', '-Command', `Get-CimInstance Win32_Process -Filter "Name='${basename(edge)}'" | Where-Object { $_.CommandLine -like '*${profilo.split(/[\\/]/).pop()}*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`], { stdio: 'ignore', timeout: 30000 })
   } catch {}
   server?.kill()
   await dormi(600)
