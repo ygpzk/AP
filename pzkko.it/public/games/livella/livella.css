@@ -1,49 +1,150 @@
-/* LIVELLA: la bolla e la bussola. Un cerchio di ottone su carta, la bolla che si muove di pochi gradi, i numeri a destra.
-   Claude Code: .lv-* è il disegno, i ganci sono data-bolla, data-beta, data-gamma, data-sensori, data-calibra. */
+/* LIVELLA: la cassetta del geometra. Un piano di legno (art/roulette/legno.webp) con dentro la livella sferica di ottone
+   e vetro, la bussola e la targhetta coi gradi incisi; i due tasti stanno sulla carta, sotto.
+   La bolla è aria nel liquido giallo: --x e --y (da -1 a 1) la spostano fino all'anello dei 20°. Quando arriva in
+   bolla la mira scatta una volta (il «clic»), senza scritte. Tutto sta dentro .fg.lab[data-app="livella"].
+   I ganci restano: data-scena, data-vial, data-bolla, data-stato, data-beta, data-gamma, data-heading, data-ago,
+   data-sensori, data-calibra. */
 
-.lv-scena{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:420px;padding:12px}
-.lv-vial{position:relative;width:min(340px,72%);aspect-ratio:1;border-radius:50%;
-  background:radial-gradient(circle at 38% 32%,#fbf6e7,#e8dfc7 58%,#cdc2a5 100%);
-  border:3px solid #8d7a4f;box-shadow:inset 0 0 0 7px rgba(255,255,255,.35),inset 0 0 28px rgba(80,68,40,.35),0 10px 24px -12px rgba(0,0,0,.5);
-  touch-action:none;cursor:grab;overflow:hidden}
-.lv-vial:active{cursor:grabbing}
-.lv-anello{position:absolute;inset:14%;border:1.5px solid rgba(90,74,40,.35);border-radius:50%}
-.lv-anello--2{inset:30%;border-style:dashed;border-color:rgba(90,74,40,.28)}
-.lv-mira{position:absolute;left:50%;top:50%;width:14%;height:14%;transform:translate(-50%,-50%);border:1.5px solid rgba(90,74,40,.5);border-radius:50%}
-.lv-mira::before,.lv-mira::after{content:"";position:absolute;background:rgba(90,74,40,.4)}
-.lv-mira::before{left:50%;top:-70%;width:1px;height:240%;transform:translateX(-50%)}
-.lv-mira::after{top:50%;left:-70%;height:1px;width:240%;transform:translateY(-50%)}
-.lv-bolla{position:absolute;left:50%;top:50%;width:16%;aspect-ratio:1;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#e9ffd0,#8fce3c 46%,#4b7a13 100%);
-  box-shadow:inset -3px -4px 8px rgba(0,0,0,.3),0 3px 8px rgba(0,0,0,.35);
-  transform:translate(-50%,-50%) translate(calc(var(--x,0) * 38%),calc(var(--y,0) * 38%));
-  transition:transform .08s linear;will-change:transform}
-.lv-bolla.is-in{box-shadow:inset -3px -4px 8px rgba(0,0,0,.3),0 0 0 6px rgba(35,134,74,.18),0 3px 8px rgba(0,0,0,.35)}
-.lv-stato{margin:0;font:400 26px/1 "Anton",Impact,sans-serif;letter-spacing:.01em;color:var(--lab-inchiostro);text-transform:lowercase;text-align:center}
-.lv-stato.is-in{color:var(--lab-ok)}
-.lv-istruzioni{margin:0;font:400 11px/1.2 "Special Elite","Courier New",monospace;color:var(--lab-matita);text-align:center}
+.fg.lab[data-app="livella"]{--lab-accento:#23864a;--lv-ottone:conic-gradient(from 30deg,#b48c3f,#f2d98f 12%,#a37a30 26%,#e9c877 41%,#8d6827 55%,#dcb763 70%,#a98234 84%,#b48c3f);--lv-lastra:linear-gradient(100deg,#a98234,#ecd086 28%,#b08838 52%,#e2bf6f 78%,#a98234)}
 
-.lv-numeri{margin:0;display:flex;flex-direction:column;gap:7px}
-.lv-numeri div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;border-bottom:1px dotted var(--lab-filo);padding-bottom:4px}
-.lv-numeri dt{margin:0;font:400 11px/1.1 "Special Elite","Courier New",monospace;color:var(--lab-matita)}
-.lv-numeri dd{margin:0;font:400 20px/1 "Anton",Impact,sans-serif;color:var(--lab-inchiostro)}
-.lv-bussola{position:relative;width:100px;height:100px;margin:4px auto 6px;border:2px solid var(--lab-filo);border-radius:50%;background:radial-gradient(circle at 40% 35%,#fffdf6,#eee7d6)}
-.lv-bussola span{position:absolute;left:50%;top:4px;transform:translateX(-50%);font:400 10px/1 "Special Elite","Courier New",monospace;color:var(--lab-rosso,#b3121f)}
-.lv-bussola b{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font:400 10px/1 "Special Elite","Courier New",monospace;color:var(--lab-matita);font-weight:400}
-.lv-ago{position:absolute;left:50%;top:50%;width:2px;height:38%;background:linear-gradient(#b3121f 0 50%,#161616 50% 100%);transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(0deg);border-radius:1px;transition:transform .15s linear}
-.lv-ago::before{content:"";position:absolute;left:50%;top:-4px;transform:translateX(-50%);border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:8px solid #b3121f}
-.lab-colonna--lato .lab-pannello{padding:8px 10px}
+.fg.lab[data-app="livella"] .lv-banco{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:16px}
 
-@media (max-width:900px){
-  .lv-scena{min-height:340px}
-  .lv-vial{width:min(300px,70%)}
-  .lab-colonna--lato{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+/* la cassetta: legno scuro, bordo consumato */
+.fg.lab[data-app="livella"] .lv-cassetta{
+  position:relative;flex:1;min-height:0;width:min(100%,920px);
+  display:grid;grid-template-columns:minmax(0,1fr) 230px;align-items:center;gap:18px 26px;
+  padding:20px 34px 20px 28px;
+  border:2px solid #1c0a07;border-radius:12px;
+  background:url(/art/roulette/legno.webp) 30% 40%/1300px auto;
+  box-shadow:inset 0 2px 0 rgba(255,214,190,.16),inset 0 0 0 7px rgba(0,0,0,.14),inset 0 -14px 24px rgba(0,0,0,.38),0 2px 0 rgba(0,0,0,.3),0 16px 28px -12px rgba(0,0,0,.6);
 }
-@media (max-width:560px){
-  .lab-colonna--lato{grid-template-columns:minmax(0,1fr)}
-  .lv-scena{min-height:300px}
-  .lv-vial{width:min(260px,78%)}
+
+/* ── la livella: ghiera d'ottone con le tacche, il vetro col liquido ────────────────────────────────────────── */
+.fg.lab[data-app="livella"] .lv-scena{flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:0;height:100%;overflow:visible;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.fg.lab[data-app="livella"] .lv-scena:active{cursor:grabbing}
+.fg.lab[data-app="livella"] .lv-ghiera{
+  position:relative;flex:none;width:min(100%,400px,calc(100dvh - 360px));min-width:220px;aspect-ratio:1;padding:6.2%;border-radius:50%;
+  background:var(--lv-ottone);
+  box-shadow:0 2px 0 #4a3510,0 10px 16px rgba(0,0,0,.5),inset 0 1px 1px rgba(255,244,210,.8),inset 0 -2px 3px rgba(70,45,8,.55);
+}
+/* le tacche incise sull'ottone, una ogni 10° */
+.fg.lab[data-app="livella"] .lv-ghiera::before{
+  content:"";position:absolute;inset:3%;border-radius:50%;pointer-events:none;
+  background:repeating-conic-gradient(rgba(58,38,6,.75) 0 .7deg,transparent .7deg 10deg);
+  -webkit-mask:radial-gradient(circle closest-side,transparent 0 94%,#000 94.5% 99%,transparent 99.5%);
+  mask:radial-gradient(circle closest-side,transparent 0 94%,#000 94.5% 99%,transparent 99.5%);
+}
+.fg.lab[data-app="livella"] .lv-vial{
+  position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 46% 42%,#f3f3c4,#dfe197 58%,#c3c766 100%);
+  box-shadow:0 0 0 2px #4d3910,inset 0 8px 16px rgba(70,70,10,.38),inset 0 -6px 12px rgba(255,255,235,.55);
+}
+/* il riflesso del vetro, sopra tutto */
+.fg.lab[data-app="livella"] .lv-vial::after{content:"";position:absolute;inset:0;z-index:4;border-radius:50%;pointer-events:none;background:radial-gradient(62% 38% at 36% 22%,rgba(255,255,255,.55),rgba(255,255,255,0) 70%),radial-gradient(40% 24% at 70% 86%,rgba(255,255,255,.18),transparent 70%)}
+/* gli anelli stampati: 20° e 10°, coi numeri */
+.fg.lab[data-app="livella"] .lv-anello{position:absolute;inset:16%;border:1.5px solid rgba(46,50,8,.55);border-radius:50%}
+.fg.lab[data-app="livella"] .lv-anello--2{inset:29%;border-style:dashed;border-color:rgba(46,50,8,.5)}
+.fg.lab[data-app="livella"] .lv-anello::after{content:"20°";position:absolute;left:50%;top:3px;translate:-50% 0;font:400 11px/1 var(--pzk-mac);letter-spacing:.04em;color:#3a3e0c}
+.fg.lab[data-app="livella"] .lv-anello--2::after{content:"10°"}
+.fg.lab[data-app="livella"] .lv-mira{position:absolute;left:50%;top:50%;width:21%;height:21%;transform:translate(-50%,-50%);border:2px solid rgba(46,50,8,.75);border-radius:50%}
+/* le quattro tacche della mira, fuori dal cerchio */
+.fg.lab[data-app="livella"] .lv-mira::before,.fg.lab[data-app="livella"] .lv-mira::after{content:"";position:absolute;inset:-38%;pointer-events:none;background:linear-gradient(rgba(46,50,8,.5),rgba(46,50,8,.5)) 50% 0/1.5px 24% no-repeat,linear-gradient(rgba(46,50,8,.5),rgba(46,50,8,.5)) 50% 100%/1.5px 24% no-repeat}
+.fg.lab[data-app="livella"] .lv-mira::after{rotate:90deg}
+/* la bolla: aria nel liquido, con l'orlo chiaro e il riflesso */
+.fg.lab[data-app="livella"] .lv-bolla{
+  position:absolute;z-index:2;left:50%;top:50%;width:17%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 42% 36%,rgba(255,255,255,.98),rgba(255,255,245,.72) 34%,rgba(250,252,214,.35) 66%,rgba(236,240,170,.6) 100%);
+  box-shadow:inset 0 0 0 1.5px rgba(120,124,40,.45),inset -3px -4px 6px rgba(120,124,30,.28),0 1px 3px rgba(80,80,10,.25);
+  transform:translate(-50%,-50%) translate(calc(var(--x,0) * 210%),calc(var(--y,0) * 210%));
+  transition:transform .09s linear;will-change:transform;
+}
+.fg.lab[data-app="livella"] .lv-vial:has(.lv-bolla.is-in) .lv-mira{border-color:#13682f;animation:lv-clic .34s cubic-bezier(.3,1.8,.5,1)}
+@keyframes lv-clic{0%{transform:translate(-50%,-50%) scale(1)}35%{transform:translate(-50%,-50%) scale(1.16)}100%{transform:translate(-50%,-50%) scale(1)}}
+
+/* lo stato, inciso su una targhetta d'ottone avvitata */
+.fg.lab[data-app="livella"] .lv-stato{
+  position:relative;margin:0;padding:6px 26px 5px;border-radius:3px;
+  background:var(--lv-lastra);color:#2b1d06;
+  box-shadow:0 2px 0 #4a3510,0 5px 8px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,244,210,.8);
+  font:400 22px/1 var(--pzk-fa);letter-spacing:.02em;text-transform:lowercase;text-align:center;text-shadow:0 1px 0 rgba(255,236,180,.55);
+}
+.fg.lab[data-app="livella"] .lv-stato::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  --vite:radial-gradient(circle,#f5e2a8 0,#8a6526 2px,#3b2706 3px,transparent 3.6px);
+  background:var(--vite) 8px 50%/8px 8px no-repeat,var(--vite) calc(100% - 8px) 50%/8px 8px no-repeat;
+}
+.fg.lab[data-app="livella"] .lv-stato.is-in{color:#0f5a28}
+.fg.lab[data-app="livella"] .lv-istruzioni{margin:0;font:400 14px/1.2 var(--pzk-marker);color:#f1e2c6;text-shadow:0 1px 2px rgba(0,0,0,.6);text-transform:lowercase;rotate:-1.5deg}
+
+/* ── la bussola e i gradi ───────────────────────────────────────────────────────────────────────────────────── */
+.fg.lab[data-app="livella"] .lv-lato{display:flex;flex-direction:column;align-items:center;gap:20px;min-width:0}
+.fg.lab[data-app="livella"] .lv-bussola{
+  position:relative;width:176px;aspect-ratio:1;border-radius:50%;padding:12px;
+  background:var(--lv-ottone);
+  box-shadow:0 2px 0 #4a3510,0 8px 14px rgba(0,0,0,.5),inset 0 1px 1px rgba(255,244,210,.8),inset 0 -2px 3px rgba(70,45,8,.55);
+}
+/* il quadrante: carta avorio, tacche ogni 15°, e il vetro sopra */
+.fg.lab[data-app="livella"] .lv-bussola::before{
+  content:"";position:absolute;inset:12px;border-radius:50%;
+  background:repeating-conic-gradient(#3a3226 0 1deg,transparent 1deg 15deg) center/100% 100%,radial-gradient(circle at 42% 36%,#fffdf4,#efe7d2 70%,#ddd2b8);
+  box-shadow:inset 0 2px 6px rgba(60,40,10,.4);
+}
+.fg.lab[data-app="livella"] .lv-bussola::after{content:"";position:absolute;inset:24px;border-radius:50%;background:radial-gradient(circle at 42% 36%,#fffdf4,#f2ebd8 70%,#e6dcc4);pointer-events:none}
+.fg.lab[data-app="livella"] .lv-bussola>span{position:absolute;z-index:1;font:400 16px/1 var(--pzk-fa);color:#2a241c}
+.fg.lab[data-app="livella"] .lv-bussola .lv-n{left:50%;top:30px;translate:-50% 0;color:#b3121f}
+.fg.lab[data-app="livella"] .lv-bussola .lv-s{left:50%;bottom:30px;translate:-50% 0}
+.fg.lab[data-app="livella"] .lv-bussola .lv-e{right:32px;top:50%;translate:0 -50%}
+.fg.lab[data-app="livella"] .lv-bussola .lv-o{left:32px;top:50%;translate:0 -50%}
+/* l'ago: un rombo che gira attorno al suo centro (il motore scrive solo rotate) */
+.fg.lab[data-app="livella"] .lv-ago{
+  position:absolute;z-index:2;left:calc(50% - 7px);top:27%;bottom:27%;width:14px;height:auto;
+  border-radius:0;background:linear-gradient(#c81a28 0 50%,#2a2620 50% 100%);
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.4));
+  transform-origin:50% 50%;transform:rotate(0deg);transition:transform .15s linear;
+}
+.fg.lab[data-app="livella"] .lv-ago::before{display:none}
+.fg.lab[data-app="livella"] .lv-ago::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#e9c877}
+
+/* la targhetta coi gradi */
+.fg.lab[data-app="livella"] .lv-numeri{
+  width:100%;margin:0;padding:10px 16px 8px;display:flex;flex-direction:column;gap:6px;border-radius:4px;
+  background:var(--lv-lastra);color:#2b1d06;
+  box-shadow:0 2px 0 #4a3510,0 6px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,244,210,.8);
+}
+.fg.lab[data-app="livella"] .lv-numeri div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:5px;border-bottom:1px solid rgba(58,38,6,.28)}
+.fg.lab[data-app="livella"] .lv-numeri div:last-child{border-bottom:0;padding-bottom:0}
+.fg.lab[data-app="livella"] .lv-numeri dt{display:flex;align-items:center;margin:0;color:#4a340e}
+.fg.lab[data-app="livella"] .lv-numeri dt svg{width:20px;height:20px;fill:currentColor}
+.fg.lab[data-app="livella"] .lv-numeri dt b{width:20px;font:400 16px/1 var(--pzk-fa);text-align:center;color:#8e1019}
+.fg.lab[data-app="livella"] .lv-numeri dd{margin:0;font:400 24px/1 var(--pzk-fa);letter-spacing:.02em;color:#2b1d06;text-shadow:0 1px 0 rgba(255,236,180,.55)}
+
+/* i due tasti, sulla carta */
+.fg.lab[data-app="livella"] .lv-comandi{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 16px}
+
+/* «prova col mouse» vale dove c'è un mouse; col dito ci sono i sensori */
+@media (hover:none),(pointer:coarse){
+  .fg.lab[data-app="livella"] .lv-istruzioni{display:none}
+}
+
+/* ── il telefono ────────────────────────────────────────────────────────────────────────────────────────────── */
+@media (max-width:840px),(max-height:640px){
+  .fg.lab[data-app="livella"] .lv-banco{flex:1 0 auto;justify-content:flex-start}
+  .fg.lab[data-app="livella"] .lv-cassetta{flex:none;grid-template-columns:minmax(0,1fr);padding:18px 16px;gap:18px}
+  .fg.lab[data-app="livella"] .lv-ghiera{width:min(100%,300px);min-width:0}
+  .fg.lab[data-app="livella"] .lv-lato{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px}
+  .fg.lab[data-app="livella"] .lv-bussola{width:128px;padding:9px}
+  .fg.lab[data-app="livella"] .lv-bussola::before{inset:9px}
+  .fg.lab[data-app="livella"] .lv-bussola::after{inset:19px}
+  .fg.lab[data-app="livella"] .lv-bussola>span{font-size:13px}
+  .fg.lab[data-app="livella"] .lv-bussola .lv-n{top:22px}
+  .fg.lab[data-app="livella"] .lv-bussola .lv-s{bottom:22px}
+  .fg.lab[data-app="livella"] .lv-bussola .lv-e{right:23px}
+  .fg.lab[data-app="livella"] .lv-bussola .lv-o{left:23px}
+  .fg.lab[data-app="livella"] .lv-numeri{padding:8px 12px 7px}
+  .fg.lab[data-app="livella"] .lv-numeri dd{font-size:21px}
 }
 @media (prefers-reduced-motion:reduce){
-  .lv-bolla,.lv-ago{transition:none}
+  .fg.lab[data-app="livella"] :is(.lv-bolla,.lv-ago){transition:none}
+  .fg.lab[data-app="livella"] .lv-vial:has(.lv-bolla.is-in) .lv-mira{animation:none}
 }

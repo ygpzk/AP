@@ -14,6 +14,13 @@ const ALGORITMI = [
   ['truchet', 'truchet', 'piastrelle con due archi'],
   ['rose', 'rose', 'rose di Grandi sovrapposte'],
 ]
+// i segni delle quattro punte, serigrafati sulle chiavi
+const SEGNI = {
+  flusso: 'M2 6c4-3 8 3 12 0s8-3 12 0M2 11c4-3 8 3 12 0s8-3 12 0M2 16c4-3 8 3 12 0s8-3 12 0',
+  armoniche: 'M13 3c7 0 9 8 0 8S4 19 13 19s7-8 0-8S6 3 13 3z',
+  truchet: 'M3 2h20v18H3zM3 11a9 9 0 0 0 9-9M14 20a9 9 0 0 1 9-9',
+  rose: 'M13 11C9 6 10 1.5 13 1.5S17 6 13 11C18 7 23.5 8 23.5 11S18 15 13 11C17 16 16 20.5 13 20.5S9 16 13 11C8 15 2.5 14 2.5 11S8 7 13 11z',
+}
 const PALETTE = {
   inchiostro: ['#161616', '#b3121f', '#1446a0', '#c98a00'],
   botanica: ['#14532d', '#65a30d', '#0e7490', '#161616'],
@@ -68,10 +75,39 @@ function disegna() {
   }
   if (colore >= 0) ctx.stroke()
   ctx.restore()
-  // la targhetta del foglio
-  ctx.fillStyle = 'rgba(22,22,22,.5)'
-  ctx.font = '11px "Special Elite","Courier New",monospace'
-  ctx.fillText(`${S.algo} · seme ${S.seme} · ${S.densita.toFixed(2)}`, ox + 10, oy + H * s - 10)
+  // il cartellino del foglio, scritto a mano
+  ctx.fillStyle = 'rgba(22,22,22,.55)'
+  ctx.font = `${Math.max(11, Math.round(18 * s))}px "Permanent Marker","Comic Sans MS",cursive`
+  ctx.fillText(`${S.algo}, seme ${S.seme}, ${Math.round(S.densita * 100)}%`, ox + 12, oy + H * s - 12)
+  // la punta che traccia: il carrello attraversa il foglio all'altezza della penna, finché il disegno cresce
+  if (fine > 0 && fine < seg.length) {
+    const g = seg[fine - 1]
+    const px = ox + g[2] * s, py = oy + g[3] * s
+    const b = Math.max(8, 18 * s)
+    ctx.fillStyle = 'rgba(40,38,34,.13)'
+    ctx.fillRect(ox, py - b / 2, W * s, b)
+    ctx.fillStyle = 'rgba(40,38,34,.4)'
+    ctx.fillRect(ox, py - b / 2, W * s, 1.5)
+    ctx.fillRect(ox, py + b / 2 - 1.5, W * s, 1.5)
+    const p = penna(g[4])
+    if (p.complete && p.naturalWidth) {
+      const alta = Math.max(90, 200 * s), larga = alta * 60 / 492
+      ctx.save()
+      ctx.translate(px, py)
+      ctx.rotate(0.34)
+      ctx.drawImage(p, 0, 150, 60, 492, -larga / 2, -alta, larga, alta)
+      ctx.restore()
+    }
+  }
+}
+
+// le penne vere (art/penne): nera, rossa e blu per l'inchiostro classico, la nera per le altre tavolozze
+const PENNE = ['nera-aperta', 'rossa-aperta', 'blu']
+const penne = {}
+function penna(colore) {
+  const nome = S.palette === 'inchiostro' ? (PENNE[colore] || PENNE[0]) : PENNE[0]
+  if (!penne[nome]) { const i = new Image(); i.src = `/art/penne/${nome}.webp`; penne[nome] = i }
+  return penne[nome]
 }
 
 function anima() {
@@ -88,7 +124,7 @@ function anima() {
     if (frazione >= 1) {
       progresso = totale
       anim?.ferma(); anim = null
-      stato(`${it(risultato.punti)} segmenti · pronto`)
+      stato(`${it(risultato.punti)} segmenti, pronto`)
     }
   })
 }
@@ -96,6 +132,8 @@ function anima() {
 function chiedi() {
   if (!('Worker' in window)) { stato('questo browser non ha i Web Worker'); return }
   stato('calcolo…')
+  // la penna che sta ancora tracciando il disegno di prima si ferma: senza, il ciclo legge un risultato che non c'è più
+  anim?.ferma(); anim = null
   progresso = 0
   risultato = null
   disegna()
@@ -155,24 +193,32 @@ export async function apri() {
 }
 
 async function costruisci() {
-  const pannello = (t, c) => `<section class="lab-pannello">${t ? `<h3>${t}</h3>` : ''}${c}</section>`
   dlg = await creaFoglio({
     chiave: 'plotter',
     titolo: 'plotter',
     voce: 'un disegno per ogni seme',
-    corpo: `<div class="lab-griglia">
-      <div class="lab-colonna">
+    // il plotter da tavolo: la scocca color sabbia coi binari ai lati, il piano col foglio (il canvas, in proporzione col
+    // foglio, così resta solo un filo di piano attorno) e il display davanti; a lato le quattro punte, il seme col dado,
+    // la manopola della densità, i tre astucci d'inchiostro e le azioni sulla carta
+    corpo: `<div class="pl-banco">
+      <div class="pl-plotter">
         <div class="lab-scena pl-scena"><canvas data-tela aria-label="il disegno del plotter"></canvas></div>
-        <p class="lab-nota"><b data-stato>pronto</b> · il disegno cresce mentre si calcola · lo stesso seme dà lo stesso disegno.</p>
+        <div class="pl-fronte"><p class="pl-lcd"><b data-stato>pronto</b></p></div>
       </div>
-      <aside class="lab-colonna lab-colonna--lato lab-scorri">
-        ${pannello('algoritmo', `<div class="pl-algo" role="group" aria-label="l'algoritmo">${ALGORITMI.map(([id, n]) => `<button type="button" class="lab-tasto" data-algo="${id}" aria-pressed="${S.algo === id}">${n}</button>`).join('')}</div><p class="lab-nota" data-spiega>${ALGORITMI.find(([a]) => a === S.algo)[2]}</p>`)}
-        ${pannello('seme', `<div class="pl-seme"><input class="pl-input" type="number" inputmode="numeric" min="1" max="999999" step="1" data-seme value="${S.seme}" aria-label="il seme"><button type="button" class="lab-tasto" data-dado>dado</button></div><p class="lab-nota">cambia il numero: cambia tutto.</p>`)}
-        ${pannello('densità', `<label class="pl-dens"><input class="lab-range" type="range" data-densita min="0.15" max="1" step="0.05" value="${S.densita}" aria-label="la densità"><b class="lab-valore" data-densita-val>${Math.round(S.densita * 100)}%</b></label>`)}
-        ${pannello('inchiostro', `<div class="pl-palette" role="group" aria-label="i colori">${Object.entries(PALETTE).map(([k, c]) => `<button type="button" class="pl-pal" data-palette="${k}" aria-pressed="${S.palette === k}" aria-label="${k}">${c.map((x) => `<i style="background:${x}"></i>`).join('')}</button>`).join('')}</div>`)}
-        ${pannello('', `<div class="lab-fila"><button type="button" class="lab-tasto lab-tasto--pieno" data-disegna>disegna</button><button type="button" class="lab-tasto" data-ferma>ferma</button></div><div class="lab-fila" style="margin-top:6px"><button type="button" class="lab-tasto" data-svg>salva SVG</button><button type="button" class="lab-tasto" data-copia>copia SVG</button></div>`)}
-        ${pannello('cosa fa', `<p class="lab-nota">Il calcolo gira in un <b>Web Worker</b>, fuori dal thread della pagina: il foglio resta reattivo anche con 200.000 segmenti. Il seme è un generatore pseudo-casuale (mulberry32), il campo del flusso è rumore di valore con interpolazione morbida.</p>`)}
-      </aside>
+      <div class="pl-comandi">
+        <div class="pl-algo" role="group" aria-label="l'algoritmo">${ALGORITMI.map(([id, n]) => `<button type="button" class="lab-chiave pl-punta" data-algo="${id}" aria-pressed="${S.algo === id}"><svg viewBox="0 0 26 22" aria-hidden="true"><path d="${SEGNI[id]}"/></svg>${n}</button>`).join('')}</div>
+        <p class="lab-solo-lettore" data-spiega>${ALGORITMI.find(([a]) => a === S.algo)[2]}</p>
+        <div class="pl-regola">
+          <label class="pl-seme"><span class="lab-seri">seme</span><input class="pl-input" type="number" inputmode="numeric" min="1" max="999999" step="1" data-seme value="${S.seme}" aria-label="il seme"></label>
+          <button type="button" class="lab-chiave lab-chiave--senza pl-dado" data-dado aria-label="dado" title="dado"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.7"/><circle cx="16" cy="8" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="8" cy="16" r="1.7"/><circle cx="16" cy="16" r="1.7"/></svg></button>
+          <label class="lab-manopola pl-manopola"><span class="lab-seri">densità</span><span class="lab-manopola__ghiera"><i></i><input class="lab-range" type="range" data-densita min="0.15" max="1" step="0.05" value="${S.densita}" aria-label="la densità"></span><b class="lab-valore" data-densita-val>${Math.round(S.densita * 100)}%</b></label>
+        </div>
+        <div class="pl-palette" role="group" aria-label="i colori">${Object.entries(PALETTE).map(([k, c]) => `<button type="button" class="lab-chiave pl-pal" data-palette="${k}" aria-pressed="${S.palette === k}" aria-label="${k}" title="${k}">${c.map((x) => `<i style="--c:${x}"></i>`).join('')}</button>`).join('')}</div>
+        <div class="pl-azioni">
+          <button type="button" class="lab-tasto--pieno" data-disegna>disegna</button><button type="button" class="lab-tasto" data-ferma>ferma</button>
+          <button type="button" class="lab-tasto" data-svg>salva SVG</button><button type="button" class="lab-tasto" data-copia>copia SVG</button>
+        </div>
+      </div>
     </div>`,
   })
   const q = (s) => dlg.corpo.querySelector(s)

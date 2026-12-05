@@ -1,28 +1,134 @@
-/* SABBIA: il terrario. Un canvas nero, il cerchio del pennello e i materiali come pastiglie.
-   Claude Code: .sb-* è il disegno, i ganci sono data-tela, data-mat, data-pausa, data-pioggia, data-vulcano. */
+/* SABBIA: la teca da laboratorio. Il coperchio con la lampada che illumina dall'alto, il vetro in alluminio (il canvas è
+   in 180:110 come il mondo, quindi niente bande), la base di legno con la targhetta d'ottone dei conti. A lato lo
+   scaffale coi sette barattoli (la gomma è una gomma vera, rossa e blu), la manopola del pennello, le chiavi del tempo e
+   i due momenti: pioggia e vulcano (il vulcano accende un lampo nella teca, agganciato a .fg-voce.scossa).
+   I ganci restano: data-scena, data-tela, .sb-cursore[data-pennello-ind], .sb-materiali → data-materiali con data-mat
+   (0…6, aria-pressed), data-pennello, data-pennello-val, data-pausa, data-passo, data-pulisci, data-pioggia,
+   data-vulcano, data-sabbia, data-acqua, data-fuoco, data-passi. */
 
-.sb-comandi{padding:8px 12px;display:flex;flex-direction:column;gap:7px}
-.sb-materiali{display:flex;flex-wrap:wrap;gap:5px}
-.sb-materiali .lab-tasto{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;font-size:12px}
-.sb-materiali .lab-tasto[aria-pressed="true"]{background:var(--lab-inchiostro);color:var(--lab-carta);border-color:var(--lab-inchiostro)}
-.sb-materiali i{width:9px;height:9px;border-radius:50%;border:1px solid rgba(22,22,22,.35);flex:none}
-.sb-pennello{display:grid;grid-template-columns:62px minmax(0,1fr) 28px;align-items:center;gap:6px}
-.sb-pennello span{font:400 11px/1 "Special Elite","Courier New",monospace;color:var(--lab-matita)}
-.sb-pennello .lab-range{height:18px}
-.sb-pennello .lab-valore{font-size:11px;text-align:right}
-.sb-scena{background:#0b0d0a;border:1.5px solid #2a2e26;min-height:380px;overflow:hidden;touch-action:none;cursor:crosshair}
-.sb-scena canvas{width:100%;height:100%}
-.sb-cursore{position:absolute;border:1.5px solid rgba(204,255,0,.85);border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.3);pointer-events:none;transform:translate(-50%,-50%);z-index:2}
-.sb-cursore[hidden]{display:none}
-.sb-eti{position:absolute;right:9px;bottom:7px;font:400 10px/1 "Special Elite","Courier New",monospace;letter-spacing:.1em;text-transform:uppercase;color:rgba(204,255,0,.35);pointer-events:none}
-.lab-colonna--lato .lab-pannello{padding:8px 10px}
+.fg.lab[data-app="sabbia"]{--lab-accento:#d9b36c}
+.fg.lab[data-app="sabbia"] .sb-banco{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 228px;gap:22px;align-items:start;align-content:center}
 
-@media (max-width:900px){
-  .sb-scena{min-height:340px}
-  .lab-colonna--lato{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+/* ── la teca ────────────────────────────────────────────────────────────────────────────────────────────────── */
+.fg.lab[data-app="sabbia"] .sb-teca{position:relative;display:flex;flex-direction:column;min-width:0;width:100%;max-width:calc((100dvh - 270px) * 180 / 110);justify-self:center}
+.fg.lab[data-app="sabbia"] .sb-coperchio{
+  position:relative;z-index:3;display:block;height:20px;margin:0 -7px;
+  border:2px solid #141516;border-radius:6px 6px 2px 2px;
+  background:linear-gradient(180deg,#56595d,#303235 60%,#232527);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 3px 5px rgba(0,0,0,.35);
 }
-@media (max-width:560px){
-  .lab-colonna--lato{grid-template-columns:minmax(0,1fr)}
-  .sb-scena{min-height:300px}
-  .sb-materiali .lab-tasto{flex:1 1 30%}
+/* il tubo della lampada, sotto il coperchio */
+.fg.lab[data-app="sabbia"] .sb-coperchio::after{content:"";position:absolute;left:9%;right:9%;bottom:-6px;height:6px;border-radius:3px;background:linear-gradient(180deg,#fffdf0,#ffe8a6);box-shadow:0 3px 12px 3px rgba(255,226,150,.5)}
+.fg.lab[data-app="sabbia"] .sb-scena{
+  flex:none;width:100%;aspect-ratio:180/110;
+  border:6px solid #a7adb3;border-top-width:3px;border-bottom-width:5px;
+  background:#0b0d0a;touch-action:none;cursor:crosshair;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),0 0 0 1px #4a4f54,inset 0 0 0 0 transparent;
+}
+.fg.lab[data-app="sabbia"] .sb-scena canvas{image-rendering:pixelated}
+/* la luce dall'alto e il riflesso del vetro */
+.fg.lab[data-app="sabbia"] .sb-scena::after{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(90% 70% at 50% -8%,rgba(255,236,186,.2),transparent 70%),linear-gradient(112deg,transparent 58%,rgba(255,255,255,.07) 63%,transparent 69%,transparent 74%,rgba(255,255,255,.04) 77%,transparent 81%);
+}
+/* il lampo del vulcano */
+.fg.lab[data-app="sabbia"] .sb-scena::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(70% 90% at 50% 100%,rgba(255,150,40,.6),rgba(255,80,20,.18) 45%,transparent 70%)}
+.fg.lab[data-app="sabbia"]:has(.fg-voce.scossa) .sb-scena::before{animation:sb-lampo .9s ease-out}
+@keyframes sb-lampo{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+/* il pennello: una lente sopra il vetro */
+.fg.lab[data-app="sabbia"] .sb-cursore{
+  position:absolute;z-index:2;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);
+  border:2px solid rgba(255,250,235,.92);
+  box-shadow:0 0 0 1.5px rgba(0,0,0,.6),inset 0 0 0 1px rgba(0,0,0,.35),inset 0 0 10px rgba(255,255,255,.18);
+}
+.fg.lab[data-app="sabbia"] .sb-base{
+  position:relative;z-index:3;display:flex;justify-content:center;margin:0 -7px;padding:9px 14px 11px;
+  border:2px solid #1c0a07;border-radius:2px 2px 7px 7px;
+  background:url(/art/roulette/legno.webp) 30% 40%/1200px auto;
+  box-shadow:inset 0 2px 0 rgba(255,220,200,.16),inset 0 -6px 0 rgba(0,0,0,.35),0 14px 22px -12px rgba(0,0,0,.6);
+}
+/* la targhetta d'ottone, coi conti del mondo */
+.fg.lab[data-app="sabbia"] .sb-conti{
+  display:flex;gap:6px 22px;margin:0;padding:6px 18px 5px;border-radius:3px;
+  background:linear-gradient(180deg,#ecd17e,#c49a3f 52%,#9a7426);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.25),0 1px 2px rgba(0,0,0,.55);
+}
+.fg.lab[data-app="sabbia"] .sb-conti div{display:flex;align-items:baseline;gap:7px}
+.fg.lab[data-app="sabbia"] .sb-conti dt{margin:0;font:400 10px/1 var(--pzk-mac);letter-spacing:.14em;text-transform:uppercase;color:#4a360c}
+.fg.lab[data-app="sabbia"] .sb-conti dd{margin:0;min-width:3ch;font:400 20px/1 var(--pzk-fa);color:#2a1d05;text-shadow:0 1px 0 rgba(255,240,190,.5)}
+
+/* ── a lato: lo scaffale, la manopola, le chiavi ───────────────────────────────────────────────────────────── */
+.fg.lab[data-app="sabbia"] .sb-comandi{display:flex;flex-direction:column;gap:18px;min-width:0;padding-top:4px}
+.fg.lab[data-app="sabbia"] .sb-scaffale{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 4px;padding:14px 8px 10px;
+  border:2px solid #1c0a07;border-radius:6px;
+  background:url(/art/roulette/legno.webp) 70% 20%/1200px auto;
+  box-shadow:inset 0 2px 0 rgba(255,220,200,.16),inset 0 -6px 0 rgba(0,0,0,.35),0 12px 18px -12px rgba(0,0,0,.6);
+}
+/* il barattolo: tappo, vetro, il materiale dentro; quello in mano è giù e ha l'evidenziatore sul nome */
+.fg.lab[data-app="sabbia"] .sb-barattolo{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;margin:0;padding:0;border:0;background:none;color:#efe6d0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fg.lab[data-app="sabbia"] .sb-barattolo i{
+  position:relative;display:block;width:36px;height:40px;margin-top:8px;translate:0 0;
+  border:2px solid rgba(20,20,20,.85);border-radius:5px 5px 9px 9px;
+  background:linear-gradient(90deg,rgba(255,255,255,.42) 0 14%,transparent 26% 74%,rgba(0,0,0,.18)),linear-gradient(0deg,var(--m) 0 70%,rgba(225,235,240,.35) 70%);
+  box-shadow:0 4px 0 #120804,0 6px 8px rgba(0,0,0,.45);
+  transition:translate .07s,box-shadow .07s;
+}
+.fg.lab[data-app="sabbia"] .sb-barattolo i::before{
+  content:"";position:absolute;left:2px;right:2px;top:-10px;height:9px;border-radius:3px 3px 1px 1px;
+  background:linear-gradient(180deg,#5a5c5f,#2c2d2f);border:1px solid #111;
+  font:400 10px/9px var(--pzk-mac);text-align:center;color:#d9d2bf;
+}
+.fg.lab[data-app="sabbia"] .sb-barattolo span{padding:1px 4px;font:400 11px/1.15 var(--pzk-mac);white-space:nowrap}
+.fg.lab[data-app="sabbia"] .sb-barattolo:active i,
+.fg.lab[data-app="sabbia"] .sb-barattolo[aria-pressed="true"] i{translate:0 3px;box-shadow:0 1px 0 #120804,0 2px 3px rgba(0,0,0,.4)}
+.fg.lab[data-app="sabbia"] .sb-barattolo[aria-pressed="true"] span{background:linear-gradient(transparent 10%,var(--pzk-giallo) 10% 90%,transparent 90%);color:var(--pzk-ink)}
+/* la gomma: la gomma rossa e blu, senza tappo */
+.fg.lab[data-app="sabbia"] .sb-barattolo[data-mat="0"] i{width:42px;height:22px;margin-top:26px;border-radius:4px;border-color:rgba(20,20,20,.75);background:linear-gradient(180deg,rgba(255,255,255,.3),transparent 40%),linear-gradient(90deg,#d23a35 0 56%,#2f5db3 56%)}
+.fg.lab[data-app="sabbia"] .sb-barattolo[data-mat="0"] i::before{display:none}
+/* il numero sul tappo: il tasto da premere, dove c'è una tastiera */
+@media (hover:hover) and (pointer:fine){
+  .fg.lab[data-app="sabbia"] .sb-barattolo:not([data-mat="0"]) i::before{content:attr(data-n)}
+}
+
+.fg.lab[data-app="sabbia"] .sb-leve{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.fg.lab[data-app="sabbia"] .sb-manopola{--tacca:rgba(22,22,22,.5)}
+.fg.lab[data-app="sabbia"] .sb-manopola .lab-valore{color:var(--pzk-ink);font-size:12px}
+.fg.lab[data-app="sabbia"] .sb-tempo{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding-top:4px}
+.fg.lab[data-app="sabbia"] .sb-tempo .lab-chiave{justify-content:flex-start;min-width:112px}
+.fg.lab[data-app="sabbia"] .sb-eventi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fg.lab[data-app="sabbia"] .sb-evento{flex-direction:column;gap:4px;min-height:62px;padding:6px 6px 7px;font-size:13px}
+.fg.lab[data-app="sabbia"] .sb-evento svg{width:32px;height:27px;fill:none;stroke:#1c1710;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fg.lab[data-app="sabbia"] .sb-nuvola{fill:#dfe6ea}
+.fg.lab[data-app="sabbia"] .sb-gocce{stroke:#2f6fb3;stroke-width:2}
+.fg.lab[data-app="sabbia"] .sb-monte{fill:#7a6a55}
+.fg.lab[data-app="sabbia"] .sb-lava{fill:#ff7a18;stroke:#b8400a}
+.fg.lab[data-app="sabbia"] .sb-sbuffo{stroke:#8a8a8a}
+
+/* ── finestre strette e telefono ────────────────────────────────────────────────────────────────────────────── */
+@media (max-width:900px){
+  .fg.lab[data-app="sabbia"] .sb-banco{grid-template-columns:minmax(0,1fr)}
+  .fg.lab[data-app="sabbia"] .sb-teca{max-width:none}
+  .fg.lab[data-app="sabbia"] .sb-comandi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .fg.lab[data-app="sabbia"] .sb-scaffale{grid-column:1/-1;grid-template-columns:repeat(7,minmax(0,1fr))}
+}
+@media (max-width:840px),(max-height:640px){
+  .fg.lab[data-app="sabbia"] .sb-banco{flex:none;gap:18px}
+  .fg.lab[data-app="sabbia"] .sb-coperchio{height:16px;margin:0 -4px}
+  .fg.lab[data-app="sabbia"] .sb-scena{border-width:2px 4px 4px}
+  .fg.lab[data-app="sabbia"] .sb-base{margin:0 -4px;padding:7px 8px 9px}
+  .fg.lab[data-app="sabbia"] .sb-conti{gap:4px 12px;padding:5px 10px 4px;flex-wrap:wrap;justify-content:center}
+  .fg.lab[data-app="sabbia"] .sb-conti dd{font-size:17px}
+  .fg.lab[data-app="sabbia"] .sb-comandi{grid-template-columns:minmax(0,1fr);gap:16px}
+  .fg.lab[data-app="sabbia"] .sb-scaffale{gap:10px 2px;padding:12px 4px 9px}
+  .fg.lab[data-app="sabbia"] .sb-barattolo i{width:30px;height:34px}
+  .fg.lab[data-app="sabbia"] .sb-barattolo[data-mat="0"] i{width:34px;height:18px;margin-top:24px}
+  .fg.lab[data-app="sabbia"] .sb-barattolo span{padding:1px 2px}
+  .fg.lab[data-app="sabbia"] .sb-leve{justify-content:flex-start;gap:18px}
+  .fg.lab[data-app="sabbia"] .sb-tempo{flex-direction:row;flex-wrap:wrap;padding-top:18px}
+  .fg.lab[data-app="sabbia"] .sb-tempo .lab-chiave{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .fg.lab[data-app="sabbia"] .sb-barattolo i{transition:none}
+  .fg.lab[data-app="sabbia"]:has(.fg-voce.scossa) .sb-scena::before{animation:none}
 }

@@ -10,7 +10,7 @@ const CHIAVE = 'pzkko-dettatura'
 const LINGUE = [['it-IT', 'italiano'], ['en-US', 'inglese'], ['es-ES', 'spagnolo'], ['fr-FR', 'francese'], ['de-DE', 'tedesco']]
 const S = { lingua: 'it-IT', punteggiatura: true, voce: '', velocita: 1 }
 let dlg = null, el = {}
-let rec = null, ascoltando = false, finale = '', provvisorio = ''
+let rec = null, ascoltando = false, finale = '', provvisorio = '', negato = false
 let parla = false
 
 function ricorda() {
@@ -85,24 +85,30 @@ function avvia() {
       mostraTesto()
     }
     rec.onerror = (e) => {
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { ascoltando = false; stato('permesso negato', 'is-rosso') }
+      // permesso negato: il tasto torna «ascolta», la scritta resta (onend non la copre) e torna il foglio a mano, al
+      // posto del testo dettato (che ci passa dentro): prima di ferma(), così i conti e il suggerimento leggono il foglio giusto
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        if (el.manuale) { el.manuale.value ||= testo(); el.manuale.hidden = false; el.testo.hidden = true }
+        ferma(); negato = true; stato('permesso negato', 'is-rosso'); dlg?.voce('permesso negato: scrivi a mano', true)
+      }
       else if (e.error === 'no-speech') stato('non ho sentito niente', 'is-attesa')
       else if (e.error === 'aborted') stato('fermato')
       else stato('errore del riconoscimento', 'is-rosso')
     }
     rec.onend = () => {
       if (ascoltando) { setTimeout(() => { if (ascoltando) { try { rec.start() } catch {} } }, 180) }
-      else stato('fermo')
+      else if (!negato) stato('fermo')
     }
   }
   rec.lang = S.lingua
+  negato = false
   try { rec.start() } catch { /* già avviato */ }
   ascoltando = true
   el.avvia.textContent = 'ferma'
   el.avvia.setAttribute('aria-pressed', 'true')
   stato('ascolto…', 'is-on')
   dlg.voce('parla: le parole finiscono qui')
-  if (el.manuale) el.manuale.hidden = true
+  if (el.manuale) { el.manuale.hidden = true; el.testo.hidden = false }
 }
 function ferma() {
   ascoltando = false
@@ -154,42 +160,43 @@ export async function apri() {
 
 async function costruisci() {
   ricorda()
-  const pannello = (t, c) => `<section class="lab-pannello">${t ? `<h3>${t}</h3>` : ''}${c}</section>`
   const ok = supportato()
+  // a sinistra il registratore tascabile (il tasto rosso, la spia, il vetro, la voce che rilegge); a destra il quaderno a
+  // spirale, con la lingua e la punteggiatura nella testata e i conti in alto a destra
   dlg = await creaFoglio({
     chiave: 'dettatura',
     titolo: 'dettatura',
     voce: ok ? 'parla e guarda il foglio riempirsi' : 'questo browser non ascolta: scrivi a mano',
-    corpo: `<div class="lab-griglia">
-      <div class="lab-colonna">
-        <div class="lab-pannello de-comandi">
-          <div class="lab-fila lab-fila--tra">
-            <div class="lab-fila">
-              ${ok ? `<button type="button" class="lab-tasto lab-tasto--pieno" data-avvia aria-pressed="false">ascolta</button>` : ''}
-              <button type="button" class="lab-tasto" data-pulisci>pulisci</button>
-              <span class="lab-led" data-led></span><span class="lab-etichetta" data-stato>${ok ? 'fermo' : 'a mano'}</span>
-            </div>
-            <div class="lab-fila"><span class="lab-etichetta" data-parole>0 parole</span><span class="lab-etichetta" data-caratteri>0 caratteri</span></div>
-          </div>
-          <div class="lab-fila" style="margin-top:6px">
-            <label class="lab-etichetta">lingua <select class="de-sel" data-lingua>${LINGUE.map(([l, n]) => `<option value="${l}" ${l === S.lingua ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-            <label class="lab-etichetta"><input type="checkbox" data-punteggiatura ${S.punteggiatura ? 'checked' : ''}> punteggiatura a voce</label>
-            <button type="button" class="lab-tasto" data-copia>copia</button>
-            <button type="button" class="lab-tasto" data-leggi ${'speechSynthesis' in window ? '' : 'disabled'}>leggi</button>
-          </div>
+    corpo: `<div class="de-banco">
+      <div class="de-registratore lab-cassa">
+        <i class="de-griglia" aria-hidden="true"></i>
+        <div class="de-vetro lab-vetro">
+          <p class="de-riga-stato"><span class="lab-led" data-led></span><span data-stato>${ok ? 'fermo' : 'a mano'}</span></p>
+          <p class="de-riga-conti"><b class="lab-solo-lettore" data-parole2>0 parole</b><span class="de-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></p>
+        </div>
+        ${ok ? `<button type="button" class="de-rec" data-avvia aria-pressed="false">ascolta</button>` : ''}
+        <div class="de-tasti">
+          <button type="button" class="lab-chiave lab-chiave--senza" data-leggi ${'speechSynthesis' in window ? '' : 'disabled'}>leggi</button>
+          <button type="button" class="lab-chiave lab-chiave--senza" data-copia>copia</button>
+          <button type="button" class="lab-chiave lab-chiave--senza" data-pulisci>pulisci</button>
+        </div>
+        <div class="de-voce">
+          <label class="de-voce__nome"><span class="lab-seri">voce</span><select class="de-sel" data-voce></select></label>
+          <label class="lab-manopola de-manopola"><span class="lab-seri">velocità</span><span class="lab-manopola__ghiera"><i></i><input class="lab-range" type="range" data-velocita min="0.5" max="2" step="0.05" value="${S.velocita}" aria-label="la velocità della voce"></span><b class="lab-valore" data-velocita-val>${S.velocita.toFixed(2)}×</b></label>
+        </div>
+      </div>
+      <div class="de-quaderno">
+        <div class="de-testata">
+          <label class="de-campo">lingua <select class="de-sel" data-lingua>${LINGUE.map(([l, n]) => `<option value="${l}" ${l === S.lingua ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+          <label class="de-campo de-campo--spunta"><input type="checkbox" data-punteggiatura ${S.punteggiatura ? 'checked' : ''}> punteggiatura a voce</label>
+          <p class="de-conti"><span data-parole>0 parole</span><span data-caratteri>0 caratteri</span></p>
         </div>
         <div class="de-foglio">
           <div class="de-testo" data-testo aria-live="polite"></div>
           <textarea class="de-manuale" data-manuale aria-label="scrivi a mano" ${ok ? 'hidden' : ''} placeholder="scrivi qui…"></textarea>
-          <p class="de-vuoto" data-vuoto>${ok ? 'premi «ascolta» e parla: le parole arrivano qui.' : 'il riconoscimento vocale non c’è in questo browser: puoi scrivere a mano.'}</p>
+          <p class="de-vuoto" data-vuoto>${ok ? 'premi «ascolta» e parla' : 'qui il browser non ascolta: scrivi a mano'}</p>
         </div>
-        <p class="lab-nota"><b data-parole2>0 parole</b> · la punteggiatura si dice: «punto», «virgola», «punto interrogativo», «a capo».</p>
       </div>
-      <aside class="lab-colonna lab-colonna--lato">
-        ${pannello('la voce', `<label class="de-riga">voce<select class="de-sel" data-voce></select></label><label class="de-riga">velocità<input class="lab-range" type="range" data-velocita min="0.5" max="2" step="0.05" value="${S.velocita}" aria-label="la velocità della voce"><b class="lab-valore" data-velocita-val>${S.velocita.toFixed(2)}×</b></label>`)}
-        ${pannello('come funziona', `<p class="lab-nota">Il riconoscimento è quello del browser (Web Speech). In Chrome e Edge l'audio viene riconosciuto dal servizio del browser; in altri browser l'API non c'è e resta il foglio a mano. La rilettura usa le voci già installate nel sistema.</p>`)}
-        ${pannello('privacy', `<p class="lab-nota">Il testo resta nel foglio: non si salva sul sito e non si manda a pzkko. Se copi, va negli appunti del tuo computer.</p>`)}
-      </aside>
     </div>`,
   })
   const q = (s) => dlg.corpo.querySelector(s)

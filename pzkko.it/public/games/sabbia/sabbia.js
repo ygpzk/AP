@@ -284,27 +284,30 @@ async function costruisci() {
     chiave: 'sabbia',
     titolo: 'sabbia',
     voce: 'disegna con la sabbia: il resto lo fa la fisica',
-    corpo: `<div class="lab-griglia">
-      <div class="lab-colonna">
-        <div class="lab-pannello sb-comandi">
-          <div class="lab-fila lab-fila--tra">
-            <div class="lab-fila"><button type="button" class="lab-tasto" data-pausa aria-pressed="false">pausa</button><button type="button" class="lab-tasto" data-passo>un passo</button><button type="button" class="lab-tasto" data-pulisci>pulisci</button></div>
-            <div class="lab-fila"><button type="button" class="lab-tasto" data-pioggia>pioggia</button><button type="button" class="lab-tasto" data-vulcano>vulcano</button></div>
-          </div>
-          <div class="sb-materiali" data-materiali role="group" aria-label="il materiale">${MAT.map((m) => `<button type="button" class="lab-tasto${m.id === S.materiale ? ' is-on' : ''}" data-mat="${m.id}" aria-pressed="${m.id === S.materiale}"><i style="background:${m.colore}"></i>${m.nome}</button>`).join('')}</div>
-          <label class="sb-pennello"><span>pennello</span><input class="lab-range" type="range" data-pennello min="1" max="14" step="1" value="${S.pennello}" aria-label="la misura del pennello"><b class="lab-valore" data-pennello-val>${S.pennello}</b></label>
-        </div>
+    // la teca da laboratorio: il coperchio con la lampada, il vetro (il canvas, in 180:110 come il mondo, senza bande),
+    // la base con la targhetta dei conti; a lato lo scaffale coi barattoli, la manopola del pennello e le chiavi
+    corpo: `<div class="sb-banco">
+      <div class="sb-teca">
+        <i class="sb-coperchio" aria-hidden="true"></i>
         <div class="lab-scena sb-scena" data-scena>
-          <canvas data-tela></canvas>
+          <canvas data-tela aria-label="il mondo della sabbia"></canvas>
           <i class="sb-cursore" data-pennello-ind hidden></i>
-          <span class="sb-eti">automa cellulare · ${LARG} × ${ALT}</span>
+        </div>
+        <div class="sb-base">
+          <dl class="sb-conti"><div><dt>sabbia</dt><dd data-sabbia>0</dd></div><div><dt>acqua</dt><dd data-acqua>0</dd></div><div><dt>fuoco</dt><dd data-fuoco>0</dd></div><div><dt>passi</dt><dd data-passi>0</dd></div></dl>
         </div>
       </div>
-      <aside class="lab-colonna lab-colonna--lato">
-        <section class="lab-pannello"><h3>il mondo</h3><dl class="lab-conti"><div><dt>sabbia</dt><dd data-sabbia>0</dd></div><div><dt>acqua</dt><dd data-acqua>0</dd></div><div><dt>fuoco</dt><dd data-fuoco>0</dd></div></dl><p class="lab-nota">passi: <b data-passi>0</b></p></section>
-        <section class="lab-pannello"><h3>le regole</h3><p class="lab-nota">La sabbia scende e affonda nell'acqua; l'acqua scorre e spegne il fuoco; l'olio galleggia; il fuoco sale, accende l'olio e diventa fumo; il fumo sale e si dissolve. Ogni cella guarda solo le vicine: da qui nasce tutto.</p></section>
-        <section class="lab-pannello"><h3>i tasti</h3><p class="lab-nota">1 sabbia · 2 acqua · 3 pietra · 4 olio · 5 fuoco · 6 fumo · 0 gomma · spazio pausa · C pulisci.</p></section>
-      </aside>
+      <div class="sb-comandi">
+        <div class="sb-scaffale" data-materiali role="group" aria-label="il materiale">${MAT.map((m) => `<button type="button" class="sb-barattolo${m.id === S.materiale ? ' is-on' : ''}" data-mat="${m.id}" aria-pressed="${m.id === S.materiale}" style="--m:${m.colore}"><i aria-hidden="true" data-n="${m.id}"></i><span>${m.nome}</span></button>`).join('')}</div>
+        <div class="sb-leve">
+          <label class="lab-manopola sb-manopola"><span class="lab-seri">pennello</span><span class="lab-manopola__ghiera"><i></i><input class="lab-range" type="range" data-pennello min="1" max="14" step="1" value="${S.pennello}" aria-label="la misura del pennello"></span><b class="lab-valore" data-pennello-val>${S.pennello}</b></label>
+          <div class="sb-tempo"><button type="button" class="lab-chiave" data-pausa aria-pressed="false">pausa</button><button type="button" class="lab-chiave lab-chiave--senza" data-passo>un passo</button><button type="button" class="lab-chiave lab-chiave--senza" data-pulisci>pulisci</button></div>
+        </div>
+        <div class="sb-eventi">
+          <button type="button" class="lab-chiave lab-chiave--senza sb-evento" data-pioggia><svg viewBox="0 0 28 24" aria-hidden="true"><path class="sb-nuvola" d="M7 13h14a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11-1A5 5 0 0 0 7 13z"/><path class="sb-gocce" d="M9 16l-1.5 4M14.5 16L13 20M20 16l-1.5 4"/></svg>pioggia</button>
+          <button type="button" class="lab-chiave lab-chiave--senza sb-evento" data-vulcano><svg viewBox="0 0 28 24" aria-hidden="true"><path class="sb-monte" d="M2 22l8.5-12h7L26 22z"/><path class="sb-lava" d="M10.5 10h7l-1.6 2.6-1.7-1.2-1.8 2.2-1.6-1.8z"/><path class="sb-sbuffo" d="M12 6.5c0-2 2-2 2-4M16 7c0-1.6 1.6-1.8 1.6-3.4"/></svg>vulcano</button>
+        </div>
+      </div>
     </div>`,
   })
   const q = (s) => dlg.corpo.querySelector(s)
