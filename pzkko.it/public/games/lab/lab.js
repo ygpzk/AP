@@ -47,6 +47,10 @@ export async function creaFoglio({ chiave, titolo, voce: voceIniziale = '', corp
       <div class="lab-corpo">${corpo}</div>
     </div>`
   document.body.appendChild(dlg)
+  // le manopole (.lab-manopola): il range vero resta lì, trasparente sopra la ghiera (tastiera e lettori di schermo lo
+  // usano come prima); qui si gira solo la lancetta, e il valore (da 0 a 1) diventa anche --lab-<nome> sul foglio
+  for (const r of dlg.querySelectorAll('.lab-manopola input[type="range"]')) giro(dlg, r)
+  dlg.addEventListener('input', (e) => { if (e.target.matches?.('.lab-manopola input[type="range"]')) giro(dlg, e.target) })
   const voceEl = dlg.querySelector('.fg-voce')
   const corpoEl = dlg.querySelector('.lab-corpo')
   const chiuditori = new Set()
@@ -85,6 +89,15 @@ export async function creaFoglio({ chiave, titolo, voce: voceIniziale = '', corp
     ; (primo || corpoEl).focus?.({ preventScroll: true })
   }
   return { dlg, corpo: corpoEl, voce, chiudi, alChiudere, apri }
+}
+
+/** La lancetta di una manopola: da -135° (il minimo) a +135° (il massimo). Solo grafica, nessuno stato. */
+function giro(dlg, r) {
+  const min = Number(r.min) || 0, max = Number(r.max) || 1
+  const t = max > min ? Math.min(1, Math.max(0, (Number(r.value) - min) / (max - min))) : 0
+  r.closest('.lab-manopola')?.style.setProperty('--giro', `${-135 + 270 * t}deg`)
+  const nome = r.dataset.s || r.name
+  if (nome) dlg.style.setProperty(`--lab-${nome}`, t.toFixed(3))
 }
 
 /** Il canvas nitido: misura, moltiplica per il DPR (al massimo 2) e tiene il contesto in coordinate CSS. */

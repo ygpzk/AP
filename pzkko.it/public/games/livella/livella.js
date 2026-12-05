@@ -86,32 +86,34 @@ export async function apri() {
 }
 
 async function costruisci() {
-  const pannello = (t, c) => `<section class="lab-pannello">${t ? `<h3>${t}</h3>` : ''}${c}</section>`
+  // la cassetta del geometra: legno, la livella sferica di ottone e vetro, la bussola e la targhetta coi gradi
+  const freccia = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`
   dlg = await creaFoglio({
     chiave: 'livella',
     titolo: 'livella',
     voce: 'appoggia il telefono e guarda la bolla',
-    corpo: `<div class="lab-griglia">
-      <div class="lab-colonna">
+    corpo: `<div class="lv-banco">
+      <div class="lv-cassetta">
         <div class="lab-scena lv-scena" data-scena>
-          <div class="lv-vial" data-vial role="img" aria-label="la bolla della livella">
-            <i class="lv-anello"></i><i class="lv-anello lv-anello--2"></i>
-            <i class="lv-mira"></i><i class="lv-bolla" data-bolla></i>
+          <div class="lv-ghiera">
+            <div class="lv-vial" data-vial role="img" aria-label="la bolla della livella">
+              <i class="lv-anello"></i><i class="lv-anello lv-anello--2"></i>
+              <i class="lv-mira"></i><i class="lv-bolla" data-bolla></i>
+            </div>
           </div>
           <p class="lv-stato" data-stato>ferma</p>
-          <p class="lv-istruzioni">inclina il telefono, o trascina la bolla col mouse.</p>
+          <p class="lv-istruzioni">prova col mouse: trascina la bolla</p>
         </div>
-        <div class="lab-fila lab-fila--tra">
-          <div class="lab-fila"><button type="button" class="lab-tasto lab-tasto--pieno" data-sensori aria-pressed="false">accendi i sensori</button><button type="button" class="lab-tasto" data-calibra>calibra qui</button></div>
-          <span class="lab-etichetta">vibra quando è in bolla</span>
+        <div class="lv-lato">
+          <div class="lv-bussola" role="img" aria-label="la bussola"><span class="lv-n">N</span><span class="lv-e">E</span><span class="lv-s">S</span><span class="lv-o">O</span><i class="lv-ago" data-ago></i></div>
+          <dl class="lv-numeri">
+            <div><dt>${freccia('M12 3l-4 4.5h3V16.5H8L12 21l4-4.5h-3V7.5h3z')}<span class="lab-solo-lettore">avanti e indietro</span></dt><dd data-beta>+0.0°</dd></div>
+            <div><dt>${freccia('M3 12l4.5-4v3h9V8l4.5 4-4.5 4v-3h-9v3z')}<span class="lab-solo-lettore">destra e sinistra</span></dt><dd data-gamma>+0.0°</dd></div>
+            <div><dt><b>N</b><span class="lab-solo-lettore">bussola</span></dt><dd data-heading>—</dd></div>
+          </dl>
         </div>
       </div>
-      <aside class="lab-colonna lab-colonna--lato">
-        ${pannello('i numeri', `<dl class="lv-numeri"><div><dt>avanti / indietro</dt><dd data-beta>+0.0°</dd></div><div><dt>destra / sinistra</dt><dd data-gamma>+0.0°</dd></div><div><dt>bussola</dt><dd data-heading>—</dd></div></dl>`)}
-        ${pannello('la bussola', `<div class="lv-bussola"><span>N</span><i class="lv-ago" data-ago></i><b>·</b></div><p class="lab-nota">Il nord arriva dal telefono; se il browser non lo dà, la bussola resta ferma.</p>`)}
-        ${pannello('come si usa', `<p class="lab-nota">Metti il telefono su un piano e premi <b>calibra qui</b>: quello diventa lo zero. La bolla va al centro quando il piano è in bolla. Sul computer non ci sono i sensori: trascina la bolla per provarla.</p>`)}
-        ${pannello('privacy', `<p class="lab-nota">I sensori restano nel telefono: nessun dato di movimento viene mandato al sito. La vibrazione è quella del sistema.</p>`)}
-      </aside>
+      <div class="lv-comandi"><button type="button" class="lab-tasto lab-tasto--pieno" data-sensori aria-pressed="false">accendi i sensori</button><button type="button" class="lab-tasto" data-calibra>calibra qui</button></div>
     </div>`,
   })
   const q = (s) => dlg.corpo.querySelector(s)

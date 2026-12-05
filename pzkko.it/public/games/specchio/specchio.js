@@ -214,27 +214,29 @@ async function costruisci() {
     chiave: 'specchio',
     titolo: 'specchio',
     voce: 'sei tu, ma con sei effetti',
-    corpo: `<div class="lab-griglia">
-      <div class="lab-colonna">
-        <div class="lab-pannello sc-comandi">
-          <div class="lab-fila lab-fila--tra">
-            <div class="lab-fila"><button type="button" class="lab-tasto lab-tasto--pieno" data-camera aria-pressed="false">accendi la camera</button><span class="lab-led" data-led></span><span class="lab-etichetta" data-stato>spenta</span></div>
-            <div class="lab-fila"><button type="button" class="lab-tasto" data-specchio aria-pressed="true">specchio</button><button type="button" class="lab-tasto" data-scatta disabled>scatta</button><a class="lab-tasto" data-salva hidden download>salva</a></div>
-          </div>
-          <div class="sc-effetti" data-effetti role="group" aria-label="gli effetti">${EFFETTI.map(([n, v]) => `<button type="button" class="lab-tasto" data-eff="${v}" aria-pressed="${v === 0}">${n}</button>`).join('')}</div>
-        </div>
+    // lo specchio da camerino: la cornice di legno con le lampadine (si accendono con la camera), il vetro argentato
+    // quando è spento, e sotto la mensola coi comandi e i sei filtri, ognuno con la sua lente
+    corpo: `<div class="sc-camerino">
+      <div class="sc-specchio">
+        <i class="sc-lampadine sc-lampadine--su" aria-hidden="true"></i><i class="sc-lampadine sc-lampadine--sx" aria-hidden="true"></i><i class="sc-lampadine sc-lampadine--dx" aria-hidden="true"></i>
         <div class="lab-scena sc-scena">
           <video class="sc-video" data-video playsinline muted autoplay></video>
-          <canvas data-tela></canvas>
+          <canvas data-tela aria-label="lo specchio"></canvas>
           <div class="sc-vuoto" data-vuoto>accendi la camera: il video resta qui, non esce dal computer.</div>
-          <span class="sc-eti">specchio · webgl</span>
         </div>
       </div>
-      <aside class="lab-colonna lab-colonna--lato">
-        <section class="lab-pannello"><h3>cosa guardi</h3><p class="lab-nota">Il fotogramma della webcam diventa una texture e uno shader lo rimette sul canvas, pixel per pixel. Gli effetti sono tutti nello stesso frammento GLSL: niente filtri scaricati, niente foto mandate in giro.</p></section>
-        <section class="lab-pannello"><h3>gli effetti</h3><p class="lab-nota"><b>caleidoscopio</b> piega il piano in sei spicchi; <b>pixel</b> quantizza a 180 × 120; <b>crt</b> curva i bordi, sfasa i colori e disegna le righe; <b>termico</b> trasforma la luminanza in una scala di calore; <b>contorni</b> è un Sobel 3 × 3.</p></section>
-        <section class="lab-pannello"><h3>privacy</h3><p class="lab-nota">La camera si spegne quando chiudi lo specchio. Il fotogramma copiato resta negli appunti del tuo computer.</p></section>
-      </aside>
+      <div class="sc-mensola">
+        <div class="sc-accensione">
+          <button type="button" class="lab-chiave sc-camera" data-camera aria-pressed="false">accendi la camera</button>
+          <p class="sc-stato"><span class="lab-led" data-led></span><span data-stato>spenta</span></p>
+        </div>
+        <div class="sc-effetti" data-effetti role="group" aria-label="gli effetti">${EFFETTI.map(([n, v]) => `<button type="button" class="sc-filtro" data-eff="${v}" aria-pressed="${v === 0}"><i class="sc-lente sc-lente--${v}" aria-hidden="true"></i><span>${n}</span></button>`).join('')}</div>
+        <div class="sc-azioni">
+          <button type="button" class="lab-chiave" data-specchio aria-pressed="true">specchio</button>
+          <button type="button" class="sc-scatta" data-scatta disabled><i aria-hidden="true"></i><span>scatta</span></button>
+          <a class="lab-chiave lab-chiave--senza sc-salva" data-salva hidden download>salva</a>
+        </div>
+      </div>
     </div>`,
   })
   const q = (s) => dlg.corpo.querySelector(s)

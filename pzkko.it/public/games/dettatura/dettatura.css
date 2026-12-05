@@ -1,28 +1,154 @@
-/* DETTATURA: il quaderno a righe. La trascrizione in «Special Elite» grande, la riga provvisoria in grigio, il foglio
-   che si riempie. Claude Code: .de-* è il disegno, i ganci sono data-testo, data-avvia, data-punteggiatura, data-voce. */
+/* DETTATURA: il registratore tascabile e il quaderno a spirale, appoggiati sul foglio.
+   Il registratore è una cassa grafite: la griglia dell'altoparlante, il vetro con la spia e lo stato (la spia lampeggia
+   quando ascolta), il tasto rosso, i tre tasti, la voce e la manopola della velocità. Quando rilegge si muove il piccolo
+   equalizzatore del vetro. Il quaderno ha la spirale, la testata (lingua, punteggiatura, conti), le righe e il margine
+   rosso: l'inchiostro è il testo sicuro, la matita leggera quello provvisorio.
+   Tutto sta dentro .fg.lab[data-app="dettatura"]. I ganci restano: data-avvia, data-pulisci, data-led, data-stato,
+   data-parole, data-caratteri, data-parole2, data-lingua, data-punteggiatura, data-copia, data-leggi, data-testo con
+   .de-finale e .de-provvisorio, data-manuale, data-vuoto, data-voce, data-velocita, data-velocita-val. */
 
-.de-comandi{padding:8px 12px}
-.de-sel{max-width:190px;padding:2px 4px;border:1.5px solid var(--lab-filo);background:rgba(255,255,255,.5);font:400 12px/1.1 "Special Elite","Courier New",monospace;color:var(--lab-inchiostro)}
-.de-riga{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;gap:6px;margin-top:4px;font:400 11px/1.1 "Special Elite","Courier New",monospace;color:var(--lab-matita)}
-.de-riga .lab-valore{text-align:right}
-.de-foglio{position:relative;flex:1;min-height:300px;display:flex;flex-direction:column;border:0;border-left:2px solid rgba(179,18,31,.35);box-shadow:var(--pzk-ombra-foglietto);background:
-  repeating-linear-gradient(to bottom,transparent 0 31px,rgba(20,70,160,.18) 31px 32px),
-  radial-gradient(120% 90% at 50% 0,rgba(255,255,255,.55),transparent 65%),#f7f1df;overflow:auto}
-.de-testo{flex:1;min-height:260px;padding:8px 18px 6px;font:400 22px/32px "Special Elite","Courier New",monospace;color:#1d1b18;white-space:pre-wrap;word-break:break-word;outline:none}
-.de-finale{color:#1d1b18}
-.de-provvisorio{color:#8a8479;font-style:italic}
-.de-manuale{flex:1;min-height:260px;padding:8px 18px;border:0;background:transparent;resize:none;outline:none;font:400 22px/32px "Special Elite","Courier New",monospace;color:#1d1b18}
-.de-vuoto{position:absolute;left:18px;right:18px;top:16px;margin:0;font:400 18px/1.4 "Permanent Marker","Comic Sans MS",cursive;color:rgba(29,27,24,.35);pointer-events:none}
-.de-vuoto[hidden]{display:none}
-.lab-colonna--lato .lab-pannello{padding:8px 10px}
-.de-riga .lab-range{height:16px}
+.fg.lab[data-app="dettatura"]{--lab-accento:#d8202c;--de-inchiostro:#22305c;--de-matita:#8f897d}
 
-@media (max-width:900px){
-  .de-foglio{min-height:260px}
-  .lab-colonna--lato{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fg.lab[data-app="dettatura"] .de-banco{flex:1;min-height:0;display:grid;grid-template-columns:232px minmax(0,1fr);gap:30px;align-items:start;padding:4px 4px 0 2px}
+
+/* ── il registratore ───────────────────────────────────────────────────────────────────────────────────────── */
+.fg.lab[data-app="dettatura"] .de-registratore{
+  --cassa:#2b2c2f;--seri:#ddd6c3;--tacca:rgba(221,214,195,.5);
+  display:flex;flex-direction:column;align-items:stretch;gap:14px;margin-top:6px;padding:18px 16px 18px;border-radius:16px 16px 22px 22px;
+  rotate:-1.6deg;color:#ddd6c3;
 }
-@media (max-width:560px){
-  .lab-colonna--lato{grid-template-columns:minmax(0,1fr)}
-  .de-testo,.de-manuale{font-size:19px;line-height:29px}
-  .de-foglio{min-height:240px}
+.fg.lab[data-app="dettatura"] .de-griglia{
+  display:block;height:52px;margin:0 6px;border-radius:9px;
+  background:radial-gradient(circle,#0b0b0c 0 2.2px,transparent 2.6px) 3px 3px/10px 10px,linear-gradient(180deg,#3a3b3f,#26272a);
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.08);
+}
+.fg.lab[data-app="dettatura"] .de-vetro{display:flex;flex-direction:column;gap:8px;padding:10px 12px 9px;border-width:2px}
+.fg.lab[data-app="dettatura"] .de-vetro>*{position:relative;z-index:3;margin:0}
+.fg.lab[data-app="dettatura"] .de-riga-stato{display:flex;align-items:center;gap:9px;min-height:16px;font:400 13px/1.15 var(--pzk-mac);color:var(--pzk-fosforo);text-shadow:0 0 8px rgba(204,255,0,.35);overflow-wrap:anywhere}
+.fg.lab[data-app="dettatura"] .de-riga-stato .lab-led{box-shadow:inset 0 -1px 2px rgba(0,0,0,.45),0 0 0 1.5px rgba(0,0,0,.6)}
+.fg.lab[data-app="dettatura"] .de-riga-stato .lab-led.is-on{background:radial-gradient(circle at 34% 28%,#ffb3b8,#e0202e 58%,#5d0810);box-shadow:inset 0 -1px 2px rgba(0,0,0,.35),0 0 0 1.5px rgba(0,0,0,.6),0 0 8px 1px rgba(224,32,46,.6);animation:de-lampeggia 1.1s steps(1,end) infinite}
+@keyframes de-lampeggia{50%{opacity:.25}}
+/* l'equalizzatore della rilettura: sette barre ai fosfori, ferme in basso finché la voce non legge */
+.fg.lab[data-app="dettatura"] .de-riga-conti{display:flex;align-items:flex-end;justify-content:flex-end;min-height:22px}
+.fg.lab[data-app="dettatura"] .de-eq{display:flex;align-items:flex-end;gap:3px;height:22px}
+.fg.lab[data-app="dettatura"] .de-eq i{display:block;width:6px;height:100%;background:repeating-linear-gradient(0deg,var(--pzk-fosforo) 0 2px,transparent 2px 3px);opacity:.85;transform-origin:50% 100%;transform:scaleY(.14)}
+.fg.lab[data-app="dettatura"]:has(.de-riga-stato .lab-led.is-attesa) .de-eq i{animation:de-eq .5s ease-in-out infinite alternate}
+.fg.lab[data-app="dettatura"] .de-eq i:nth-child(2){animation-delay:-.2s}
+.fg.lab[data-app="dettatura"] .de-eq i:nth-child(3){animation-delay:-.35s;animation-duration:.42s}
+.fg.lab[data-app="dettatura"] .de-eq i:nth-child(4){animation-delay:-.1s;animation-duration:.58s}
+.fg.lab[data-app="dettatura"] .de-eq i:nth-child(5){animation-delay:-.45s}
+.fg.lab[data-app="dettatura"] .de-eq i:nth-child(6){animation-delay:-.25s;animation-duration:.46s}
+.fg.lab[data-app="dettatura"] .de-eq i:nth-child(7){animation-delay:-.05s;animation-duration:.62s}
+@keyframes de-eq{from{transform:scaleY(.18)}to{transform:scaleY(1)}}
+
+/* il tasto rosso: sporge dalla cassa, premuto (o mentre ascolta) scende; il nome è serigrafato sotto */
+.fg.lab[data-app="dettatura"] .de-rec{
+  display:flex;flex-direction:column;align-items:center;gap:9px;align-self:center;margin:2px 0 0;padding:0;border:0;background:none;
+  color:#ddd6c3;font:400 12px/1 var(--pzk-mac);letter-spacing:.16em;text-transform:uppercase;cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.fg.lab[data-app="dettatura"] .de-rec::before{
+  content:"";display:block;width:66px;height:66px;border-radius:50%;
+  background:radial-gradient(circle at 38% 30%,#ff8a7f,#e0202e 42%,#8e0b14 100%);
+  box-shadow:0 0 0 4px #141416,0 0 0 5px rgba(255,255,255,.1),0 6px 0 4px #141416,0 9px 12px 4px rgba(0,0,0,.45),inset 0 2px 2px rgba(255,255,255,.35),inset 0 -4px 6px rgba(0,0,0,.35);
+  translate:0 0;transition:translate .07s,box-shadow .07s;
+}
+.fg.lab[data-app="dettatura"] .de-rec:active::before,
+.fg.lab[data-app="dettatura"] .de-rec[aria-pressed="true"]::before{
+  translate:0 4px;
+  background:radial-gradient(circle at 40% 34%,#ff6f63,#c8121f 46%,#6f0710 100%);
+  box-shadow:0 0 0 4px #141416,0 0 0 5px rgba(255,255,255,.1),0 2px 0 4px #141416,0 3px 5px 4px rgba(0,0,0,.4),inset 0 3px 7px rgba(0,0,0,.5),inset 0 -2px 4px rgba(255,140,120,.3);
+}
+.fg.lab[data-app="dettatura"] .de-rec:focus-visible{outline:none}
+.fg.lab[data-app="dettatura"] .de-rec:focus-visible::before{outline:3px solid var(--pzk-giallo);outline-offset:6px}
+
+.fg.lab[data-app="dettatura"] .de-tasti{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:4px}
+.fg.lab[data-app="dettatura"] .de-tasti .lab-chiave{min-height:30px;padding:3px 4px;font-size:12px}
+/* quando rilegge il primo tasto dice «ferma la voce»: in un terzo di riga va a capo, non si taglia */
+.fg.lab[data-app="dettatura"] .de-tasti .lab-chiave{white-space:normal;line-height:1.05;text-align:center}
+
+.fg.lab[data-app="dettatura"] .de-voce{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px;padding-top:12px;border-top:1px solid rgba(221,214,195,.22)}
+.fg.lab[data-app="dettatura"] .de-voce__nome{display:flex;flex-direction:column;gap:7px;min-width:0;padding-bottom:14px}
+.fg.lab[data-app="dettatura"] .de-voce .de-sel{width:100%;max-width:none;min-width:0;padding:5px 6px 4px;border:0;border-bottom:2px solid #0e0e10;border-radius:2px;background:#ece5d2;color:#161616;box-shadow:inset 0 1px 2px rgba(0,0,0,.25);font:400 12px/1.2 var(--pzk-mac);text-overflow:ellipsis}
+.fg.lab[data-app="dettatura"] .de-manopola{--d:38px}
+.fg.lab[data-app="dettatura"] .de-manopola .lab-valore{color:#ddd6c3}
+
+/* ── il quaderno ───────────────────────────────────────────────────────────────────────────────────────────── */
+.fg.lab[data-app="dettatura"] .de-quaderno{
+  position:relative;align-self:stretch;min-height:0;display:flex;flex-direction:column;padding-top:28px;
+  border-radius:3px 3px 6px 6px;background:#fcf9ef;
+  box-shadow:0 1px 1px rgba(40,30,10,.18),2px 3px 0 -1px #f3eedf,2px 3px 0 0 rgba(40,30,10,.16),4px 6px 0 -1px #efe9d8,4px 6px 0 0 rgba(40,30,10,.14),0 16px 24px -14px rgba(40,30,10,.55);
+}
+/* i buchi della spirale e gli anelli di filo che li attraversano */
+.fg.lab[data-app="dettatura"] .de-quaderno::before{
+  content:"";position:absolute;left:18px;right:18px;top:10px;height:12px;pointer-events:none;
+  background:radial-gradient(circle,#4a4338 0 4px,transparent 4.6px) 0 50%/24px 12px repeat-x;
+}
+.fg.lab[data-app="dettatura"] .de-quaderno::after{
+  content:"";position:absolute;left:18px;right:18px;top:-9px;height:26px;pointer-events:none;
+  background:radial-gradient(ellipse 4px 12px at 50% 50%,transparent 0 2.2px,#b9bcc0 2.6px 3.4px,#5f6468 3.8px,transparent 4.3px) 0 0/24px 26px repeat-x;
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.35));
+}
+.fg.lab[data-app="dettatura"] .de-testata{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:6px 22px 9px 74px;
+  border-bottom:2px solid rgba(20,70,160,.38);
+  font:400 13px/1.2 var(--pzk-mac);color:#4b453c;
+}
+.fg.lab[data-app="dettatura"] .de-campo{display:inline-flex;align-items:center;gap:8px;margin:0;white-space:nowrap}
+.fg.lab[data-app="dettatura"] .de-testata .de-sel{min-width:0;max-width:150px;padding:2px 4px 1px;border:0;border-bottom:1.5px solid #4b453c;border-radius:0;background:transparent;box-shadow:none;font:400 15px/1.2 var(--pzk-marker);color:var(--de-inchiostro);cursor:pointer}
+.fg.lab[data-app="dettatura"] .de-testata .de-sel:focus{background:#fffbe0}
+/* la casella disegnata a penna */
+.fg.lab[data-app="dettatura"] .de-campo--spunta input{
+  -webkit-appearance:none;appearance:none;flex:none;width:17px;height:17px;margin:0;border:2px solid #3b362e;border-radius:2px 3px 2px 4px;background:transparent;cursor:pointer;rotate:-3deg;
+}
+.fg.lab[data-app="dettatura"] .de-campo--spunta input:checked{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 10.5l4.5 5L18 2' fill='none' stroke='%2322305c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 60% 30%/130% 130% no-repeat}
+.fg.lab[data-app="dettatura"] .de-campo--spunta input:focus-visible{outline:3px solid var(--pzk-giallo);outline-offset:2px}
+.fg.lab[data-app="dettatura"] .de-conti{display:flex;gap:16px;margin:0 0 0 auto;font:400 13px/1 var(--pzk-mac);color:#4b453c}
+.fg.lab[data-app="dettatura"] .de-conti span:first-child{color:var(--de-inchiostro)}
+
+/* la pagina: righe blu ogni 32 px, il margine rosso doppio, scorre col testo */
+.fg.lab[data-app="dettatura"] .de-foglio{
+  position:relative;flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto;border:0;box-shadow:none;
+  background:
+    linear-gradient(90deg,transparent 56px,rgba(205,32,44,.55) 56px 58px,transparent 58px 61px,rgba(205,32,44,.35) 61px 62px,transparent 62px),
+    repeating-linear-gradient(to bottom,transparent 0 31px,rgba(20,70,160,.2) 31px 32px);
+  background-attachment:local;background-position:0 0,0 6px;
+}
+.fg.lab[data-app="dettatura"] .de-testo{flex:1;min-height:0;padding:13px 26px 12px 74px;font:400 21px/32px var(--pzk-mac);color:var(--de-inchiostro);white-space:pre-wrap;word-break:break-word;outline:none}
+.fg.lab[data-app="dettatura"] .de-finale{color:var(--de-inchiostro)}
+.fg.lab[data-app="dettatura"] .de-provvisorio{color:var(--de-matita);font-style:normal;text-shadow:0 0 .6px rgba(90,84,76,.5)}
+.fg.lab[data-app="dettatura"] .de-finale+.de-provvisorio::before{content:" "}
+.fg.lab[data-app="dettatura"] .de-manuale{flex:1;min-height:0;padding:13px 26px 12px 74px;border:0;background:transparent;resize:none;outline:none;font:400 21px/32px var(--pzk-mac);color:var(--de-inchiostro)}
+.fg.lab[data-app="dettatura"] .de-manuale::placeholder{color:rgba(34,48,92,.35)}
+.fg.lab[data-app="dettatura"] .de-vuoto{position:absolute;left:74px;right:22px;top:12px;margin:0;font:400 19px/30px var(--pzk-marker);color:rgba(43,39,32,.34);pointer-events:none;rotate:-1deg;transform-origin:0 50%}
+
+/* ── il telefono ───────────────────────────────────────────────────────────────────────────────────────────── */
+@media (max-width:840px),(max-height:640px){
+  .fg.lab[data-app="dettatura"] .de-banco{flex:none;grid-template-columns:minmax(0,1fr);gap:22px;padding:0}
+  .fg.lab[data-app="dettatura"] .de-registratore{
+    display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"rec vetro" "rec tasti" "voce voce";
+    align-items:center;gap:12px 16px;margin:4px 4px 0;padding:14px 14px 14px;border-radius:14px;rotate:-.8deg;
+  }
+  .fg.lab[data-app="dettatura"] .de-griglia{display:none}
+  .fg.lab[data-app="dettatura"] .de-vetro{grid-area:vetro;min-width:0}
+  .fg.lab[data-app="dettatura"] .de-rec{grid-area:rec;margin:0 4px 0 2px}
+  .fg.lab[data-app="dettatura"] .de-rec::before{width:56px;height:56px}
+  .fg.lab[data-app="dettatura"] .de-tasti{grid-area:tasti;margin:0}
+  .fg.lab[data-app="dettatura"] .de-voce{grid-area:voce}
+  .fg.lab[data-app="dettatura"] .de-quaderno{min-height:420px;margin:0 2px}
+  .fg.lab[data-app="dettatura"] .de-testata{padding:6px 14px 9px 52px;gap:8px 16px}
+  .fg.lab[data-app="dettatura"] .de-conti{margin-left:0}
+  .fg.lab[data-app="dettatura"] .de-foglio{min-height:340px;background-position:-18px 0,0 6px}
+  .fg.lab[data-app="dettatura"] :is(.de-testo,.de-manuale){padding:13px 14px 12px 52px;font-size:18px}
+  .fg.lab[data-app="dettatura"] .de-vuoto{left:52px;font-size:17px}
+}
+/* il registratore senza il tasto rosso (browser che non ascoltano): il vetro e i tasti prendono tutta la riga */
+.fg.lab[data-app="dettatura"] .de-registratore:not(:has(.de-rec)) .de-tasti{grid-column:1/-1}
+@media (max-width:840px),(max-height:640px){
+  .fg.lab[data-app="dettatura"] .de-registratore:not(:has(.de-rec)){grid-template-areas:"vetro vetro" "tasti tasti" "voce voce"}
+}
+@media (prefers-reduced-motion:reduce){
+  .fg.lab[data-app="dettatura"] .de-riga-stato .lab-led.is-on{animation:none}
+  .fg.lab[data-app="dettatura"]:has(.de-riga-stato .lab-led.is-attesa) .de-eq i{animation:none;transform:scaleY(.6)}
+  .fg.lab[data-app="dettatura"]:has(.de-riga-stato .lab-led.is-attesa) .de-eq i:nth-child(odd){transform:scaleY(.35)}
+  .fg.lab[data-app="dettatura"] .de-rec::before{transition:none}
 }

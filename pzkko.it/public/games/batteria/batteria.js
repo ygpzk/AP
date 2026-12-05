@@ -211,36 +211,33 @@ export async function apri() {
 
 async function costruisci() {
   ricorda()
-  const pannello = (t, c) => `<section class="lab-pannello">${t ? `<h3>${t}</h3>` : ''}${c}</section>`
-  const slider = (id, testo, min, max, passo, val, unita = '') => `<label class="bt-slider"><span>${testo}</span><input class="lab-range" type="range" data-s="${id}" min="${min}" max="${max}" step="${passo}" value="${val}" aria-label="${testo}"><b class="lab-valore" data-v="${id}">${val}${unita}</b></label>`
+  // la macchina: in testa il trasporto, il passo in cifre rosse, le tre manopole e i giri pronti; sotto la pista da
+  // sedici colonne. Il nome di ogni pezzo è anche il tasto che lo fa sentire (data-ascolta). Le manopole sono range veri.
+  const slider = (id, testo, min, max, passo, val, unita = '') => `<label class="lab-manopola bt-manopola"><span class="lab-seri">${testo}</span><span class="lab-manopola__ghiera"><i></i><input class="lab-range" type="range" data-s="${id}" min="${min}" max="${max}" step="${passo}" value="${val}" aria-label="${testo}"></span><b class="lab-valore" data-v="${id}">${val}${unita}</b></label>`
   dlg = await creaFoglio({
     chiave: 'batteria',
     titolo: 'batteria',
     voce: 'sedici passi, sei pezzi, tutto sintetizzato',
-    corpo: `<div class="lab-griglia lab-griglia--larga">
-      <div class="lab-colonna">
-        <div class="lab-pannello bt-trasporto">
-          <div class="lab-fila lab-fila--tra">
-            <div class="lab-fila"><button type="button" class="bt-play" data-play aria-pressed="false">suona</button><button type="button" class="lab-tasto" data-pulisci>pulisci</button></div>
-            <div class="lab-fila"><span class="lab-etichetta">passo</span><b class="bt-contatore" data-contatore>—</b></div>
-          </div>
+    corpo: `<div class="bt-macchina lab-cassa">
+      <div class="bt-testa">
+        <div class="bt-trasporto">
+          <button type="button" class="lab-chiave lab-chiave--nera bt-play" data-play aria-pressed="false">suona</button>
+          <button type="button" class="lab-chiave bt-pulisci" data-pulisci>pulisci</button>
+        </div>
+        <div class="bt-passo lab-vetro"><span class="lab-seri">passo</span><b class="lab-cifra bt-contatore" data-contatore>—</b></div>
+        <div class="bt-manopole">
           ${slider('bpm', 'battiti', 50, 200, 1, S.bpm, ' bpm')}
           ${slider('swing', 'swing', 0, 0.7, 0.01, S.swing, '')}
           ${slider('volume', 'volume', 0, 1, 0.01, S.volume, '')}
         </div>
-        <div class="bt-scena lab-scorri">
-          <div class="bt-griglia" data-griglia role="group" aria-label="i sedici passi">
-            <span></span>${Array.from({ length: PASSI }, (_, i) => `<b class="bt-num" data-num="${i}">${i + 1}</b>`).join('')}
-            ${STRUMENTI.map((st) => `<span class="bt-nome" style="--c:${st.colore}">${st.nome}</span>${P[st.id].map((acceso, i) => `<button type="button" class="bt-pad${acceso ? ' is-on' : ''}" data-str="${st.id}" data-passo="${i}" style="--c:${st.colore}" aria-pressed="${!!acceso}" aria-label="${st.nome}, passo ${i + 1}"></button>`).join('')}`).join('')}
-          </div>
-        </div>
-        <p class="lab-nota">spazio: suona o ferma · ogni passo si accende cliccandolo · il disegno si salva da solo.</p>
+        <div class="bt-giri"><span class="lab-seri">giri</span><div class="bt-preset" role="group" aria-label="i giri pronti">${Object.keys(PRESET).map((k) => `<button type="button" class="lab-chiave lab-chiave--senza" data-preset="${k}">${k}</button>`).join('')}</div></div>
       </div>
-      <aside class="lab-colonna lab-colonna--lato">
-        ${pannello('i pezzi', `<ul class="bt-pezzi">${STRUMENTI.map((s) => `<li><i style="background:${s.colore}"></i>${s.nome}<button type="button" class="lab-link" data-ascolta="${s.id}">senti</button></li>`).join('')}</ul>`)}
-        ${pannello('i giri', `<div class="bt-preset" role="group" aria-label="i giri pronti">${Object.keys(PRESET).map((k) => `<button type="button" class="lab-tasto" data-preset="${k}">${k}</button>`).join('')}</div>`)}
-        ${pannello('come suona', `<p class="lab-nota">La cassa è un seno che scende da 165 a 46 Hz; il rullante è rumore filtrato più un triangolo; il charleston è rumore col passa-alto. Lo swing sposta i sedicesimi dispari, come una vera drum machine.</p>`)}
-      </aside>
+      <div class="bt-scena">
+        <div class="bt-griglia" data-griglia role="group" aria-label="i sedici passi">
+          <span class="bt-angolo"></span>${Array.from({ length: PASSI }, (_, i) => `<b class="bt-num" data-num="${i}">${i + 1}</b>`).join('')}
+          ${STRUMENTI.map((st) => `<button type="button" class="bt-nome" data-ascolta="${st.id}" style="--c:${st.colore}" aria-label="senti ${st.nome}"><span>${st.nome}</span></button>${P[st.id].map((acceso, i) => `<button type="button" class="bt-pad${acceso ? ' is-on' : ''}" data-str="${st.id}" data-passo="${i}" style="--c:${st.colore}" aria-pressed="${!!acceso}" aria-label="${st.nome}, passo ${i + 1}"></button>`).join('')}`).join('')}
+        </div>
+      </div>
     </div>`,
   })
   const q = (s) => dlg.corpo.querySelector(s)

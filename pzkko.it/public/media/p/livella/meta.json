@@ -9,7 +9,7 @@
   "poster": "film.webp",
   "w": 1280,
   "h": 720,
-  "seconds": 10.9
+  "seconds": 10.8
  },
  "shots": [
   {
@@ -34,5 +34,5 @@
    "en": "Tilted forward: the bubble drops and the numbers say by how much"
   }
  ],
- "notes": "Catture vere della Livella (games/livella/) in funzione il 28.11.2026, da ospite. Non c'è un telefono: l'inclinazione arriva dai sensori emulati del browser (DeviceOrientation), mossa a piccoli passi; bolla, numeri e scritte sono quelli che l'app calcola. La bussola resta ferma perché il browser qui non dà il nord."
+ "notes": "Catture vere della Livella (games/livella/) in funzione il 5.12.2026, da ospite. Non c'è un telefono: l'inclinazione arriva dai sensori emulati del browser (DeviceOrientation), mossa a piccoli passi; bolla, numeri e scritte sono quelli che l'app calcola. La bussola resta ferma perché il browser qui non dà il nord."
 }

@@ -1,21 +1,139 @@
-/* SPECCHIO: la finestra dello specchio. Il video vero sta nascosto (1 px trasparente), il canvas è quello che si vede.
-   Claude Code: .sc-* è il disegno, i ganci sono data-camera, data-eff, data-specchio, data-scatta. */
+/* SPECCHIO: lo specchio da camerino. Una cornice di legno (art/roulette/legno.webp) con le lampadine sui tre lati, che
+   si accendono quando la camera è accesa; a camera spenta resta il vetro argentato, con la scritta a rossetto. Sotto,
+   la mensola: l'accensione con la spia, i sei filtri (ognuno una lente con la sua anteprima), lo specchio, l'otturatore.
+   Il lampo di «scatta» parte con la voce che trema (.fg-voce.scossa), cioè quando la foto è pronta.
+   I ganci restano: data-camera, data-led, data-stato, data-specchio, data-scatta, a[data-salva][download],
+   .sc-effetti con data-eff (0…5), .sc-scena > video[data-video] e canvas[data-tela], .sc-vuoto[data-vuoto]. */
 
-.sc-comandi{padding:8px 12px;display:flex;flex-direction:column;gap:8px}
-.sc-effetti{display:flex;flex-wrap:wrap;gap:6px}
-.sc-effetti .lab-tasto{flex:1 1 auto;padding:5px 10px}
-.sc-scena{background:#0b0d0a;border:1.5px solid #2a2e26;min-height:380px;overflow:hidden}
-.sc-canvas,.sc-scena canvas{display:block;width:100%;height:100%}
-.sc-video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0}
-.sc-vuoto{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font:400 16px/1.4 "Permanent Marker","Comic Sans MS",cursive;color:rgba(204,255,0,.5);pointer-events:none}
-.sc-vuoto[hidden]{display:none}
-.sc-eti{position:absolute;right:10px;bottom:8px;font:400 10px/1 "Special Elite","Courier New",monospace;letter-spacing:.12em;text-transform:uppercase;color:rgba(204,255,0,.35);pointer-events:none}
-a.lab-tasto{display:inline-block;text-decoration:none}
+.fg.lab[data-app="specchio"]{--lab-accento:#d0283c}
+.fg.lab[data-app="specchio"] .sc-camerino{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:0}
 
-@media (max-width:900px){
-  .sc-scena{min-height:320px}
+/* ── la cornice con le lampadine ────────────────────────────────────────────────────────────────────────────── */
+.fg.lab[data-app="specchio"] .sc-specchio{
+  --bulbo-spento:radial-gradient(circle at 42% 38%,#fbf8f0 0 2px,#ddd8cc 4px,#aaa497 6px,#4a4237 6.6px 8px,rgba(0,0,0,.35) 8.6px,transparent 10px);
+  --bulbo-acceso:radial-gradient(circle at 42% 38%,#fff 0 3px,#fff4cf 4.6px,#ffd27a 6.2px,#8a5a16 6.8px 8px,rgba(255,206,110,.45) 8.6px,rgba(255,206,110,.12) 11.5px,transparent 13px);
+  position:relative;isolation:isolate;z-index:1;display:flex;
+  flex:1 1 0;min-height:0;max-width:calc(100% - 36px);aspect-ratio:1.78;
+  padding:32px 34px;
+  border:2px solid #1c0a07;border-radius:12px;
+  background:url(/art/roulette/legno.webp) 35% 20%/1200px auto;
+  box-shadow:inset 0 0 0 5px rgba(255,220,200,.08),inset 0 0 0 7px rgba(0,0,0,.25),inset 0 2px 0 9px rgba(255,220,200,.06),0 16px 28px -12px rgba(0,0,0,.65);
 }
-@media (max-width:560px){
-  .sc-effetti .lab-tasto{flex:1 1 30%}
-  .sc-scena{min-height:260px}
+.fg.lab[data-app="specchio"] .sc-lampadine{position:absolute;z-index:2;pointer-events:none;background:var(--bulbo-spento);transition:background-image .3s}
+.fg.lab[data-app="specchio"] .sc-lampadine--su{left:44px;right:44px;top:3px;height:26px;background-size:40px 26px;background-repeat:space no-repeat}
+.fg.lab[data-app="specchio"] .sc-lampadine--sx,.fg.lab[data-app="specchio"] .sc-lampadine--dx{top:36px;bottom:30px;width:26px;background-size:26px 40px;background-repeat:no-repeat space}
+.fg.lab[data-app="specchio"] .sc-lampadine--sx{left:4px}
+.fg.lab[data-app="specchio"] .sc-lampadine--dx{right:4px}
+.fg.lab[data-app="specchio"]:has([data-camera][aria-pressed="true"]) .sc-lampadine{background-image:var(--bulbo-acceso)}
+
+/* ── il vetro: argentato e scuro a camera spenta, il canvas sopra quando la camera c'è ───────────────────────── */
+.fg.lab[data-app="specchio"] .sc-scena{
+  flex:1;min-height:0;border-radius:5px;
+  background:linear-gradient(158deg,#646c74 0%,#363c42 30%,#22272c 56%,#2e343a 78%,#4b535b 100%);
+  box-shadow:inset 0 0 0 2px #0e0f10,inset 0 0 0 3px rgba(255,255,255,.1),inset 0 0 48px rgba(0,0,0,.55);
+}
+.fg.lab[data-app="specchio"] .sc-video{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.fg.lab[data-app="specchio"] .sc-scena canvas{opacity:0;border-radius:4px;transition:opacity .45s ease}
+.fg.lab[data-app="specchio"]:has([data-camera][aria-pressed="true"]) .sc-scena canvas{opacity:1}
+/* il riflesso del vetro, in diagonale: c'è sempre, più leggero quando c'è l'immagine */
+.fg.lab[data-app="specchio"] .sc-scena::before{
+  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:5px;
+  background:linear-gradient(118deg,transparent 26%,rgba(255,255,255,.15) 33%,rgba(255,255,255,.05) 40%,transparent 42%,transparent 50%,rgba(255,255,255,.09) 53%,transparent 58%);
+}
+.fg.lab[data-app="specchio"]:has([data-camera][aria-pressed="true"]) .sc-scena::before{opacity:.45}
+/* il lampo dell'otturatore */
+.fg.lab[data-app="specchio"] .sc-scena::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:#fffdf4;opacity:0}
+.fg.lab[data-app="specchio"]:has(.fg-voce.scossa) .sc-scena::after{animation:sc-lampo .6s cubic-bezier(.2,.7,.3,1)}
+@keyframes sc-lampo{0%{opacity:.95}100%{opacity:0}}
+
+/* la scritta sul vetro, a rossetto */
+.fg.lab[data-app="specchio"] .sc-vuoto{
+  position:absolute;z-index:3;left:50%;top:50%;width:min(74%,520px);margin:0;
+  translate:-50% -50%;rotate:-4deg;
+  color:#d0283c;font:400 clamp(20px,2.7vw,31px)/1.18 var(--pzk-marker);text-align:center;text-transform:lowercase;
+  text-shadow:0 1px 0 rgba(90,0,10,.5),0 0 1px rgba(255,120,130,.4);opacity:.92;pointer-events:none;
+}
+
+/* ── la mensola ─────────────────────────────────────────────────────────────────────────────────────────────── */
+.fg.lab[data-app="specchio"] .sc-mensola{
+  position:relative;z-index:2;flex:none;align-self:stretch;
+  display:flex;align-items:center;justify-content:space-between;gap:14px 24px;
+  margin:-6px 0 0;padding:14px 22px 15px;
+  border:2px solid #1c0a07;border-radius:5px 5px 10px 10px;
+  background:url(/art/roulette/legno.webp) 60% 70%/1200px auto;
+  box-shadow:inset 0 2px 0 rgba(255,220,200,.2),inset 0 -9px 0 rgba(0,0,0,.38),0 14px 20px -12px rgba(0,0,0,.6);
+  color:#efe6d0;
+}
+.fg.lab[data-app="specchio"] .sc-accensione{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+.fg.lab[data-app="specchio"] .sc-camera{min-height:38px;padding:0 14px;font-size:14px}
+.fg.lab[data-app="specchio"] .sc-stato{display:flex;align-items:center;gap:8px;margin:0;font:400 12px/1.2 var(--pzk-mac);color:#efe6d0}
+.fg.lab[data-app="specchio"] .sc-stato .lab-led{box-shadow:inset 0 -1px 2px rgba(0,0,0,.45),0 0 0 1.5px rgba(0,0,0,.6)}
+.fg.lab[data-app="specchio"] .sc-stato .lab-led:is(.is-on,.is-rosso,.is-attesa){box-shadow:inset 0 -1px 2px rgba(0,0,0,.35),0 0 0 1.5px rgba(0,0,0,.6),0 0 7px 1px currentColor}
+.fg.lab[data-app="specchio"] .sc-stato .lab-led.is-on{color:rgba(47,179,95,.7)}
+.fg.lab[data-app="specchio"] .sc-stato .lab-led.is-rosso{color:rgba(224,32,46,.7)}
+
+/* i sei filtri: una lente che sporge, col suo nome sotto; quella scelta è giù e ha l'evidenziatore */
+.fg.lab[data-app="specchio"] .sc-effetti{display:flex;align-items:flex-start;justify-content:center;gap:6px 10px;min-width:0}
+.fg.lab[data-app="specchio"] .sc-filtro{
+  display:flex;flex-direction:column;align-items:center;gap:8px;min-width:58px;padding:0 2px;margin:0;
+  border:0;background:none;color:#efe6d0;cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.fg.lab[data-app="specchio"] .sc-filtro span{padding:1px 4px;font:400 11px/1.15 var(--pzk-mac);letter-spacing:.02em;white-space:nowrap}
+.fg.lab[data-app="specchio"] .sc-filtro[aria-pressed="true"] span{background:linear-gradient(transparent 10%,var(--pzk-giallo) 10% 90%,transparent 90%);color:var(--pzk-ink)}
+.fg.lab[data-app="specchio"] .sc-lente{
+  position:relative;display:block;width:42px;height:42px;border-radius:50%;
+  border:2px solid #120804;translate:0 0;
+  box-shadow:0 4px 0 #120804,0 6px 9px rgba(0,0,0,.45);
+  transition:translate .07s,box-shadow .07s;
+}
+.fg.lab[data-app="specchio"] .sc-lente::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.75) 0 3px,rgba(255,255,255,.18) 7px,transparent 12px),radial-gradient(circle at 50% 50%,transparent 55%,rgba(0,0,0,.35) 100%)}
+.fg.lab[data-app="specchio"] .sc-filtro:active .sc-lente,
+.fg.lab[data-app="specchio"] .sc-filtro[aria-pressed="true"] .sc-lente{translate:0 3px;box-shadow:0 1px 0 #120804,0 2px 3px rgba(0,0,0,.4)}
+@media (hover:hover){.fg.lab[data-app="specchio"] .sc-filtro:not([aria-pressed="true"]):hover .sc-lente{translate:0 -1px;box-shadow:0 5px 0 #120804,0 7px 10px rgba(0,0,0,.45)}}
+/* le anteprime: vetro chiaro, sei spicchi, i quadretti, le righe del tubo, la scala del calore, i contorni */
+.fg.lab[data-app="specchio"] .sc-lente--0{background:radial-gradient(circle at 40% 35%,#ffffff 0 12%,#dfe7ec 40%,#9eacb6 100%)}
+.fg.lab[data-app="specchio"] .sc-lente--1{background:conic-gradient(#e8501c 0 60deg,#ffd400 0 120deg,#1446a0 0 180deg,#e8501c 0 240deg,#ffd400 0 300deg,#1446a0 0)}
+.fg.lab[data-app="specchio"] .sc-lente--2{background:conic-gradient(#3d6b3a 25%,#d9c68f 0 50%,#3d6b3a 0 75%,#d9c68f 0) 0 0/9px 9px}
+.fg.lab[data-app="specchio"] .sc-lente--3{background:repeating-linear-gradient(0deg,rgba(0,0,0,.55) 0 1.5px,transparent 1.5px 4px),radial-gradient(circle at 42% 38%,#d6fbff,#3f8fae 55%,#0c2532)}
+.fg.lab[data-app="specchio"] .sc-lente--4{background:radial-gradient(circle at 46% 42%,#fff27a 0 12%,#f2611b 34%,#6a127a 64%,#0b0b6b 100%)}
+.fg.lab[data-app="specchio"] .sc-lente--5{background:radial-gradient(circle,transparent 0 27%,#f4f1e8 28% 32%,transparent 33% 52%,#f4f1e8 53% 57%,transparent 58%),#141414}
+
+/* lo specchio, l'otturatore, il salva */
+.fg.lab[data-app="specchio"] .sc-azioni{display:flex;align-items:center;gap:12px 16px}
+.fg.lab[data-app="specchio"] .sc-scatta{
+  display:flex;flex-direction:column;align-items:center;gap:7px;padding:0;margin:0;border:0;background:none;color:#efe6d0;cursor:pointer;
+  font:400 11px/1 var(--pzk-mac);letter-spacing:.06em;-webkit-tap-highlight-color:transparent;
+}
+.fg.lab[data-app="specchio"] .sc-scatta i{
+  position:relative;display:block;width:50px;height:50px;border-radius:50%;translate:0 0;
+  background:radial-gradient(circle at 50% 50%,#d71f2e 0 13px,#7a0a12 14.5px,#2b2b29 15.5px 19px,#121211 20px);
+  border:2px solid #080808;
+  box-shadow:0 4px 0 #080808,0 6px 9px rgba(0,0,0,.45),inset 0 2px 2px rgba(255,255,255,.25);
+  transition:translate .07s,box-shadow .07s;
+}
+.fg.lab[data-app="specchio"] .sc-scatta i::after{content:"";position:absolute;left:30%;top:27%;width:22%;height:16%;border-radius:50%;background:rgba(255,255,255,.55);filter:blur(1px)}
+.fg.lab[data-app="specchio"] .sc-scatta:not(:disabled):active i{translate:0 3px;box-shadow:0 1px 0 #080808,0 2px 3px rgba(0,0,0,.4),inset 0 2px 2px rgba(255,255,255,.2)}
+.fg.lab[data-app="specchio"] .sc-scatta:disabled{opacity:.42;cursor:default}
+.fg.lab[data-app="specchio"] .sc-salva{min-height:30px}
+
+/* ── finestre strette e telefono ────────────────────────────────────────────────────────────────────────────── */
+@media (max-width:1060px){
+  .fg.lab[data-app="specchio"] .sc-mensola{flex-wrap:wrap;justify-content:center}
+  .fg.lab[data-app="specchio"] .sc-effetti{order:3;flex:1 1 100%}
+}
+@media (max-width:840px),(max-height:640px){
+  .fg.lab[data-app="specchio"] .sc-camerino{flex:none}
+  .fg.lab[data-app="specchio"] .sc-specchio{flex:none;width:calc(100% - 16px);max-width:none;aspect-ratio:3/3.6;padding:26px 26px 24px;border-radius:10px}
+  .fg.lab[data-app="specchio"] .sc-azioni{margin-left:auto}
+  .fg.lab[data-app="specchio"] .sc-lampadine--su{left:34px;right:34px;top:0;background-size:34px 26px}
+  .fg.lab[data-app="specchio"] .sc-lampadine--sx,.fg.lab[data-app="specchio"] .sc-lampadine--dx{top:30px;bottom:26px;background-size:26px 34px}
+  .fg.lab[data-app="specchio"] .sc-lampadine--sx{left:0}
+  .fg.lab[data-app="specchio"] .sc-lampadine--dx{right:0}
+  .fg.lab[data-app="specchio"] .sc-mensola{margin:-6px 0 0;padding:14px 12px 16px;justify-content:space-between}
+  .fg.lab[data-app="specchio"] .sc-effetti{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 4px}
+  .fg.lab[data-app="specchio"] .sc-filtro{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .fg.lab[data-app="specchio"] :is(.sc-lampadine,.sc-scena canvas,.sc-lente,.sc-scatta i){transition:none}
+  .fg.lab[data-app="specchio"]:has(.fg-voce.scossa) .sc-scena::after{animation:none}
 }

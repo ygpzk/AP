@@ -4,7 +4,7 @@ const D = 'dialog[open][data-app="tavolozza"]'
 
 export default {
   vista: { w: 1280 },
-  note: 'Catture vere della Tavolozza (games/tavolozza/) in funzione il 28.11.2026, da ospite: i colori escono dal cursore trascinato, dai tasti delle armonie, da «a caso» e da esadecimali battuti nel campo.',
+  note: 'Catture vere della Tavolozza (games/tavolozza/) in funzione il 5.12.2026, da ospite: i colori escono dal cursore trascinato, dai tasti delle armonie, da «a caso» e da esadecimali battuti nel campo.',
   async scena(p) {
     // il mouse a tempo: p.muovi conta i passi, e col pc carico un secondo ne dura tre. Qui il tratto dura i ms chiesti
     // qualunque sia il passo (gli eventi sono gli stessi, veri, via p.cdp).
@@ -45,18 +45,19 @@ export default {
     const via = async () => { await scivola(p.w - 24, p.h - 16, 150); await p.dormi(350) }
 
     await p.film(async () => {
-      await p.dormi(300)
+      // i tempi sono stretti: col pc carico ogni gesto dura di più, e il filmato deve restare sotto gli undici secondi
+      await p.dormi(200)
       // la ruota: tutto il giro dei colori, avanti e indietro
-      await tira([await sul('[data-ruota]', 0), await sul('[data-ruota]', 160), await sul('[data-ruota]', -130), await sul('[data-ruota]', 64)], 800)
-      await premi(`${D} [data-armonia="triade"]`, 300, 360)
-      await premi(`${D} [data-armonia="tetrade"]`, 200, 360)
-      await premi(`${D} [data-armonia="complementare"]`, 200, 360)
-      await premi(`${D} [data-caso]`, 380, 400)
-      await premi(`${D} [data-caso]`, 0, 400)
-      await premi(`${D} .tv-sw:nth-child(3)`, 320, 600)
+      await tira([await sul('[data-ruota]', 0), await sul('[data-ruota]', 160), await sul('[data-ruota]', -130), await sul('[data-ruota]', 64)], 650)
+      await premi(`${D} [data-armonia="triade"]`, 300, 320)
+      await premi(`${D} [data-armonia="tetrade"]`, 200, 320)
+      await premi(`${D} [data-armonia="complementare"]`, 200, 320)
+      await premi(`${D} [data-caso]`, 380, 350)
+      await premi(`${D} [data-caso]`, 0, 350)
+      await premi(`${D} .tv-sw:nth-child(3)`, 320, 450)
     })
 
-    // 1 · una triade da un blu battuto a mano
+    // 1, una triade da un blu battuto a mano
     await tira([await sul('[data-ruota]', 64), await sul('[data-ruota]', 0)], 300)
     await batti('#1446a0')
     await premi(`${D} [data-armonia="triade"]`)
@@ -64,7 +65,7 @@ export default {
     await via()
     await p.foto(1, { it: 'Una triade da un blu battuto a mano: cinque colori coi codici OKLCH e il contrasto WCAG', en: 'A triad from a hand-typed blue: five colours with OKLCH codes and WCAG contrast' })
 
-    // 2 · una tetrade come la vede chi ha la deuteranopia
+    // 2, una tetrade come la vede chi ha la deuteranopia
     await batti('#e8501c')
     await premi(`${D} [data-armonia="tetrade"]`)
     await premi(`${D} [data-dalto="deuteranopia"]`, 300, 300)
@@ -72,7 +73,7 @@ export default {
     await via()
     await p.foto(2, { it: 'Una tetrade vista con la deuteranopia simulata', en: 'A tetrad seen through simulated deuteranopia' })
 
-    // 3 · monocroma, con la cromia abbassata
+    // 3, monocroma, con la cromia abbassata
     await premi(`${D} [data-dalto="normale"]`)
     await batti('#23864a')
     await premi(`${D} [data-armonia="mono"]`)
