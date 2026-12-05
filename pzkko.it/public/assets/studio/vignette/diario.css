@@ -1,60 +1,24 @@
-/* la vignetta «diario» dello Studio: solo le sue classi (.lab-diario* e dintorni), sotto #panel-studio
-   (tranne .lab-pip*, che vale anche nella finestra Picture-in-Picture). Si carica da studio.css. */
-/* 03 · il diario di bordo (27.11, rifatto il 29.11): un registro a spirale con la copertina rigida in tela blu e
-   l'elastico rosso, il blocco di pagine con lo spessore e l'orecchia, carta con fibre e ingiallimenti. Pagina a righe
-   blu col doppio margine rosso e le colonne stampate; tutto scritto a biro da una mano sola (Caveat: l'ora calcata, la
-   frase più leggera, il dato vero evidenziato), un timbro di gomma per tipo; intestazione da modulo stampato (nave,
-   porto, pagina) con la macchia di stilografica, il cerchio del caffè, la barchetta scarabocchiata; in fondo la
-   chiocciola di bordo che cambia faccia con lo stato. «Svuota» arma il timbro DA STRAPPARE e la miccia di 3 s; il
-   secondo clic strappa la pagina. Tutti i keyframe sono lab-diario-*; con prefers-reduced-motion niente si muove. */
+/* 03 Il diario di bordo, rifatta il 3.12.2026 nello stile del muro.
+   Un registro a spirale con la copertina rigida in tela e l'elastico rosso, il blocco di pagine con lo spessore e
+   l'orecchia, carta con fibre e ingiallimenti, la macchia di caffè e quella della stilografica (foto vere, in
+   diario/). L'intestazione è un modulo stampato: il titolo in Anton, i campi con l'etichetta a macchina sopra e il
+   valore a pennarello sotto. La pagina ha le righe blu col doppio margine rosso e le colonne stampate; ogni riga è
+   scritta a pennarello (Permanent Marker, il carattere a mano del muro), col dato vero passato all'evidenziatore e
+   un timbro di gomma per tipo, negli inchiostri del muro. In fondo la chiocciola del regime standard (comuni.js).
 
-/* la scrittura a mano: Caveat (variabile, 400–700) è nei font del sito ma non dichiarata in site.css, quindi un nome
-   tutto suo. Il registro è scritto a biro da una mano sola: l'ora calcata, la frase più leggera, i campi del modulo. */
-@font-face { font-family: "Diario Caveat"; src: url(/fonts/caveat.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+   Solo classi .lab-diario*, sotto #panel-studio. Keyframe col prefisso lab-diario-; con prefers-reduced-motion
+   niente si muove, e tutto si ferma quando il foglio non si vede (data-fermo). */
 
 #panel-studio .lab__card[data-lab="diario"] {
-  --dr-riga: 24px; --dr-blu: #1446a0; --dr-biro: #1d3f94; --dr-nero: #232838; --dr-carta: #fbf6e8; --dr-rigo: rgba(46, 96, 170, .3);
-  --dr-mano: "Diario Caveat", "Segoe Print", var(--pzk-marker);
+  --dr-riga: 26px; --dr-carta: #fbf6e8; --dr-rigo: rgba(20, 70, 160, .24); --dr-margine: rgba(179, 18, 31, .45);
   /* le fibre della carta e le chiazze di ingiallimento */
   --dr-fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .9' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .33 0 0 0 0 .18 0 0 0 -2.1 1.08'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23f)'/%3E%3C/svg%3E");
   --dr-chiazze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' seed='21' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .47 0 0 0 0 .2 0 0 0 -2.4 1.25'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23c)' opacity='.32'/%3E%3C/svg%3E");
 }
 
-/* ── la testata: il conteggio come cartellino, i due tasti ───────────────────────────────────────────────────── */
-#panel-studio .lab-diario__testa { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; min-width: 0; color: var(--pzk-matita); font: 400 11px/1.2 var(--pzk-mac); }
-#panel-studio .lab-diario__testa .lab__azioni { flex-wrap: nowrap; margin-top: 0; gap: 8px; }
-#panel-studio .lab-diario__conta {
-  position: relative; min-width: 0; max-width: 100%; padding: 4px 9px 4px 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 40%), #ece3cc; color: var(--pzk-ink);
-  box-shadow: inset 0 0 0 1px rgba(120, 95, 50, .18), 0 1px 1px rgba(0, 0, 0, .12), 0 5px 8px -6px rgba(0, 0, 0, .4); transform: rotate(-1.2deg);
-  clip-path: polygon(7px 0, 100% 0, 100% 100%, 7px 100%, 0 50%);
-}
-/* l'occhiello del cartellino col suo anellino di metallo */
-#panel-studio .lab-diario__conta::before {
-  content: ""; position: absolute; left: 6px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%;
-  background: #fbf6e8; box-shadow: inset 0 1px 1px rgba(0, 0, 0, .4), 0 0 0 1.5px #a9a39a, 0 0 0 2px rgba(0, 0, 0, .25);
-}
-#panel-studio .lab-diario__svuota[data-on="1"] { background: var(--pzk-rosso); color: #fff; border-color: var(--pzk-rosso); animation: lab-diario-pulsa .5s ease-in-out infinite alternate; }
-
-/* l'avviso drammatico, con la miccia che brucia in 3 s */
-#panel-studio .lab-diario__avviso {
-  display: grid; gap: 6px; min-width: 0; margin: 2px 2px 0; padding: 7px 10px 8px; border: 2px dashed var(--pzk-rosso); background: #fff4f0;
-  color: var(--pzk-rosso); font: 400 14px/1.25 var(--pzk-marker); overflow-wrap: anywhere; transform: rotate(-.8deg); animation: lab-diario-entra .3s cubic-bezier(.2, 1.4, .4, 1) both;
-}
-#panel-studio .lab-diario__avviso[hidden] { display: none; }
-#panel-studio .lab-diario__miccia { position: relative; display: block; height: 5px; border-radius: 3px; background: rgba(90, 84, 76, .18); }
-#panel-studio .lab-diario__miccia i {
-  position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: 3px;
-  background: repeating-linear-gradient(120deg, #8a5a2b 0 3px, #c79a5a 3px 6px); animation: lab-diario-miccia 3s linear forwards;
-}
-#panel-studio .lab-diario__miccia i::after {
-  content: ""; position: absolute; right: -6px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%;
-  background: radial-gradient(circle, #fff 0 15%, #ffd400 30%, #ff7a00 55%, rgba(255, 80, 0, 0) 72%); animation: lab-diario-scintilla .45s ease-in-out infinite alternate;
-}
-
-/* ── il quaderno: copertina rigida in tela blu, il blocco di pagine, la spirale ───────────────────────────────── */
+/* ── il quaderno: copertina rigida in tela, il blocco di pagine, la spirale ───────────────────────────────────── */
 #panel-studio .lab-diario__quaderno {
-  position: relative; isolation: isolate; container-type: inline-size; margin: 24px 8px 34px; padding: 0; transform: rotate(-.45deg);
+  position: relative; isolation: isolate; container-type: inline-size; margin: 26px 8px 22px; padding: 0; transform: rotate(-.45deg);
 }
 #panel-studio .lab-diario__defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 /* la copertina: sporge sotto e ai lati del blocco, gli spigoli consumati più chiari, l'ombra sul foglio */
@@ -105,98 +69,96 @@
     linear-gradient(90deg, #6d0911, #b3121f 30%, #d8333f 50%, #a8111d 72%, #6d0911);
   box-shadow: 2px 1px 2px rgba(0, 0, 0, .28), -1px 0 1px rgba(0, 0, 0, .12);
 }
-/* il cerchio del caffè e la macchia della stilografica: foto vere (Replicate), scontornate, assorbite dalla carta */
+/* il cerchio del caffè: foto vera (Replicate), scontornata, assorbita dalla carta */
 #panel-studio .lab-diario__caffe { position: absolute; z-index: 2; left: -30px; bottom: 50px; width: 122px; height: 122px; pointer-events: none; mix-blend-mode: multiply; opacity: .62; transform: rotate(18deg); background: url(diario/caffe.webp) center / contain no-repeat; }
 
-/* l'intestazione: un modulo stampato, riempito a biro */
+/* ── l'intestazione: un modulo stampato, riempito a pennarello ────────────────────────────────────────────────── */
 #panel-studio .lab-diario__modulo {
-  position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 14px; min-width: 0; padding: 26px 92px 8px 64px;
-  border-bottom: 3px double rgba(179, 18, 31, .55);
+  position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 26px; min-width: 0; padding: 28px 44px 10px 74px;
+  border-bottom: 3px double var(--dr-margine);
 }
-#panel-studio .lab-diario__intestazione { flex: 1 0 100%; min-width: 0; color: #1d2b55; font: 400 22px/1 var(--pzk-fa); letter-spacing: .03em; text-transform: lowercase; overflow-wrap: anywhere; opacity: .92; }
-#panel-studio .lab-diario__campo { position: relative; display: inline-flex; align-items: baseline; gap: 5px; min-width: 0; max-width: 100%; }
-#panel-studio .lab-diario__campo small { flex: none; color: #4a5068; font: 400 9px/1 var(--pzk-mac); letter-spacing: .12em; text-transform: uppercase; }
+#panel-studio .lab-diario__intestazione { flex: 0 1 auto; min-width: 0; margin-right: auto; color: var(--pzk-ink); font: 400 30px/1 var(--pzk-fa); letter-spacing: .01em; text-transform: lowercase; overflow-wrap: anywhere; }
+/* un campo come sui moduli veri: l'etichetta stampata sopra, il valore scritto a mano sotto, sulla riga puntinata */
+#panel-studio .lab-diario__campo { position: relative; display: grid; gap: 2px; min-width: 0; max-width: 100%; }
+#panel-studio .lab-diario__campo small { color: var(--pzk-matita); font: 400 10.5px/1 var(--pzk-mac); letter-spacing: .14em; text-transform: uppercase; }
 #panel-studio .lab-diario__campo em {
-  min-width: 0; padding: 0 4px; overflow: hidden; border-bottom: 1px dotted rgba(29, 43, 85, .55); color: var(--dr-biro);
-  font: 600 19px/1.15 var(--dr-mano); font-style: normal; white-space: nowrap; text-overflow: ellipsis;
+  min-width: 3.4em; padding: 0 4px 1px; overflow: hidden; border-bottom: 1px dotted rgba(22, 22, 22, .45); color: var(--pzk-penna);
+  font: 400 17px/1.25 var(--pzk-marker); font-style: normal; white-space: nowrap; text-overflow: ellipsis;
 }
-#panel-studio .lab-diario__inchiostro { position: absolute; z-index: -1; right: -26px; top: -8px; width: 28px; height: 28px; pointer-events: none; mix-blend-mode: multiply; opacity: .9; transform: rotate(-20deg); background: url(diario/inchiostro.webp) center / contain no-repeat; }
-#panel-studio .lab-diario__barca { position: absolute; right: 38px; top: 18px; width: 52px; height: 33px; transform: rotate(-6deg); opacity: .85; }
-#panel-studio .lab-diario__barca-scafo { transform-box: fill-box; transform-origin: 50% 100%; animation: lab-diario-dondola 3.6s ease-in-out infinite; }
+#panel-studio .lab-diario__inchiostro { position: absolute; z-index: -1; right: -26px; top: 4px; width: 28px; height: 28px; pointer-events: none; mix-blend-mode: multiply; opacity: .9; transform: rotate(-20deg); background: url(diario/inchiostro.webp) center / contain no-repeat; }
 
 /* le intestazioni di colonna stampate, come nei registri veri */
 #panel-studio .lab-diario__colonne {
-  position: relative; z-index: 3; display: grid; grid-template-columns: 54px 36px minmax(0, 1fr); align-items: center; height: 18px; padding-right: 44px;
-  border-bottom: 1px solid rgba(29, 43, 85, .4); color: #4a5068; font: 400 8.5px/18px var(--pzk-mac); letter-spacing: .14em; text-transform: uppercase;
+  position: relative; z-index: 3; display: grid; grid-template-columns: 62px 40px minmax(0, 1fr); align-items: center; height: 22px; padding-right: 44px;
+  border-bottom: 1px solid rgba(20, 70, 160, .4); color: var(--pzk-matita); font: 400 10px/22px var(--pzk-mac); letter-spacing: .14em; text-transform: uppercase;
 }
-#panel-studio .lab-diario__colonne span { min-width: 0; height: 18px; padding-top: 1px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#panel-studio .lab-diario__colonne span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #panel-studio .lab-diario__colonne span:first-child { justify-self: end; padding-right: 9px; }
-#panel-studio .lab-diario__colonne span:last-child { padding-left: 6px; }
-#panel-studio .lab-diario__colonne i { display: flex; justify-content: center; }
-#panel-studio .lab-diario__colonne svg { width: 11px; height: 11px; }
+#panel-studio .lab-diario__colonne span:nth-child(2) { justify-self: center; }
+#panel-studio .lab-diario__colonne span:last-child { padding-left: 8px; }
 
 /* ── la pagina a righe ────────────────────────────────────────────────────────────────────────────────────────── */
 #panel-studio .lab-diario__pagina { position: relative; z-index: 3; }
 #panel-studio .lab-diario {
-  position: relative; display: block; min-height: calc(var(--dr-riga) * 6); max-height: calc(var(--dr-riga) * 13); margin: 0; padding: 0 44px var(--dr-riga) 0; overflow: auto; list-style: none;
-  overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(29, 43, 85, .35) transparent;
+  position: relative; display: block; min-height: calc(var(--dr-riga) * 6); max-height: calc(var(--dr-riga) * 12); margin: 0; padding: 0 44px var(--dr-riga) 0; overflow: auto; list-style: none;
+  overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(20, 70, 160, .35) transparent;
   background:
-    linear-gradient(90deg, transparent 55px, rgba(179, 18, 31, .45) 55px 56.3px, transparent 56.3px 59px, rgba(179, 18, 31, .45) 59px 60.3px, transparent 60.3px),
-    linear-gradient(90deg, transparent 90px, rgba(46, 96, 170, .16) 90px 91px, transparent 91px),
+    linear-gradient(90deg, transparent 63px, var(--dr-margine) 63px 64.3px, transparent 64.3px 67px, var(--dr-margine) 67px 68.3px, transparent 68.3px),
+    linear-gradient(90deg, transparent 102px, rgba(20, 70, 160, .16) 102px 103px, transparent 103px),
     repeating-linear-gradient(180deg, transparent 0 calc(var(--dr-riga) - 1px), var(--dr-rigo) calc(var(--dr-riga) - 1px) var(--dr-riga));
   background-attachment: local;
 }
 #panel-studio .lab-diario__riga {
-  position: relative; display: grid; grid-template-columns: 54px 36px minmax(0, 1fr); align-items: start; min-height: var(--dr-riga);
-  padding: 0; font: 400 18px/var(--dr-riga) var(--dr-mano); transition: background-color .3s;
+  position: relative; display: grid; grid-template-columns: 62px 40px minmax(0, 1fr); align-items: start; min-height: var(--dr-riga);
+  padding: 0; font: 400 15px/var(--dr-riga) var(--pzk-marker); transition: background-color .3s;
 }
 @media (hover: hover) {
-  #panel-studio .lab-diario__riga:hover { background: linear-gradient(90deg, transparent 62px, rgba(255, 212, 0, .14) 62px); }
-  #panel-studio .lab-diario__riga:hover i svg { transform: rotate(calc(var(--g) - 14deg)) scale(1.12); }
+  #panel-studio .lab-diario__riga:hover { background: linear-gradient(90deg, transparent 70px, rgba(255, 212, 0, .14) 70px); }
 }
+/* l'ora, scritta a pennarello blu */
 #panel-studio .lab-diario__riga time {
-  position: relative; justify-self: end; padding-right: 7px; color: var(--dr-biro);
-  font: 700 20px/var(--dr-riga) var(--dr-mano); letter-spacing: .01em; white-space: nowrap; font-variant-numeric: tabular-nums;
-  text-shadow: 0 0 .4px rgba(29, 63, 148, .6);
+  position: relative; justify-self: end; padding-right: 8px; color: var(--pzk-penna);
+  font: 400 15px/var(--dr-riga) var(--pzk-marker); letter-spacing: .02em; white-space: nowrap; font-variant-numeric: tabular-nums;
 }
-#panel-studio .lab-diario__riga i { display: flex; justify-content: flex-end; height: var(--dr-riga); padding-right: 4px; color: var(--dr-blu); }
+#panel-studio .lab-diario__riga i { display: flex; justify-content: center; height: var(--dr-riga); color: var(--pzk-penna); }
 #panel-studio .lab-diario__riga i svg {
-  flex: none; width: 29px; height: 29px; margin-top: -3px; overflow: visible; opacity: .88; mix-blend-mode: multiply;
-  filter: url(#lab-diario-gomma); transform: rotate(var(--g)); transition: transform .25s cubic-bezier(.2, 1.4, .4, 1);
+  flex: none; width: 30px; height: 30px; margin-top: -2px; overflow: visible; opacity: .88; mix-blend-mode: multiply;
+  filter: url(#lab-diario-gomma); transform: rotate(var(--g));
 }
 #panel-studio .lab-diario__x { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
-#panel-studio .lab-diario__riga span { min-width: 0; padding-left: 6px; color: var(--dr-nero); overflow-wrap: anywhere; text-shadow: 0 0 .3px rgba(35, 40, 56, .5); }
+#panel-studio .lab-diario__riga span { min-width: 0; padding-left: 8px; color: var(--pzk-ink); overflow-wrap: anywhere; }
 #panel-studio .lab-diario__riga span::first-letter { text-transform: uppercase; }
+/* il dato vero, passato all'evidenziatore giallo del muro */
 #panel-studio .lab-diario__riga mark {
-  padding: 0 3px; border-radius: 2px 6px 3px 5px; background: linear-gradient(176deg, transparent 18%, rgba(255, 212, 0, .55) 20% 82%, transparent 86%); color: inherit; font-weight: 600;
+  padding: 0 3px; border-radius: 2px 6px 3px 5px; background: var(--pzk-evidenzia); color: inherit;
   -webkit-box-decoration-break: clone; box-decoration-break: clone; mix-blend-mode: multiply;
 }
-/* gli inchiostri dei timbri */
-#panel-studio .lab-diario__riga[data-tipo="inizio"] i { color: #1446a0; }
-#panel-studio .lab-diario__riga[data-tipo="stato"][data-v="online"] i { color: #1e7a42; }
-#panel-studio .lab-diario__riga[data-tipo="stato"][data-v="idle"] i { color: #b86200; }
-#panel-studio .lab-diario__riga[data-tipo="stato"][data-v="dnd"] i { color: #b3121f; }
-#panel-studio .lab-diario__riga[data-tipo="stato"][data-v="offline"] i { color: #5a544c; }
-#panel-studio .lab-diario__riga[data-tipo="musica"] i { color: #6a2f9e; }
-#panel-studio .lab-diario__riga[data-tipo="app"] i { color: #1d5fb8; }
-#panel-studio .lab-diario__riga[data-tipo="luogo"] i { color: #0f6e6a; }
-#panel-studio .lab-diario__riga[data-tipo="gioco"] i { color: #c0262f; }
-#panel-studio .lab-diario__riga[data-tipo="custom"] i { color: #2b2620; }
+/* gli inchiostri dei timbri: quelli del muro. Lo stato ha i colori della spia (verde, arancio, rosso, matita) */
+#panel-studio .lab-diario__riga[data-tipo="inizio"] i { color: var(--pzk-penna); }
+#panel-studio .lab-diario__riga[data-tipo="stato"][data-v="online"] i { color: var(--pzk-verde); }
+#panel-studio .lab-diario__riga[data-tipo="stato"][data-v="idle"] i { color: var(--pzk-arancio); }
+#panel-studio .lab-diario__riga[data-tipo="stato"][data-v="dnd"] i { color: var(--pzk-rosso); }
+#panel-studio .lab-diario__riga[data-tipo="stato"][data-v="offline"] i { color: var(--pzk-matita); }
+#panel-studio .lab-diario__riga[data-tipo="musica"] i { color: var(--pzk-rosso); }
+#panel-studio .lab-diario__riga[data-tipo="app"] i { color: var(--pzk-penna); }
+#panel-studio .lab-diario__riga[data-tipo="luogo"] i { color: var(--pzk-verde); }
+#panel-studio .lab-diario__riga[data-tipo="gioco"] i { color: var(--pzk-arancio); }
+#panel-studio .lab-diario__riga[data-tipo="custom"] i { color: var(--pzk-ink); }
 #panel-studio .lab-diario__riga[data-v="no"] i { opacity: .8; }
-#panel-studio .lab-diario__riga[data-v="no"] span { color: #4a4740; }
-/* l'ultima riga: l'ora cerchiata a pennarello */
+#panel-studio .lab-diario__riga[data-v="no"] span { color: var(--pzk-matita); }
+/* l'ultima riga: l'ora cerchiata a pennarello rosso */
 #panel-studio .lab-diario__riga.is-ultima time::after {
-  content: ""; position: absolute; left: -5px; right: 1px; top: 1px; bottom: 0; border: 2px solid rgba(179, 18, 31, .72);
+  content: ""; position: absolute; left: -6px; right: 1px; top: 1px; bottom: 0; border: 2px solid rgba(179, 18, 31, .72);
   border-radius: 52% 46% 55% 44% / 58% 50% 52% 44%; transform: rotate(-4deg); pointer-events: none; mix-blend-mode: multiply;
 }
-/* il giorno, a pennarello sopra il suo gruppo di righe */
+/* il giorno, a pennarello rosso sopra il suo gruppo di righe */
 #panel-studio .lab-diario__giorno {
-  height: var(--dr-riga); padding-left: 66px; color: var(--pzk-rosso); font: 400 14px/calc(var(--dr-riga) + 4px) var(--pzk-marker);
+  height: var(--dr-riga); padding-left: 76px; color: var(--pzk-rosso); font: 400 14px/calc(var(--dr-riga) + 4px) var(--pzk-marker);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 #panel-studio .lab-diario__giorno::first-letter { text-transform: uppercase; }
 #panel-studio .lab-diario__riga + .lab-diario__giorno { margin-top: var(--dr-riga); }
-#panel-studio .lab-diario__vuoto { min-height: calc(var(--dr-riga) * 3); padding: 0 0 0 66px; color: #4a5068; font: 400 19px/var(--dr-riga) var(--dr-mano); overflow-wrap: anywhere; }
+#panel-studio .lab-diario__vuoto { min-height: calc(var(--dr-riga) * 3); padding: 0 0 0 76px; color: var(--pzk-matita); font: 400 15px/var(--dr-riga) var(--pzk-marker); overflow-wrap: anywhere; }
 #panel-studio .lab-diario__vuoto--attesa { animation: lab-diario-respira 1.6s ease-in-out infinite alternate; }
 #panel-studio .lab-diario__vuoto--errore { color: var(--pzk-rosso); }
 
@@ -206,17 +168,7 @@
 #panel-studio .lab-diario__riga.is-nuova time { animation: lab-diario-entra .35s ease-out both; }
 #panel-studio .lab-diario__riga.is-nuova span { animation: lab-diario-scrivi .9s steps(16, end) .3s both; }
 
-/* il timbro DA STRAPPARE quando «Svuota» è armato */
-#panel-studio .lab-diario__allarme {
-  position: absolute; z-index: 5; left: 50%; top: 42%; max-width: 92%; padding: 4px 14px 2px; border: 4px double currentColor; border-radius: 6px;
-  color: rgba(179, 18, 31, .85); font: 400 min(40px, 10cqi)/1 var(--pzk-fa); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; overflow: hidden;
-  pointer-events: none; opacity: 0; transform: translate(-50%, -50%) rotate(-12deg) scale(1.8); mix-blend-mode: multiply; filter: url(#lab-diario-gomma);
-  transition: opacity .15s, transform .25s cubic-bezier(.2, 1.6, .4, 1);
-}
-#panel-studio [data-armato="1"] .lab-diario__allarme { opacity: 1; transform: translate(-50%, -50%) rotate(-12deg) scale(1); }
-#panel-studio [data-armato="1"] .lab-diario { animation: lab-diario-trema .2s ease-in-out infinite alternate; }
-
-/* lo strappo */
+/* lo strappo: la pagina vola via a pezzi, poi arriva la pagina nuova */
 #panel-studio [data-strappo="1"] .lab-diario { z-index: 6; overflow: hidden; animation: lab-diario-vola .7s cubic-bezier(.5, 0, .75, .3) forwards; background-color: var(--dr-carta); }
 #panel-studio [data-strappo="nuova"] .lab-diario { animation: lab-diario-pagina .5s ease-out both; }
 #panel-studio .lab-diario__brandello {
@@ -226,57 +178,24 @@
   animation: lab-diario-cade .95s var(--t) cubic-bezier(.4, 0, .7, .6) both;
 }
 
-/* ── il piede: la chiocciola di bordo e il suo fumetto ───────────────────────────────────────────────────────── */
-#panel-studio .lab-diario__piede { position: relative; z-index: 4; display: flex; align-items: flex-end; justify-content: flex-end; gap: 4px; min-width: 0; min-height: 76px; padding: 6px 40px 0 62px; }
-#panel-studio .lab-diario__fumetto {
-  position: relative; flex: 0 1 auto; min-width: 0; max-width: 250px; margin: 0 0 36px; padding: 6px 11px 6px; overflow-wrap: anywhere;
-  background: #fffdf6; border: 2px solid var(--pzk-ink); border-radius: 20px 14px 22px 12px / 14px 20px 12px 22px;
-  color: var(--pzk-ink); font: 400 13px/1.25 var(--pzk-marker); transform: rotate(-1.5deg);
-  box-shadow: 2px 3px 0 rgba(22, 22, 22, .12);
+/* ── il piede: la chiocciola, seduta sulle ultime righe ───────────────────────────────────────────────────────── */
+#panel-studio .lab-diario__piede { position: relative; z-index: 4; display: flex; justify-content: flex-end; min-height: 64px; padding: 0 40px 0 76px; }
+#panel-studio .lab-diario__lumachina {
+  display: block; width: 116px; margin: -30px 0 -6px; rotate: -2deg;
+  filter: drop-shadow(0 2px 2px rgba(40, 30, 10, .3)) drop-shadow(0 8px 8px rgba(40, 30, 10, .16));
 }
-#panel-studio .lab-diario__fumetto:empty { visibility: hidden; }
-#panel-studio .lab-diario__fumetto::after {
-  content: ""; position: absolute; right: -8px; bottom: 9px; width: 13px; height: 13px; background: #fffdf6;
-  border: solid var(--pzk-ink); border-width: 0 2px 2px 0; border-bottom-right-radius: 3px; transform: rotate(-45deg) skew(12deg, 12deg);
+#panel-studio .lab-diario__lumaca { --st-mascotte-l: 100%; }
+#panel-studio .lab-diario__lumachina.is-salta { animation: lab-diario-salta .6s cubic-bezier(.3, 1.4, .5, 1); }
+
+/* ── sotto il quaderno: l'avviso di «svuota», coi tre secondi che scorrono, e i tasti ─────────────────────────── */
+#panel-studio .lab-diario__avviso {
+  display: grid; gap: 7px; min-width: 0; max-width: 560px; margin: 4px 8px 0; padding: 8px 12px 9px; border: 2px dashed var(--pzk-rosso);
+  background: var(--pzk-foglietto); color: var(--pzk-rosso); font: 400 15px/1.25 var(--pzk-marker); overflow-wrap: anywhere; transform: rotate(-.6deg);
 }
-#panel-studio .lab-diario__fumetto.is-detto { animation: lab-diario-fumetto .35s cubic-bezier(.2, 1.5, .4, 1) both; }
-#panel-studio .lab-diario__chiocciola {
-  flex: none; width: 136px; height: 95px; margin: 0 0 -18px; padding: 0; border: 0; border-radius: 12px; background: none; cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-#panel-studio .lab-diario__chiocciola:focus-visible { outline: 2px dashed var(--pzk-penna); outline-offset: 2px; }
-#panel-studio .lab-diario__chiocciola svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .2)); }
-#panel-studio .lab-diario__chiocciola.is-salta svg { animation: lab-diario-salta .6s cubic-bezier(.3, 1.4, .5, 1); }
-#panel-studio .lab-diario__chiocciola :is(.cl-testa, .cl-ant1, .cl-ant2, .cl-matita, .cl-guscio, .cl-cartello, .cl-note, .cl-zzz, .cl-pup, .cl-palpebre, .cl-porta) { transform-box: fill-box; }
-#panel-studio .lab-diario__chiocciola .cl-testa { transform-origin: 0% 100%; transition: transform .6s cubic-bezier(.3, 1.3, .5, 1), opacity .4s; }
-#panel-studio .lab-diario__chiocciola .cl-ant1 { transform-origin: 100% 100%; animation: lab-diario-antenna 3.2s ease-in-out infinite; }
-#panel-studio .lab-diario__chiocciola .cl-ant2 { transform-origin: 0% 100%; animation: lab-diario-antenna 2.7s ease-in-out .4s infinite reverse; }
-#panel-studio .lab-diario__chiocciola .cl-pup { animation: lab-diario-sguardo 6s ease-in-out infinite; }
-#panel-studio .lab-diario__chiocciola .cl-matita { transform-origin: 0% 100%; transition: opacity .3s; }
-#panel-studio .lab-diario__chiocciola :is(.cl-palpebre, .cl-cartello, .cl-note, .cl-zzz, .cl-porta) { opacity: 0; transition: opacity .4s; }
-#panel-studio .lab-diario__chiocciola .cl-cartello { transform-origin: 50% 0%; }
-/* scrive (una riga nuova) */
-#panel-studio [data-scrive="1"] .lab-diario__chiocciola .cl-matita { animation: lab-diario-scarabocchio .18s ease-in-out 7 alternate; }
-#panel-studio [data-scrive="1"] .lab-diario__chiocciola .cl-testa { animation: lab-diario-annuisce .6s ease-in-out 2; }
-/* musica: le note salgono, la testa va a tempo */
-#panel-studio [data-musica="1"] .lab-diario__chiocciola .cl-note { opacity: 1; animation: lab-diario-note 2.4s ease-in-out infinite; }
-#panel-studio [data-umore="online"][data-musica="1"]:not([data-scrive="1"]) .lab-diario__chiocciola .cl-testa { animation: lab-diario-annuisce 1s ease-in-out infinite; }
-/* in pausa: palpebre giù, antenne mosce */
-#panel-studio [data-umore="idle"] .lab-diario__chiocciola .cl-palpebre { opacity: 1; }
-#panel-studio [data-umore="idle"] .lab-diario__chiocciola .cl-pup { animation: none; transform: translateY(1px); }
-#panel-studio [data-umore="idle"] .lab-diario__chiocciola .cl-ant1 { animation: none; transform: rotate(-10deg); transition: transform .6s; }
-#panel-studio [data-umore="idle"] .lab-diario__chiocciola .cl-ant2 { animation: none; transform: rotate(26deg); transition: transform .6s; }
-#panel-studio [data-umore="idle"] .lab-diario__chiocciola .cl-matita { opacity: 0; }
-/* non disturbare: il cartello sul guscio */
-#panel-studio [data-umore="dnd"] .lab-diario__chiocciola .cl-cartello { opacity: 1; animation: lab-diario-cartello 2.8s ease-in-out infinite; }
-/* offline: dentro il guscio, a dormire */
-#panel-studio [data-umore="offline"] .lab-diario__chiocciola .cl-testa { transform: translate(-30px, 10px) scale(.3); opacity: 0; }
-#panel-studio [data-umore="offline"] .lab-diario__chiocciola :is(.cl-zzz, .cl-porta) { opacity: 1; }
-#panel-studio [data-umore="offline"] .lab-diario__chiocciola .cl-zzz text { animation: lab-diario-zzz 3s ease-in-out infinite; }
-#panel-studio [data-umore="offline"] .lab-diario__chiocciola .cl-zzz text:nth-child(2) { animation-delay: .5s; }
-#panel-studio [data-umore="offline"] .lab-diario__chiocciola .cl-zzz text:nth-child(3) { animation-delay: 1s; }
-#panel-studio [data-umore="offline"] .lab-diario__chiocciola .cl-guscio { transform-origin: 50% 100%; animation: lab-diario-respiro 4s ease-in-out infinite; }
-#panel-studio [data-umore="offline"] .lab-diario__chiocciola .cl-bava { opacity: .2; }
+#panel-studio .lab-diario__avviso[hidden] { display: none; }
+#panel-studio .lab-diario__conto { position: relative; display: block; height: 5px; border-radius: 3px; background: rgba(179, 18, 31, .14); overflow: hidden; }
+#panel-studio .lab-diario__conto i { position: absolute; inset: 0; background: var(--pzk-rosso); transform-origin: 0 50%; animation: lab-diario-conto 3s linear forwards; }
+#panel-studio .lab-diario__comandi { margin: 12px 8px 0; }
 
 /* ── il ritmo ─────────────────────────────────────────────────────────────────────────────────────────────────── */
 @keyframes lab-diario-timbra { 0% { opacity: 0; transform: rotate(calc(var(--g) + 24deg)) scale(2.3); } 60% { opacity: 1; transform: rotate(var(--g)) scale(.92); } 100% { opacity: .9; transform: rotate(var(--g)) scale(1); } }
@@ -284,10 +203,7 @@
 @keyframes lab-diario-entra { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 @keyframes lab-diario-evidenzia { 0%, 30% { background-color: rgba(255, 212, 0, .28); } 100% { background-color: rgba(255, 212, 0, 0); } }
 @keyframes lab-diario-respira { from { opacity: .45; } to { opacity: 1; } }
-@keyframes lab-diario-pulsa { from { transform: rotate(-1deg) scale(1); } to { transform: rotate(1deg) scale(1.05); } }
-@keyframes lab-diario-miccia { from { width: 100%; } to { width: 0; } }
-@keyframes lab-diario-scintilla { from { transform: scale(.75); } to { transform: scale(1.2); } }
-@keyframes lab-diario-trema { from { transform: rotate(-.3deg) translateX(-1px); } to { transform: rotate(.3deg) translateX(1px); } }
+@keyframes lab-diario-conto { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 @keyframes lab-diario-vola {
   0% { transform: none; opacity: 1; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
   22% { transform: translate(-2px, -6px) rotate(-1.5deg); opacity: 1; clip-path: polygon(0 3%, 8% 0, 17% 4%, 29% 1%, 41% 5%, 55% 0, 68% 4%, 80% 1%, 92% 5%, 100% 2%, 100% 100%, 0 100%); }
@@ -295,18 +211,7 @@
 }
 @keyframes lab-diario-pagina { from { opacity: 0; transform: translateY(-10px) rotate(.6deg); } to { opacity: 1; transform: none; } }
 @keyframes lab-diario-cade { 0% { opacity: 0; transform: none; } 10% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), 170px) rotate(var(--r)); } }
-@keyframes lab-diario-raso { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(1.4deg); } }
-@keyframes lab-diario-dondola { 0%, 100% { transform: rotate(-5deg) translateY(0); } 50% { transform: rotate(5deg) translateY(-1.5px); } }
-@keyframes lab-diario-fumetto { from { opacity: 0; transform: rotate(-1.5deg) scale(.6) translate(30px, 10px); } to { opacity: 1; transform: rotate(-1.5deg); } }
-@keyframes lab-diario-salta { 0% { transform: none; } 30% { transform: translateY(-14px) scale(.96, 1.06); } 60% { transform: translateY(0) scale(1.08, .9); } 80% { transform: scale(.98, 1.03); } 100% { transform: none; } }
-@keyframes lab-diario-antenna { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
-@keyframes lab-diario-sguardo { 0%, 40%, 100% { transform: none; } 50%, 65% { transform: translate(-1.2px, .4px); } 75%, 90% { transform: translate(.8px, -.6px); } }
-@keyframes lab-diario-scarabocchio { from { transform: rotate(-7deg) translateX(-1px); } to { transform: rotate(6deg) translateX(1.5px); } }
-@keyframes lab-diario-annuisce { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-4deg); } }
-@keyframes lab-diario-note { 0% { transform: translateY(4px); opacity: 0; } 25% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(-8px) rotate(-8deg); opacity: 0; } }
-@keyframes lab-diario-cartello { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
-@keyframes lab-diario-zzz { 0% { opacity: 0; transform: translate(0, 4px); } 30%, 70% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -8px); } }
-@keyframes lab-diario-respiro { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03, .98); } }
+@keyframes lab-diario-salta { 0% { transform: none; } 30% { transform: translateY(-12px) scale(.97, 1.04); } 60% { transform: translateY(0) scale(1.05, .94); } 80% { transform: scale(.99, 1.02); } 100% { transform: none; } }
 
 /* fermo quando non si vede; niente movimento per chi l'ha chiesto */
 #panel-studio [data-fermo="1"], #panel-studio [data-fermo="1"] *, #panel-studio [data-fermo="1"] *::before, #panel-studio [data-fermo="1"] *::after { animation-play-state: paused !important; }
@@ -316,21 +221,19 @@
 
 /* ── i fogli stretti (il quaderno si misura da solo) ──────────────────────────────────────────────────────────── */
 @container (max-width: 400px) {
-  #panel-studio .lab-diario__modulo { padding: 24px 70px 8px 14px; gap: 2px 10px; }
-  #panel-studio .lab-diario__intestazione { font-size: 20px; }
-  #panel-studio .lab-diario__barca { right: 30px; width: 40px; height: 26px; }
-  #panel-studio .lab-diario__colonne { grid-template-columns: 46px 34px minmax(0, 1fr); padding-right: 38px; }
-  #panel-studio .lab-diario { padding-right: 38px; background:
-    linear-gradient(90deg, transparent 47px, rgba(179, 18, 31, .45) 47px 48.3px, transparent 48.3px 51px, rgba(179, 18, 31, .45) 51px 52.3px, transparent 52.3px),
-    linear-gradient(90deg, transparent 80px, rgba(46, 96, 170, .16) 80px 81px, transparent 81px),
+  #panel-studio .lab-diario__modulo { padding: 26px 36px 8px 16px; gap: 6px 16px; }
+  #panel-studio .lab-diario__intestazione { flex-basis: 100%; font-size: 26px; }
+  #panel-studio .lab-diario__colonne { grid-template-columns: 52px 36px minmax(0, 1fr); padding-right: 36px; }
+  #panel-studio .lab-diario { padding-right: 36px; background:
+    linear-gradient(90deg, transparent 53px, var(--dr-margine) 53px 54.3px, transparent 54.3px 57px, var(--dr-margine) 57px 58.3px, transparent 58.3px),
+    linear-gradient(90deg, transparent 88px, rgba(20, 70, 160, .16) 88px 89px, transparent 89px),
     repeating-linear-gradient(180deg, transparent 0 calc(var(--dr-riga) - 1px), var(--dr-rigo) calc(var(--dr-riga) - 1px) var(--dr-riga));
     background-attachment: local; }
-  #panel-studio .lab-diario__riga { grid-template-columns: 46px 34px minmax(0, 1fr); font-size: 17px; }
-  #panel-studio .lab-diario__riga time { font-size: 18px; padding-right: 5px; }
-  #panel-studio .lab-diario__riga i svg { width: 26px; height: 26px; margin-top: -1px; }
-  #panel-studio .lab-diario__giorno, #panel-studio .lab-diario__vuoto { padding-left: 58px; }
-  #panel-studio .lab-diario__piede { padding: 6px 34px 0 12px; }
-  #panel-studio .lab-diario__chiocciola { width: 96px; height: 67px; }
-  #panel-studio .lab-diario__fumetto { font-size: 12px; margin-bottom: 30px; }
+  #panel-studio .lab-diario__riga { grid-template-columns: 52px 36px minmax(0, 1fr); font-size: 14px; }
+  #panel-studio .lab-diario__riga time { font-size: 14px; padding-right: 6px; }
+  #panel-studio .lab-diario__riga i svg { width: 26px; height: 26px; margin-top: 0; }
+  #panel-studio .lab-diario__giorno, #panel-studio .lab-diario__vuoto { padding-left: 64px; }
+  #panel-studio .lab-diario__piede { padding: 0 32px 0 12px; min-height: 52px; }
+  #panel-studio .lab-diario__lumachina { width: 92px; margin-top: -22px; }
   #panel-studio .lab-diario__caffe { width: 96px; height: 96px; left: -26px; }
 }

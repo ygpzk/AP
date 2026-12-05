@@ -1,131 +1,53 @@
-// 08 · Orologio solare. Alba, tramonto, mezzogiorno e altezza del sole sopra
-// Mantova, calcolati con la formula NOAA (sole-math.js): niente API, niente
-// geolocalizzazione. Il disegno è un SVG che si ridisegna ogni minuto.
-// La grafica (27.11): il panorama della pianura, una stampa attaccata al foglio. L'asse orizzontale è l'ora del
-// giorno (il metro da sarta in basso, 00–24), quello verticale l'altezza vera del sole: la curva tratteggiata è il
-// giro di oggi, calcolato punto per punto; sotto l'orizzonte il sole passa nella sezione del terreno e dorme lì
-// (altezza negativa). Il cielo prende il colore dall'altezza, la luna ha la fase e la posizione calcolate (formula
-// corta, circa un grado), il cartello stradale fa da gnomone con l'ombra vera, e la chiocciola tira il sole con
-// una corda. Le battute sono battute; le ore e i gradi sono quelli calcolati.
-// 29.11 (più vero): il cielo ha quattro bande per altezza del sole (zenit Rayleigh, foschia della bassa, ora d'oro,
-// cintura di Venere e ombra della Terra nell'ora blu, crepuscolo nautico e astronomico), il bagliore attorno al sole,
-// le nuvole accese dal lato del sole, stelle coi colori veri e la Via Lattea; il disco del sole è un disco (si arrossa e
-// si schiaccia sull'orizzonte), Mantova vista dal lago si specchia nell'acqua, i campi cambiano col mese, la sezione
-// ha gli strati veri (humus, sottosuolo, ghiaie del Po, falda). La scala delle altezze è incisa a sinistra.
-// Il cielo si trascina (role=slider, frecce, Esc): si guarda un'altra ora di oggi e il metro si riavvolge su adesso.
+// 08 Orologio solare. Alba, tramonto, mezzogiorno e altezza del sole sopra Mantova, calcolati con la formula NOAA
+// (sole-math.js): niente API, niente geolocalizzazione. Il disegno è un SVG che si ridisegna ogni minuto.
+//
+// Rifatta il 3.12.2026 nello stile del muro. Resta il panorama della bassa, una stampa attaccata al foglio:
+// l'asse orizzontale è l'ora del giorno (il metro da sarta in basso, 00-24, con le bandierine di alba, mezzogiorno
+// vero e tramonto), quello verticale l'altezza vera del sole, con la scala incisa a sinistra; la curva tratteggiata
+// è il giro di oggi, calcolato punto per punto, e sotto l'orizzonte passa nella sezione del terreno. Il cielo prende
+// il colore dall'altezza, la luna ha fase e posto calcolati (formula corta, circa un grado), il paletto sul ciglio
+// della strada fa un'ombra vera (lunga altezza / tan(altezza), girata dall'azimut). Il cielo si trascina
+// (role=slider, frecce, Esc): si guarda un'altra ora di oggi e il metro si riavvolge su adesso.
+// Niente sole con la faccia, niente scritte a mano, niente fumetti e niente battute: sulla stampa e sui biglietti
+// solo quello che si calcola. La chiocciola è quella del regime standard (comuni.js), in piedi sul ciglio del campo:
+// striscia di giorno e dorme quando il sole è sotto l'orizzonte, anche mentre si trascina il cielo. Sotto la
+// stampa quattro biglietti con i numeri, e sul tagliando di ognuno il dato di domani o il massimo di oggi.
 // I suoni sono sintetizzati (Web Audio, solo dopo un gesto): tic del metro, campana a mezzogiorno vero, cinguettio
-// all'alba, gufo nell'ora blu, grilli di notte, campanello per «un'altra».
+// all'alba, gufo nell'ora blu, grilli di notte.
 import { esc } from '../utils.js'
+import { mascotte, CARTELLA } from '../comuni.js'
 import { calcola, LATITUDINE, LONGITUDINE } from './sole-math.js'
 
 const T = {
   it: {
     titolo: 'La luce sopra Mantova',
-    nota: 'Calcolata, non guardata fuori dalla finestra: alba, tramonto e altezza del sole con data, latitudine e longitudine. Si aggiorna ogni minuto. La luna è calcolata con una formula corta: circa un grado.',
     alba: 'alba',
     tramonto: 'tramonto',
-    mezzogiorno: 'mezzogiorno',
-    altezza: 'altezza',
+    durata: 'durata del giorno',
+    altezza: 'altezza del sole',
     giorno: 'giorno',
     notte: 'notte',
     oraBlu: 'ora blu',
     oraOro: 'ora d’oro',
-    sotto: 'sotto l’orizzonte',
-    durata: 'durata del giorno',
-    adesso: 'adesso',
-    pronta: 'calcolato',
-    andata: 'andata',
-    ritorno: 'ritorno',
-    validita: 'validità',
-    quota: 'quota',
-    altra: 'un’altra',
-    battute: 'Battute del giorno',
-    pianura: 'fig. 1 — la bassa in sezione. in basso il metro delle ore, in verticale l’altezza vera.',
-    tana: 'il sole dorme qui',
-    turno: 'di notte passa di qua',
-    trascina: '↔ trascina il cielo per cambiare ora',
+    domani: 'domani',
+    massima: 'massima',
+    min: 'min',
     cursore: 'L’ora del cielo: frecce per spostarla, Esc per tornare ad adesso, Invio per sentirla',
-    anteprima: 'anteprima, lascia per tornare',
-    f: {
-      sale: 'salgo, salgo…',
-      scende: 'scendo, scendo…',
-      cima: (g) => `più su di ${g} oggi non vado`,
-      oroM: 'foto adesso, poi lavoro',
-      oroS: 'foto adesso, poi chiudo',
-      bluM: 'altri cinque minuti…',
-      bluS: 'buonanotte pianura',
-      notte: 'zzz',
-    },
-    b: {
-      tramonto: (s, c) => `il sole tramonta alle ${s}, la chiocciola alle ${c}.`,
-      meno: (n) => `domani ${n} di luce in meno. reclamo già spedito.`,
-      piu: (n) => `domani ${n} di luce in più: la primavera ha i lavori in corso.`,
-      fermo: 'domani la stessa luce, secondo più secondo meno: è il solstizio, il sole fa la chiocciola.',
-      mezzogiorno: (n) => `mezzogiorno vero alle ${n}. quello dei campanili è un accordo fra amici.`,
-      dorme: (a) => `il sole dorme sotto i campi. sveglia alle ${a}, chiocciola permettendo.`,
-      sotto: (g) => `adesso è ${g} sotto l’orizzonte: più giù della cantina.`,
-      blu: 'ora blu: la chiocciola accende i fari.',
-      oro: 'ora d’oro: tutti fotografi, anche la chiocciola.',
-      ombra: (k) => `il cartello fa un’ombra lunga ${k} volte lui. si sente importante.`,
-      nebbia: 'nebbia o no, il sole c’è: l’ha detto la matematica, non la finestra.',
-      lunaSu: (p) => `luna al ${p} e in crescita, come la lista dei lavori in corso.`,
-      lunaGiu: (p) => `luna al ${p} e in calo, come la batteria alle due di notte.`,
-      giorno: (d) => `${d} di luce oggi. la chiocciola ne usa tre per uscire dal guscio.`,
-    },
   },
   en: {
     titolo: 'The light over Mantova',
-    nota: 'Calculated, not looked at out of the window: sunrise, sunset and sun height from date, latitude and longitude. It updates every minute. The moon uses a short formula: about one degree off.',
     alba: 'sunrise',
     tramonto: 'sunset',
-    mezzogiorno: 'solar noon',
-    altezza: 'height',
+    durata: 'day length',
+    altezza: 'sun height',
     giorno: 'day',
     notte: 'night',
     oraBlu: 'blue hour',
     oraOro: 'golden hour',
-    sotto: 'below the horizon',
-    durata: 'day length',
-    adesso: 'now',
-    pronta: 'calculated',
-    andata: 'outbound',
-    ritorno: 'return',
-    validita: 'valid for',
-    quota: 'altitude',
-    altra: 'another one',
-    battute: 'Jokes of the day',
-    pianura: 'fig. 1 — the po valley, cross-section. hours on the tape measure, real height going up.',
-    tana: 'the sun sleeps here',
-    turno: 'night shift goes this way',
-    trascina: '↔ drag the sky to change the time',
+    domani: 'tomorrow',
+    massima: 'highest',
+    min: 'min',
     cursore: 'Time of the sky: arrows to move it, Esc to go back to now, Enter to hear it',
-    anteprima: 'preview, let go to return',
-    f: {
-      sale: 'going up, going up…',
-      scende: 'going down, going down…',
-      cima: (g) => `today I don’t go higher than ${g}`,
-      oroM: 'photos now, then work',
-      oroS: 'photos now, then I close',
-      bluM: 'five more minutes…',
-      bluS: 'good night, plain',
-      notte: 'zzz',
-    },
-    b: {
-      tramonto: (s, c) => `the sun sets at ${s}, the snail at ${c}.`,
-      meno: (n) => `tomorrow ${n} less light. complaint already filed.`,
-      piu: (n) => `tomorrow ${n} more light: spring is under construction.`,
-      fermo: 'tomorrow the same light, give or take a second: it’s the solstice, the sun does the snail.',
-      mezzogiorno: (n) => `true noon at ${n}. the church bells just agreed on another one.`,
-      dorme: (a) => `the sun sleeps under the fields. alarm at ${a}, snail permitting.`,
-      sotto: (g) => `right now it’s ${g} below the horizon: deeper than the cellar.`,
-      blu: 'blue hour: the snail turns its headlights on.',
-      oro: 'golden hour: everyone’s a photographer, the snail too.',
-      ombra: (k) => `the sign casts a shadow ${k} times its height. it feels important.`,
-      nebbia: 'fog or no fog, the sun is there: maths said so, not the window.',
-      lunaSu: (p) => `moon at ${p} and growing, like the to-do list.`,
-      lunaGiu: (p) => `moon at ${p} and shrinking, like a phone battery at 2 am.`,
-      giorno: (d) => `${d} of light today. the snail needs three just to leave the shell.`,
-    },
   },
 }
 const t = (lang, k) => (T[lang] || T.en)[k] ?? T.en[k]
@@ -240,22 +162,6 @@ function filare(id, pezzi) {
   }).join('')}</mask>`
 }
 
-// la chiocciola (in piedi a sinistra, origine sotto il piede): di giorno col casco, di notte col berretto
-function chiocciola(notte) {
-  const giri = []
-  for (let a = 0; a <= 4.4 * Math.PI; a += 0.25) { const r = 1.2 + a * 1.25; giri.push(`${f1(28 + Math.cos(a) * r)} ${f1(-21 + Math.sin(a) * r)}`) }
-  const occhi = notte
-    ? '<path d="M57 -40l5 1M70 -41l-4 2" class="s-tratto"/>'
-    : '<g class="s-antenne"><path d="M61 -33Q58 -42 59 -50M68 -33Q72 -41 73 -49" class="s-tratto"/><circle cx="59" cy="-51" r="3.4" class="s-occhio"/><circle cx="73" cy="-50" r="3.4" class="s-occhio"/><circle cx="60" cy="-51" r="1.4" fill="#1d3f55"/><circle cx="74" cy="-50" r="1.4" fill="#1d3f55"/></g>'
-  const testa = notte
-    ? '<path d="M54 -33Q58 -48 72 -40l-2 3Q62 -40 57 -32Z" fill="#c7322f"/><circle cx="76" cy="-38" r="3.2" fill="#fffdf6"/>'
-    : '<path d="M56 -33Q64 -46 76 -34Z" fill="#ffd400" stroke="#1d3f55" stroke-width="1.6"/><path d="M53 -33H79" stroke="#1d3f55" stroke-width="2.2" stroke-linecap="round"/><path d="M62 -40h8" stroke="#1d3f55" stroke-width="1.4"/>'
-  return `<path d="M-6 1C-4 -6 14 -6 36 -7C46 -8 51 -16 54 -25C56 -32 62 -34 68 -32C75 -30 76 -24 73 -18C70 -10 67 -3 63 -1C59 1 50 2 44 2H-4Z" class="s-corpo"/>
-    <path d="M60 -19q5 4 10 0" class="s-tratto"/>${occhi}
-    <circle cx="28" cy="-21" r="20" class="s-guscio"/><circle cx="28" cy="-21" r="20" fill="url(#sole-guscio)"/><path d="M${giri.join('L')}" class="s-spira"/>
-    <path d="M12 -30q6 -8 14 -10" stroke="#fff6" stroke-width="2.4" fill="none" stroke-linecap="round"/>${testa}`
-}
-
 // Mantova vista dal lago (stilizzata, non una mappa): il castello di San Giorgio coi quattro torrioni, il palazzo,
 // il campanile di Santa Barbara col tempietto, il Duomo, la cupola di Sant'Andrea con la lanterna, la torre
 // dell'Orologio (le lancette segnano l'ora vera), la torre della Gabbia. Tutto in un solo tracciato, così si
@@ -347,32 +253,26 @@ function disegnaSVG(s) {
       <g class="lab-sole__raggi" opacity="${f1(0.18 + 0.3 * piena)}">${Array.from({ length: 8 }, (_, i) => `<path d="M0 -12L1.2 -${i % 2 ? 30 : 44}L0 -${i % 2 ? 34 : 52}L-1.2 -${i % 2 ? 30 : 44}Z" transform="rotate(${i * 45 + 22})" fill="url(#sole-raggio)"/>`).join('')}</g>
       <g transform="scale(1 ${schiaccia})"><circle r="8.4" fill="${col}"/><circle r="8.4" fill="url(#sole-disco)"/></g></g>` : ''
 
-  // sotto terra: la tana, il berretto, gli zeta (il sole dorme qui: è una sezione, non una foto)
+  // sotto l'orizzonte il sole si vede in sezione, nel terreno, al suo posto sulla curva: un disco e il suo chiarore
   const ty = Math.min(Math.max(sy, TERRA + 18), FONDO - 18)
-  const soleNotte = giorno ? '' : `<g transform="translate(${f1(sx)} ${f1(ty)})">
-      <ellipse rx="27" ry="16" fill="#1a110b"/><ellipse rx="27" ry="16" fill="url(#sole-tana)"/>
-      <path d="M-24 10q24 9 48 0v5h-48z" fill="#e9dcc0" opacity=".85"/>
-      <circle r="11" fill="#f39a3d"/><circle r="11" fill="url(#sole-disco)"/>
-      <path d="M-6 0q2.5 2 5 0M1.5 0q2.5 2 5 0" class="s-tratto-scuro"/><path d="M-2 5q2 1.4 4 0" class="s-tratto-scuro"/>
-      <path d="M-12 -4Q-10 -17 4 -15Q14 -13 21 -2L17 0Q11 -8 3 -8Q-6 -8 -9 -2Z" fill="#c7322f"/><circle cx="21" cy="-1" r="3.4" fill="#fffdf6"/>
-      <g class="lab-sole__zeta" font-family="Permanent Marker, cursive" fill="#fffdf6"><text x="14" y="-18" font-size="11">z</text><text x="21" y="-26" font-size="14">z</text><text x="29" y="-36" font-size="17">Z</text></g></g>`
+  const soleNotte = giorno ? '' : `<g transform="translate(${f1(sx)} ${f1(ty)})" opacity=".9">
+      <circle r="24" fill="url(#sole-sotto)"/><circle r="8.4" fill="#f39a3d"/><circle r="8.4" fill="url(#sole-disco)"/></g>`
 
-  // il cartello «lavori in corso» fa da gnomone: ombra lunga altezza / tan(altezza), girata dall'azimut
-  const GX = 300, GY = 304, GH = 50
+  // il paletto segnavia sul ciglio della strada fa da gnomone: ombra lunga altezza / tan(altezza), girata dall'azimut
+  const GX = 300, GY = 304, GH = 30
   let ombra = ''
   if (alt > 0.4) {
     const lung = Math.min(230, GH / Math.tan(alt * RAD))
     const az = cl.sole.az * RAD
     const dx = -Math.sin(az) * lung, dy = Math.min(14, Math.cos(az) * lung * 0.16)
     const op = Math.min(0.42, 0.12 + alt / 60)
-    ombra = `<g opacity="${f1(op)}" fill="#1a1408" filter="url(#sole-morbido)"><path d="M${GX - 1.6} ${GY}L${f1(GX + dx * 0.72 - 1)} ${f1(GY + dy * 0.72)}L${f1(GX + dx * 0.72 + 1)} ${f1(GY + dy * 0.72)}L${GX + 1.6} ${GY}Z"/>
-      <path d="M${f1(GX + dx * 0.72)} ${f1(GY + dy * 0.72)}l${f1(dx * 0.28 - 7)} ${f1(dy * 0.28)}l14 0z"/></g>`
+    ombra = `<path d="M${GX - 2.2} ${GY}L${f1(GX + dx - 1.6)} ${f1(GY + dy)}L${f1(GX + dx + 1.6)} ${f1(GY + dy)}L${GX + 2.2} ${GY}Z" opacity="${f1(op)}" fill="#1a1408" filter="url(#sole-morbido)"/>`
   }
-  const luceCartello = mix('#2b3550', '#fffdf6', luce)
   const cartello = `${ombra}<g transform="translate(${GX} ${GY})">
-      <rect x="-1.6" y="-${GH - 10}" width="3.2" height="${GH - 10}" fill="${tinta('#9a9da2', '#2a3040')}"/><rect x="-1.6" y="-${GH - 10}" width="1.1" height="${GH - 10}" fill="#fff" opacity="${f1(0.35 * luce)}"/>
-      <path d="M0 -${GH + 12}L14 -${GH - 13}H-14Z" fill="${luceCartello}" stroke="#c4121f" stroke-width="3.2" stroke-linejoin="round"/>
-      <g transform="translate(-7 -${GH - 19}) scale(.17)" fill="#161616"><path d="M-6 1C-4 -6 14 -6 36 -7C46 -8 51 -16 54 -25C56 -32 62 -34 68 -32C75 -30 76 -24 73 -18C70 -10 67 -3 63 -1C59 1 50 2 44 2H-4Z"/><circle cx="28" cy="-21" r="20"/><path d="M61 -33Q58 -42 59 -50M68 -33Q72 -41 73 -49" stroke="#161616" stroke-width="5" fill="none"/></g></g>`
+      <rect x="-2.2" y="-${GH}" width="4.4" height="${GH}" rx=".8" fill="${tinta('#f4f1e8', '#3a4258')}"/>
+      <rect x="-2.2" y="-${GH}" width="1.4" height="${GH}" fill="#000" opacity=".14"/>
+      <rect x="-2.2" y="-${GH - 3}" width="4.4" height="7" fill="${tinta('#161616', '#07090f')}"/>
+      <rect x="-1.2" y="-${GH - 4.5}" width="2.4" height="4" fill="#b3121f" opacity="${f1(0.55 + 0.45 * luce)}"/></g>`
 
   // la città: un solo tracciato, colorato con la foschia e specchiato nel lago
   const citta = lontano(tinta('#6e5a52', '#0b1020'), 0.16 + 0.1 * piena)
@@ -406,18 +306,12 @@ function disegnaSVG(s) {
   // la sezione del terreno: humus, sottosuolo, ghiaie e sabbie del Po, argilla (foto terreno.webp), la falda in fondo
   const radici = [130, 160, 190, 222, 236].map((x, i) => `M${x} ${TERRA + 2}q${i % 2 ? 6 : -5} 12 ${i % 2 ? -2 : 3} 22M${x} ${TERRA + 9}q8 4 12 12M${x + 1} ${TERRA + 16}q-6 3 -9 9`).join('')
 
-  // la corda: dalla bocca della chiocciola al sole (di giorno) o giù nel buco fino alla tana (di notte)
-  const CX = 58, CY = 302, bx = CX + 73 * 1.05, by = CY - 22 * 1.05
-  const corda = giorno
-    ? `M${f1(bx)} ${f1(by)}Q${f1((bx + sx) / 2)} ${f1(Math.max(by, sy) + 26)} ${f1(sx - 10)} ${f1(sy + 12)}`
-    : `M${f1(bx)} ${f1(by)}Q${f1(bx + 12)} ${f1(by + 4)} ${f1(bx + 16)} ${TERRA - 6}L${f1(bx + 16)} ${TERRA + 2}Q${f1(bx + 16)} ${f1(ty - 4)} ${f1(sx - (sx > bx ? 12 : -12))} ${f1(ty)}`
-
   // la scala delle altezze sul bordo sinistro, incisa come su un quadrante: i gradi veri (la scala non è lineare)
   let scala = ''
   for (const g of [0, 5, 10, 15, 20, 30, 40, 50, 60, 70]) {
     const y = Y(g), lunga = g % 10 === 0
     scala += `<path d="M0 ${f1(y)}h${lunga ? 9 : 5}"/>`
-    if (lunga && g > 0) scala += `<text x="11" y="${f1(y + 3)}">${g}°</text>`
+    if (lunga && g > 0) scala += `<text x="11" y="${f1(y + 3)}"${g % 20 ? '' : ' class="lab-sole__pari"'}>${g}°</text>`
   }
   const inkScala = luce > 0.55 ? 'rgba(20,30,55,.6)' : 'rgba(235,240,255,.62)'
 
@@ -430,8 +324,7 @@ function disegnaSVG(s) {
     if (h < 24) { tacche += `M${f1(X(h * 60 + 30))} ${METRO - 8}v5.5`; for (const q of [10, 20, 40, 50]) fini += `M${f1(X(h * 60 + q))} ${METRO - 8}v3` }
   }
   const bandierina = (m, colore) => `<g transform="translate(${f1(X(m))} ${METRO - 8})"><path d="M0 0V-12" stroke="#161616" stroke-width="1.2"/><path d="M0 -12h9l-3 3 3 3H0z" fill="${colore}"/></g>`
-  const ago = `<g class="lab-sole__ago" transform="translate(${f1(sx)} ${METRO - 8})"><path d="M0 -4V30" stroke="#c4121f" stroke-width="2"/><path d="M-5 -9h10l-5 6z" fill="#c4121f"/></g>`
-  const scritta = (x, y, testo, rot, cls = '') => `<text x="${x}" y="${y}" transform="rotate(${rot} ${x} ${y})" class="lab-sole__mano ${cls}">${esc(testo)}</text>`
+  const ago = `<g class="lab-sole__ago" transform="translate(${f1(sx)} ${METRO - 8})"><path d="M0 -4V30" stroke="#b3121f" stroke-width="2"/><path d="M-5 -9h10l-5 6z" fill="#b3121f"/></g>`
 
   return `<svg viewBox="0 0 ${W} 420" width="100%" role="img" aria-label="${esc(t(lang, 'titolo'))}">
     <defs>
@@ -442,8 +335,7 @@ function disegnaSVG(s) {
       <linearGradient id="sole-raggio" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".8"/></linearGradient>
       <radialGradient id="sole-alone-luna"><stop offset=".2" stop-color="#e8ecff" stop-opacity=".4"/><stop offset="1" stop-color="#e8ecff" stop-opacity="0"/></radialGradient>
       <radialGradient id="sole-lembo"><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient>
-      <radialGradient id="sole-tana" cx=".5" cy=".45"><stop offset="0" stop-color="#ff9a3c" stop-opacity=".5"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>
-      <radialGradient id="sole-guscio" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#3a1000" stop-opacity=".3"/></radialGradient>
+      <radialGradient id="sole-sotto" cx=".5" cy=".45"><stop offset="0" stop-color="#ff9a3c" stop-opacity=".5"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>
       <radialGradient id="sole-crepuscolo" cx="${f1(sx)}" cy="${ORIZ}" r="330" gradientUnits="userSpaceOnUse" gradientTransform="translate(${f1(sx)} ${ORIZ}) scale(1 .42) translate(${f1(-sx)} ${-ORIZ})"><stop offset="0" stop-color="${mix('#ffb36b', '#ff7a4a', sera ? 0.6 : 0.2)}" stop-opacity="${f1(Math.max(oro, rosa) * 0.75)}"/><stop offset=".45" stop-color="#ff9a7a" stop-opacity="${f1(Math.max(oro, rosa) * 0.22)}"/><stop offset="1" stop-color="#ff9a7a" stop-opacity="0"/></radialGradient>
       <linearGradient id="sole-venere" x1="0" y1="${ORIZ - 52}" x2="0" y2="${ORIZ}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#e6a2b6" stop-opacity="0"/><stop offset=".45" stop-color="#e6a2b6" stop-opacity=".55"/><stop offset=".72" stop-color="#9a86b0" stop-opacity=".35"/><stop offset="1" stop-color="#3d4a80" stop-opacity=".7"/></linearGradient>
       <linearGradient id="sole-venere-lato" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="${sx < W / 2 ? 0.05 : 1}"/><stop offset="1" stop-color="#fff" stop-opacity="${sx < W / 2 ? 1 : 0.05}"/></linearGradient>
@@ -478,7 +370,6 @@ function disegnaSVG(s) {
     <g fill="${lontano(tinta('#56704a', '#0e1526'), 0.62)}">${fila3}</g>
     <path d="${cascina(132, ORIZ + 1)}" fill="${lontano(tinta('#8a6b58', '#0e1526'), 0.42)}"/>
     <rect width="${W}" height="${ORIZ + 2}" fill="${lontano(tinta('#4a6340', '#0d1424'), 0.4)}" mask="url(#sole-fila2)"/>
-    ${giorno ? `<g transform="translate(${f1(sx - 10)} ${f1(sy + 12)})" fill="#c4121f"><path d="M0 0l-6 -4v8zM0 0l6 -4v8z"/><circle r="1.8"/></g>` : ''}
     ${skyline}
     ${(giorno || alt > -2) && alt < 8 ? `<g transform="translate(${f1(sx)} ${f1(Math.min(sy, ORIZ + 4))})" style="mix-blend-mode:screen" opacity="${f1(0.75 * liscio(8, 1, alt) * liscio(-2, 0, alt))}"><circle r="34" fill="url(#sole-alone)"/><circle r="5.5" fill="${col}"/></g>` : ''}
     <rect y="${ORIZ}" width="${W}" height="10.5" fill="url(#sole-lago)"/>
@@ -502,12 +393,7 @@ function disegnaSVG(s) {
     <path d="M0 ${TERRA + 15}q80 -3 160 1t160 -1 160 2 160 -2M0 ${TERRA + 32}q90 4 180 -1t180 2 160 -2 120 1M0 ${FONDO - 12}q100 -3 200 1t220 -1 220 1" stroke="#1e140c" stroke-width=".8" fill="none" opacity=".45"/>
     <path d="${radici}" stroke="#24170d" stroke-width="1.1" fill="none" opacity=".75"/>
     <path d="M${curva}" clip-path="url(#sole-giu)" class="lab-sole__curva lab-sole__curva--giu"/>
-    <g class="lab-sole__lombrico"><path d="M560 ${TERRA + 40}q6 -6 12 0t12 0 10 -2" stroke="#c97a70" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M566 ${TERRA + 38}v3M572 ${TERRA + 40}v3M578 ${TERRA + 38}v3" stroke="#a65a52" stroke-width=".7"/><circle cx="595" cy="${TERRA + 37}" r=".9" fill="#161616"/></g>
     ${soleNotte}
-    ${giorno ? scritta(30, TERRA + 27, t(lang, 'turno') + ' →', -2) : `<text x="${f1(sx < 230 ? sx + 30 : sx - 30)}" y="${f1(sx < 230 ? ty + 5 : ty + 18)}" text-anchor="${sx < 230 ? 'start' : 'end'}" class="lab-sole__mano lab-sole__mano--chiara">${sx < 230 ? '← ' : ''}${esc(t(lang, 'tana'))}${sx < 230 ? '' : ' →'}</text>`}
-    ${giorno ? '' : `<ellipse cx="${f1(bx + 16)}" cy="${TERRA - 5}" rx="7" ry="2.4" fill="#05070d"/>`}
-    <path d="${corda}" class="lab-sole__corda"/>
-    <g transform="translate(${CX} ${CY}) scale(1.05)" class="lab-sole__lumaca${giorno ? '' : ' lab-sole__lumaca--dorme'}">${chiocciola(!giorno)}${giorno ? '<g class="lab-sole__fatica" stroke="#fffdf6" stroke-width="1.6" stroke-linecap="round"><path d="M-12 -30l-6 -3M-13 -22h-7M-12 -14l-6 3"/></g><path d="M84 -50q2 4 0 6q-2 -2 0 -6z" fill="#8fd3ff" class="lab-sole__goccia"/>' : ''}</g>
     <rect y="${METRO - 9}" width="${W}" height="${420 - METRO + 9}" fill="url(#sole-nastro)"/>
     <path d="M0 ${METRO - 8.5}H${W}" stroke="#a8861a" stroke-width="1"/><path d="M0 ${METRO - 7.6}H${W}" stroke="#fff6c4" stroke-width=".6" opacity=".8"/>
     <path d="${fini}" stroke="#161616" stroke-width=".6"/>
@@ -515,7 +401,7 @@ function disegnaSVG(s) {
     <g class="lab-sole__metro">${numeri}</g>
     <rect x="${W - 15}" y="${METRO - 9}" width="15" height="${420 - METRO + 9}" fill="url(#sole-puntale)"/><circle cx="${W - 7.5}" cy="${METRO + 3}" r="1.3" fill="#55554f"/><circle cx="${W - 7.5}" cy="${METRO + 15}" r="1.3" fill="#55554f"/>
     <text x="4" y="${METRO + 19}" class="lab-sole__metro-h">h</text>
-    ${bandierina(minutiRoma(c.sorge), '#ff8fa3')}${bandierina(minutiRoma(c.mezzogiorno), '#ffd400')}${bandierina(minutiRoma(c.tramonta), '#ff8a3a')}
+    ${bandierina(minutiRoma(c.sorge), '#c96a00')}${bandierina(minutiRoma(c.mezzogiorno), '#ffd400')}${bandierina(minutiRoma(c.tramonta), '#b3121f')}
     ${ago}
   </svg>`
 }
@@ -543,45 +429,47 @@ export default {
   id: 'sole',
   titolo: { it: 'Orologio solare', en: 'Solar clock' },
   testo: {
-    it: 'Quanto è alto il sole in questo momento, quando sorge e quando tramonta: un orologio astronomico calcolato per Mantova, senza guardare fuori.',
-    en: 'How high the sun is right now, when it rises and sets: an astronomical clock calculated for Mantova, without looking outside.',
+    it: 'Quanto è alto il sole adesso, quando sorge e quando tramonta a Mantova: calcolato con data, latitudine e longitudine. Il cielo si trascina per vedere un’altra ora di oggi.',
+    en: 'How high the sun is now, when it rises and sets in Mantova: calculated from date, latitude and longitude. Drag the sky to see another hour of today.',
   },
   tecnologie: ['SVG', 'Astronomia NOAA', 'Intl.DateTimeFormat'],
   monta(el, api) {
     const lang = api.lang
-    const L = T[lang] || T.en
+    // un biglietto: la fascia col nome del dato, il dato, e oltre la perforazione il tagliando
+    const biglietto = (k) => `<article class="lab-sole__biglietto" data-k="${k}">
+          <header><span>${esc(t(lang, k))}</span><i aria-hidden="true"></i></header>
+          <b data-${k}>—</b>
+          <small data-${k}-tagliando>—</small>
+        </article>`
     el.innerHTML = `<div class="lab-sole">
         <div class="lab-sole__foto">
           <div data-svg></div>
           <div class="lab-sole__nebbia" aria-hidden="true"><i></i><i></i></div>
           <i class="lab-sole__cometa" aria-hidden="true"></i>
-          <p class="lab-sole__fumetto" aria-hidden="true" hidden></p>
-          <p class="lab-sole__ora" aria-hidden="true"><span>${esc(t(lang, 'trascina'))}</span></p>
+          <span class="lab-sole__chiocciola" aria-hidden="true">${mascotte('striscia', lang, { classe: 'lab-sole__lumaca' })}</span>
+          <p class="lab-sole__ora" aria-hidden="true" hidden><span></span></p>
           <div class="lab-sole__cursore" role="slider" tabindex="0" aria-label="${esc(t(lang, 'cursore'))}" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="0"></div>
         </div>
-        <p class="lab-sole__didascalia" aria-hidden="true">${esc(t(lang, 'pianura'))}</p>
       </div>
-      <div class="lab-sole__numeri">
-        <span data-k="alba"><i aria-hidden="true">${esc(t(lang, 'andata'))}</i><b data-alba>—</b><em>${esc(t(lang, 'alba'))}</em></span>
-        <span data-k="tramonto"><i aria-hidden="true">${esc(t(lang, 'ritorno'))}</i><b data-tramonto>—</b><em>${esc(t(lang, 'tramonto'))}</em></span>
-        <span data-k="durata"><i aria-hidden="true">${esc(t(lang, 'validita'))}</i><b data-durata>—</b><em>${esc(t(lang, 'durata'))}</em></span>
-        <span data-k="altezza"><i aria-hidden="true">${esc(t(lang, 'quota'))}</i><b data-altezza>—</b><em>${esc(t(lang, 'altezza'))}</em></span>
-      </div>
-      <aside class="lab-sole__postit" aria-label="${esc(t(lang, 'battute'))}">
-        <p class="lab-sole__battuta" aria-live="polite"></p>
-        <button type="button" class="lab__bottone lab__bottone--fantasma lab-sole__altra">${esc(t(lang, 'altra'))} ↻</button>
-      </aside>
-      <p class="lab__nota">${esc(t(lang, 'nota'))}</p>`
+      <div class="lab-sole__biglietti">
+        ${biglietto('alba')}
+        ${biglietto('tramonto')}
+        ${biglietto('durata')}
+        ${biglietto('altezza')}
+      </div>`
     const stato = el.closest('.lab__card')?.querySelector('.lab__stato')
     const foto = el.querySelector('.lab-sole')
     const tela = el.querySelector('.lab-sole__foto')
-    const fumetto = el.querySelector('.lab-sole__fumetto')
-    const battuta = el.querySelector('.lab-sole__battuta')
-    const etichetta = el.querySelector('.lab-sole__ora span')
+    const oraChip = el.querySelector('.lab-sole__ora')
+    const oraTesto = el.querySelector('.lab-sole__ora span')
     const cursore = el.querySelector('.lab-sole__cursore')
-    let battute = [], quale = 0, giornataDi = '', giornata = []
+    const lumaca = el.querySelector('.lab-sole__lumaca')
+    const $ = (q) => el.querySelector(q)
+    let giornataDi = '', giornata = []
     // l'anteprima: null = adesso; altrimenti i minuti di oggi (ora di Roma) che si stanno guardando col metro
     let anteprima = null, faseDi = '', minutoDi = -1
+    // le due pose della chiocciola si scaldano subito, così il cambio col cielo trascinato non fa un lampo bianco
+    for (const s of ['striscia', 'dorme']) { const i = new Image(); i.src = `${CARTELLA}/${s}.webp` }
 
     // ── i suoni: Web Audio sintetizzato, solo dopo un gesto, volume moderato ──
     let ac = null, uscita = null
@@ -607,10 +495,10 @@ export default {
       s.connect(f); f.connect(g); g.connect(uscita); s.start(t0, Math.random() * 0.4, 0.06)
     }
     // un tono con inviluppo (per uccelli, campane, gufo)
-    const tono = (tipo, f0, f1, t0, dur, vol, curva = 'exp') => {
+    const tono = (tipo, f0, f1v, t0, dur, vol, curva = 'exp') => {
       const a = ac, o = a.createOscillator(), g = a.createGain()
       o.type = tipo; o.frequency.setValueAtTime(f0, t0)
-      if (f1 !== f0) curva === 'exp' ? o.frequency.exponentialRampToValueAtTime(f1, t0 + dur) : o.frequency.linearRampToValueAtTime(f1, t0 + dur)
+      if (f1v !== f0) curva === 'exp' ? o.frequency.exponentialRampToValueAtTime(f1v, t0 + dur) : o.frequency.linearRampToValueAtTime(f1v, t0 + dur)
       g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + Math.min(0.012, dur / 4)); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur)
       o.connect(g); g.connect(uscita); o.start(t0); o.stop(t0 + dur + 0.02)
       return o
@@ -645,7 +533,7 @@ export default {
     const campanaSuono = (f = 392, vol = 0.32, dur = 2.4) => {
       const a = audio(); if (!a) return
       const t0 = a.currentTime + 0.01
-      ;[[0.5, 0.5], [1, 1], [1.183, 0.55], [1.506, 0.4], [2, 0.5], [2.514, 0.22], [3.011, 0.15]].forEach(([k, v]) => tono('sine', f * k, f * k, t0, dur * (1.2 - k * 0.2 + 0.4), vol * v))
+      for (const [k, v] of [[0.5, 0.5], [1, 1], [1.183, 0.55], [1.506, 0.4], [2, 0.5], [2.514, 0.22], [3.011, 0.15]]) tono('sine', f * k, f * k, t0, dur * (1.2 - k * 0.2 + 0.4), vol * v)
     }
     // il gufo dell'ora blu: due «uu» con un po' di vibrato
     const gufo = () => {
@@ -669,6 +557,8 @@ export default {
       const ora0 = new Date()
       return new Date(ora0.getTime() + (anteprima - minutiRoma(ora0)) * 60000)
     }
+    const faseDa = (alt) => (alt < -6 ? 'notte' : alt < -0.833 ? 'blu' : alt < 6 ? 'oro' : 'giorno')
+    const minuti = (n) => `${n > 0 ? '+' : n < 0 ? '−' : '±'}${Math.abs(n)} ${t(lang, 'min')}`
 
     const disegna = () => {
       const c = calcola(quando())
@@ -685,40 +575,34 @@ export default {
       const mezzo = minutiRoma(c.mezzogiorno)
       const sera = adesso > mezzo
       const alt = c.altezza
-      el.querySelector('[data-svg]').innerHTML = disegnaSVG({ lang, c, cl, adesso, giornata, sera })
-      el.querySelector('[data-alba]').textContent = ora(c.sorge)
-      el.querySelector('[data-tramonto]').textContent = ora(c.tramonta)
-      el.querySelector('[data-durata]').textContent = durata(c.durata)
-      el.querySelector('[data-altezza]').textContent = `${num(lang, alt)}°`
-      const fase = alt < -6 ? 'notte' : alt < -0.833 ? 'blu' : alt < 6 ? 'oro' : 'giorno'
+      $('[data-svg]').innerHTML = disegnaSVG({ lang, c, cl, adesso, giornata, sera })
+      // i biglietti: il dato dell'ora che si guarda e, sul tagliando, quello di domani o il massimo di oggi
+      const domani = calcola(new Date(c.adesso.getTime() + 864e5))
+      $('[data-alba]').textContent = ora(c.sorge)
+      $('[data-alba-tagliando]').textContent = `${t(lang, 'domani')} ${ora(domani.sorge)}`
+      $('[data-tramonto]').textContent = ora(c.tramonta)
+      $('[data-tramonto-tagliando]').textContent = `${t(lang, 'domani')} ${ora(domani.tramonta)}`
+      $('[data-durata]').textContent = durata(c.durata)
+      $('[data-durata-tagliando]').textContent = `${t(lang, 'domani')} ${minuti(Math.round((domani.durata - c.durata) / 60000))}`
+      $('[data-altezza]').textContent = `${num(lang, alt)}°`
+      $('[data-altezza-tagliando]').textContent = `${t(lang, 'massima')} ${num(lang, calcola(c.mezzogiorno).altezza)}°`
+      const fase = faseDa(alt)
       foto.dataset.fase = fase
       foto.dataset.anteprima = anteprima == null ? '0' : '1'
-      api.stato(stato, { notte: t(lang, 'notte'), blu: t(lang, 'oraBlu'), oro: t(lang, 'oraOro'), giorno: t(lang, 'giorno') }[fase], fase === 'notte' ? '' : 'ok')
-      // il cursore: dice l'ora che si guarda
+      // il timbro dice com'è il cielo adesso, non quello dell'ora che si sta guardando
+      const vera = anteprima == null ? fase : faseDa(calcola(new Date()).altezza)
+      api.stato(stato, { notte: t(lang, 'notte'), blu: t(lang, 'oraBlu'), oro: t(lang, 'oraOro'), giorno: t(lang, 'giorno') }[vera], vera === 'notte' ? '' : 'ok')
+      // la chiocciola dorme quando il sole è sotto l'orizzonte, anche nell'ora che si sta guardando
+      const posa = alt > -0.833 ? 'striscia' : 'dorme'
+      if (lumaca.dataset.scena !== posa) { lumaca.dataset.scena = posa; lumaca.src = `${CARTELLA}/${posa}.webp` }
+      // il cursore dice l'ora che si guarda; il cartellino in alto la scrive solo mentre si trascina
       const hhmm = ora(c.adesso)
       cursore.setAttribute('aria-valuenow', String(Math.round(adesso)))
-      cursore.setAttribute('aria-valuetext', `${hhmm} · ${num(lang, alt)}°`)
-      etichetta.textContent = anteprima == null ? t(lang, 'trascina') : `${hhmm} · ${t(lang, 'anteprima')}`
+      cursore.setAttribute('aria-valuetext', `${hhmm}, ${num(lang, alt)}°`)
+      oraChip.hidden = anteprima == null
+      oraTesto.textContent = hhmm
       // la nebbia: più fitta di notte e all'alba (novembre in pianura), quasi niente a mezzogiorno
       foto.style.setProperty('--sole-nebbia', (0.22 + 0.2 * (1 - liscio(-6, 14, alt))).toFixed(2))
-      // il fumetto del sole
-      const cima = calcola(c.mezzogiorno).altezza
-      const f = L.f
-      const testo = fase === 'notte' ? f.notte : fase === 'blu' ? (sera ? f.bluS : f.bluM) : fase === 'oro' ? (sera ? f.oroS : f.oroM)
-        : Math.abs(adesso - mezzo) < 40 ? f.cima(`${num(lang, cima, 0)}°`) : sera ? f.scende : f.sale
-      const x = 24 + (adesso / 1440) * 592
-      const giorno = alt > -0.833
-      const y = giorno ? Y(alt) : Math.max(Y(alt), TERRA + 16)
-      fumetto.hidden = fase === 'notte'
-      fumetto.textContent = testo
-      const pc = (x / W) * 100
-      const lato = x > W * 0.56 ? 'sx' : 'dx'
-      fumetto.style.left = `${pc.toFixed(2)}%`
-      fumetto.style.top = `${((Math.max(y, 60) / 420) * 100).toFixed(2)}%`
-      // il fumetto non esce mai dalla foto: la larghezza massima è lo spazio che resta da quel lato
-      fumetto.style.maxWidth = `calc(${(lato === 'dx' ? 100 - pc : pc).toFixed(1)}% - 34px)`
-      fumetto.dataset.lato = lato
-      fumetto.dataset.giu = giorno ? '0' : '1'
       // i suoni del cielo che cambia mentre si trascina il metro
       if (anteprima != null) {
         const m = Math.round(adesso)
@@ -737,32 +621,6 @@ export default {
         minutoDi = m
       } else minutoDi = -1
       faseDi = fase
-      if (anteprima != null) return // le battute parlano di adesso, non dell'anteprima
-      // le battute: prima quella che c'entra con adesso
-      const B = L.b
-      const domani = calcola(new Date(c.adesso.getTime() + 864e5)).durata
-      const diff = Math.round((domani - c.durata) / 60000)
-      const minuti = (n) => lang === 'it' ? `${n} ${n === 1 ? 'minuto' : 'minuti'}` : `${n} ${n === 1 ? 'minute' : 'minutes'}`
-      const pct = `${Math.round(cl.luna.luce * 100)}%`
-      const lista = []
-      if (fase === 'notte') lista.push(B.dorme(ora(calcola(new Date(c.adesso.getTime() + (sera ? 864e5 : 0))).sorge)), B.sotto(`${num(lang, -alt)}°`))
-      if (fase === 'blu') lista.push(B.blu)
-      if (fase === 'oro') lista.push(B.oro)
-      if (fase === 'giorno' && alt > 0.4) lista.push(B.ombra(num(lang, 1 / Math.tan(alt * RAD))))
-      lista.push(B.tramonto(ora(c.tramonta), ora(new Date(c.tramonta.getTime() - 60000))))
-      lista.push(diff <= -1 ? B.meno(minuti(-diff)) : diff >= 1 ? B.piu(minuti(diff)) : B.fermo)
-      if (cl.luna.alt > 0) lista.push(cl.luna.cresce ? B.lunaSu(pct) : B.lunaGiu(pct))
-      lista.push(B.mezzogiorno(ora(c.mezzogiorno)), B.giorno(durata(c.durata)), B.nebbia)
-      if (lista.join() !== battute.join()) { battute = lista; quale = 0; battuta.textContent = battute[0] }
-    }
-    const altra = () => {
-      if (!battute.length) return
-      campanaSuono(1318, 0.16, 1.1) // il campanello da banco
-      quale = (quale + 1) % battute.length
-      battuta.textContent = battute[quale]
-      battuta.classList.remove('lab-sole__battuta--nuova')
-      void battuta.offsetWidth
-      battuta.classList.add('lab-sole__battuta--nuova')
     }
 
     // ── il metro si trascina: si guarda il cielo di un'altra ora di oggi, poi si torna ad adesso ──
@@ -792,7 +650,7 @@ export default {
       cancelAnimationFrame(ritorno)
       audio()
       presa = { id: ev.pointerId, x: ev.clientX, mosso: false }
-      cursore.setPointerCapture?.(ev.pointerId)
+      try { cursore.setPointerCapture?.(ev.pointerId) } catch {}
     }
     const muovi = (ev) => {
       if (!presa || ev.pointerId !== presa.id) return
@@ -829,8 +687,6 @@ export default {
     cursore.addEventListener('keydown', tasto)
     cursore.addEventListener('blur', via)
 
-    const bottone = el.querySelector('.lab-sole__altra')
-    bottone.addEventListener('click', altra)
     disegna()
     const timer = setInterval(() => { if (!document.hidden && anteprima == null) disegna() }, 60_000)
     const vis = () => { if (!document.hidden && anteprima == null) disegna() }
@@ -841,7 +697,6 @@ export default {
       clearInterval(timer)
       cancelAnimationFrame(quadro); cancelAnimationFrame(ritorno)
       document.removeEventListener('visibilitychange', vis)
-      bottone.removeEventListener('click', altra)
       cursore.removeEventListener('pointerdown', giu)
       cursore.removeEventListener('pointermove', muovi)
       cursore.removeEventListener('pointerup', su)
