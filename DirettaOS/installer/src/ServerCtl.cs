@@ -412,7 +412,7 @@ namespace DirettaOS
             int n = Shell.NodeMaggiore();
             Check("Node.js 20+", n >= 20, Shell.NodeVersion() == null ? "non trovato: https://nodejs.org" : Shell.NodeVersion(), true);
             string ff = Shell.FindFfmpeg();
-            Check("ffmpeg", ff != null, ff == null ? "facoltativo: senza, niente webcam, lente e volti" : ff, false);
+            Check("ffmpeg", ff != null, ff == null ? "facoltativo: senza, niente occhio, monitor dal vivo e foto della stanza" : ff, false);
 
             if (Shell.Installed())
             {
@@ -432,7 +432,7 @@ namespace DirettaOS
                 Check("foto stanza 0,5×", File.Exists(Path.Combine(rif, "05.jpg")), "facoltativa: DirettaOS.exe photo", false);
                 Check("foto stanza 1,0×", File.Exists(Path.Combine(rif, "10.jpg")), "facoltativa: DirettaOS.exe photo", false);
                 Check("modello volti", File.Exists(Path.Combine(Shell.AppDir, "modelli", "volti-rfb-320.onnx")), "facoltativo: DirettaOS.exe extra", false);
-                Check("foto tastiera/mouse/pad", File.Exists(Path.Combine(Shell.AppDir, "foto", "tastiera.png")) && File.Exists(Path.Combine(Shell.AppDir, "foto", "mouse.png")), "facoltative: DirettaOS.exe extra", false);
+                Check("modello persone", File.Exists(Path.Combine(Shell.AppDir, "modelli", "persone", "pphumanseg-192.onnx")), "facoltativo: DirettaOS.exe extra", false);
 
                 string camo = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Reincubate", "Camo");
                 Check("Camo Studio", Directory.Exists(camo), Directory.Exists(camo) ? camo : "non trovato (serve per la webcam)", false);

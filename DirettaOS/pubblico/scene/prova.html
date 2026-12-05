@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=1920">
 <title>Diretta OS · prova di una scena</title>
+<link rel="icon" href="/logo.svg">
 <link rel="stylesheet" href="/pezzi.css">
 <style>
   /* il fondo è magenta apposta: una scena a schermo intero non deve lasciarne vedere nemmeno un pixel */
@@ -23,7 +24,7 @@
 // È lo stesso contratto che usa /scene.js in onda: crea(ctx) → { el, mostra(su), giro(dt, t), aggiorna(stato), comando(v) }.
 import { ogniGiro } from '/giro.js'
 const Q = new URLSearchParams(location.search)
-const MODULI = { dovevivo: '/scene/dove/dove.js', azienda: '/scene/sito/sito.js', surf: '/scene/surf/surf.js' }
+const MODULI = { dovevivo: '/scene/dove/dove.js', azienda: '/scene/giugnoh/giugnoh.js', surf: '/scene/surf/surf.js' }
 const nome = Q.get('scena') ?? 'dovevivo'
 const t0 = +(Q.get('t') ?? 0), fermo = Q.has('fermo')
 let accesaDa = performance.now() - t0 * 1000

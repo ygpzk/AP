@@ -1,5 +1,6 @@
-/* «Dove vivo» (Babylon.js, 25 nov 2026): solo la bussola, la riga ora/temperatura e l'attribuzione OSM.
-   Tutto galleggia con contorno scuro, niente riquadri: i colori sono quelli di Diretta OS. */
+/* «Dove vivo» (Babylon.js, 25 nov 2026): la bussola, la riga ora/temperatura, l'attribuzione OSM e i comandi
+   della modalità gioco (solo in regia e nella prova, mai in onda). Tutto galleggia con contorno scuro, niente
+   riquadri: i colori sono quelli di Diretta OS. */
 .dvw {
   position: absolute; left: 0; top: 0; width: 1920px; height: 1080px;
   overflow: hidden; background: #0b090e; color: #f6f4f8;
@@ -18,6 +19,33 @@
   background: radial-gradient(ellipse 72% 68% at 52% 46%, transparent 60%, rgba(10, 17, 8, .19) 100%);
 }
 .dvw-ui { position: absolute; inset: 0; z-index: 3; pointer-events: none; font-family: "gg sans", "Noto Sans", "Segoe UI", sans-serif; }
+/* i comandi della modalità gioco: fuori da .dvw-ui, così restano in regia anche quando l'anteprima fa da telecomando */
+.dvw-controlli {
+  position: absolute; left: 50%; bottom: 30px; z-index: 5; translate: -50% 0;
+  display: none; flex-direction: column; align-items: center; gap: 9px;
+  font-family: "gg sans", "Noto Sans", "Segoe UI", sans-serif; pointer-events: none;
+}
+.dvw.dvw-interattiva .dvw-controlli { display: flex; }
+.dvw-gioco {
+  pointer-events: auto; -webkit-appearance: none; appearance: none; cursor: pointer;
+  padding: 12px 26px; border: 3px solid #0b090e; border-radius: 999px;
+  background: #ccff00; color: #0b090e;
+  font: 800 22px/1 "Ginto Nord", "gg sans", sans-serif; letter-spacing: .06em; text-transform: uppercase;
+  box-shadow: 0 5px 0 #0b090e; transition: filter .15s ease, translate .1s ease, box-shadow .1s ease;
+}
+.dvw-gioco:hover { filter: brightness(1.06); }
+.dvw-gioco:active { translate: 0 3px; box-shadow: 0 2px 0 #0b090e; }
+.dvw-gioco:focus-visible { outline: 3px solid #f6f4f8; outline-offset: 4px; }
+.dvw-gioco-acceso .dvw-gioco { background: #ff5b5b; color: #fff; }
+.dvw-aiuto-gioco {
+  padding: 7px 15px; border-radius: 999px; background: rgba(11, 9, 14, .72); color: #f6f4f8;
+  font: 700 18px/1.2 "gg sans", "Segoe UI", sans-serif; letter-spacing: .01em; white-space: nowrap;
+  opacity: .78; transition: opacity .2s ease;
+}
+.dvw-aiuto-gioco b { color: #ccff00; font-weight: 800; }
+.dvw-gioco-acceso .dvw-aiuto-gioco { opacity: 1; }
+.dvw-gioco-acceso.dvw-interagito { cursor: crosshair; }
+.dvw-gioco-acceso.dvw-trascina { cursor: grabbing; }
 
 /* la bussola: un anello leggero, la rosa gira con la rotta della camera */
 .dvw-bussola {

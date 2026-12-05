@@ -1,5 +1,7 @@
-// Diretta OS: la foto della stanza senza i pezzi, per l'anteprima «foto» della regia e per il sensore della lente.
-// Ogni mezz'ora (e quando premi «scatta adesso») prende un fotogramma vero della webcam «Camo» a 1920 × 1080. In
+// Diretta OS: la foto della stanza senza i pezzi, per l'anteprima «foto» della regia, i muri, la luce e la copertura.
+// Ogni mezz'ora (e quando premi «scatta adesso») prende un fotogramma vero della webcam «Camo»: glielo dà il lettore
+// (lettore.mjs) come JPEG 1280 × 720, che qui si riporta a 1920 × 1080; il lettore è l'unico ad aprire la webcam, qui
+// non si apre niente. In
 // quell'immagine i pezzi ci sono già, perché Camo li mette sopra prima di mandarla. Dove stanno (i riquadri che le
 // pagine di Camo mandano ogni due secondi, più un margine per ombre e contorni) si tiene la foto di prima, con il
 // passaggio sfumato. Così la foto non ha mai sopra le sovrimpressioni, e la diretta non si accorge di niente: niente
@@ -24,11 +26,10 @@ function ffmpeg(args, dentro = null, ms = 20000) {
   })
 }
 
-// un fotogramma vero della webcam (i primi li salta: possono essere vecchi, rimasti nel buffer). Con «prova» (un video
-// o una foto) lo prende da lì, per provare senza Camo.
-export async function scatta(camo, prova = null) {
-  const ingresso = prova ? ['-i', prova] : ['-f', 'dshow', '-rtbufsize', '32M', '-i', `video=${camo}`]
-  const b = await ffmpeg([...ingresso, '-vf', `select=gte(n\\,${prova ? 0 : 8}),scale=${FW}:${FH}`, '-frames:v', '1', '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'])
+// il fotogramma che dà il lettore (un JPEG 1280 × 720) diventa l'immagine grezza 1920 × 1080 su cui si lavora qui
+export async function daJpeg(jpg) {
+  if (!jpg?.length) return null
+  const b = await ffmpeg(['-f', 'mjpeg', '-i', '-', '-vf', `scale=${FW}:${FH}`, '-frames:v', '1', '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'], jpg)
   return b?.length === N ? b : null
 }
 export async function leggi(file) {
@@ -36,8 +37,9 @@ export async function leggi(file) {
   const b = await ffmpeg(['-i', file, '-vf', `scale=${FW}:${FH}`, '-frames:v', '1', '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'])
   return b?.length === N ? b : null
 }
-// La stessa foto, ma piccola (640 × 360): serve all'occhio per confrontare il colore sotto ai pezzi appesi ai muri
-// con la foto di inizio. La scala la fa ffmpeg una volta, quando la foto cambia; qui non si ricampiona niente.
+// La stessa foto, ma piccola (640 × 360): serve all'occhio per riempire i pezzi in sovrimpressione prima di
+// segmentare le persone, e per scartare chi è fermo sullo sfondo (un poster). La scala la fa ffmpeg una volta,
+// quando la foto cambia; qui non si ricampiona niente.
 export async function leggiPiccola(file, w, h) {
   if (!fs.existsSync(file)) return null
   const b = await ffmpeg(['-i', file, '-vf', `scale=${w}:${h}`, '-frames:v', '1', '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'])
@@ -66,7 +68,7 @@ export function finta(rgb) {
   return grigi / n > 0.5 || luce / n / 3 < 8
 }
 
-// la foto a 64 × 36 in grigio, come la guarda il sensore della lente (ogni punto è la media di 30 × 30 pixel)
+// la foto a 64 × 36 in grigio, per vedere se l'inquadratura è ancora quella (ogni punto è la media di 30 × 30 pixel)
 export function piccola(rgb) {
   const out = Buffer.alloc(64 * 36)
   for (let y = 0; y < 36; y++) for (let x = 0; x < 64; x++) {

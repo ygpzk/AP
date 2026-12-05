@@ -1,0 +1,6 @@
+/* Diretta OS, la regia: il tasto «ottimizza il pc» e il cartellino dell'anteprima ferma (ottimizza.js) */
+.ottimizza-r { margin-top: 7px; }
+.ottimizza-r .nero { flex: 1 1 auto; }
+.ottimizza-dice { margin: 6px 0 0; font-size: 11px; line-height: 1.35; }
+/* sul monitor, in basso: quelli in alto sono «la webcam è libera» e l'allarme di camo */
+.vivo-fermo { position: absolute; left: 50%; bottom: 12px; z-index: 6; translate: -50% 0; margin: 0; max-width: calc(100% - 24px); rotate: .5deg; font-size: 12px; pointer-events: none; }

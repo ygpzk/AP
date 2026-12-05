@@ -1,0 +1,166 @@
+/* Diretta OS · il banner che obbliga a ricaricare la regia quando il server ha già i file nuovi.
+   Stile pzkko: foglio di carta, nastro, lime e viola, timbro rosso. Sta solo nella regia: non va in onda. */
+
+#aggiornamento {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgba(10, 7, 14, .84);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  font-family: "Special Elite", "Courier New", monospace;
+}
+#aggiornamento[hidden] { display: none; }
+#aggiornamento * { box-sizing: border-box; }
+
+.agg-foglio {
+  position: relative;
+  width: min(730px, 94vw);
+  padding: clamp(26px, 5vw, 48px) clamp(22px, 5vw, 52px) clamp(24px, 4vw, 40px);
+  color: #161616;
+  background:
+    repeating-linear-gradient(0deg, rgba(22, 22, 22, .025) 0 1px, transparent 1px 4px),
+    #fffdf6;
+  border: 3px solid #161616;
+  box-shadow: 11px 11px 0 #9d00ff, 0 34px 90px rgba(0, 0, 0, .65);
+  transform: rotate(-.7deg);
+}
+
+.agg-foglio::before,
+.agg-foglio::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  width: 190px;
+  height: 44px;
+  background: url("/art/nastro/carta-gommata.webp") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35));
+  opacity: .94;
+  pointer-events: none;
+}
+.agg-foglio::before { left: -34px; top: -16px; rotate: -38deg; }
+.agg-foglio::after { right: -34px; bottom: -16px; rotate: -38deg; }
+
+.agg-occhiello {
+  margin: 0 0 6px;
+  color: #6a1fd1;
+  font-family: "ABC Ginto Nord", "Anton", sans-serif;
+  font-size: 12px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+}
+
+.agg-foglio h2 {
+  margin: 0;
+  color: #ccff00;
+  font-family: "Anton", Impact, sans-serif;
+  font-size: clamp(58px, 10vw, 104px);
+  font-weight: 400;
+  line-height: .82;
+  letter-spacing: -.01em;
+  text-transform: uppercase;
+  -webkit-text-stroke: 2px #161616;
+  text-shadow: 4px 4px 0 #9d00ff;
+}
+
+.agg-dice {
+  max-width: 56ch;
+  margin: 18px 0 14px;
+  color: #36312b;
+  font-size: clamp(14px, 1.7vw, 17px);
+  line-height: 1.45;
+}
+
+.agg-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  margin: 0 0 22px;
+  padding: 9px 12px;
+  background: #161616;
+  color: #ccff00;
+  font-size: 13px;
+  line-height: 1.3;
+  transform: rotate(.25deg);
+}
+.agg-file small { color: #d6b8ff; font-size: 11px; }
+
+.agg-bottone {
+  display: inline-block;
+  min-width: 250px;
+  padding: 15px 26px 13px;
+  border: 3px solid #161616;
+  background: #ccff00;
+  color: #161616;
+  box-shadow: 6px 6px 0 #9d00ff;
+  font-family: "ABC Ginto Nord", "Anton", sans-serif;
+  font-size: clamp(20px, 2.4vw, 28px);
+  font-weight: 800;
+  letter-spacing: .03em;
+  cursor: pointer;
+  text-transform: uppercase;
+  transform: rotate(-.5deg);
+  transition: translate .12s ease, box-shadow .12s ease;
+}
+.agg-bottone:hover,
+.agg-bottone:focus-visible { translate: -2px -2px; box-shadow: 9px 9px 0 #9d00ff; outline: none; }
+.agg-bottone:active { translate: 3px 3px; box-shadow: 2px 2px 0 #9d00ff; }
+.agg-bottone:disabled { cursor: wait; filter: grayscale(.4); }
+
+.agg-nota {
+  margin: 18px 0 0;
+  color: #5a544c;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.agg-timbro {
+  position: absolute;
+  right: 24px;
+  top: 34px;
+  padding: 5px 10px 3px;
+  border: 3px solid #d81e1e;
+  color: #d81e1e;
+  font-family: "Anton", Impact, sans-serif;
+  font-size: clamp(16px, 2vw, 23px);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  opacity: .82;
+  rotate: 9deg;
+  mix-blend-mode: multiply;
+}
+
+.agg-barcode {
+  position: absolute;
+  right: 26px;
+  bottom: 26px;
+  width: 120px;
+  height: 32px;
+  opacity: .55;
+  background: repeating-linear-gradient(90deg, #161616 0 2px, transparent 2px 5px, #161616 5px 6px, transparent 6px 10px);
+}
+
+.agg-foglio .agg-tape {
+  position: absolute;
+  z-index: 2;
+  width: 120px;
+  height: 34px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .35), rgba(0, 0, 0, .12)), #ccff00;
+  border: 1px solid rgba(22, 22, 22, .35);
+  opacity: .9;
+  pointer-events: none;
+}
+.agg-foglio .agg-tape.a { left: 28px; bottom: -12px; rotate: 2deg; }
+.agg-foglio .agg-tape.b { right: 186px; top: -12px; rotate: -2deg; background: linear-gradient(180deg, rgba(255, 255, 255, .35), rgba(0, 0, 0, .18)), #9d00ff; }
+
+body.aggiornamento-aperto { overflow: hidden; }
+
+@media (max-width: 560px) {
+  .agg-timbro { position: static; display: inline-block; margin: 0 0 12px; }
+  .agg-foglio { transform: none; }
+  .agg-barcode { display: none; }
+}

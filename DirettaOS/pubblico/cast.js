@@ -37,6 +37,8 @@
   C.pulito = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] }) }
   // sempre lo stesso per lo stesso n (i coriandoli escono uguali su tutte le pagine)
   C.caso = function (n) { var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
-  C.COLORI = ['#ccff00', '#9d00ff', '#eb459e', '#2dff7a', '#f0b232', '#ffffff', '#c77dff', '#05d9e8']
+  // i coriandoli sono pezzetti di carta coi colori del muro di pzkko: il giallo e il rosso del tema, la carta, la china,
+  // il kraft
+  C.COLORI = ['#ffd21a', '#d81e1e', '#fffdf6', '#161616', '#c0996d', '#ffe14d', '#f2eee3', '#b3121f']
   window.Cast = C
 })()

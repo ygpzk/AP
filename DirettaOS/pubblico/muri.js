@@ -15,7 +15,7 @@ export const daGradi = (g) => 960 / Math.tan(g * Math.PI / 360)
 export const COLORI = ['#ccff00', '#c77dff', '#05d9e8', '#ff73fa', '#f0b232', '#2dff7a', '#ff8a1a', '#8ea1ff']
 // i pezzi che non vanno sui muri: la cornice è il bordo dello schermo, la puff segue la puff, la zona cavi è un ritocco
 // 2D dell'inquadratura (sfoca quello che ha sotto, non è una cosa appesa alla parete)
-export const MAI_SUL_MURO = ['cornice', 'puff', 'cavi']
+export const MAI_SUL_MURO = ['cornice', 'dedsec', 'puff', 'cavi']
 
 // ── vettori ──
 const piu = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
@@ -78,8 +78,18 @@ export function dentro(p, x, y) {
 // ── il muro nello spazio, in metri, col telefono nell'origine (x a destra, y giù, z avanti) ──
 // K⁻¹·H = [m1 m2 m3]: il punto (u, v) del muro è X = (m3 + u·m1 + v·m2) / λ, e λ viene dalla distanza «d» (in metri,
 // dal telefono al centro dei quattro punti). Con la focale giusta e un rettangolo vero, m1 e m2 sono ad angolo retto.
+// Il risultato si tiene da parte: la regia lo chiede a ogni fotogramma per ogni pezzo, e rifare la stessa omografia
+// dieci volte al secondo non serve a nessuno.
+const piani = new WeakMap() // muro → { firma, f, pi }
+const firmaPiano = (m) => {
+  let s = `${m.d ?? 3}|`
+  for (const p of m.punti) s += `${p[0].toFixed(2)},${p[1].toFixed(2)};`
+  return s
+}
 export function piano(muro, f) {
   if (!muro || !convesso(muro.punti) || !(f > 0)) return null
+  const firma = firmaPiano(muro), memo = piani.get(muro)
+  if (memo && memo.f === f && memo.firma === firma) return memo.pi
   let H = omografia(muro.punti)
   if (porta(H, 0.5, 0.5)[2] < 0) H = H.map((x) => -x)
   for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) if (porta(H, u, v)[2] <= 0) return null // (un angolo dietro il telefono)
@@ -101,7 +111,9 @@ export function piano(muro, f) {
   const A = verso(a), B = verso(b)
   if (A[0] * B[1] - A[1] * B[0] < 0) a = per(a, -1)
   const lu = lungo(m1) / lam, lv = lungo(m2) / lam
-  return { H, Hi: inversa(H), f, X, a, b, largo: ritto ? lv : lu, alto: ritto ? lu : lv }
+  const pi = { H, Hi: inversa(H), f, X, a, b, largo: ritto ? lv : lu, alto: ritto ? lu : lv }
+  piani.set(muro, { firma, f, pi })
+  return pi
 }
 // da un punto dell'immagine al suo (u, v) sul muro
 export const sulPiano = (pi, x, y) => { const [u, v] = porta(pi.Hi, x, y); return [u, v] }
@@ -240,7 +252,7 @@ export function pulisci(d) {
     out.pareti.push({ id: m.id, nome: String(m.nome ?? '').slice(0, 30), punti: m.punti.map((p) => p.map((v) => Math.round(v * 10) / 10)), d: num(m.d, 0.1, 100) ? +m.d.toFixed(3) : 3, corpo: m.corpo !== false })
   }
   for (const [p, q] of Object.entries(d.pezzi && typeof d.pezzi === 'object' ? d.pezzi : {})) {
-    if (!/^[a-z]{1,16}$/.test(p) || MAI_SUL_MURO.includes(p) || !q || !out.pareti.some((m) => m.id === q.muro)) continue
+    if (!/^[a-z][a-z0-9]{0,19}$/.test(p) || MAI_SUL_MURO.includes(p) || !q || !out.pareti.some((m) => m.id === q.muro)) continue
     if (!num(q.u, -3, 4) || !num(q.v, -3, 4) || !Number.isFinite(q.s)) continue
     out.pezzi[p] = { muro: q.muro, u: +q.u.toFixed(4), v: +q.v.toFixed(4), s: +Math.min(50, Math.max(0.05, q.s)).toFixed(3), r: +Math.min(180, Math.max(-180, Number.isFinite(q.r) ? q.r : 0)).toFixed(1), corpo: q.corpo !== false }
   }

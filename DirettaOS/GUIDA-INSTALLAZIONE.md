@@ -17,7 +17,7 @@ cartella di installazione.
 | Windows 10 o 11 (64 bit) | sì | Windows 10 1809 o più nuovo |
 | Node.js 20 o più nuovo | sì | <https://nodejs.org> — l’installer lo propone con winget |
 | PowerShell 5 | sì | c’è già in Windows 10/11 |
-| ffmpeg | consigliato | serve per la webcam «Camo», la lente e i volti; senza, il resto funziona |
+| ffmpeg | consigliato | serve per leggere la webcam «Camo»: l'occhio, il monitor dal vivo, la foto della stanza. Senza, il resto funziona (la lente la dice Camo) |
 | Camo Studio | consigliato | per la webcam del telefono e i livelli web |
 | OBS Studio | alternativo | va bene anche una sorgente browser |
 | Webcam | consigliato | la webcam virtuale «Camo» o una webcam normale |
@@ -29,8 +29,9 @@ utente (`%LOCALAPPDATA%\Programs\Diretta OS`).
 
 ## 2. Installazione, passo per passo
 
-1. **Scarica** `DirettaOS-Setup.exe` da <https://pzkko.it/direttaos/> (o dal progetto
-   nella scheda Progetti di pzkko.it).
+1. **Scarica** `DirettaOS-Setup.exe` dal pulsante in fondo alla pagina <https://pzkko.it/direttaos/>,
+   che lo prende dalle release di GitHub. Il link diretto all'ultima versione è
+   <https://github.com/ygpzk/AP/releases/latest/download/DirettaOS-Setup.exe>.
 2. **Doppio clic** su `DirettaOS-Setup.exe`. Se Windows SmartScreen chiede qualcosa:
    *Ulteriori informazioni* → *Esegui comunque* (il file non è firmato con un
    certificato a pagamento).
@@ -38,21 +39,25 @@ utente (`%LOCALAPPDATA%\Programs\Diretta OS`).
 4. Se Node.js non c’è, l’installer propone di installarlo con **winget**: rispondi
    `S`. Se preferisci, installalo a mano da <https://nodejs.org> (versione **LTS**).
 5. Se manca **ffmpeg**, l’installer propone di installarlo con winget (pacchetto
-   `Gyan.FFmpeg`). Puoi anche farlo dopo, con `DirettaOS.exe extra`.
+   `Gyan.FFmpeg`). Puoi anche farlo dopo, con `winget install --id Gyan.FFmpeg -e` o rilanciando
+   il setup.
 6. Rispondi alle due domande:
    - scorciatoia sul **Desktop**? (consigliato sì)
    - avvio automatico con **Windows**? (consigliato sì)
-7. L’installer copia i file, crea le scorciatoie, la voce in *App e funzionalità* e
-   il gestore `DirettaOS.exe`.
+7. L’installer copia i file, crea l’app in **Tutti i programmi** (con la sua icona),
+   la scorciatoia sul Desktop, la voce in *App e funzionalità* e il gestore
+   `DirettaOS.exe`.
 8. Alla fine puoi aprire subito la regia: rispondi `S`.
 
 > Se hai già una versione installata, l’installer fa un **aggiornamento**: i file del
 > programma vengono sostituiti, mentre `config.json`, `config.locale.json`,
-> `stato.json`, le foto della stanza, i modelli e i backup **restano**.
+> `stato.json`, le foto della stanza, i modelli e i backup **restano**. L’aggiornamento non cancella niente:
+> i file che non sono nel pacchetto restano dove sono.
 
 ### Installazione silenziosa
 
-Per uno script o per reinstallare senza domande:
+Per uno script o per reinstallare senza domande, da un terminale aperto nella cartella in cui
+hai scaricato il setup (di solito *Download*):
 
 ```bat
 DirettaOS-Setup.exe install --silent
@@ -73,29 +78,21 @@ DirettaOS-Setup.exe install "D:\Diretta OS" --silent --portable
 
 ## 3. Primo avvio
 
-Apri **Diretta OS** dal menu Start (o dal Desktop). Si apre il terminale del gestore:
+Apri **Diretta OS** dal menu Start (o dal Desktop). È un'app come le altre: il server
+parte da solo e la regia si apre in una **finestra sua**, senza terminale. Se sul PC
+c'è Chromium usa quello, altrimenti Edge (profilo separato in `cache\finestra`); se non
+c'è nessuno dei due, il browser predefinito.
 
-
-```text
-1  Installa / aggiorna
-2  Avvia il server
-3  Apri la regia
-4  Ferma il server
-5  Stato
-6  Comandi e indirizzi
-7  Diagnostica
-...
-```
-
-Scegli **2** (Avvia) e poi **3** (Apri la regia). In alternativa, dal terminale:
+La regia è su <http://localhost:2350/>. Se qualcosa non va, i comandi restano
+disponibili in **Start → Diretta OS → Comandi e indirizzi** (o da un terminale):
 
 ```bat
-DirettaOS.exe start
-DirettaOS.exe open
+DirettaOS.exe status
+DirettaOS.exe logs
 ```
 
-La regia è su <http://localhost:2350/>. Se il browser dice che non risponde, guarda
-`DirettaOS.exe status` e `DirettaOS.exe logs`.
+Per il menu classico del gestore: `DirettaOS.exe` senza argomenti. Da lì si può
+avviare, fermare, configurare o diagnosticare.
 
 ---
 
@@ -110,10 +107,11 @@ La regia è su <http://localhost:2350/>. Se il browser dice che non risponde, gu
 5. Tieni **un solo livello web**: ogni livello in più è un browser intero che gira e
    consuma memoria. Se ti serve un pezzo solo, usa il suo indirizzo (sotto).
 
-La pagina va a **30 fotogrammi al secondo**. Se vuoi i 60, aggiungi `?fps=60`:
+La pagina va a **60 fotogrammi al secondo**, il massimo che Discord legge dalla webcam.
+Per risparmiare la scheda video, aggiungi `?fps=30` (o premi **risparmio gpu** in regia):
 
 ```text
-http://localhost:2350/o/tutto?fps=60
+http://localhost:2350/o/tutto?fps=30
 ```
 
 ### OBS Studio
@@ -142,7 +140,7 @@ direttamente lì:
 Se vuoi la webcam di un **portatile** dentro Camo (per esempio la vista fuori dall’ufficio), senza cavi:
 
 1. Metti il portatile sulla **stessa rete** del pc (wifi; il pc può essere anche col cavo).
-2. In regia: **In rete → collega un pc**. Compare un indirizzo `https://…:2371`. **Non c’è nessun codice.**
+2. In regia: **In rete → collega un pc**. Compare l’indirizzo **IP del pc**, `https://…:2371`: si apre subito, senza nome da risolvere. **Non c’è nessun codice.**
 3. Apri quell’indirizzo nel browser del portatile. La prima volta il browser dice che la connessione non è
    privata: è il certificato del tuo pc, non un sito. Premi **Avanzate → Procedi** (in Firefox: **Accetta il
    rischio e continua**).
@@ -150,7 +148,7 @@ Se vuoi la webcam di un **portatile** dentro Camo (per esempio la vista fuori da
    (`/o/esterna`, dentro `/o/tutto`).
 5. Dalla regia puoi spegnerla, specchiarla, adattarla o staccarla. Sul portatile l’ingranaggio apre le
    regolazioni: webcam (anche una seconda), messa a fuoco, sfondo, filtri, inquadratura, esposizione, ISO,
-   bianco, flash, luminosità, saturazione, contrasto, gamma, nitidezza, **30 fps** e qualità.
+   bianco, flash, luminosità, saturazione, contrasto, gamma, nitidezza, **60 fps** e qualità (minimo 720p).
 
 Il collegamento **non scade** e non si stacca da solo: se il portatile dorme o perde la wifi, la regia
 tiene l’ultimo fotogramma nell’anteprima e la vista torna appena i fotogrammi riprendono. Si collega un
@@ -180,7 +178,7 @@ percorso completo o apri il terminale lì.
 | `DirettaOS.exe start --foreground` | avvia il server e mostra i log nel terminale |
 | `DirettaOS.exe stop` | ferma il server, chiudendo la webcam con le buone |
 | `DirettaOS.exe restart` | ferma e riavvia |
-| `DirettaOS.exe open` | apre la regia nel browser |
+| `DirettaOS.exe open` | avvia il server e apre la regia in una finestra sua |
 | `DirettaOS.exe status` | stato, porta, processo e pezzi accesi |
 | `DirettaOS.exe logs` | le ultime righe di `diretta.log` |
 | `DirettaOS.exe logs --follow` | il log dal vivo (Ctrl+C per uscire) |
@@ -188,7 +186,7 @@ percorso completo o apri il terminale lì.
 | `DirettaOS.exe config` | apre `config.json` nel Blocco note |
 | `DirettaOS.exe configura` | porta, città, microfono, cuffie, webcam Camo |
 | `DirettaOS.exe backup` | salva config, stato, foto e modelli in Documenti |
-| `DirettaOS.exe extra` | scarica il modello dei volti e le foto di tastiera, mouse e pad |
+| `DirettaOS.exe extra` | scarica il modello dei volti, quello delle persone e, se c’è ffmpeg, le foto di tastiera, mouse e pad (alle pagine non servono) |
 | `DirettaOS.exe photo` | scatta la foto della stanza dalla webcam Camo |
 | `DirettaOS.exe autostart on` | accende l’avvio con Windows |
 | `DirettaOS.exe autostart off` | spegne l’avvio con Windows |
@@ -243,12 +241,14 @@ legna  pipi  bere  mangiare  lattina  telefono  spacco  sistemo  riavvio
 
 Sostituisci `http://localhost:2350` se hai cambiato la porta.
 
-### I pezzi
+### I pezzi e le cornici
 
 | Indirizzo | Cosa mostra |
 | --- | --- |
 | `/o/tutto` | tutti i pezzi in una pagina sola (la più leggera) |
-| `/o/cornice` | il bordo che gira |
+| `/o/cornice` | una delle 20 cornici per il video 16:9 (`?stile=1…20`), sotto a tutti i pezzi |
+| `/o/dedsec` | il livello DedSec: HUD, ESP e i filtri |
+| `/cornici` | la galleria delle 20 cornici, attorno a un video 16:9 |
 | `/o/nome` | il nome animato, sopra la testa |
 | `/o/spie` | microfono, cuffie, telefono |
 | `/o/conto` | quanto manca al letto |
@@ -267,16 +267,16 @@ Per i tasti: `/o/tasti?solo=pad` tiene sempre il controller,
 
 ### I «torno subito»
 
-`/o/legna` · `/o/pipi` · `/o/bere` · `/o/mangiare` · `/o/lattina` ·
-`/o/telefono` · `/o/spacco` · `/o/sistemo` · `/o/riavvio`
+`/o/legna`, `/o/pipi`, `/o/bere`, `/o/mangiare`, `/o/lattina`,
+`/o/telefono`, `/o/spacco`, `/o/sistemo`, `/o/riavvio`
 
 Coprono tutta la webcam con una scena dal vivo e spengono da soli gli altri link.
 Quando torni, riaccendono quelli che erano accesi.
 
 ### I pezzi del PC
 
-`/o/app` · `/o/cpu` · `/o/gpu` · `/o/ram` · `/o/ssd` · `/o/hdd` ·
-`/o/temp` (`?di=gpu` per la scheda video) · `/o/wifi`
+`/o/app`, `/o/cpu`, `/o/gpu`, `/o/ram`, `/o/ssd`, `/o/hdd`,
+`/o/temp` (`?di=gpu` per la scheda video), `/o/wifi`
 
 ### Podcast e TV
 
@@ -285,7 +285,7 @@ Quando torni, riaccendono quelli che erano accesi.
 | `/o/argomento` | il rullo dell’argomento a caso |
 | `/o/fine` | la fine puntata |
 | `/tv` | la TV 4K, anche dal browser del PC |
-| `/muri.html` | i muri: appendere i pezzi in prospettiva |
+| `/muri.html` | i muri: disegnarli e appendere i pezzi in prospettiva |
 | `/dualsense.html` | il DualSense da solo, grande |
 
 La TV vera è un altro apparecchio in rete: apri sul suo browser
@@ -360,8 +360,8 @@ Dopo una modifica: `DirettaOS.exe restart`.
 
 ## 8. Le cose facoltative (extra)
 
-Il pacchetto non contiene le cose che non posso ridistribuire: il modello dei volti
-(MIT) e le foto ufficiali di Logitech e Sony. Le scarica il comando:
+Il pacchetto non contiene i due modelli e le foto ufficiali di Logitech e Sony. Li scarica,
+dai loro indirizzi:
 
 ```bat
 DirettaOS.exe extra
@@ -370,12 +370,14 @@ DirettaOS.exe extra
 - `modelli\volti-rfb-320.onnx`: Ultra-Light Face Detector (MIT), per Giugnoh che
   segue la testa e per la puff. Senza, il nome resta al suo posto e la puff funziona
   lo stesso.
+- `modelli\persone\pphumanseg-192.onnx`: **PP-HumanSeg Mobile** (Apache 2.0, 6,2 MB), per i
+  muri «dietro di me»: `persone.cs` lo fa girare con Windows ML (DirectX, o CPU se la GPU non
+  c'è). Senza, i pezzi appesi restano sempre davanti.
 - `foto\tastiera.png`, `foto\mouse.png`, `foto\pad.png`: le foto di G413 SE, G502 e
-  DualSense, ritagliate come servono a `/o/tasti`.
+  DualSense, solo se c’è ffmpeg (serve a ritagliarle). Alle pagine non servono: `/o/tasti`
+  disegna tastiera, mouse e controller in SVG, in stile PZK.
 
-Il vecchio modello delle persone (`modelli\persone\model.onnx`, MediaPipe Selfie Segmentation, Apache 2.0) è ancora
-nel pacchetto ma **non si usa più**: i muri «dietro di me» ora confrontano il colore attorno ai pezzi con la foto di
-inizio. Puoi anche toglierlo, l'installazione funziona lo stesso.
+Quello che c’è già non si scarica di nuovo; `DirettaOS.exe extra --force` riscarica tutto.
 
 ### La foto della stanza
 
@@ -396,13 +398,16 @@ se l’inquadratura è ancora quella.
 
 ### Aggiornare
 
-1. Scarica il nuovo `DirettaOS-Setup.exe`.
+1. Scarica il nuovo `DirettaOS-Setup.exe`, dallo stesso pulsante di <https://pzkko.it/direttaos/>
+   (porta sempre all’ultima release di GitHub).
 2. Chiudilo se è aperto, poi aprilo e scegli **Installa / aggiorna**.
 3. I file del programma vengono sostituiti; `config.json`, `config.locale.json`,
    `stato.json`, `riferimenti`, `foto`, `modelli` e `impara` restano.
 4. Se hai modificato `config.json` e la nuova versione ne ha una diversa, la trovi
    accanto come `config.json.nuovo`: confronta e prendi quello che ti serve.
-5. `DirettaOS.exe restart`, poi ricarica i livelli in Camo.
+5. Il server **si riavvia da solo** con i file nuovi, anche con `--silent`: i livelli in Camo si ricaricano da soli
+   quando riparte. La regia già aperta mostra il banner **«FILE CAMBIATI»** e resta bloccata finché non premi
+   **AGGIORNA ORA**. Per un riavvio a mano: `DirettaOS.exe restart`.
 
 ### Backup
 
@@ -440,16 +445,17 @@ viene cancellato tutto, senza backup.
 | La regia si apre ma i pezzi sono vuoti | mancano i caratteri o `art`: reinstalla con il setup |
 | La webcam non si vede | ffmpeg installato? Camo aperto? webcam non usata da Discord? |
 | La webcam dà problemi / schermata blu | in regia «libera la cam» prima di cambiare profilo in Camo |
-| La lente sbaglia | forza `lens 05` o `lens 10`, poi «impara» dalla regia |
+| La lente non è quella | la legge dal preset di Camo: guarda in regia, impostazioni, lente, cosa «camo studio dice». Per forzarla: `lens 05` o `lens 10` |
 | Niente meteo | serve internet; controlla città e coordinate |
 | La TV non si collega | stessa rete, porta 2360, firewall di Windows |
 | Il nome non segue la testa | manca `modelli\volti-rfb-320.onnx`: `DirettaOS.exe extra` |
-| I tasti non si vedono | mancano le foto in `foto\`: `DirettaOS.exe extra` |
+| I tasti premuti non si accendono | il pezzo «tasti» deve essere acceso; con «tutti i tasti» spento passano solo quelli da gioco |
 | Voglio ripartire da zero | `DirettaOS.exe backup`, poi cancella `stato.json` e riavvia |
 
 La diagnostica guarda: Windows, cartella, `server.mjs`, regia, caratteri, oggetti,
-PowerShell, Node, ffmpeg, porta, server, avvio automatico, guardiano, foto della
-stanza, modello dei volti, foto di tastiera/mouse/pad, Camo e permessi di scrittura.
+PowerShell, Node, ffmpeg, porta, porta della vista esterna, server, avvio automatico,
+guardiano, foto della stanza, modello dei volti, modello delle persone, Camo e
+permessi di scrittura.
 
 ---
 
@@ -459,10 +465,14 @@ stanza, modello dei volti, foto di tastiera/mouse/pad, Camo e permessi di scritt
 - Rifiuta le richieste che arrivano da altri siti (controlla `Origin` e `Host`).
 - La TV ha un server separato, in rete, che serve **solo** la pagina della TV e il
   flusso del podcast, in sola lettura: niente regia, niente azioni, niente webcam.
+- Anche la vista esterna ha un server suo, in rete e in HTTPS (porta 2371), che serve
+  **solo** la pagina del portatile e ne riceve la webcam: non comanda la regia e non vede
+  la webcam del PC (`--senza-vista` non lo apre).
 - Le foto della stanza, lo stato e i modelli stanno nella tua cartella di
   installazione. Non vengono caricati da nessuna parte.
 - L’installer non chiede permessi di amministratore e non installa servizi.
-- L’unica connessione in uscita è per il meteo (Open-Meteo), i follower di Twitch e
+- Le connessioni in uscita sono per il meteo (Open-Meteo), i follower di Twitch, lo
+  speedtest di `/o/wifi` (Cloudflare, Hetzner, OVH, solo mentre il pezzo è in onda) e
   gli extra che chiedi tu.
 
 ---
@@ -474,7 +484,8 @@ stanza, modello dei volti, foto di tastiera/mouse/pad, Camo e permessi di scritt
   DirettaOS.exe              il gestore e i comandi
   GUIDA-INSTALLAZIONE.md     questa guida
   LEGGIMI.txt                i primi passi
-  avvio-nascosto.vbs         l’avvio senza finestra
+  avvio-nascosto.vbs         l’avvio del server senza finestra
+  apri-diretta-os.vbs        l’avvio dell’app (server + regia) senza finestra
   app\
     server.mjs               il server
     config.json              la configurazione
@@ -484,8 +495,8 @@ stanza, modello dei volti, foto di tastiera/mouse/pad, Camo e permessi di scritt
     pubblico\                la regia e le pagine dei pezzi
     pzkko.it\public\         caratteri e oggetti del sito
     riferimenti\             le foto della stanza (tue)
-    foto\                    tastiera, mouse, pad (extra)
-    modelli\                 il modello dei volti (extra)
+    foto\                    vecchie foto di tastiera, mouse e pad (non più usate da /o/tasti)
+    modelli\                 i modelli dei volti e delle persone
     cache\                   le icone delle app
     impara\                  le lezioni «impara come bevo»
     copie\                   le copie di sicurezza
@@ -500,9 +511,9 @@ stanza, modello dei volti, foto di tastiera/mouse/pad, Camo e permessi di scritt
   (Typodermic), e gli altri caratteri dei nomi di Discord. Non sono liberi: servono
   a rifare fedelmente il profilo.
 - Ultra-Light Face Detector: Linzaer, licenza MIT.
-- MediaPipe Selfie Segmentation: Google, licenza Apache 2.0 (il modello in `modelli/persone`).
+- PP-HumanSeg Mobile: PaddleSeg / OpenCV Zoo, licenza Apache 2.0 (il modello in `modelli/persone`).
 - Foto di tastiera, mouse e pad: Logitech e Sony, scaricate dai loro siti con
-  `DirettaOS.exe extra`; non sono nel pacchetto.
+  `DirettaOS.exe extra`; non sono più usate da `/o/tasti`, che ora le disegna.
 - Il resto delle immagini e delle scene è di pzkko.
 
 Se ti serve una mano: <https://pzkko.it/direttaos/>.

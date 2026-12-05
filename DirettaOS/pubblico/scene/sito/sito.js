@@ -395,9 +395,11 @@ export function crea(ctx) {
   // ── le foto: si caricano solo quelle della schermata che si vede ──
   const IMG = $$('img[data-foto]')
   const FILE = (n) => `/scene/sito/foto/${n}.webp`
+  // (le foto della casa restano sul pc, non sono nel setup: senza, la cornice resta vuota, senza l’icona rotta)
+  for (const im of IMG) im.addEventListener('error', () => { if (im.getAttribute('src')) { im.style.visibility = 'hidden'; im.dataset.manca = '1' } })
   let sezFoto = -1
   function carica(im) {
-    if (im.dataset.caricata) return
+    if (im.dataset.caricata || im.dataset.manca) return
     im.dataset.caricata = '1'
     im.src = FILE(im.dataset.foto)
     const pronta = () => im.classList.add('st-pronta')

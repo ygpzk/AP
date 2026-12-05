@@ -1,0 +1,82 @@
+/* Diretta OS, la regia: il volantino (regia/volantino.js).
+   Il riquadro dove lasciare le immagini è un foglietto tratteggiato; la galleria sono le stampe col bordo bianco, con la
+   scacchiera sotto quelle trasparenti (così si vede subito cosa diventa un ritaglio). Mentre trascini un file sopra la
+   regia, tutta la pagina diventa il posto dove lasciarlo. */
+
+.vo-cade {
+  display: grid; gap: 5px; width: 100%; padding: 16px 14px 13px; border: 2px dashed var(--pzk-ink); border-radius: 3px;
+  background: linear-gradient(175deg, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 45%), var(--pzk-foglietto);
+  color: var(--pzk-ink); text-align: center; cursor: pointer; transition: background-color .12s, translate .12s;
+}
+.vo-cade b { font: 400 22px/1 var(--pzk-fa); letter-spacing: .01em; text-transform: lowercase; }
+.vo-cade span { font: 400 12.5px/1.35 var(--pzk-mac); }
+.vo-cade small { font: 400 11px/1.35 var(--pzk-mac); color: var(--pzk-matita); }
+@media (hover: hover) { .vo-cade:hover { background: #fff6bf; } }
+.vo-cade:active { translate: 0 1px; }
+
+.vo-dice { overflow-wrap: anywhere; }
+.vo-dice[data-tono="attesa"] { background: linear-gradient(175deg, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 40%), #fff1a1; }
+.vo-dice[data-tono="ok"] { background: linear-gradient(175deg, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 40%), #e4ff8a; color: #233300; }
+.vo-dice[data-tono="no"] { background: linear-gradient(175deg, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 40%), #ffd1c9; color: #5a1010; }
+
+/* la fila dei volantini: il numero di ognuno, un pallino verde se è in onda, più chiaro se è vuoto; poi «+ nuovo» */
+.campo-r:has(> .vo-tutti) { margin-bottom: 10px; }
+.vo-n { position: relative; min-width: 32px; justify-content: center; font-variant-numeric: tabular-nums; }
+.vo-n.vuoto:not([aria-pressed="true"]) { opacity: .55; }
+.vo-n.su::after {
+  content: ""; position: absolute; top: -4px; right: -4px; width: 9px; height: 9px; border: 1.5px solid var(--pzk-ink);
+  border-radius: 50%; background: var(--pzk-lime);
+}
+.vo-nuovo { border-style: dashed; }
+/* «+ aggiungi altre immagini»: il tasto grande, verde, sopra al riquadro */
+.foglietto .tasto.vo-aggiungi, .tasto.vo-aggiungi { width: 100%; min-height: 42px; margin: 0 0 10px; background: var(--pzk-lime); font-size: 15.5px; }
+@media (hover: hover) { .foglietto .tasto.vo-aggiungi:not(:disabled):hover, .tasto.vo-aggiungi:not(:disabled):hover { background: #ecff9c; } }
+.vo-anche { color: var(--pzk-rosso) !important; }
+
+.vo-carte { margin: 10px 0 2px; }
+.campo-r .vo-carte { margin: 0; }
+.campo-r:has(> .vo-carte, > .vo-tutti) > span { align-self: start; padding-top: 6px; } /* (l'etichetta in cima, non a metà delle tre righe) */
+.vo-carta { display: inline-flex; align-items: center; gap: 5px; }
+.vo-carta::before { content: ""; width: 11px; height: 11px; border: 1.5px solid var(--pzk-ink); border-radius: 50%; background: var(--c); }
+
+/* le stampe */
+.vo-galleria {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 14px 12px; margin-top: 12px;
+  max-height: 540px; overflow-y: auto; overscroll-behavior: contain; padding: 8px 8px 8px 4px;
+}
+.vo-niente { grid-column: 1 / -1; margin: 0; }
+.vo-una {
+  position: relative; min-width: 0; margin: 0; padding: 6px 6px 7px; background: #fff; rotate: var(--r, 0deg);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 9px 13px -9px rgba(0, 0, 0, .6); transition: background-color .15s;
+}
+.vo-una:nth-child(3n + 1) { --r: -.9deg; }
+.vo-una:nth-child(3n + 2) { --r: .7deg; }
+.vo-una:nth-child(3n) { --r: -.3deg; }
+.vo-una[aria-current="true"] { background: var(--pzk-giallo); box-shadow: 0 0 0 2px var(--pzk-ink), 0 9px 13px -9px rgba(0, 0, 0, .6); }
+.vo-scegli { display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; background: #ebe6d9; cursor: pointer; }
+.vo-una.alfa .vo-scegli { background: repeating-conic-gradient(#d9d9d9 0 25%, #fff 0 50%) 0 0 / 12px 12px; }
+.vo-scegli img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.vo-una figcaption { display: grid; gap: 2px; margin-top: 5px; min-width: 0; }
+.vo-una figcaption b { overflow: hidden; color: var(--pzk-ink); font: 400 11.5px/1.25 var(--pzk-mac); text-overflow: ellipsis; white-space: nowrap; }
+.vo-una figcaption small { color: var(--pzk-matita); font: 400 10px/1.3 var(--pzk-mac); }
+/* cosa diventa: un cartellino storto nell'angolo */
+.vo-cosa {
+  position: absolute; top: -7px; left: -5px; padding: 2px 6px 1px; border: 1.5px solid var(--pzk-ink); background: var(--pzk-lime);
+  color: var(--pzk-ink); font: 800 8.5px/1.3 var(--pzk-ginto); font-style: normal; letter-spacing: .06em; text-transform: uppercase; rotate: -4deg;
+}
+.vo-una.alfa .vo-cosa { background: var(--pzk-lilla); }
+.vo-via {
+  position: absolute; top: -8px; right: -8px; min-width: 24px; height: 24px; padding: 0 6px; border: 1.6px solid var(--pzk-ink);
+  border-radius: 999px; background: #fff; color: var(--pzk-ink); font: 700 15px/1 var(--pzk-mac); cursor: pointer; box-shadow: 0 2px 0 var(--pzk-ink);
+}
+.vo-via:active { translate: 0 2px; box-shadow: none; }
+.vo-via.sicuro { background: var(--pzk-rosso); color: #fff; font-size: 11px; }
+
+/* trascinando un file sopra la regia */
+.vo-cala { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: rgba(29, 10, 46, .55); }
+.vo-cala div {
+  display: grid; gap: 8px; padding: 30px 46px 28px; border: 3px dashed var(--pzk-ink); text-align: center; rotate: -1.5deg; pointer-events: none;
+  background: linear-gradient(175deg, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 45%), var(--pzk-foglietto); box-shadow: 0 22px 44px -14px rgba(0, 0, 0, .75);
+}
+.vo-cala b { color: var(--pzk-ink); font: 400 52px/1 var(--pzk-fa); text-transform: lowercase; }
+.vo-cala span { color: var(--pzk-testo); font: 400 15px/1.3 var(--pzk-mac); }

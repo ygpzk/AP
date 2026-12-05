@@ -134,7 +134,7 @@ try {
     processi = $processi
     avvioProgrammi = $avvio
     cache = $cache
-    tv = @{ nome = '[LG] webOS TV QNED756RA'; modello = 'QNED756RA'; ip = '10.1.12.106' }
+    tv = @{ nome = '[LG] webOS TV QNED756RA'; modello = 'QNED756RA' }
     secondario = @{ nome = 'Pavillion'; tipo = 'HP Pavilion'; rete = 'Wi-Fi · vista esterna' }
   }
   $out = @{ cpu = (Testo $cpuInfo.Name); gpu = $gpuNome; ram = $ram; dischi = $dischi; wifi = $wifiNome; report = $report }

@@ -28,7 +28,7 @@ export { SCENE, SCENE_NOMI, SCENE_DICE, SCENE_POSTI }
 // dove sta ogni scena: [modulo, funzione]
 const MODULI = {
   dovevivo: ['/scene/dove/dove.js', 'crea'],
-  azienda: ['/scene/sito/sito.js', 'crea'],
+  azienda: ['/scene/giugnoh/giugnoh.js', 'crea'],
   surf: ['/scene/surf/surf.js', 'crea'],
 }
 

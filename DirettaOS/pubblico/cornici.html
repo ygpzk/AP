@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diretta OS · 20 cornici per il video 16:9</title>
+<link rel="icon" href="/logo.svg">
+<link rel="stylesheet" href="/cornici.css">
+<style>
+  :root { --ink: #0b090e; --carta: #fffdf6; --lime: #ccff00; --viola: #9d00ff; --giallo: #ffd21a; --rosso: #d81e1e; --matita: #5a544c; --p: #ccff00; --a: #9d00ff; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--ink); color: var(--carta); font-family: "gg sans", "Segoe UI", sans-serif; }
+  body { padding: 34px clamp(18px, 4vw, 64px) 70px; }
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 26px; margin-bottom: 26px; }
+  header h1 { margin: 0; font: 800 clamp(34px, 5vw, 72px)/.92 "Ginto Nord", "gg sans", sans-serif; letter-spacing: -.02em; color: var(--lime); text-shadow: 0 4px 0 #000; }
+  header h1 span { color: var(--viola); }
+  header p { flex: 1 1 360px; max-width: 760px; margin: 0 0 4px; color: #cfcabd; line-height: 1.45; }
+  header a { color: var(--giallo); }
+  .barra { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; }
+  .barra a, .barra button { padding: 7px 12px 6px; border: 2px solid var(--lime); border-radius: 999px; background: transparent; color: var(--lime); font: 700 13px/1 "gg mono", monospace; text-decoration: none; cursor: pointer; }
+  .barra a:hover, .barra button:hover { background: var(--lime); color: var(--ink); }
+  .griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+  .tile { min-width: 0; }
+  .video { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #1a1720; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 10px 26px rgba(0,0,0,.35); }
+  .tela { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; background: #17121d url("/rif/05.jpg") center / cover no-repeat; }
+  .tela::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.34)); pointer-events: none; }
+  .tela > .cornice { z-index: 2; }
+  .dati { display: flex; align-items: baseline; gap: 8px; padding: 9px 2px 0; }
+  .dati b { color: var(--giallo); font: 400 20px/1 "PZK Anton", "Anton", Impact, sans-serif; }
+  .dati span { flex: 1; color: #f6f4f8; font-weight: 600; }
+  .dati a { color: var(--lime); font: 700 11px/1 "gg mono", monospace; text-decoration: none; text-transform: uppercase; letter-spacing: .08em; }
+  .dati a:hover { text-decoration: underline; }
+  .nota { margin: 28px 0 0; color: #9b96a8; font-size: 12px; }
+  body.fermo .cornice, body.fermo .cornice * { animation: none !important; }
+  @media (max-width: 520px) { .griglia { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body class="fermo">
+<header>
+  <h1>20 cornici<span>.</span> video 16:9</h1>
+  <p>Tutte le cornici di <b>Diretta OS</b>, fatte coi pezzi veri di pzkko: nastro, scotch, puntine, graffette, carte, adesivi, tag, la lumaca. Stanno sulla tela 1920 × 1080: qui attorno a una foto 16:9, in onda attorno al video e sotto a tutti i pezzi. Scegline una dalla regia; questa pagina serve a vederle tutte.</p>
+</header>
+<div class="barra">
+  <a href="/">torna alla regia</a>
+  <a href="/o/cornice?sempre=1&sfondo=1&lente=05" target="_blank" rel="noopener">apri /o/cornice</a>
+  <a href="/o/tutto?sempre=1&stile=1" target="_blank" rel="noopener">apri /o/tutto</a>
+  <button type="button" id="ferma" aria-pressed="true">riprendi le animazioni</button>
+</div>
+<div class="griglia" id="griglia" aria-label="Le 20 cornici"></div>
+<p class="nota">1-3 il nastro (di sempre, di carta, nero); 4-6 attaccata al muro (foto con lo scotch, bacheca, spillato); 7-11 i segni (lime → viola, evidenziatore, pennarello, penna blu, timbri); 12-17 il collage (adesivi, tag, lumaca, foglietti, ritagli di giornale, pacco); 18-20 neon, in onda e pzk. Il video qui è una foto della stanza: in onda resta sotto, la cornice sta sul bordo e negli angoli, sotto a tutti i pezzi.</p>
+
+<script type="module">
+import { CORNICI, applicaCornice, corniciHTML, corniceVecchiaHTML, disegnaCorniceVecchia } from '/cornici.js'
+
+const griglia = document.getElementById('griglia')
+griglia.innerHTML = CORNICI.map((c) => `<article class="tile" data-n="${c.n}">
+  <div class="video"><div class="tela"><div class="cornice su" data-stile="1">${c.n === 1 ? corniceVecchiaHTML() : ''}${corniciHTML()}</div></div></div>
+  <div class="dati"><b>${String(c.n).padStart(2, '0')}</b><span>${c.nome}</span><a href="/o/cornice?stile=${c.n}&sempre=1&sfondo=1&lente=05" target="_blank" rel="noopener">prova</a></div>
+</article>`).join('')
+
+const tiles = [...griglia.querySelectorAll('.tile')]
+for (const t of tiles) {
+  const n = +t.dataset.n
+  const cornice = t.querySelector('.cornice')
+  applicaCornice(cornice, n)
+  cornice.classList.add('su')
+  if (n === 1) requestAnimationFrame(() => disegnaCorniceVecchia(cornice, 140))
+}
+
+function scala() {
+  for (const t of tiles) {
+    const video = t.querySelector('.video')
+    const tela = t.querySelector('.tela')
+    if (!video || !tela) continue
+    const k = video.clientWidth / 1920
+    tela.style.transform = `scale(${k})`
+  }
+}
+scala()
+window.addEventListener('resize', scala, { passive: true })
+requestAnimationFrame(() => { scala(); for (const t of tiles) if (+t.dataset.n === 1) disegnaCorniceVecchia(t.querySelector('.cornice'), 140) })
+
+const ferma = document.getElementById('ferma')
+ferma.addEventListener('click', () => {
+  const off = document.body.classList.toggle('fermo')
+  ferma.textContent = off ? 'riprendi le animazioni' : 'ferma le animazioni'
+  ferma.setAttribute('aria-pressed', String(off))
+})
+</script>
+</body>
+</html>
+

@@ -21,12 +21,8 @@ static class Volti
   {
     if (args.Length < 1) { Console.WriteLine("NO modello"); return 1; }
     double soglia = args.Length > 1 ? double.Parse(args[1], INV) : 0.6;
-    LearningModelSession sessione;
-    try
-    {
-      var rete = LearningModel.LoadFromFilePath(args[0]);
-      sessione = new LearningModelSession(rete, new LearningModelDevice(LearningModelDeviceKind.Cpu));
-    }
+    LearningModel rete;
+    try { rete = LearningModel.LoadFromFilePath(args[0]); }
     catch (Exception e)
     {
       Console.WriteLine("NO " + e.Message);
@@ -37,13 +33,32 @@ static class Volti
     var buf = new byte[N * 3];
     var f = new float[N * 3];
     var forma = new long[] { 1, 3, H, W };
-    // binding e uscite una volta sola; si ricrea solo il tensore d'ingresso, e si chiude quello di prima
-    var leg = new LearningModelBinding(sessione);
-    var punti = TensorFloat.Create(new long[] { 1, 4420, 2 });
-    var riquadri = TensorFloat.Create(new long[] { 1, 4420, 4 });
-    leg.Bind("scores", punti);
-    leg.Bind("boxes", riquadri);
-    TensorFloat prima = null;
+    // Prima la GPU (DirectX), come persone.cs: sulla CPU Windows ML accende un thread per core e li tiene a girare
+    // a vuoto fra una foto e l'altra, così 4 foto al secondo costavano più di un core intero. Sulla GPU lo stesso
+    // lavoro pesa quasi niente. Se la GPU non regge il modello (la prova a vuoto fallisce), si torna alla CPU.
+    // Binding e uscite una volta sola; si ricrea solo il tensore d'ingresso, e si chiude quello di prima.
+    LearningModelSession sessione = null;
+    LearningModelBinding leg = null;
+    TensorFloat punti = null, riquadri = null, prima = null;
+    foreach (var tipo in new[] { LearningModelDeviceKind.DirectXHighPerformance, LearningModelDeviceKind.Cpu })
+    {
+      try
+      {
+        var s = new LearningModelSession(rete, new LearningModelDevice(tipo));
+        var l = new LearningModelBinding(s);
+        var pu = TensorFloat.Create(new long[] { 1, 4420, 2 });
+        var ri = TensorFloat.Create(new long[] { 1, 4420, 4 });
+        l.Bind("scores", pu);
+        l.Bind("boxes", ri);
+        var prova = TensorFloat.CreateFromArray(forma, f);
+        l.Bind("input", prova);
+        s.Evaluate(l, "prova");
+        sessione = s; leg = l; punti = pu; riquadri = ri; prima = prova; // (la prova si chiude dopo la prima foto vera)
+        break;
+      }
+      catch { }
+    }
+    if (sessione == null) { Console.WriteLine("NO il modello non parte né su GPU né su CPU"); return 1; }
     int giro = 0;
     Console.Out.WriteLine("PRONTO"); Console.Out.Flush();
     try

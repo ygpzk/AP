@@ -1,5 +1,6 @@
-// Diretta OS: l'occhio. Legge la webcam virtuale «Camo» 10 volte al secondo, ma solo quando serve (Giugnoh che segue la
-// testa, la puff, l'anteprima dal vivo aperta in regia, i pezzi appesi ai muri), e ci trova tre cose:
+// Diretta OS: l'occhio. Guarda i fotogrammi della webcam virtuale «Camo», 10 al secondo. La webcam non la apre lui: i
+// fotogrammi glieli dà il lettore (lettore.mjs), l'unico ffmpeg di Diretta OS, acceso solo quando serve (Giugnoh che
+// segue la testa, la puff, l'anteprima dal vivo aperta in regia, i pezzi appesi ai muri). Ci trova tre cose:
 //   la testa  Ultra-Light Face Detector con Windows ML (volti.cs → cache/volti.exe; volti.ps1 è il ripiego): vede la
 //             faccia anche girata, inclinata o che guarda giù verso la tastiera. Guarda un ritaglio attorno a dov'era la
 //             testa; se l'ha persa, la foto intera.
@@ -10,10 +11,10 @@
 //             Camo mandano ogni due secondi): le scritte lime, il «?» azzurro di un'immagine non la ingannano.
 //             Con la «zona della puff» (disegnata in regia, una per lente) cerca solo lì dentro: la puff si mette
 //             sempre lì, quindi quello che c'è lì è lei
-//   la copertura  il colore attorno ai pezzi appesi ai muri, confrontato con la foto di inizio (la foto della stanza):
-//             se qualcosa cambia nell'anello attorno a un pezzo (una persona, una mano, un oggetto), quel pezzo si
-//             nasconde, come se ci passassi davanti. Il confronto tollera ombre e cambi di luce; la sagoma del corpo
-//             non si calcola più (niente MediaPipe): basta il colore.
+//   la copertura  la sagoma di chi passa davanti ai pezzi appesi ai muri. La segmenta PP-HumanSeg Mobile
+//             (copertura.mjs, persone.cs, 192 × 192): vede persona, mani e busto interi, non solo il bordo del
+//             riquadro. I pezzi in sovrimpressione vengono riempiti con la foto di inizio prima di segmentare,
+//             e la faccia dice chi sei tu. Quando la sagoma tocca un pezzo, quel pezzo si nasconde per un attimo.
 // L'immagine di Camo ha già sopra le sovrimpressioni: i pezzi che seguono stanno sopra la testa e accanto alla puff,
 // mai dentro, così l'occhio non insegue sé stesso.
 // Lavora a 640 × 360 (un terzo della tela): i punti che manda alle pagine sono già in coordinate della tela 1920 × 1080.
@@ -23,13 +24,11 @@
 import path from 'node:path'
 import fs from 'node:fs'
 import { spawn, spawnSync } from 'node:child_process'
-import { chiudiBene } from './cam.mjs' // la webcam «Camo» si chiude con le buone
+import { W, H } from './lettore.mjs' // i fotogrammi sono i suoi: 640 × 360, 10 al secondo qualunque cosa mandi Camo
+import { creaCopertura } from './copertura.mjs'
 
-export const W = 640, H = 360
+export { W, H }
 const S = 1920 / W // da qui alla tela 1920 × 1080 (maschera, zona della puff, punti per le pagine)
-// 10 foto al secondo, qualunque sia la webcam: Camo può mandarne 30 o 60 (con il profilo a 60, «una ogni tre» ne
-// faceva 20). Il filtro fps le porta a 10, e il resto del lavoro scende con loro.
-const FPS = 10
 const RW = 320, RH = 240 // il ritaglio che guarda il modello dei volti
 // Il modello dei volti costa 20–30 ms a fotogramma: non serve a ogni foto. Lo si chiede 4 volte al secondo (e subito
 // quando la testa si perde, o ogni 2 s per riguardare tutta la foto); in mezzo la testa la segue l'immagine, che è
@@ -266,104 +265,21 @@ export function sotto(m, v) {
   return n ? si / n : 0
 }
 
-// ── la copertura: il colore dell'anello attorno a un pezzo, contro la foto di inizio ──
-// Il riquadro che arriva dalle pagine è il box del pezzo più 28 px di margine (nella tela): l'anello si prende fuori
-// da quel margine, a 4–10 px di distanza (in 640 × 360), dove il pezzo non arriva con ombre e aloni. Si confronta col
-// colore della foto della stanza nello stesso punto:
-//   · un'ombra o una luce diversa cambia la luminosità ma non i colori (il rapporto fra i canali resta quello): non conta;
-//   · una persona, una mano, un oggetto cambiano il colore o spengono il pixel: contano.
-// Torna quanta parte dell'anello è cambiata (0…1) e quanti punti si sono guardati: sotto una certa soglia il pezzo
-// resta dov'è, sopra si nasconde (con un attimo di isteresi, per non farlo tremare).
-const COPERTURA_SOGLIA = 0.18
-const COPERTURA_MIN = 40
-export function cambioSotto(cor, rif, r, passo = 2) {
-  // r = [x, y, w, h] in 640 × 360, già con il margine delle pagine
-  const x0 = Math.max(0, Math.round(r[0])), y0 = Math.max(0, Math.round(r[1]))
-  const x1 = Math.min(W, Math.round(r[0] + r[2])), y1 = Math.min(H, Math.round(r[1] + r[3]))
-  if (x1 - x0 < 4 || y1 - y0 < 4) return { frazione: 0, n: 0 }
-  let n = 0, c = 0
-  const guarda = (x, y) => {
-    x = Math.round(x); y = Math.round(y)
-    if (x < 0 || y < 0 || x >= W || y >= H) return
-    const i = (y * W + x) * 3
-    const rr = rif[i], rg = rif[i + 1], rb = rif[i + 2], cr = cor[i], cg = cor[i + 1], cb = cor[i + 2]
-    const sr = rr + rg + rb, sc = cr + cg + cb
-    // (entrambi quasi neri: non c'è colore da confrontare, non è un cambiamento)
-    if (sr < 24 && sc < 24) { n++; return }
-    if (sr < 24 || sc < 24) { n++; c++; return }
-    const lr = 0.2126 * rr + 0.7152 * rg + 0.0722 * rb
-    const lc = 0.2126 * cr + 0.7152 * cg + 0.0722 * cb
-    // il colore senza la luce: se cambia solo l'esposizione, i tre rapporti restano uguali
-    const dr = cr / sc - rr / sr, dg = cg / sc - rg / sr, db = cb / sc - rb / sr
-    const dc = Math.max(Math.abs(dr), Math.abs(dg), Math.abs(db))
-    const k = lr > 4 ? lc / lr : 1
-    n++
-    // (k fuori da 0,55…1,8 vuol dire che il pixel è molto più scuro/chiaro, non è un'ombra leggera)
-    if (dc > 0.12 || k < 0.55 || k > 1.8) c++
-  }
-  // l'anello appena fuori dal box: quattro strisce, così si guarda una volta sola ogni punto
-  const pad = 4, largo = 6
-  const ax = Math.max(0, x0 - pad - largo), ay = Math.max(0, y0 - pad - largo)
-  const bx = Math.min(W, x1 + pad + largo), by = Math.min(H, y1 + pad + largo)
-  for (let y = ay; y < y0 - pad; y += passo) for (let x = ax; x < bx; x += passo) guarda(x, y)
-  for (let y = y1 + pad; y < by; y += passo) for (let x = ax; x < bx; x += passo) guarda(x, y)
-  for (let y = Math.max(ay, y0 - pad); y < Math.min(by, y1 + pad); y += passo) {
-    for (let x = ax; x < x0 - pad; x += passo) guarda(x, y)
-    for (let x = x1 + pad; x < bx; x += passo) guarda(x, y)
-  }
-  return { frazione: n >= COPERTURA_MIN ? c / n : 0, n }
-}
-
-// Le foto JPEG che ffmpeg manda una dopo l'altra (mjpeg): ognuna va da FFD8 a FFD9. Dentro i dati compressi un FF è
-// sempre seguito da 00 o da un RSTn, quindi il primo FF seguito da altro, dopo l'inizio della scansione, è la fine.
-// Risponde null (ne serve ancora), { salta: n } (n byte da buttare) o { fine: n } (una foto intera, lunga n).
-const SOI = Buffer.from([0xff, 0xd8])
-function tagliaJpeg(b) {
-  if (b.length < 4) return null
-  if (b[0] !== 0xff || b[1] !== 0xd8) { const k = b.indexOf(SOI, 1); return { salta: k > 0 ? k : b.length - 1 } }
-  let i = 2
-  while (i + 4 <= b.length) {
-    if (b[i] !== 0xff) return { salta: 2 } // (non è un JPEG come si deve: si va avanti a cercare il prossimo)
-    const m = b[i + 1]
-    if (m === 0xff) { i++; continue }
-    if (m === 0xd9) return { fine: i + 2 }
-    const lungo = b.readUInt16BE(i + 2)
-    if (m !== 0xda) { i += 2 + lungo; continue }
-    for (let j = i + 2 + lungo; j + 1 < b.length; j++) {
-      if (b[j] !== 0xff) continue
-      const n = b[j + 1]
-      if (n === 0x00 || (n >= 0xd0 && n <= 0xd7)) { j++; continue }
-      if (n === 0xd9) return { fine: j + 2 }
-    }
-    return null
-  }
-  return null
-}
-
-// ── l'occhio acceso: ffmpeg, il modello dei volti, il giro di ogni fotogramma ──
-// vuole()     dice se serve (lo chiede da sé una volta al secondo)
+// ── l'occhio acceso: i fotogrammi del lettore, il modello dei volti, il giro di ogni fotogramma ──
+// lettore     chi apre la webcam e dà i fotogrammi (lettore.mjs): l'occhio non la tocca
 // colore()    il colore della puff insegnato, o null
 // manda(p)    riceve { testa, puff, t } in coordinate della tela, 10 volte al secondo (t = quando è arrivata la foto)
 // riquadri(c) i rettangoli dei pezzi in sovrimpressione adesso (c = anche il cartellino della puff)
-// prova       (per provarlo senza Camo) un video o una foto da leggere al posto della webcam, in giro
 // zona()      la zona della puff per la lente di adesso, [x, y, w, h] nella tela, o null
 // cerca()     se cercare la testa e la puff (no quando sei via: le foto per l'anteprima continuano ad arrivare)
-export function creaOcchio({ qui, camo, log, vuole, colore, manda, riquadri = () => [], riquadriCopertura = () => [], zona = () => null, prova = null, cerca = () => true, serveTesta = () => true, serveCopertura = () => false, riferimento = () => null, cam = null, foto = null }) {
+// foto(rgb)   ogni fotogramma passa anche di qui, prima di tutto (il server ci guarda se l'immagine è nera)
+export function creaOcchio({ qui, lettore, log, colore, manda, riquadri = () => [], riquadriCopertura = () => [], zona = () => null, cerca = () => true, serveTesta = () => true, serveCopertura = () => false, riferimento = () => null, foto = null }) {
   const zonaOra = () => { const z = zona(); return z ? [z[0] / S, z[1] / S, (z[0] + z[2]) / S, (z[1] + z[3]) / S] : null }
-  const FOTO = W * H * 3
   // la maschera si rifà solo quando i riquadri cambiano (arrivano ogni due secondi), non a ogni foto
   const ricorda = () => { let chiave = '', ora = null; return (r) => { const k = JSON.stringify(r); if (k !== chiave) { chiave = k; ora = maschera(r) } return ora } }
   const mascheraDi = ricorda(), mascheraVolti = ricorda()
   let ultimaIntera = 0 // l'ultima volta che ha cercato i volti in tutta la foto
-  // l'ultima foto per l'anteprima, in memoria; chi aspetta la prossima (l'anteprima della regia) la riceve appena c'è
-  let jpgUltima = null, jpgN = 0, jpgResto = Buffer.alloc(0)
-  const attese = new Set()
-  const jpgOra = () => (ff && jpgUltima && Date.now() - jpgUltima.t < 3000 ? jpgUltima : null)
-  function jpgArriva(buf) {
-    jpgUltima = { buf, n: ++jpgN, t: Date.now() }
-    for (const a of attese) if (jpgUltima.n > a.dopo) { clearTimeout(a.fra); attese.delete(a); a.ok(jpgUltima) }
-  }
-  let ff = null, volti = null, voltiPronto = false, attesa = null, ultimo = null
+  let volti = null, voltiPronto = false, voltiVolutiAlle = 0, attesa = null
   let testa = null, faccia = null, puff = null, persaDa = 0, ultimaFoto = 0, adesso = null, lavora = false
   let ultimoModello = 0, ultimaPuff = 0 // (il modello dei volti e la puff non si chiedono a ogni foto: vedi VOLTI_OGNI)
   const conti = { arrivati: 0, fatti: 0, ms: { volti: 0, puff: 0, tutto: 0 }, da: Date.now() }, fattiAlle = [] // (per la regia: se l'occhio sta al passo)
@@ -419,66 +335,13 @@ export function creaOcchio({ qui, camo, log, vuole, colore, manda, riquadri = ()
     volti.on('close', () => { volti = null; voltiPronto = false; inVolo = false; if (attesa) { const a = attesa; attesa = null; a(null) } })
   }
 
-  // ── la copertura: il colore attorno ai pezzi appesi ai muri, contro la foto di inizio ──
-  // La foto di inizio è quella della stanza (la stessa della luce e dei muri): l'occhio la riceve già a 640 × 360 dal
-  // server. Per ogni pezzo acceso con «dietro di me» si guarda l'anello attorno al suo riquadro (le pagine lo mandano
-  // ogni due secondi, già con un margine) e si conta quanto è cambiato. Un'ombra cambia la luce ma non i colori e non
-  // fa scattare niente; una persona o un oggetto sì. Il pezzo si nasconde dopo due letture di fila e torna dopo quasi
-  // un secondo che l'anello è tornato com'era: niente tremolio.
-  const coperti = new Map() // pezzo → { on, suDa, giuDa }
-  let rifChiave = '', rifDati = null
-  function coperturaSpegni() {
-    if (!coperti.size && !rifDati) return
-    for (const s of coperti.values()) s.on = false
-    rifDati = null
-  }
-  function coperturaGuarda(rgb) {
-    if (!serveCopertura()) { coperturaSpegni(); return }
-    const r = riferimento()
-    if (!r || !r.rgb || r.w !== W || r.h !== H || r.rgb.length !== W * H * 3 || !r.chiave) { coperturaSpegni(); return }
-    if (r.chiave !== rifChiave) { rifChiave = r.chiave; rifDati = r.rgb; coperti.clear(); return } // (la foto è nuova: si riparte)
-    rifDati = r.rgb
-    const ora = Date.now()
-    // un solo box per pezzo (se più pagine lo disegnano, vale l'unione)
-    const box = new Map()
-    for (const q of riquadriCopertura()) {
-      if (!Array.isArray(q) || q.length < 5) continue
-      const p = q[4]
-      if (!serveCopertura(p)) continue
-      const b = box.get(p)
-      if (!b) box.set(p, [q[0], q[1], q[2], q[3]])
-      else {
-        const x0 = Math.min(b[0], q[0]), y0 = Math.min(b[1], q[1]), x1 = Math.max(b[0] + b[2], q[0] + q[2]), y1 = Math.max(b[1] + b[3], q[1] + q[3])
-        b[0] = x0; b[1] = y0; b[2] = x1 - x0; b[3] = y1 - y0
-      }
-    }
-    for (const [p, b] of box) {
-      const m = cambioSotto(rgb, rifDati, [b[0] / S, b[1] / S, b[2] / S, b[3] / S])
-      const s = coperti.get(p) ?? { on: false, suDa: 0, giuDa: 0 }
-      if (m.n < COPERTURA_MIN) { s.suDa = 0; s.giuDa = ora }
-      else if (m.frazione >= COPERTURA_SOGLIA) {
-        s.giuDa = 0
-        if (!s.suDa) s.suDa = ora
-        if (!s.on && ora - s.suDa >= 160) s.on = true // (due letture: non basta un fotogramma)
-      } else {
-        s.suDa = 0
-        if (!s.giuDa) s.giuDa = ora
-        if (s.on && ora - s.giuDa >= 850) s.on = false // (torna quando l'anello è pulito da un po')
-      }
-      coperti.set(p, s)
-    }
-    // chi non è più disegnato (spento, staccato dal muro, pagina chiusa) torna visibile
-    for (const [p, s] of coperti) if (!box.has(p)) {
-      s.suDa = 0
-      if (!s.giuDa) s.giuDa = ora
-      if (s.on && ora - s.giuDa >= 700) { s.on = false; s.giuDa = 0 }
-    }
-  }
-  function copertiOra() {
-    const l = []
-    for (const [p, s] of coperti) if (s.on) l.push(p)
-    return l
-  }
+  // ── la copertura: la sagoma di chi passa davanti ai pezzi appesi ai muri (copertura.mjs) ──
+  // Il modello è PP-HumanSeg Mobile: una maschera 192 × 192 per fotogramma, GPU o CPU. La foto di inizio serve
+  // a riempire i pezzi in sovrimpressione prima di segmentare (dentro una tv o un meme non c'è una persona vera).
+  // La faccia, se c'è, dice quale sagoma è la tua: il resto è rumore o gente sullo sfondo. La copertura non
+  // aspetta i volti: va per conto suo, alla sua velocità.
+  const copertura = creaCopertura({ qui, log, riferimento, riquadri: riquadriCopertura, serve: serveCopertura })
+  let testaCopertura = null
   // i volti nel ritaglio attorno alla testa (o in tutta la foto), già riportati sulla foto 640 × 360.
   // Una domanda alla volta: finché il modello non ha risposto alla precedente (anche se era scaduta) non se ne fa
   // un'altra, se no una risposta in ritardo finirebbe sul ritaglio sbagliato.
@@ -500,7 +363,8 @@ export function creaOcchio({ qui, camo, log, vuole, colore, manda, riquadri = ()
   async function fotogramma(rgb, quando) {
     if (lavora) { dopo = [rgb, quando]; return }
     if (!cerca()) { // (sei via: niente da cercare; quando torni riparte da capo)
-      if (testa || puff) { testa = faccia = puff = null; persaDa = 0; manda({ testa: null, puff: null, t: quando, coperti: copertiOra() }) }
+      copertura.spegni(); testaCopertura = null
+      if (testa || puff) { testa = faccia = puff = null; persaDa = 0; manda({ testa: null, puff: null, t: quando, coperti: [] }) }
       return
     }
     lavora = true
@@ -509,6 +373,9 @@ export function creaOcchio({ qui, camo, log, vuole, colore, manda, riquadri = ()
     try {
       const ora = Date.now()
       const vuoleTesta = serveTesta()
+      const vuoleCopertura = serveCopertura()
+      // (il modello dei volti parte quando Giugnoh segue la testa o quando serve la copertura: per la puff non serve)
+      if (vuoleTesta || vuoleCopertura) { voltiVolutiAlle = ora; voltiAvvia() }
       if (!vuoleTesta && (testa || faccia)) { testa = faccia = null; persaDa = 0 }
       // la testa (ogni due secondi in tutta la foto: se stava seguendo una faccia finta, ti ritrova). Il modello dei
       // volti si chiede 4 volte al secondo, non a ogni foto: in mezzo la testa la segue l'immagine (seguiTesta).
@@ -537,6 +404,19 @@ export function creaOcchio({ qui, camo, log, vuole, colore, manda, riquadri = ()
         const s = seguiTesta(grigio(rgb), faccia, testa)
         if (s) { testa = { ...s, da: 'segue' }; persaDa = 0 } else { persaDa ||= Date.now(); testa = { ...testa, da: 'persa' } }
       }
+      // la faccia per la copertura: se Giugnoh non la segue, la si cerca lo stesso (due volte al secondo). Serve a
+      // dire al modello quale sagoma è la tua: dentro un pezzo in sovrimpressione una faccia è disegnata, non vale.
+      if (vuoleCopertura) {
+        if (vuoleTesta) {
+          const mC = mascheraVolti(riquadri(true))
+          testaCopertura = testa && testa.da !== 'persa' && sotto(mC, testa) < 0.5 ? { x: testa.x, y: testa.y, w: testa.w, h: testa.h } : null
+        } else if (ora - ultimoModello >= 500) {
+          ultimoModello = ora
+          const vc = await chiediVolti(rgb, true)
+          const mC = mascheraVolti(riquadri(true))
+          testaCopertura = vc ? ilMio(vc, null, true, (f) => sotto(mC, f) >= 0.5) : null
+        }
+      } else testaCopertura = null
       // la puff: 5 volte al secondo, tanto il cartellino fra una misura e l'altra va liscio lo stesso
       const col = colore(), t2 = performance.now()
       if (!col) puff = null
@@ -548,104 +428,38 @@ export function creaOcchio({ qui, camo, log, vuole, colore, manda, riquadri = ()
       const T = (b) => b && { x: Math.round(b.x * S), y: Math.round(b.y * S), w: Math.round(b.w * S), h: Math.round(b.h * S) }
       // t è quando la foto è arrivata da ffmpeg, non adesso: le pagine sanno quanto è vecchia e la portano avanti.
       // I pezzi coperti viaggiano con la stessa fotogramma: le pagine li nascondono/mostrano senza aspettare lo stato.
-      manda({ testa: testa && { ...T(testa), da: testa.da, persa: persaDa ? Date.now() - persaDa : 0 }, puff: T(puff), t: quando, coperti: copertiOra() })
+      manda({ testa: testa && { ...T(testa), da: testa.da, persa: persaDa ? Date.now() - persaDa : 0 }, puff: T(puff), t: quando, coperti: copertura.coperti() })
     } catch (e) { log('occhio:', e.message) } finally {
       lavora = false
       if (dopo) { const [f, q] = dopo; dopo = null; setImmediate(() => fotogramma(f, q)) }
     }
   }
 
-  let riprova = 0, partito = 0, chiude = null
-  function avvia() {
-    if (ff || chiude || Date.now() < riprova) return
-    // la webcam a turno (cam.mjs): se ce l'ha la lente si sposta e fra qualche secondo tocca all'occhio
-    if (!prova && cam && !cam.chiedi('occhio')) return
-    voltiAvvia()
-    partito = Date.now()
-    // Senza attese: niente buffer in ingresso, il buffer della webcam piccolo (se ffmpeg resta indietro butta le foto
-    // vecchie invece di accodarle), il filtro fps porta tutto a 10 foto al secondo, e le foto escono così come sono.
-    // (Camo espone solo 1920 × 1080: chiedergli 1280 × 720 lo fa fallire, quindi si prende la sua misura e si scala a 640 × 360)
-    const ingresso = prova ? ['-stream_loop', '-1', '-re', '-i', prova] : ['-f', 'dshow', '-rtbufsize', '8M', '-fflags', 'nobuffer', '-i', `video=${camo}`]
-    const scegli = `fps=${FPS}`
-    // Due uscite: i fotogrammi grezzi per l'analisi (10 al secondo) e un JPEG per l'anteprima della regia (5 al
-    // secondo, 640 × 360): il JPEG si vede in una finestrella, non in onda, e la metà delle volte basta.
-    ff = spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', ...ingresso,
-      '-filter_complex', `[0:v]${scegli},split=2[t][p];[t]scale=${W}:${H}:flags=fast_bilinear[g];[p]fps=5,scale=${W}:${H}:flags=fast_bilinear[q]`,
-      '-map', '[g]', '-fps_mode', 'passthrough', '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-flush_packets', '1', 'pipe:1',
-      '-map', '[q]', '-fps_mode', 'passthrough', '-c:v', 'mjpeg', '-q:v', '7', '-f', 'mjpeg', '-flush_packets', '1', 'pipe:3'], { stdio: ['pipe', 'pipe', 'ignore', 'pipe'], windowsHide: true })
-    ff.stdin.on('error', () => {}) // (stdin serve per chiuderlo con le buone: «q»)
-    log(`occhio: acceso (la webcam ${FPS} volte al secondo)`)
-    // ogni foto nel suo buffer, riempito man mano che arrivano i pezzi (niente Buffer.concat su 1,5 MB a ogni pezzo)
-    let cur = Buffer.allocUnsafe(FOTO), pieno = 0
-    ff.stdout.on('data', (pezzo) => {
-      let da = 0
-      while (da < pezzo.length) {
-        const n = Math.min(FOTO - pieno, pezzo.length - da)
-        pezzo.copy(cur, pieno, da, da + n); pieno += n; da += n
-        if (pieno === FOTO) {
-          ultimo = Date.now(); conti.arrivati++
-          try { foto?.(cur, W, H) } catch {} // (il sensore della lente, che intanto non apre la webcam)
-          fotogramma(cur, ultimo) // (se l'occhio è ancora sulla foto di prima, questa aspetta; se ne arriva un'altra, vince la nuova)
-          coperturaGuarda(cur) // (il colore attorno ai pezzi appesi: va per conto suo, non aspetta i volti)
-          cur = Buffer.allocUnsafe(FOTO); pieno = 0
-        }
-      }
-    })
-    ff.stdio[3].on('data', (pezzo) => {
-      jpgResto = jpgResto.length ? Buffer.concat([jpgResto, pezzo]) : pezzo
-      for (;;) {
-        const r = tagliaJpeg(jpgResto)
-        if (!r) break
-        if (r.salta) { jpgResto = jpgResto.subarray(r.salta); continue }
-        jpgArriva(Buffer.from(jpgResto.subarray(0, r.fine))); jpgResto = jpgResto.subarray(r.fine)
-      }
-      if (jpgResto.length > 4 << 20) jpgResto = Buffer.alloc(0)
-    })
-    ff.stdio[3].on('error', () => {})
-    ff.on('error', () => {})
-    ff.on('close', () => {
-      ff = null; ultimo = null; jpgUltima = null; jpgResto = Buffer.alloc(0)
-      cam?.lascia('occhio')
-      for (const a of attese) { clearTimeout(a.fra); a.ok(null) }
-      attese.clear()
-      // se si è chiuso subito (Camo spento, webcam occupata) riprova fra 15 secondi, non a ogni giro
-      if (!chiude && Date.now() - partito < 5000) { riprova = Date.now() + 15000; log('occhio: la webcam «' + camo + '» non si apre, riprovo fra 15 secondi') } else log('occhio: spento')
-    })
-  }
-  // si spegne con le buone: «q» a ffmpeg, che chiude la webcam ed esce (di forza solo se dopo 5 secondi è ancora lì)
-  function spegni() {
-    if (ff && !chiude) { const p = ff; chiude = chiudiBene(p).then(() => { chiude = null }) }
+  // ── i fotogrammi: li dà il lettore, l'occhio guarda e basta ──
+  // Arrivano finché il lettore è acceso, anche quando lo tiene acceso qualcun altro (una foto della stanza, l'anteprima
+  // della regia): cosa cercarci lo dicono cerca(), serveTesta() e serveCopertura(), fotogramma per fotogramma.
+  lettore.suFoto((rgb, quando) => {
+    conti.arrivati++
+    try { foto?.(rgb, W, H) } catch {}
+    fotogramma(rgb, quando) // (se l'occhio è ancora sulla foto di prima, questa aspetta; se ne arriva un'altra, vince la nuova)
+    copertura.guarda(rgb, testaCopertura ?? (serveTesta() && testa?.da !== 'persa' ? testa : null)) // (la sagoma: va per conto suo, non aspetta i volti)
+    // il modello dei volti non resta appeso quando Giugnoh non segue più la testa e la copertura non serve da 20 secondi
+    if (volti && quando - voltiVolutiAlle > 20000) { try { volti.kill() } catch {} }
+  })
+  // il lettore si è spento (non serve più a nessuno, o la webcam va lasciata a Camo): si riparte da capo
+  function riposa() {
     try { volti?.kill() } catch {} // (il modello dei volti non tocca la webcam)
-    coperturaSpegni()
-    testa = faccia = puff = adesso = dopo = null; persaDa = 0
-    return chiude ?? Promise.resolve()
+    copertura.chiudi()
+    testa = faccia = puff = adesso = dopo = null; testaCopertura = null; persaDa = 0
   }
-  // una volta al secondo: si accende se serve; si spegne subito se la webcam serve ad altri (la foto della stanza) o va
-  // lasciata libera, se no solo quando non serve più da 20 secondi (chiudere e riaprire la webcam di continuo è
-  // proprio quello che faceva cadere il driver di Camo: un'anteprima chiusa e riaperta non la deve toccare)
-  let volutoAlle = 0
-  const giro = setInterval(() => {
-    const ora = Date.now(), serve = vuole()
-    if (serve) volutoAlle = ora
-    if (ff) { if (cam?.cede('occhio') || (ora - volutoAlle > 20000 && ora - partito > 20000)) spegni() }
-    else if (serve) avvia()
-  }, 1000)
-  process.on('exit', () => { clearInterval(giro); try { ff?.stdin.write('q') } catch {} try { volti?.kill() } catch {} })
+  lettore.suStato((su) => { if (!su) riposa() })
+  process.on('exit', () => { try { volti?.kill() } catch {} ; copertura.chiudi() })
 
   return {
-    // l'ultima foto per l'anteprima ({ buf, n, t }), o null se l'occhio è spento o fermo
-    jpg: jpgOra,
-    // la prima foto più nuova della numero «dopo»: subito se c'è già, se no appena arriva (al massimo ms), se no null
-    aspetta: (dopo, ms) => new Promise((ok) => {
-      const j = jpgOra()
-      if (j && j.n > dopo) return ok(j)
-      const a = { dopo, ok, fra: setTimeout(() => { attese.delete(a); ok(jpgOra()) }, ms) }
-      attese.add(a)
-    }),
-    acceso: () => !!ff,
-    // il server si chiude: la webcam con le buone, e l'occhio non si riaccende più
-    chiudi: () => { clearInterval(giro); return spegni() },
-    conti: () => ({ ...conti, ms: Object.fromEntries(Object.entries(conti.ms).map(([k, v]) => [k, Math.round(v)])), volti: voltiPronto, fps: +(fattiAlle.filter((t) => t > Date.now() - 5000).length / 5).toFixed(1), cerca: cerca() }),
+    acceso: () => lettore.acceso(),
+    // il server si chiude: la webcam la chiude il lettore, qui si ferma il modello dei volti
+    chiudi: riposa,
+    conti: () => ({ ...conti, ms: Object.fromEntries(Object.entries(conti.ms).map(([k, v]) => [k, Math.round(v)])), volti: voltiPronto, copertura: copertura.conti(), fps: +(fattiAlle.filter((t) => t > Date.now() - 5000).length / 5).toFixed(1), cerca: cerca() }),
     // il clic in regia sulla puff (x, y nella tela): il colore da cercare, e la puff è lì
     insegna(x, y) {
       if (!adesso) return null

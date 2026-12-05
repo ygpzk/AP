@@ -391,8 +391,8 @@ const RIPIEGO = {
   avvio: '2026-11-23T10:35:48',
   sistema: {
     os: 'Microsoft Windows 10 Home', versione: '10.0.19045', build: '19045', installato: '2026-10-25T20:27:12',
-    host: 'DESKTOP-INPVHR2', sku: '74M20EA#ABZ', modello: 'Victus by HP 15L Gaming Desktop TG02-0xxx', produttore: 'HP',
-    scheda: '89B5', schedaMarca: 'HP', bios: 'F.34', biosData: '2025-10-28T01:00:00', psu: '500 W · 80+ Bronze',
+    sku: '74M20EA#ABZ', modello: 'Victus by HP 15L Gaming Desktop TG02-0xxx', produttore: 'HP',
+    scheda: '89B5', schedaMarca: 'HP', bios: 'F.34', biosData: '2025-10-28T01:00:00', psu: '500 W, 80+ Bronze',
   },
   cpu: { modello: '12th Gen Intel(R) Core(TM) i7-12700F', core: 12, thread: 20, l2: 10240, l3: 25600, base: 2100, socket: 'LGA1700', turbo: 4900, tdp: 65, turboW: 180 },
   gpu: { modello: 'NVIDIA GeForce RTX 3060 Ti', vram: 8, cuda: 4864, boost: 1665, tdp: 200, driver: '32.0.16.1088', driverData: '2026-07-22T02:00:00', risoluzione: '1920x1080', hz: 165 },
@@ -401,7 +401,7 @@ const RIPIEGO = {
   volumi: { C: { etichetta: '', fs: 'NTFS', gb: 476, libero: 64 } },
   monitor: [{ nome: 'HP 24f', marca: 'HPN', anno: 2018 }, { nome: 'HP X27', marca: 'HPN', anno: 2022 }],
   audio: ['Realtek High Definition Audio', 'USB Speakers', 'USB Speakers', 'NVIDIA High Definition Audio'],
-  rete: { nome: 'Realtek RTL8822CE 802.11ac PCIe Adapter', velocita: '866.7 Mbps', ip: '10.1.114.45' },
+  rete: { nome: 'Realtek RTL8822CE 802.11ac PCIe Adapter', velocita: '866.7 Mbps' },
   driver: [
     { nome: 'NVIDIA GeForce RTX 3060 Ti', versione: '32.0.16.1088', data: '2026-07-22', fornitore: 'NVIDIA' },
     { nome: 'Realtek High Definition Audio', versione: '6.0.9611.1', data: '2023-11-28', fornitore: 'Microsoft' },
@@ -427,8 +427,8 @@ const RIPIEGO = {
   ],
   avvioProgrammi: ['Discord', 'Steam', 'Tailscale', 'Camo Studio', 'HP Omen'],
   cache: { nvidia: 6705, nvidiaGl: 22, edge: 392, discord: 324, windows: 309 },
-  tv: { nome: '[LG] webOS TV QNED756RA', modello: 'QNED756RA', ip: '10.1.12.106' },
-  secondario: { nome: 'Pavillion', tipo: 'HP Pavilion', rete: 'Wi-Fi · vista esterna' },
+  tv: { nome: '[LG] webOS TV QNED756RA', modello: 'QNED756RA' },
+  secondario: { nome: 'Pavillion', tipo: 'HP Pavilion', rete: 'Wi-Fi, vista esterna' },
 }
 
 let reportDati = null
@@ -533,19 +533,19 @@ function creaQuadro(Q) {
     <div class="pr-scena">
       <div class="pr-slide attiva" data-slide="0">
         <div class="pr-hero">
-          <div class="pr-hero-foto pr-entra" style="--i:0"><span class="pr-alone-foto"></span><img src="/scene/pc/victus.webp" alt="HP Victus 15L"><span class="pr-credito">foto prodotto · HP</span></div>
+          <div class="pr-hero-foto pr-entra" style="--i:0"><span class="pr-alone-foto"></span><img src="/scene/pc/victus.webp" alt="HP Victus 15L"><span class="pr-credito">foto prodotto, HP</span></div>
           <div class="pr-hero-testo">
             <span class="pr-occhiello pr-entra" style="--i:1">LA MACCHINA</span>
             <h2 class="pr-entra" style="--i:2">Victus 15L</h2>
-            <p class="pr-sotto pr-entra" style="--i:3">HP TG02-0xxx · <b>Mica Silver</b> · SKU <b>${esc(s.sku ?? '—')}</b></p>
+            <p class="pr-sotto pr-entra" style="--i:3">HP TG02-0xxx, <b>Mica Silver</b>, SKU <b>${esc(s.sku ?? '—')}</b></p>
             <div class="pr-chip-riga pr-entra" style="--i:4"><span>Windows 10 Home</span><span>500 W 80+ Bronze</span><span>installato ${dataIt(s.installato)}</span></div>
             <div class="pr-spec-grid pr-entra" style="--i:5">
-              <div class="pr-spec"><span>CPU</span><b>i7-12700F</b><small>${cpu.core}C · ${cpu.thread}T · ${l3} MB L3</small></div>
-              <div class="pr-spec"><span>GPU</span><b>RTX 3060 Ti</b><small>${gpu.vram} GB · ${gpu.cuda} CUDA</small></div>
-              <div class="pr-spec"><span>RAM</span><b>${ram.gb} GB</b><small>${esc(ram.tipo)}-${ram.mhz} · ${ram.banchi}/2 banchi</small></div>
+              <div class="pr-spec"><span>CPU</span><b>i7-12700F</b><small>${cpu.core}C, ${cpu.thread}T, ${l3} MB L3</small></div>
+              <div class="pr-spec"><span>GPU</span><b>RTX 3060 Ti</b><small>${gpu.vram} GB, ${gpu.cuda} CUDA</small></div>
+              <div class="pr-spec"><span>RAM</span><b>${ram.gb} GB</b><small>${esc(ram.tipo)}-${ram.mhz}, ${ram.banchi}/2 banchi</small></div>
               <div class="pr-spec"><span>SSD</span><b>${volume()} GB</b><small>${esc(ssd().nome ?? 'Intel 670p')}</small></div>
             </div>
-            <div class="pr-colori-riga pr-entra" style="--i:6"><span>COLORE</span><i style="--c:#b9b7b2" title="Mica Silver"></i><i style="--c:#1b1b1f" title="nero grafite"></i><i style="--c:#ccff00" title="lime pzkko"></i><i style="--c:#9d00ff" title="viola"></i><small>Mica Silver · nero · lime pzkko</small></div>
+            <div class="pr-colori-riga pr-entra" style="--i:6"><span>COLORE</span><i style="--c:#b9b7b2" title="Mica Silver"></i><i style="--c:#1b1b1f" title="nero grafite"></i><i style="--c:#ccff00" title="lime pzkko"></i><i style="--c:#9d00ff" title="viola"></i><small>Mica Silver, nero, lime pzkko</small></div>
           </div>
         </div>
       </div>
@@ -554,7 +554,7 @@ function creaQuadro(Q) {
           <div class="pr-card pr-entra" style="--i:0">
             <span class="pr-occhiello">IL CERVELLO</span>
             <h2>Intel Core i7-12700F</h2>
-            <p class="pr-sotto">Alder Lake · 12ª generazione · ${esc(cpu.socket ?? 'LGA1700')}</p>
+            <p class="pr-sotto">Alder Lake, 12ª generazione, ${esc(cpu.socket ?? 'LGA1700')}</p>
             <div class="pr-metriche">
               <div><b>${cpu.core}</b><span>core</span></div><div><b>${cpu.thread}</b><span>thread</span></div>
               <div><b>${l3}</b><span>MB L3</span></div><div><b>${l2}</b><span>MB L2</span></div>
@@ -577,12 +577,12 @@ function creaQuadro(Q) {
           <div class="pr-card pr-centro pr-entra" style="--i:0">
             <span class="pr-occhiello">GLI OCCHI</span>
             <h2>GeForce RTX 3060 Ti</h2>
-            <p class="pr-sotto">Ampere · 8 GB GDDR6 · PCIe 4.0 x16</p>
-            <div class="pr-foto-gpu"><span class="pr-alone-foto"></span><img src="/scene/pc/gpu.webp" alt="NVIDIA GeForce RTX 3060 Ti"><div class="pr-ventola"><i></i><i></i><i></i></div></div>
-            <div class="pr-credito">foto prodotto · NVIDIA</div>
+            <p class="pr-sotto">Ampere, 8 GB GDDR6, PCIe 4.0 x16</p>
+            <div class="pr-foto-gpu"><span class="pr-alone-foto"></span><img src="/scene/pc/gpu.webp" alt="NVIDIA GeForce RTX 3060 Ti"></div>
+            <div class="pr-credito">foto prodotto, NVIDIA</div>
           </div>
           <div class="pr-card pr-entra" style="--i:1">
-            <div class="pr-riga-top"><span class="pr-occhiello">ADESSO</span><span class="pr-driver">driver ${esc(gpu.driver ?? '610.88')} · ${dataIt(gpu.driverData)}</span></div>
+            <div class="pr-riga-top"><span class="pr-occhiello">ADESSO</span><span class="pr-driver">driver ${esc(gpu.driver ?? '610.88')}, ${dataIt(gpu.driverData)}</span></div>
             <div class="pr-ghiera"><svg viewBox="0 0 120 120"><circle class="pr-anello-fondo" cx="60" cy="60" r="52" pathLength="100"/><circle class="pr-anello-val pr-gpu-arco" cx="60" cy="60" r="52" pathLength="100"/></svg><div class="pr-ghiera-num"><b class="pr-gpu-pct">—</b><small>%</small></div></div>
             <div class="pr-due"><div><b class="pr-gpu-temp">—</b><span>°C</span><small>temperatura</small></div><div><b class="pr-gpu-fan">—</b><span>%</span><small>ventola</small></div></div>
             <div class="pr-due"><div><b class="pr-gpu-vram">—</b><span>GB</span><small>VRAM usata</small></div><div><b class="pr-gpu-watt">—</b><span>W</span><small>assorbimento</small></div></div>
@@ -595,18 +595,18 @@ function creaQuadro(Q) {
           <div class="pr-card pr-entra" style="--i:0">
             <span class="pr-occhiello">MEMORIA</span>
             <h2>${ram.gb} GB DDR4-${ram.mhz}</h2>
-            <p class="pr-sotto">${esc(ram.marca ?? 'Micron')} · ${ram.banchi}/2 banchi · dual channel · max 32 GB</p>
+            <p class="pr-sotto">${esc(ram.marca ?? 'Micron')}, ${ram.banchi}/2 banchi, dual channel, max 32 GB</p>
             <div class="pr-ram"><span>USO RAM</span><b class="pr-ram-pct">—</b><div class="pr-barra"><i class="pr-ram-barra"></i></div><small class="pr-ram-usata">— GB di ${ram.gb} GB</small></div>
             <div class="pr-dimm"><i></i><i></i><span>DIMM1</span><span>DIMM2</span></div>
-            <div class="pr-nota">${esc((ram.parti ?? []).filter(Boolean).slice(0, 2).join(' · ') || 'moduli reali')}</div>
+            <div class="pr-nota">${esc((ram.parti ?? []).filter(Boolean).slice(0, 2).join(', ') || 'moduli reali')}</div>
           </div>
           <div class="pr-card pr-entra" style="--i:1">
             <span class="pr-occhiello">DISCO</span>
             <h2>Intel 670p 512 GB</h2>
-            <p class="pr-sotto">${esc(ssd().tipo ?? 'SSD')} · ${esc(ssd().bus ?? 'NVMe')} · firmware ${esc(ssd().firmware ?? 'HPS1')} · ${esc(ssd().salute ?? 'Healthy')}</p>
+            <p class="pr-sotto">${esc(ssd().tipo ?? 'SSD')}, ${esc(ssd().bus ?? 'NVMe')}, firmware ${esc(ssd().firmware ?? 'HPS1')}, ${esc(ssd().salute ?? 'Healthy')}</p>
             <div class="pr-donut"><svg viewBox="0 0 120 120"><circle class="pr-anello-fondo" cx="60" cy="60" r="48" pathLength="100"/><circle class="pr-anello-val pr-ssd-arco" cx="60" cy="60" r="48" pathLength="100" style="stroke:#05e8e0"/></svg><div class="pr-donut-num"><b class="pr-ssd-pct">${usedPct()}</b><small>% pieno</small></div></div>
             <div class="pr-due"><div><b>${volume()}</b><span>GB</span><small>volume C:</small></div><div><b>${libero()}</b><span>GB</span><small>liberi</small></div></div>
-            <div class="pr-nota">${usato} GB usati · ${esc(ssd().nome ?? 'NVMe Intel')}</div>
+            <div class="pr-nota">${usato} GB usati, ${esc(ssd().nome ?? 'NVMe Intel')}</div>
           </div>
         </div>
         <div class="pr-cache-fila">
@@ -620,14 +620,14 @@ function creaQuadro(Q) {
       </div>
       <div class="pr-slide" data-slide="4">
         <div class="pr-intorno">
-          <div class="pr-prod pr-entra" style="--i:0"><img src="/scene/pc/x27.webp" alt="HP X27"><div><b>HP X27</b><small>27" · FHD · 165 Hz · IPS</small><em>2022</em></div></div>
-          <div class="pr-prod pr-entra" style="--i:1"><img src="/scene/pc/24f-t.webp" alt="HP 24f"><div><b>HP 24f</b><small>23,8" · FHD · 75 Hz · IPS</small><em>2018</em></div></div>
-          <div class="pr-prod pr-entra" style="--i:2"><img src="/scene/pc/tv-t.webp" alt="LG QNED756RA"><div><b>LG QNED756RA</b><small>4K QNED · webOS 23 · 20 W</small><em>TV</em></div></div>
-          <div class="pr-prod pr-entra" style="--i:3"><img src="/scene/pc/casse-t.webp" alt="Casse USB"><div><b>Casse USB 2.0</b><small>Realtek · 2 canali</small><em>AUDIO</em></div></div>
-          <div class="pr-prod pr-entra" style="--i:4"><img src="/scene/pc/pavilion-t.webp" alt="HP Pavilion"><div><b>HP Pavilion</b><small>${esc(secondario.nome ?? 'Pavillion')} · ${esc(secondario.rete ?? 'vista esterna')}</small><em>SECONDARIO</em></div></div>
-          <div class="pr-prod pr-rete pr-entra" style="--i:5"><div class="pr-wifi-ico">${WIFI_ICO()}</div><div><b>Wi-Fi 5</b><small>${esc(rete.nome ?? 'Realtek RTL8822CE')}<br>${esc(rete.velocita ?? '866,7 Mbps')} · ${esc(rete.ip ?? '—')}</small><em>RETE</em></div></div>
+          <div class="pr-prod pr-entra" style="--i:0"><img src="/scene/pc/x27.webp" alt="HP X27"><div><b>HP X27</b><small>27", FHD, 165 Hz, IPS</small><em>2022</em></div></div>
+          <div class="pr-prod pr-entra" style="--i:1"><img src="/scene/pc/24f-t.webp" alt="HP 24f"><div><b>HP 24f</b><small>23,8", FHD, 75 Hz, IPS</small><em>2018</em></div></div>
+          <div class="pr-prod pr-entra" style="--i:2"><img src="/scene/pc/tv-t.webp" alt="LG QNED756RA"><div><b>LG QNED756RA</b><small>4K QNED, webOS 23, 20 W</small><em>TV</em></div></div>
+          <div class="pr-prod pr-entra" style="--i:3"><img src="/scene/pc/casse-t.webp" alt="Casse USB"><div><b>Casse USB 2.0</b><small>Realtek, 2 canali</small><em>AUDIO</em></div></div>
+          <div class="pr-prod pr-entra" style="--i:4"><img src="/scene/pc/pavilion-t.webp" alt="HP Pavilion"><div><b>HP Pavilion</b><small>${esc(secondario.nome ?? 'Pavillion')}, ${esc(secondario.rete ?? 'vista esterna')}</small><em>SECONDARIO</em></div></div>
+          <div class="pr-prod pr-rete pr-entra" style="--i:5"><div class="pr-wifi-ico">${WIFI_ICO()}</div><div><b>Wi-Fi 5</b><small>${esc(rete.nome ?? 'Realtek RTL8822CE')}<br>${esc(rete.velocita ?? '866,7 Mbps')}, ${esc(rete.ip ?? '—')}</small><em>RETE</em></div></div>
         </div>
-        <div class="pr-intorno-piede"><span>2 schermi FHD</span><span>1 TV 4K</span><span>2 PC</span><span>casse USB</span><span>${esc(rete.velocita ?? '866,7 Mbps')}</span><span>TV ${esc(tv.modello ?? 'QNED756RA')} · ${esc(tv.ip ?? '')}</span></div>
+        <div class="pr-intorno-piede"><span>2 schermi FHD</span><span>1 TV 4K</span><span>2 PC</span><span>casse USB</span><span>${esc(rete.velocita ?? '866,7 Mbps')}</span><span>TV ${esc(tv.modello ?? 'QNED756RA')}${tv.ip ? `, ${esc(tv.ip)}` : ''}</span></div>
       </div>
       <div class="pr-slide" data-slide="5">
         <div class="pr-software">
@@ -641,18 +641,18 @@ function creaQuadro(Q) {
               <div><i></i><b>Node.js 24</b><span>${dataIt((soft.find((x) => /Node/.test(x.nome)) ?? {}).data)}</span></div>
               <div><i></i><b>Camo Studio</b><span>${dataIt((soft.find((x) => /Camo/.test(x.nome)) ?? {}).data)}</span></div>
             </div>
-            <div class="pr-nota">Build ${esc(s.build ?? '19045')} · ${esc(s.os ?? 'Windows')}</div>
+            <div class="pr-nota">Build ${esc(s.build ?? '19045')}, ${esc(s.os ?? 'Windows')}</div>
             <div class="pr-sistema">
               <div><span>Scheda madre</span><b>HP ${esc(s.scheda ?? '89B5')}</b></div>
-              <div><span>BIOS</span><b>${esc(s.bios ?? 'F.34')} · ${dataIt(s.biosData)}</b></div>
+              <div><span>BIOS</span><b>${esc(s.bios ?? 'F.34')}, ${dataIt(s.biosData)}</b></div>
               <div><span>Alimentatore</span><b>${esc(s.psu ?? '500 W')}</b></div>
               <div><span>Host</span><b>${esc(s.host ?? '—')}</b></div>
             </div>
           </div>
           <div class="pr-card pr-entra" style="--i:1">
             <span class="pr-occhiello">DRIVER</span>
-            <div class="pr-lista">${driver.map((d) => `<div><b>${esc(d.nome)}</b><span>${esc(d.versione ?? '—')} · ${dataIt(d.data)}</span></div>`).join('')}</div>
-            <div class="pr-nota">${tuttiDriver.length} driver firmati · i più importanti per le prestazioni</div>
+            <div class="pr-lista">${driver.map((d) => `<div><b>${esc(d.nome)}</b><span>${esc(d.versione ?? '—')}, ${dataIt(d.data)}</span></div>`).join('')}</div>
+            <div class="pr-nota">${tuttiDriver.length} driver firmati, i più importanti per le prestazioni</div>
           </div>
           <div class="pr-card pr-entra" style="--i:2">
             <span class="pr-occhiello">PROGRAMMI</span>
@@ -666,16 +666,16 @@ function creaQuadro(Q) {
       <div class="pr-slide" data-slide="6">
         <div class="pr-adesso"><div class="pr-mini-griglia"></div>
           <div class="pr-live-basso">
-            <div class="pr-card"><span class="pr-occhiello">ASSORBIMENTO · STIMA</span><b class="pr-live-watt">—</b><small>W · <span class="pr-live-ampere">—</span> A · <span class="pr-live-euro">—</span> €/h · 0,25 €/kWh</small><div class="pr-barra"><i class="pr-watt-barra"></i></div></div>
-            <div class="pr-card"><span class="pr-occhiello">ACCESO DA</span><b class="pr-live-uptime">—</b><small>boot ${boot} · Windows ${dataIt(s.installato)}</small></div>
-            <div class="pr-card"><span class="pr-occhiello">GPU</span><b class="pr-live-gpuw">—</b><small>W · ventola <span class="pr-live-fan">—</span>% · VRAM <span class="pr-live-vram">—</span> GB</small><small class="pr-live-clock">—</small></div>
-            <div class="pr-card"><span class="pr-occhiello">RETE</span><b class="pr-live-wifi">—</b><small>Mbps · link <span class="pr-live-link">${esc(rete.velocita ?? '—')}</span></small><small>${esc(rete.ip ?? '')}</small></div>
+            <div class="pr-card"><span class="pr-occhiello">ASSORBIMENTO, STIMA</span><b class="pr-live-watt">—</b><small>W, <span class="pr-live-ampere">—</span> A, <span class="pr-live-euro">—</span> €/h, 0,25 €/kWh</small><div class="pr-barra"><i class="pr-watt-barra"></i></div></div>
+            <div class="pr-card"><span class="pr-occhiello">ACCESO DA</span><b class="pr-live-uptime">—</b><small>boot ${boot}, Windows ${dataIt(s.installato)}</small></div>
+            <div class="pr-card"><span class="pr-occhiello">GPU</span><b class="pr-live-gpuw">—</b><small>W, ventola <span class="pr-live-fan">—</span>%, VRAM <span class="pr-live-vram">—</span> GB</small><small class="pr-live-clock">—</small></div>
+            <div class="pr-card"><span class="pr-occhiello">RETE</span><b class="pr-live-wifi">—</b><small>Mbps, link <span class="pr-live-link">${esc(rete.velocita ?? '—')}</span></small><small>${esc(rete.ip ?? '')}</small></div>
           </div>
         </div>
       </div>
       <div class="pr-slide" data-slide="7">
         <div class="pr-colore">
-          <div class="pr-colore-foto pr-entra" style="--i:0"><span class="pr-alone-foto"></span><img src="/scene/pc/victus.webp" alt="HP Victus 15L"><span class="pr-credito">il case · Mica Silver / nero</span></div>
+          <div class="pr-colore-foto pr-entra" style="--i:0"><span class="pr-alone-foto"></span><img src="/scene/pc/victus.webp" alt="HP Victus 15L"><span class="pr-credito">il case, Mica Silver / nero</span></div>
           <div class="pr-card pr-entra" style="--i:1">
             <span class="pr-occhiello">COLORE & LUCI</span>
             <h2>Il rig è <span class="pr-lime">lime</span>, <span class="pr-viola">viola</span>, <span class="pr-bianco">notte</span>.</h2>
@@ -688,7 +688,7 @@ function creaQuadro(Q) {
               <div><i style="--c:#0b090e"></i><b>Notte</b><span>#0B090E</span></div>
               <div><i style="--c:#5865f2"></i><b>Discord</b><span>#5865F2</span></div>
             </div>
-            <div class="pr-luci"><span class="pr-orb a"></span><span class="pr-orb b"></span><span class="pr-orb c"></span><div><b>OMEN Gaming Hub</b><small>ventole RGB · profilo arcobaleno</small></div></div>
+            <div class="pr-luci"><span class="pr-orb a"></span><span class="pr-orb b"></span><span class="pr-orb c"></span><div><b>OMEN Gaming Hub</b><small>ventole RGB, profilo arcobaleno</small></div></div>
           </div>
         </div>
       </div>
@@ -699,7 +699,7 @@ function creaQuadro(Q) {
       <div class="pr-progresso"><i></i></div>
       <div class="pr-comandi"><button data-pr-dir="-1" aria-label="Slide precedente" title="Slide precedente">‹</button><button data-pr-play aria-label="Pausa automatica" title="Pausa / riprendi">❚❚</button><button data-pr-dir="1" aria-label="Slide successiva" title="Slide successiva">›</button></div>
     </div>
-    <div class="pr-piede"><span><i class="pr-led"></i> CPU <b class="pr-f-cpu">—</b>%</span><span>GPU <b class="pr-f-gpu">—</b>%</span><span>RAM <b class="pr-f-ram">—</b>%</span><span>TEMP <b class="pr-f-temp">—</b>°</span><span>POTENZA <b class="pr-f-watt">—</b> W</span><span class="pr-app">APP <b class="pr-app-n">—</b></span><span class="pr-dati">DATI REALI · 4 Hz</span></div>`
+    <div class="pr-piede"><span><i class="pr-led"></i> CPU <b class="pr-f-cpu">—</b>%</span><span>GPU <b class="pr-f-gpu">—</b>%</span><span>RAM <b class="pr-f-ram">—</b>%</span><span>TEMP <b class="pr-f-temp">—</b>°</span><span>POTENZA <b class="pr-f-watt">—</b> W</span><span class="pr-app">APP <b class="pr-app-n">—</b></span><span class="pr-dati">DATI REALI, 4 Hz</span></div>`
   }
 
   function WIFI_ICO() {
@@ -876,7 +876,7 @@ function creaQuadro(Q) {
       nodi.liveGpuW.textContent = d.gpu?.potenza == null ? '—' : String(Math.round(d.gpu.potenza))
       nodi.liveFan.textContent = d.gpu?.ventola == null ? '—' : String(Math.round(d.gpu.ventola))
       nodi.liveVram.textContent = d.gpu?.vram == null ? '—' : nf.format(d.gpu.vram / 1024)
-      nodi.liveClock.textContent = d.gpu?.clock == null ? '—' : `${d.gpu.clock} MHz grafica · ${d.gpu.clockMem ?? '—'} MHz memoria`
+      nodi.liveClock.textContent = d.gpu?.clock == null ? '—' : `${d.gpu.clock} MHz grafica, ${d.gpu.clockMem ?? '—'} MHz memoria`
       nodi.liveWifi.textContent = wifi == null ? '—' : nf.format(wifi)
       nodi.liveLink.textContent = R.rete?.velocita ?? '—'
       nodi.wattBarra.style.width = `${Math.min(100, w.wall / 500 * 100)}%`

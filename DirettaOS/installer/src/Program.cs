@@ -62,8 +62,8 @@ namespace DirettaOS
                         return ServerCtl.Restart(true);
                     case "open":
                     case "apri":
-                        if (!Shell.ServerUp()) ServerCtl.Start(true);
-                        Shell.Open(Shell.Url);
+                        if (!Shell.ServerUp()) ServerCtl.Start(!Term.Silent);
+                        Shell.ApriRegia();
                         return 0;
                     case "status":
                     case "stato":

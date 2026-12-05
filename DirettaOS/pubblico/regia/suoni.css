@@ -1,0 +1,16 @@
+/* La scheda «suoni» della regia: i file di pubblico/suoni in una griglia di tasti.
+   Suonano nel Chromium della regia; Camo prende l'audio dell'applicazione e lo mixa col microfono. */
+
+.suoni-r { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.suoni-testa { display: flex; align-items: center; gap: 7px; }
+.suoni-testa .campo { flex: 1 1 auto; min-width: 0; }
+.suoni-lista {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 6px;
+  max-height: 190px; overflow: auto; padding: 2px 4px 2px 2px;
+}
+.suoni-lista .tasto { justify-content: flex-start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 32px; }
+.suoni-vuoto { padding: 8px; color: var(--pzk-matita); }
+.suoni-volumi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.suoni-volumi label { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 5px; color: var(--pzk-testo); font-size: 12px; }
+.suoni-volumi input { min-width: 0; accent-color: var(--pzk-rosso); }
+.suoni-volumi b { color: var(--pzk-rosso); font: 400 12px/1 var(--pzk-marker); text-align: right; }

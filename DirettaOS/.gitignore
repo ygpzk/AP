@@ -3,15 +3,26 @@ riferimenti/
 config.locale.json
 stato.json
 stato-prova.json
+# gli stati delle copie di prova (DIRETTA_STATO=stato-….json): dentro c'è la tv di casa e com'era la diretta
+stato-*.json
+# la copia di prova su localhost:2352, con la cam finta da un video e le foto della stanza sue: resta sul pc
+*-nuovo-localhost.cmd
+riferimenti-*/
 # le foto ufficiali di tastiera, mouse e controller sono di Logitech e Sony: restano sul pc (il README dice da dove vengono)
-foto/
-# il modello dei volti è di Ultra-Light Face Detector (MIT): resta sul pc, il README dice da dove viene
-modelli/
-# (ma il modello delle persone, Apache 2.0, sta nel repository: serve al corpo davanti ai muri)
-!modelli/
+/foto/
+# le foto della casa e dei campi delle scene «sito» e «Azienda di Giugnoh» restano sul pc; i due adesivi, che sono
+# gli stessi di pzkko.it/public/art, no
+pubblico/scene/*/foto/*
+!pubblico/scene/*/foto/chiocciola.webp
+!pubblico/scene/*/foto/trattore.webp
+# il teschio e il marchio DedSec sono di Ubisoft (Watch Dogs): restano sul pc
+pubblico/dedsec/
+# i modelli restano sul pc: quello dei volti (MIT) e quello delle persone (Apache 2.0) li scarica «DirettaOS.exe extra»,
+# il README dice da dove vengono. Nel repository c'è solo il LEGGIMI del modello delle persone
 modelli/*
 !modelli/persone/
-!modelli/persone/**
+modelli/persone/*
+!modelli/persone/LEGGIMI.md
 diretta.log
 # le icone dei programmi aperti (le salva macchina.ps1, sono di chi ha fatto i programmi)
 cache/
@@ -19,6 +30,8 @@ cache/
 impara/
 bevo.log
 bevo-prima.log
+# le immagini caricate dalla regia per il volantino (foto tue, RAW compresi): restano sul pc
+immagini/
 # le copie di sicurezza prima di un aggiornamento grosso
 copie/
 

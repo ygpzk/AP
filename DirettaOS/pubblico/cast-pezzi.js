@@ -1,18 +1,23 @@
-// Diretta OS · Giugnoh's Cast: i due pezzi della diretta, come quelli del pc stanno qui e pezzi.js li aggiunge agli
+// Diretta OS, Giugnoh's Cast: i due pezzi della diretta. Come quelli del pc stanno qui e pezzi.js li aggiunge agli
 // altri (CAST, CAST_NOMI, CAST_POSTI, creaCast, castArriva).
-// - /o/argomento: l'argomento a caso. Entra la scritta, il rullo gira forte e frena (le frecce scattano a ogni voce che
-//   passa), si ferma con lo scatto sulla voce scelta, lampo, coriandoli, e l'argomento resta lì, grande, col tempo che
-//   ci stai sopra. L'estrazione la fa il server: qui si calcola solo dov'è il rullo adesso (cast.js), così una pagina
-//   ricaricata a metà è allo stesso punto delle altre.
-// - /o/fine: la fine della puntata. Le strisce passano davanti a tutto lo schermo, poi «Giugnoh's Cast» lettera per
-//   lettera, i saluti, quanto è durata, gli argomenti che scorrono come i titoli di coda, coriandoli che cadono.
-// Stile sospeso come gli altri pezzi: niente riquadri, contorno scuro. Si muove con transform e opacity; il giro di
-// disegno (giro.js) lavora solo mentre il rullo gira o i numeri salgono.
+// Stile pzk (3.12.2026, pzkko: «giugno's cast deve essere al 100% stile pzk»): sono fogli del muro di pzkko.it, la
+// carta col nastro agli angoli, Anton per i titoli, il pennarello rosso per la voce, la macchina da scrivere per il
+// resto, l'evidenziatore giallo, il timbro, la chiocciola. Solo i colori del muro: niente lime, niente viola.
+// - /o/argomento: l'argomento a caso. Il foglio arriva, il rullo a macchina gira forte e frena sotto la riga
+//   dell'evidenziatore (le frecce a pennarello scattano a ogni voce che passa), si ferma con lo scatto: la voce scelta
+//   cade grande in Anton, l'evidenziatore ci passa sopra, il foglio sobbalza e volano i pezzetti di carta. Poi resta lì
+//   col tempo che ci stai sopra. L'estrazione la fa il server: qui si calcola solo dov'è il rullo adesso (cast.js),
+//   così una pagina ricaricata a metà è allo stesso punto delle altre.
+// - /o/fine: la fine della puntata. La saracinesca di pzkko cade davanti a tutto lo schermo e risale, e dietro c'è il
+//   foglio dei saluti: il titolo timbrato lettera per lettera, i saluti a pennarello, quanto è durata, gli argomenti
+//   che scorrono come i titoli di coda, la chiocciola che balla, i pezzetti di carta che cadono.
+// Si muove con transform e opacity; il giro di disegno (giro.js) lavora solo mentre il rullo gira o i numeri salgono.
 
 import '/cast.js'
 import { ogniGiro } from '/giro.js'
 
 const C = window.Cast
+const ARTE = '/art/chiocciola/' // la mascotte del sito: una sola, sempre quella (pzkko.it/public/art/chiocciola)
 export const CAST = ['argomento', 'fine']
 export const CAST_NOMI = { argomento: 'Argomento a caso', fine: 'Fine puntata' }
 export const CAST_DICE = { argomento: 'Giugnoh’s Cast: il rullo che estrae l’argomento, poi resta lì col tempo che ci stai sopra', fine: 'Giugnoh’s Cast: i saluti di fine puntata, al centro, coi titoli di coda' }
@@ -38,26 +43,27 @@ const el = {}
 export function creaCast(p) {
   if (p === 'argomento') {
     el.argomento = $(`<div class="cast">
-      <div class="ca-testa"><span class="ca-logo">Giugnoh's Cast</span><span class="app ca-ep">EP. 1</span></div>
+      <div class="ca-testa"><span class="ca-logo">giugnoh's cast</span><span class="ca-ep">puntata 1</span></div>
       <div class="ca-etichetta"><span class="ca-gira">argomento a caso</span><span class="ca-n">argomento 1</span></div>
       <div class="ca-corpo">
         <i class="ca-banda"></i>
         <div class="ca-rullo"><div class="ca-nastro ca-scia2"></div><div class="ca-nastro ca-scia1"></div><div class="ca-nastro ca-vero"></div></div>
         <i class="ca-freccia sx"></i><i class="ca-freccia dx"></i>
-        <i class="ca-lampo"></i>
-        <div class="ca-titolo"><span></span></div>
+        <div class="ca-titolo"><span><b></b></span></div>
         <div class="ca-cor"></div>
       </div>
-      <div class="ca-sotto"><i class="ca-rec"></i><span class="ca-da">da 0:00</span></div>
+      <div class="ca-sotto"><span class="ca-da">da 0:00</span></div>
     </div>`)
     return el.argomento
   }
+  // (ogni lettera del titolo è timbrata un filo storta, sempre uguale: C.caso)
   el.fine = $(`<div class="fine-p">
-    <div class="fi-logo">${[...'Giugnoh\'s Cast'].map((c, i) => c === ' ' ? '<i class="sp"></i>' : `<span style="--i:${i}">${P(c)}</span>`).join('')}</div>
+    <div class="fi-logo">${[...'giugnoh\'s cast'].map((c, i) => c === ' ' ? '<i class="sp"></i>' : `<span style="--i:${i};--s:${(C.caso(i + 70) * 5 - 2.5).toFixed(1)}deg">${P(c)}</span>`).join('')}</div>
     <div class="fi-grazie">grazie a tutti, alla prossima puntata!</div>
-    <div class="fi-numeri"><div><b data-f="durata">0:00</b><small>in onda</small></div><div><b data-f="n">0</b><small>argomenti</small></div><div><b data-f="p">1</b><small>puntata</small></div></div>
+    <div class="fi-numeri"><div><small>in onda</small><b data-f="durata">0:00</b></div><div><small>argomenti</small><b data-f="n">0</b></div><div><small>puntata</small><b data-f="p">1</b></div></div>
     <div class="fi-titoli"><div class="fi-scorre"></div></div>
-    <div class="fi-pioggia">${Array.from({ length: 22 }, (_, i) => `<i style="left:${(C.caso(i) * 100).toFixed(1)}%;background:${C.COLORI[i % C.COLORI.length]};animation-delay:${(-C.caso(i + 40) * 4).toFixed(2)}s;animation-duration:${(3.2 + C.caso(i + 9) * 2.2).toFixed(2)}s;--r:${Math.round(C.caso(i + 3) * 720 - 360)}deg"></i>`).join('')}</div>
+    <img class="fi-lumaca" src="${ARTE}balla.webp" alt="">
+    <div class="fi-pioggia">${Array.from({ length: 26 }, (_, i) => `<i style="left:${(C.caso(i) * 100).toFixed(1)}%;background:${C.COLORI[i % C.COLORI.length]};animation-delay:${(-C.caso(i + 40) * 5).toFixed(2)}s;animation-duration:${(4.2 + C.caso(i + 9) * 2.6).toFixed(2)}s;--r:${Math.round(C.caso(i + 3) * 720 - 360)}deg"></i>`).join('')}</div>
   </div>`)
   return el.fine
 }
@@ -70,10 +76,10 @@ function argomentoRullo(a) {
   const h = a.rullo.map((t, i) => `<div class="ca-voce${i === a.indice ? ' scelta' : ''}" style="top:${i * RIGA}px"><span>${P(t)}</span></div>`).join('')
   for (const n of nastri) n.innerHTML = h
   const t = box.querySelector('.ca-titolo span')
-  t.textContent = a.testo
+  t.firstElementChild.textContent = a.testo
   const stringi = () => { vociStringi(nastri); titoloStringi(t) }
   stringi()
-  document.fonts.load('800 42px "Ginto Nord"').then(() => t.isConnected && stringi(), () => {}) // (col carattere vero, più largo)
+  Promise.all([document.fonts.load('38px "Special Elite"'), document.fonts.load('60px "Anton"')]).then(() => t.isConnected && stringi(), () => {}) // (coi caratteri veri)
 }
 // le voci del rullo troppo larghe si stringono (una volta, quando arriva il rullo): la stessa voce in tutti e tre i nastri
 function vociStringi(nastri) {
@@ -81,21 +87,21 @@ function vociStringi(nastri) {
   vere.forEach((v, i) => {
     const s = v.firstElementChild
     s.style.fontSize = ''
-    const w = s.offsetWidth, max = 760
-    const f = w > max ? `${Math.round(42 * Math.max(.6, max / w))}px` : ''
+    const w = s.offsetWidth, max = 690
+    const f = w > max ? `${Math.round(38 * Math.max(.6, max / w))}px` : ''
     for (const n of nastri) n.children[i].firstElementChild.style.fontSize = f
   })
 }
 // il titolo grande: al massimo due righe, si stringe finché ci sta
 function titoloStringi(t) {
   t.style.fontSize = ''
-  for (let f = 56; f > 30 && (t.offsetHeight > f * 1.12 * 2 + 4 || t.scrollWidth > 860); f -= 2) t.style.fontSize = `${f - 2}px`
+  for (let f = 60; f > 30 && (t.offsetHeight > f * 1.1 * 2 + 4 || t.scrollWidth > 790); f -= 2) t.style.fontSize = `${f - 2}px`
 }
 function coriandoli(box, seme, n, lontano) {
   const c = box.querySelector('.ca-cor, .fi-cor') ?? box
   const h = Array.from({ length: n }, (_, i) => {
     const a = C.caso(seme + i) * Math.PI * 2, d = lontano * (.45 + C.caso(seme + i + 99) * .7)
-    return `<i style="--dx:${Math.round(Math.cos(a) * d * 1.5)}px;--dy:${Math.round(Math.sin(a) * d * .8 - 60)}px;--r:${Math.round(C.caso(seme + i + 7) * 900 - 450)}deg;--w:${(6 + C.caso(seme + i + 3) * 9).toFixed(1)}px;background:${C.COLORI[i % C.COLORI.length]};animation-delay:${(C.caso(seme + i + 5) * .12).toFixed(2)}s"></i>`
+    return `<i style="--dx:${Math.round(Math.cos(a) * d * 1.5)}px;--dy:${Math.round(Math.sin(a) * d * .8 - 60)}px;--r:${Math.round(C.caso(seme + i + 7) * 900 - 450)}deg;--w:${(9 + C.caso(seme + i + 3) * 10).toFixed(1)}px;background:${C.COLORI[i % C.COLORI.length]};animation-delay:${(C.caso(seme + i + 5) * .12).toFixed(2)}s"></i>`
   }).join('')
   const g = $(`<div class="coriandoli">${h}</div>`)
   c.append(g)
@@ -132,7 +138,7 @@ function fineTitoli(p) {
   const chiave = JSON.stringify(l.map((x) => x.testo))
   if (s.dataset.c === chiave) return
   s.dataset.c = chiave
-  const righe = l.length ? l.map((x, i) => `<div><b>${i + 1}</b>${P(x.testo)}</div>`).join('') : '<div>senza argomenti a caso: solo chiacchiere</div>'
+  const righe = l.length ? l.map((x, i) => `<div><b>${i + 1}</b>${P(x.testo)}</div>`).join('') : '<div>solo chiacchiere</div>'
   // (due volte la lista: scorre in tondo senza salti)
   s.innerHTML = `<div class="fi-lista">${righe}</div><div class="fi-lista" aria-hidden="true">${righe}</div>`
   s.style.animationDuration = `${Math.max(8, l.length * 2.6)}s`
@@ -153,14 +159,15 @@ function fineGiro() {
   if (box.dataset.fase !== fase) box.dataset.fase = fase
 }
 function tenda(da) {
-  // le strisce che passano davanti a tutto lo schermo, una volta sola per fine (e solo se la fine è appena successa)
+  // la saracinesca che cade davanti a tutto lo schermo e risale, una volta sola per fine (e solo se la fine è appena
+  // successa): il negozio chiude, la puntata è finita
   if (fineDi === da) return
   fineDi = da
   if (Date.now() - da > 1500 || !acceso(el.fine)) return
-  const t = $('<div class="fi-tenda"><i></i><i></i><i></i></div>')
+  const t = $('<div class="fi-tenda"><i></i></div>')
   scena.append(t)
-  setTimeout(() => t.remove(), 1800)
-  setTimeout(() => el.fine?.isConnected && coriandoli(el.fine, da % 1000, 46, 420), 1300)
+  setTimeout(() => t.remove(), 1700)
+  setTimeout(() => el.fine?.isConnected && coriandoli(el.fine, da % 1000, 46, 420), 1500) // (quando la saracinesca è risalita)
 }
 
 // ── lo stato dal server ──
@@ -168,7 +175,7 @@ export function castArriva(s) {
   pc = s.podcast ?? null
   if (el.argomento) {
     const a = pc?.argomento, box = el.argomento
-    scrivi(box.querySelector('.ca-ep'), `EP. ${pc?.puntata || 1}`)
+    scrivi(box.querySelector('.ca-ep'), `puntata ${pc?.puntata || 1}`)
     scrivi(box.querySelector('.ca-n'), a ? `argomento ${a.n}` : 'argomento')
     if (a && rulloDi !== a.da) {
       rulloDi = a.da; argomentoRullo(a)

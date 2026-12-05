@@ -1,4 +1,8 @@
-// Diretta OS · la scritta dei «torno subito»: grande, al centro dello schermo, viva.
+// Diretta OS, la scritta dei «torno subito»: grande, al centro dello schermo, viva, nello stile di pzkko.it.
+// Il titolo in Anton minuscolo, col contorno d'inchiostro e l'ombra piena del colore della scena; sopra «Giugnoh» con la
+// pillola rossa, sotto la riga a pennarello sull'evidenziatore e il «via da» come un timbro. Quando nella scena succede
+// qualcosa (il ciocco, «ding!», «toc!») un timbro sbatte sul titolo e i tratti di pennarello schizzano attorno; quando
+// torni le lettere si strappano e cadono. I colori sono quelli del sito: lime e viola, giallo e rosso, la penna blu, le carte.
 // Quando premi un «torno subito» gli altri link si spengono (lo fa il server) e resta la scena con questa scritta in
 // mezzo. Si muove lettera per lettera, ognuna col suo passo, secondo la scena e secondo quello che succede nella scena
 // in quel momento: il ciocco che cade nella stufa (la scritta sobbalza, si accende e schizzano le scintille), la corsa
@@ -11,6 +15,13 @@
 import { ogniGiro } from '/giro.js'
 
 const M = 240 // quanto le due tele escono dalla scritta, per lato (le scintille volano in alto)
+
+// i titoli dei nove «torno subito» (li usano pezzi.js e la prova delle scene)
+export const TITOLI = {
+  legna: 'sono a mettere la legna nella stufa', pipi: 'sono a fare pipì', bere: 'sono andato a prendere qualcosa da bere',
+  mangiare: 'sono andato a prendere qualcosa da mangiare', lattina: 'sono andato a prendere una Red Bull', telefono: 'sono al telefono',
+  spacco: 'sto spaccando la legna', sistemo: 'sto sistemando la postazione', riavvio: 'sto riavviando il pc',
+}
 
 // ── piccoli attrezzi ──
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
@@ -28,17 +39,16 @@ function scala(punti, k) { // un colore lungo una scala [[0, rgb], …, [1, rgb]
   for (let i = 1; i < punti.length; i++) if (k <= punti[i][0]) { const [a, ca] = punti[i - 1], [b, cb] = punti[i]; return mix(ca, cb, (k - a) / (b - a)) }
   return punti[punti.length - 1][1]
 }
-function hsl(h, s, l) {
-  s /= 100; l /= 100
-  const k = (n) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l)
-  return [0, 8, 4].map((n) => 255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1))))
-}
 const rnd = Math.random // (solo per le cose che volano: le lettere invece fanno tutte e due le pagine uguali)
 
-const LIME = hex('#ccff00'), GIALLO = hex('#ffe14d'), BIANCO = [255, 255, 255], VIOLA = hex('#9d00ff'), ROSA = hex('#ff73fa')
-const FUOCO = tavolozza([[0, '#8a1806'], [0.3, '#e0400c'], [0.55, '#ff8a14'], [0.75, '#ffc83a'], [0.9, '#ffec94'], [1, '#fff9e6']])
-const ACQUA = tavolozza([[0, '#2fc8ff'], [0.5, '#7eeeff'], [1, '#e8fdff']])
-const CIBO = tavolozza([[0, '#ff8a1a'], [0.5, '#ffb03a'], [1, '#ffe28a']])
+// la tavolozza di pzkko.it (le stesse di pezzi.css): lime e viola del podcast, giallo e rosso del tema del profilo, la
+// penna blu, il verde dei timbri, l'inchiostro, la carta, e le carte colorate dei foglietti
+const LIME = hex('#ccff00'), VIOLA = hex('#9d00ff'), GIALLO = hex('#ffd21a'), ROSSO = hex('#d81e1e'), PENNA = hex('#1446a0'), VERDE = hex('#23864a')
+const INK = hex('#161616'), CREMA = hex('#fffdf6'), BIANCO = [255, 255, 255], LILLA = hex('#c77dff')
+const CARTA = { giallo: hex('#ffe14d'), azzurro: hex('#bfe1fb'), arancio: hex('#ffc58f'), verde: hex('#c9eea0'), lilla: hex('#dac8ff'), rosa: hex('#ffc4dc'), lime: hex('#e4ff8a') }
+const FUOCO = tavolozza([[0, '#d81e1e'], [0.4, '#f0601c'], [0.7, '#ffd21a'], [0.9, '#ffef9a'], [1, '#fffdf6']]) // dal rosso al giallo del tema, fino alla carta
+const ACQUA = tavolozza([[0, '#bfe1fb'], [0.5, '#e2f1fd'], [1, '#ffffff']])
+const CIBO = tavolozza([[0, '#ffc58f'], [0.5, '#ffd21a'], [1, '#ffe14d']])
 const FOGLIE = { autunno: ['#e8742a', '#c8461e', '#f0b030', '#a8551e'], primavera: ['#ffd0e4', '#ffffff', '#ffb0d0'], estate: ['#ffffff', '#f4f0c8'], inverno: [] }
 
 // ── le cose che volano: come nascono, come si muovono, come si disegnano (k = età da 0 a 1) ──
@@ -60,27 +70,48 @@ const COSE = {
     nasce(p, L, botto, S) {
       p.x = S.cx + (rnd() - 0.5) * 200; p.y = S.cy + (rnd() - 0.5) * 60
       const v = 320 + rnd() * 520, ang = rnd() * Math.PI * 2
-      p.vx = Math.cos(ang) * v; p.vy = Math.sin(ang) * v * 0.7 - 260; p.vita = 1.3 + rnd() * 1.1; p.s = 8 + rnd() * 8
-      p.c = [LIME, VIOLA, BIANCO, S.accento, ROSA][Math.floor(rnd() * 5)]; p.ang = rnd() * 6; p.va = (rnd() - 0.5) * 18
+      p.vx = Math.cos(ang) * v; p.vy = Math.sin(ang) * v * 0.7 - 260; p.vita = 1.3 + rnd() * 1.1; p.s = 12 + rnd() * 10
+      p.c = [LIME, VIOLA, GIALLO, ROSSO, CARTA.azzurro, CARTA.rosa, S.accento][Math.floor(rnd() * 7)]; p.ang = rnd() * 6; p.va = (rnd() - 0.5) * 18
     },
     muovi(p, dt) { p.vy += 620 * dt; p.vx *= 1 - 1.4 * dt; p.vy *= 1 - 0.9 * dt; p.ang += p.va * dt },
-    disegna(g, p, k) {
+    disegna(g, p, k) { // un ritaglio di carta colorata, col bordo d'inchiostro
+      const al = 1 - ss(0.6, 1, k)
       g.save(); g.translate(p.x, p.y); g.rotate(p.ang); g.scale(1, Math.cos(p.ang * 1.7))
-      g.fillStyle = rgba(p.c, 1 - ss(0.6, 1, k)); g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); g.restore()
+      g.fillStyle = rgba(INK, al); g.fillRect(-p.s / 2 - 2.5, -p.s / 4 - 2.5, p.s + 5, p.s / 2 + 5)
+      g.fillStyle = rgba(p.c, al); g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); g.restore()
     },
   },
-  stella: {
-    piu: true,
+  stella: { // la stellina di pzkko: quattro punte, piena, col contorno d'inchiostro; si accende, gira e si spegne
     nasce(p, L, botto, S) {
       p.x = S.cx + (rnd() - 0.5) * S.w * 0.9; p.y = S.cy + (rnd() - 0.5) * S.h * 0.8
-      p.vx = (rnd() - 0.5) * 60; p.vy = -20 - rnd() * 60; p.vita = 0.6 + rnd() * 0.7; p.s = 10 + rnd() * 16; p.c = rnd() < 0.5 ? LIME : BIANCO
+      p.vx = (rnd() - 0.5) * 60; p.vy = -20 - rnd() * 60; p.vita = 0.6 + rnd() * 0.7; p.s = 14 + rnd() * 16
+      p.c = [GIALLO, LIME, CREMA][Math.floor(rnd() * 3)]; p.ang = (rnd() - 0.5) * 0.8
+    },
+    muovi(p, dt) { p.ang += 1.6 * dt },
+    disegna(g, p, k) {
+      const r = p.s * Math.sin(Math.PI * Math.min(1, k * 1.4)), al = 1 - ss(0.7, 1, k)
+      if (r < 1) return
+      g.save(); g.translate(p.x, p.y); g.rotate(p.ang)
+      g.beginPath()
+      for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4, d = i % 2 ? r * 0.3 : r; g.lineTo(Math.cos(a) * d, Math.sin(a) * d) }
+      g.closePath(); g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = rgba(INK, al); g.stroke(); g.fillStyle = rgba(p.c, al); g.fill(); g.restore()
+    },
+  },
+  tratto: { // i tratti di pennarello attorno a un colpo: partono dal centro, si allungano e spariscono (come nei fumetti)
+    nasce(p, L, botto, S) {
+      const d = S.botto ?? { x: S.cx, y: S.cy, r: 80 }
+      p.a = rnd() * Math.PI * 2; p.x = d.x; p.y = d.y; p.r0 = d.r * (0.9 + rnd() * 0.3); p.lu = 26 + rnd() * 30; p.vita = 0.32 + rnd() * 0.12
+      p.c = rnd() < 0.5 ? S.accento : CREMA
     },
     muovi() {},
     disegna(g, p, k) {
-      const r = p.s * Math.sin(Math.PI * k), al = 1 - k
-      g.strokeStyle = rgba(p.c, al); g.lineWidth = 2.5
-      g.beginPath(); g.moveTo(p.x - r, p.y); g.lineTo(p.x + r, p.y); g.moveTo(p.x, p.y - r); g.lineTo(p.x, p.y + r); g.stroke()
-      g.fillStyle = rgba(BIANCO, al); g.beginPath(); g.arc(p.x, p.y, 2.5, 0, 7); g.fill()
+      const e = 1 - (1 - k) ** 3, r0 = p.r0 + 40 * e, r1 = r0 + p.lu * Math.sin(Math.PI * Math.min(1, k * 1.2))
+      const c = Math.cos(p.a), s = Math.sin(p.a)
+      if (r1 - r0 < 1) return
+      g.lineCap = 'round'
+      g.strokeStyle = rgba(INK, 1); g.lineWidth = 11; g.beginPath(); g.moveTo(p.x + c * r0, p.y + s * r0); g.lineTo(p.x + c * r1, p.y + s * r1); g.stroke()
+      g.strokeStyle = rgba(p.c, 1); g.lineWidth = 5; g.beginPath(); g.moveTo(p.x + c * r0, p.y + s * r0); g.lineTo(p.x + c * r1, p.y + s * r1); g.stroke()
+      g.lineCap = 'butt'
     },
   },
   foglia: {
@@ -115,8 +146,9 @@ const COSE = {
     nasce(p, L) { p.x = L.px + (rnd() - 0.5) * L.w; p.y = L.py + L.h * 0.3; p.vx = 0; p.vy = -45 - rnd() * 60; p.vita = 1.4 + rnd() * 1.8; p.s = 3 + rnd() * 7 },
     muovi(p, dt, t) { p.vx = Math.sin(t * 5 + p.seme * 11) * 24 },
     disegna(g, p, k) {
-      const al = k > 0.92 ? 0 : 0.85
-      g.strokeStyle = rgba([228, 252, 255], al); g.lineWidth = 2; g.beginPath(); g.arc(p.x, p.y, p.s * (1 + k * 0.3), 0, 7); g.stroke()
+      const al = k > 0.92 ? 0 : 0.9, r = p.s * (1 + k * 0.3)
+      g.strokeStyle = rgba(INK, al * 0.8); g.lineWidth = 5; g.beginPath(); g.arc(p.x, p.y, r, 0, 7); g.stroke()
+      g.strokeStyle = rgba(CREMA, al); g.lineWidth = 2.2; g.beginPath(); g.arc(p.x, p.y, r, 0, 7); g.stroke()
       g.fillStyle = rgba(BIANCO, al); g.fillRect(p.x - p.s * 0.45, p.y - p.s * 0.45, 2, 2)
     },
   },
@@ -132,7 +164,7 @@ const COSE = {
   briciola: {
     nasce(p, L) { p.x = L.px + (rnd() - 0.5) * L.w; p.y = L.py + L.h * 0.25; p.vx = (rnd() - 0.5) * 140; p.vy = -60 - rnd() * 120; p.vita = 0.9; p.s = 3 + Math.floor(rnd() * 3); p.c = rnd() < 0.5 ? hex('#e8b04a') : hex('#b8742a') },
     muovi(p, dt) { p.vy += 900 * dt },
-    disegna(g, p, k) { g.fillStyle = rgba(p.c, 1 - ss(0.7, 1, k)); g.fillRect(p.x, p.y, p.s, p.s) },
+    disegna(g, p, k) { const al = 1 - ss(0.7, 1, k); g.fillStyle = rgba(INK, al); g.fillRect(p.x - 1.5, p.y - 1.5, p.s + 3, p.s + 3); g.fillStyle = rgba(p.c, al); g.fillRect(p.x, p.y, p.s, p.s) },
   },
   pixel: { // i quadratini colorati di quando una lettera torna a posto
     nasce(p, L) { p.x = L.px + (rnd() - 0.5) * L.w; p.y = L.py + (rnd() - 0.5) * L.h * 0.6; p.vx = (rnd() - 0.5) * 260; p.vy = -120 - rnd() * 220; p.vita = 0.6 + rnd() * 0.4; p.s = 6; p.c = L.col ?? LIME },
@@ -142,10 +174,12 @@ const COSE = {
   onda: { // la voce (o lo squillo): archi che partono dai lati della scritta e si allargano
     nasce(p, L, botto, S) { p.d = rnd() < 0.5 ? -1 : 1; p.x = S.cx + p.d * (S.w / 2 + 24); p.y = S.cy + (rnd() - 0.5) * 30; p.vita = 0.9; p.c = S.m.ondaCol ?? LIME },
     muovi() {},
-    disegna(g, p, k) {
-      const r = 14 + k * 110
-      g.strokeStyle = rgba(p.c, 0.9 * (1 - k)); g.lineWidth = 6 * (1 - k * 0.6)
-      g.beginPath(); g.arc(p.x - p.d * 14, p.y, r, p.d > 0 ? -0.55 : Math.PI - 0.55, p.d > 0 ? 0.55 : Math.PI + 0.55); g.stroke()
+    disegna(g, p, k) { // un arco a pennarello: l'inchiostro sotto, il colore sopra
+      const r = 14 + k * 110, al = 1 - ss(0.55, 1, k), a0 = p.d > 0 ? -0.55 : Math.PI - 0.55, a1 = p.d > 0 ? 0.55 : Math.PI + 0.55
+      g.lineCap = 'round'
+      g.strokeStyle = rgba(INK, al); g.lineWidth = 13 * (1 - k * 0.5); g.beginPath(); g.arc(p.x - p.d * 14, p.y, r, a0, a1); g.stroke()
+      g.strokeStyle = rgba(p.c, al); g.lineWidth = 6 * (1 - k * 0.5); g.beginPath(); g.arc(p.x - p.d * 14, p.y, r, a0, a1); g.stroke()
+      g.lineCap = 'butt'
     },
   },
   scheggia: { // le schegge del ciocco spaccato: partono dal centro della scritta, girano e cadono
@@ -186,17 +220,19 @@ function luce(g, x, y, r, c, al) {
 // tx, ty in px, r in gradi, sx, sy, e il colore col), luce(g, S) sulla tela dietro.
 const MODI = {}
 
-// legna nella stufa: lettere di fuoco, che sfarfallano ognuna per conto suo e si accendono quando entra un ciocco
+// legna nella stufa: dal rosso al giallo del tema, lettere che sfarfallano ognuna per conto suo e si accendono quando
+// entra un ciocco. Entrano timbrate, dal centro verso i lati
 MODI.legna = {
-  accento: hex('#ff8a1a'),
-  entra: (L) => ({ ty: 150 + 70 * L.s2, r: (L.s1 - 0.5) * 36, s: 0.5 }), // salgono dal basso, come le fiamme
+  accento: GIALLO, ombra: hex('#7a0a14'), evidenzia: GIALLO,
+  ordine: (L) => Math.abs(L.u - 0.5) * 2,
+  entra: (L) => ({ ty: -20, r: (L.s1 - 0.5) * 40, s: 2.4 }), // timbrate: arrivano grandi e sbattono
   passo(S) {
     const f = S.f, t = S.t
     const eta = f ? f.eta : t < 1 ? -1 : (t - 1) % 50
     const ciocchi = f ? f.ciocchi : t < 1 ? 0 : Math.floor((t - 1) / 50) + 1
     S.m.fiamma = f ? f.fiammata : eta < 0.45 ? 0 : Math.exp(-(eta - 0.45) / 3.5)
     if (S.m.ciocchi === undefined) S.m.ciocchi = ciocchi // (ricaricata a metà: il colpo solo per i ciocchi nuovi)
-    else if (ciocchi > S.m.ciocchi) { S.m.ciocchi = ciocchi; S.colpo(); S.esplodi('scintilla', 120) }
+    else if (ciocchi > S.m.ciocchi) { S.m.ciocchi = ciocchi; S.colpo(); S.esplodi('scintilla', 120); S.timbra('+1 ciocco') }
     const tau = t - S.colpoT // il tonfo del ciocco: la scritta sobbalza
     if (tau >= 0 && tau < 1.2) S.tit.ty += 18 * Math.exp(-tau * 6) * Math.sin(tau * 28)
     S.spargi('scintilla', 12 + 80 * S.m.fiamma)
@@ -218,22 +254,19 @@ MODI.legna = {
     const tau = t - S.colpoT - Math.abs(L.u - 0.5) * 0.3
     if (tau > 0 && tau < 1.6) q.ty -= 34 * Math.exp(-tau * 3.5) * Math.abs(Math.sin(tau * 8))
   },
-  luce(g, S) {
-    luce(g, S.cx, S.cy + S.h * 0.15, S.w * 0.55, hex('#ff6a10'), 0.1 + 0.22 * S.m.fiamma + 0.04 * rumore(S.t * 7))
-    for (const L of S.lettere) luce(g, L.px, L.py, L.h * 0.85, [255, 90 + 110 * L.caldo, 20], 0.06 + 0.2 * L.caldo)
-  },
+  luce(g, S) { luce(g, S.cx, S.cy + S.h * 0.15, S.w * 0.5, hex('#f0601c'), 0.06 + 0.18 * S.m.fiamma + 0.03 * rumore(S.t * 7)) },
 }
 
 // pipì nel bosco: scappa (le lettere corrono), controlla, poi il sollievo; dopo, sul ceppo, le lucciole
 MODI.pipi = {
-  accento: LIME,
+  accento: LIME, ombra: VIOLA, evidenzia: LIME,
   ordine: (L) => 1 - L.n, // arrivano di corsa da sinistra: prima le ultime, così non si scavalcano
   entra: () => ({ tx: -1100, r: -14 }),
   passo(S) {
     const f = S.f, t = S.t
     const fase = f?.fase ?? (t < 7.6 ? 'corre' : t < 11.6 ? 'controlla' : t < 38 ? 'fa' : t < 40.4 ? 'fatto' : 'ceppo')
     S.m.fase = fase
-    if (fase === 'fatto' && S.m.prima !== 'fatto') { S.colpo(); S.esplodi('stella', 26) }
+    if (fase === 'fatto' && S.m.prima !== 'fatto') { S.colpo(); S.esplodi('stella', 26); S.timbra('fatto!', VERDE) }
     S.m.prima = fase
     if (fase === 'guarda-sx') S.tit.tx = -22 * ss(8.2, 8.8, t)
     else if (fase === 'guarda-dx') S.tit.tx = 22 * ss(9.2, 9.7, t) - 22 * (1 - ss(9.2, 9.7, t))
@@ -307,13 +340,13 @@ const f2 = (S) => S.f?.pipi ?? clamp((S.t - 11.6) / 24.4)
 function casa(bere) {
   const PAL = bere ? ACQUA : CIBO
   return {
-    accento: bere ? hex('#5ee7ff') : hex('#ffb03a'),
-    entra: (L) => ({ ty: -240 - 90 * L.s1, r: (L.s2 - 0.5) * 50, s: 0.7 }), // cadono dall'alto e rimbalzano
+    accento: bere ? CARTA.azzurro : GIALLO, ombra: bere ? PENNA : ROSSO, evidenzia: bere ? CARTA.azzurro : GIALLO,
+    entra: (L) => ({ ty: -240 - 90 * L.s1, r: (L.s2 - 0.5) * 50, s: 1.3 }), // cadono dall'alto e si attaccano, come adesivi
     passo(S) {
       const f = S.f, t = S.t, fase = f?.fase ?? (t < 2.8 ? 'esce' : t < 38.8 ? 'cammina' : 'entra')
       S.m.fase = fase
-      if (fase === 'trovato' && S.m.prima !== 'trovato') { S.colpo(); S.esplodi('coriandolo', 80); S.esplodi('stella', 18) }
-      if (f?.bolla === 'DING!' && S.m.bolla !== 'DING!') { S.colpo(); S.esplodi('stella', 10) }
+      if (fase === 'trovato' && S.m.prima !== 'trovato') { S.colpo(); S.esplodi('coriandolo', 80); S.esplodi('stella', 18); S.timbra('trovato!') }
+      if (f?.bolla === 'DING!' && S.m.bolla !== 'DING!') { S.colpo(); S.esplodi('stella', 10); S.timbra('ding!') }
       S.m.prima = fase; S.m.bolla = f?.bolla
       const tau = t - S.colpoT
       if (tau >= 0 && tau < 1.5) S.tit.s = 1 + (fase === 'trovato' ? 0.22 : 0.1) * Math.exp(-tau * 4.5) * Math.cos(tau * 13)
@@ -331,7 +364,7 @@ function casa(bere) {
       if (fase === 'cammina') {
         if (b === 'FAME...') return S.dici('che fame…'); if (b === 'SETE...') return S.dici('che sete…')
         if (b === 'PIOVE!') return S.dici('piove!'); if (b === 'BRR') return S.dici('brr, che freddo')
-        return S.dici(f?.metri != null ? `verso casa · ${f.metri} m` : 'verso casa')
+        return S.dici(f?.metri != null ? `verso casa, ${f.metri} m` : 'verso casa')
       }
       if (fase === 'entra') return S.dici('eccomi a casa')
       if (fase === 'dentro') return S.dici('in cucina')
@@ -373,10 +406,10 @@ function casa(bere) {
       if (luceFrigo) c = mix(c, [232, 251, 255], luceFrigo)
       const tau = t - S.colpoT
       if (fase === 'trovato' || tau < 1.2) c = mix(c, LIME, fase === 'trovato' ? 0.7 : 0.5 * (1 - tau / 1.2))
-      if (fase === 'tavolo' && f?.telefono) c = mix(c, hex('#bfe0ff'), 0.35)
+      if (fase === 'tavolo' && f?.telefono) c = mix(c, CARTA.lilla, 0.45)
       q.col = c
     },
-    luce(g, S) { for (const L of S.lettere) luce(g, L.px, L.py, L.h * 0.8, S.accento, S.m.fase === 'frigo' || S.m.fase === 'frigo2' ? 0.16 : 0.08) },
+    luce(g, S) { if (S.m.fase === 'frigo' || S.m.fase === 'frigo2') luce(g, S.cx, S.cy, S.w * 0.45, [210, 240, 255], 0.12) }, // la luce fredda del frigo
   }
 }
 MODI.bere = casa(true)
@@ -384,7 +417,7 @@ MODI.mangiare = casa(false)
 
 // la Red Bull: la stessa strada fino a casa (i passi), poi dritto al frigo, «presa!», psst, glu glu… e alla scritta
 // spuntano le ali: si alza e resta su, carica (le ali piccole restano finché torni)
-const LATTINA = tavolozza([[0, '#2f6fd8'], [0.5, '#8fb8ff'], [1, '#eef3fa']])
+const LATTINA = tavolozza([[0, '#bfe1fb'], [0.5, '#e6edf6'], [1, '#ffffff']]) // l'argento e l'azzurro della lattina, l'ombra è la penna blu
 function ala(g, x, y, d, k, f) {
   if (k < 0.02) return
   g.save(); g.translate(x, y); g.scale(d * k, k); g.rotate(-0.2 - f * 0.45)
@@ -395,14 +428,14 @@ function ala(g, x, y, d, k, f) {
   g.restore()
 }
 MODI.lattina = {
-  accento: hex('#2f6fd8'),
+  accento: CARTA.azzurro, ombra: PENNA, evidenzia: GIALLO,
   entra: MODI.bere.entra,
   passo(S) {
     const f = S.f, t = S.t, fase = f?.fase ?? (t < 2.8 ? 'esce' : t < 38.8 ? 'cammina' : 'entra')
     S.m.fase = fase
-    if (fase === 'trovato' && S.m.prima !== 'trovato') { S.colpo(); S.esplodi('coriandolo', 60); S.esplodi('stella', 16) }
-    if (f?.bolla === 'PSST!' && S.m.bolla !== 'PSST!') { S.colpo(); for (let i = 0; i < 40; i++) S.nasci('bolla') }
-    if (fase === 'ali' && S.m.prima !== 'ali') { S.colpo(); S.esplodi('piuma', 22); S.esplodi('stella', 14) }
+    if (fase === 'trovato' && S.m.prima !== 'trovato') { S.colpo(); S.esplodi('coriandolo', 60); S.esplodi('stella', 16); S.timbra('presa!') }
+    if (f?.bolla === 'PSST!' && S.m.bolla !== 'PSST!') { S.colpo(); for (let i = 0; i < 40; i++) S.nasci('bolla'); S.timbra('psst!', PENNA) }
+    if (fase === 'ali' && S.m.prima !== 'ali') { S.colpo(); S.esplodi('piuma', 22); S.esplodi('stella', 14); S.timbra('carico!') }
     S.m.prima = fase; S.m.bolla = f?.bolla
     // le ali: grandi mentre vola, poi piccole finché torni
     const vuole = fase === 'ali' ? 1 : fase === 'a-tavola' || fase === 'tavolo' ? 0.5 : 0
@@ -412,7 +445,7 @@ MODI.lattina = {
     if (fase === 'ali') S.spargi('piuma', 3)
     const b = f?.bolla, n = S.redbull
     if (fase === 'esce') return S.dici('esco dall’ufficio')
-    if (fase === 'cammina') return S.dici(b === 'SONNO...' ? 'che sonno…' : b === 'PIOVE!' ? 'piove!' : b === 'BRR' ? 'brr, che freddo' : f?.metri != null ? `verso casa · ${f.metri} m` : 'verso casa')
+    if (fase === 'cammina') return S.dici(b === 'SONNO...' ? 'che sonno…' : b === 'PIOVE!' ? 'piove!' : b === 'BRR' ? 'brr, che freddo' : f?.metri != null ? `verso casa, ${f.metri} m` : 'verso casa')
     if (fase === 'entra') return S.dici('eccomi a casa')
     if (fase === 'dentro') return S.dici('so dov’è')
     if (fase === 'frigo') return S.dici(b === '!' ? 'eccola' : 'apro il frigo')
@@ -440,10 +473,10 @@ MODI.lattina = {
     let c = scala(LATTINA, 0.5 + 0.5 * Math.sin(t * 1.4 - L.u * 6))
     if (fase === 'frigo') c = mix(c, [232, 251, 255], 0.45)
     if (fase === 'trovato') c = mix(c, LIME, 0.6)
-    if (ali > 0.6) c = mix(c, BIANCO, 0.35 * ali)
+    if (ali > 0.6) c = mix(c, GIALLO, 0.55 * (ali - 0.6) / 0.4 * (0.6 + 0.4 * Math.sin(t * 9 + L.u * 8))) // carico: lampeggia di giallo
     q.col = c
   },
-  luce(g, S) { for (const L of S.lettere) luce(g, L.px, L.py, L.h * 0.8, [80, 140, 255], 0.09 + 0.08 * (S.m.ali ?? 0)) },
+  luce(g, S) { const k = S.m.ali ?? 0; if (k > 0.05) luce(g, S.cx, S.cy, S.w * 0.45, GIALLO, 0.1 * k) },
   davanti(g, S) {
     const k = S.m.ali ?? 0, f = Math.sin(S.t * (k > 0.7 ? 11 : 6)), y = S.cy - 6 + S.tit.ty
     ala(g, S.cx - S.w / 2 - 14, y, -1, k * 1.25, f); ala(g, S.cx + S.w / 2 + 14, y, 1, k * 1.25, f)
@@ -453,12 +486,15 @@ MODI.lattina = {
 // al telefono: squilla (le lettere vibrano a scatti), «pronto?», poi la voce: quando parla le lettere saltano come un
 // equalizzatore e partono gli archi della voce; quando ascolta stanno quiete e annuiscono; quando ride si piegano
 MODI.telefono = {
-  accento: LIME,
-  entra: (L) => ({ s: 0.15, r: (L.s1 - 0.5) * 40 }), // si accendono dal niente, come uno squillo
+  accento: LIME, ombra: VIOLA, evidenzia: CARTA.lilla,
+  entra: (L) => ({ s: 0.15, r: (L.s1 - 0.5) * 40 }), // saltano fuori dal niente, come uno squillo
   passo(S) {
     const f = S.f, t = S.t, fase = f?.fase ?? (t < 2.6 ? 'esce' : t < 4.6 ? 'risponde' : 'cammina')
+    const rideva = S.m.ride
     S.m.fase = fase; S.m.squilla = f ? f.squilla : t < 3; S.m.parla = !!f?.parla; S.m.ride = !!f?.ride; S.m.ascolta = !!f?.ascolta
-    S.m.ondaCol = S.m.squilla ? BIANCO : LIME
+    if (S.m.squilla && t > 0.9 && !S.m.drin) { S.m.drin = true; S.timbra('drin!', VIOLA) } // (appena le lettere sono arrivate)
+    if (S.m.ride && rideva === false) { S.timbra('ahah!', VIOLA); S.esplodi('stella', 8) }
+    S.m.ondaCol = S.m.squilla ? CREMA : LIME
     if (S.m.squilla) S.spargi('onda', Math.sin(t * Math.PI * 2 / 0.8) > 0 ? 7 : 0)
     if (S.m.parla) S.spargi('onda', 2.6)
     const b = f?.bolla
@@ -470,7 +506,7 @@ MODI.telefono = {
     if (fase === 'risponde') return S.dici(b === 'PRONTO?' ? 'pronto?' : 'chi è?')
     if (b === 'IN DIRETTA!') return S.dici('sono in diretta!')
     if (b && b !== '...') return S.dici(b.toLowerCase())
-    if (fase === 'panca') return S.dici(`mi siedo un attimo · ${tempo(f?.chiamata ?? 0)}`)
+    if (fase === 'panca') return S.dici(`mi siedo un attimo, ${tempo(f?.chiamata ?? 0)}`)
     S.dici(`in chiamata da ${tempo(f?.chiamata ?? t - 3.4)}`)
   },
   lettera(L, S, q) {
@@ -490,21 +526,20 @@ MODI.telefono = {
     if (S.m.fase === 'cammina') q.ty -= 4 * Math.max(0, Math.sin(t * Math.PI * 2 * 1.3 + (L.i % 2) * Math.PI))
     q.col = c
   },
-  luce(g, S) { for (const L of S.lettere) luce(g, L.px, L.py, L.h * 0.8, LIME, S.m.parla ? 0.12 : 0.06) },
 }
 
 // spacco la legna: le lettere color legno; mentre alza l'ascia si tirano su in tensione, al colpo la scritta si
 // spacca a metà (le lettere di sinistra a sinistra, quelle di destra a destra) e torna su, con le schegge
-const LEGNO = tavolozza([[0, '#b8743e'], [0.5, '#e2b07a'], [1, '#f6e0bc']])
+const LEGNO = tavolozza([[0, '#d99a5e'], [0.5, '#ffc58f'], [1, '#ffe7c4']]) // il legno chiaro, verso la carta arancio
 MODI.spacco = {
-  accento: hex('#e2a35a'),
+  accento: CARTA.arancio, ombra: hex('#5a3214'), evidenzia: CARTA.arancio,
   entra: (L) => ({ ty: -300 - 120 * L.s2, r: (L.s1 - 0.5) * 50 }), // cadono come ciocchi
   passo(S) {
     const f = S.f, t = S.t, fase = f?.fase ?? 'arriva', n = f?.spacchi ?? 0
     S.m.fase = fase; S.m.alza = f?.alza ?? 0
     if (S.m.n === undefined) S.m.n = n
-    else if (n > S.m.n) { S.m.n = n; S.colpo(); S.esplodi('scheggia', 46) }
-    if (fase === 'bloccata' && S.m.prima !== 'bloccata') S.m.blocca = t
+    else if (n > S.m.n) { S.m.n = n; S.colpo(); S.esplodi('scheggia', 46); S.timbra(f?.bolla === 'CRAC!' ? 'crac!' : 'toc!') }
+    if (fase === 'bloccata' && S.m.prima !== 'bloccata') { S.m.blocca = t; S.timbra('bloccata!') }
     S.m.prima = fase
     const tau = t - S.colpoT
     if (tau >= 0 && tau < 0.6) S.tit.ty += 12 * Math.exp(-tau * 9) * Math.sin(tau * 45)
@@ -516,7 +551,7 @@ MODI.spacco = {
     if (fase === 'alza') return S.dici('su l’ascia…')
     if (fase === 'cala' || fase === 'colpo') return S.dici(b ? b.toLowerCase() : 'toc!')
     if (fase === 'bloccata') return S.dici(b === 'DAI!' ? 'dai!' : 'bloccata!')
-    if (fase === 'raccoglie' || fase === 'lancia') return S.dici(`sulla catasta · ${n}`)
+    if (fase === 'raccoglie' || fase === 'lancia') return S.dici(`sulla catasta, ${n}`)
     if (b === 'PFF') return S.dici('pff')
     S.dici(n === 1 ? 'un ciocco spaccato' : `ciocchi spaccati: ${n}`)
   },
@@ -532,10 +567,10 @@ MODI.spacco = {
     const tb = t - (S.m.blocca ?? -9)
     if (tb >= 0 && tb < 1.3) q.tx += 3 * Math.sin(t * 45 + L.i) * (1 - tb / 1.3)
     let c = scala(LEGNO, 0.3 + 0.5 * rumore(L.i * 3.1) + 0.2 * Math.sin(t * 0.7 + L.u * 3))
-    if (lampo) c = mix(c, LIME, 0.8 * lampo)
+    if (lampo) c = mix(c, GIALLO, 0.85 * lampo)
     q.col = c
   },
-  luce(g, S) { const tau = S.t - S.colpoT; for (const L of S.lettere) luce(g, L.px, L.py, L.h * 0.8, [255, 170, 80], 0.06 + (tau >= 0 && tau < 0.8 ? 0.25 * (1 - tau / 0.8) : 0)) },
+  luce(g, S) { const tau = S.t - S.colpoT; if (tau >= 0 && tau < 0.8) luce(g, S.cx, S.cy, S.w * 0.45, GIALLO, 0.22 * (1 - tau / 0.8)) },
 }
 
 // riavvio il pc: la scritta fa quello che fa lo schermo. Si spegne (si schiaccia in una riga), si riscrive a macchina
@@ -543,10 +578,15 @@ MODI.spacco = {
 // ogni tasto della password, va in pezzi col glitch e con lo schermo viola
 const CHIARO = [236, 236, 244], SPENTA = hex('#5a5466')
 MODI.riavvio = {
-  accento: LIME,
+  accento: LIME, ombra: VIOLA, evidenzia: LIME,
   entra: () => ({}),
   passo(S) {
     const f = S.f, t = S.t, fase = f?.fase ?? 'spento', u = f?.u ?? t, pct = f?.pct, giro = f?.giro ?? 0
+    if (S.m.fase && fase !== S.m.fase) { // i timbri dello schermo: l'errore, il «benvenuto», l'aggiornamento finito
+      if (fase === 'glitch') S.timbra('errore')
+      else if (fase === 'nero' && S.m.fase === 'aggiorna') S.timbra(`${giro + 1} di 3`, VERDE)
+    }
+    if (fase === 'login' && (f?.tasti ?? 0) >= 8 && (S.m.tasti ?? 0) < 8 && S.m.tasti !== undefined) S.timbra('ok!', VERDE)
     S.m.fase = fase; S.m.u = u; S.m.pct = pct ?? 0
     if (S.m.giro === undefined) S.m.giro = giro
     else if (giro > S.m.giro) { S.m.giro = giro; S.colpo() }
@@ -556,12 +596,12 @@ MODI.riavvio = {
     if (fase === 'spento') return S.dici(u < 1.4 ? 'si spegne…' : 'si riaccende…')
     if (fase === 'bios') return S.dici(u < 3.6 ? 'controllo la memoria' : 'BIOS ok')
     if (fase === 'logo') return S.dici('avvio…')
-    if (fase === 'aggiorna') return S.dici(pct >= 99 && pct < 100 ? `${pct}%… dai…` : `aggiornamento ${giro + 1} di 3 · ${pct}%`)
+    if (fase === 'aggiorna') return S.dici(pct >= 99 && pct < 100 ? `${pct}%… dai…` : `aggiornamento ${giro + 1} di 3, ${pct}%`)
     if (fase === 'nero') return S.dici('quasi…')
     if (fase === 'login') return S.dici((f?.tasti ?? 0) < 8 ? 'scrivo la password' : 'benvenuto')
-    if (fase === 'desktop') return S.dici(`apro le app · ${f?.icone ?? 0}/10`)
+    if (fase === 'desktop') return S.dici(`apro le app, ${f?.icone ?? 0} di 10`)
     if (fase === 'glitch') return S.dici('no no no')
-    S.dici(`:( si riavvia di nuovo · ${pct ?? 0}%`)
+    S.dici(`:( si riavvia di nuovo, ${pct ?? 0}%`)
   },
   lettera(L, S, q) {
     const t = S.t, fase = S.m.fase, u = S.m.u, N = S.lettere.length
@@ -588,12 +628,12 @@ MODI.riavvio = {
     else { // glitch, errore: pezzi che scivolano, colori sbagliati
       const k = fase === 'glitch' ? 1 : 0.35, fr = Math.floor(t * 14)
       q.tx += (caso(fr * 7 + L.i) - 0.5) * 22 * k; q.ty += (caso(fr * 11 + L.i) - 0.5) * 12 * k
-      c = [hex('#ff3d4a'), hex('#05d9e8'), BIANCO, hex('#c77dff')][Math.floor(caso(fr * 3 + L.i) * 4)]
+      c = [ROSSO, LIME, BIANCO, LILLA][Math.floor(caso(fr * 3 + L.i) * 4)]
       if (caso(fr * 13 + L.i) < 0.08 * k) q.o *= 0.2
     }
     q.col = c
   },
-  luce(g, S) { if (S.m.fase === 'spento' && S.m.u < 0.6) luce(g, S.cx, S.cy, S.w * 0.5, BIANCO, 0.25 * (1 - S.m.u / 0.6)); else for (const L of S.lettere) luce(g, L.px, L.py, L.h * 0.8, LIME, 0.06) },
+  luce(g, S) { if (S.m.fase === 'spento' && S.m.u < 0.6) luce(g, S.cx, S.cy, S.w * 0.5, BIANCO, 0.25 * (1 - S.m.u / 0.6)) },
   davanti(g, S) {
     const u = S.m.u
     // il cursore che lampeggia: nello schermo nero, e dopo l'ultima lettera scritta nel BIOS; la riga bianca che si chiude
@@ -604,8 +644,10 @@ MODI.riavvio = {
 }
 
 // sistemo la postazione: le lettere storte che tornano a posto una a una (clic, pixel), i colori RGB del pc
+// (l'RGB del pc nei colori di pzkko: un giro chiuso, dal lime al giallo, all'arancio, al rosa, al lilla, all'azzurro)
+const GIRO = tavolozza([[0, '#ccff00'], [0.17, '#ffd21a'], [0.33, '#ffc58f'], [0.5, '#ffc4dc'], [0.67, '#c77dff'], [0.83, '#bfe1fb'], [1, '#ccff00']])
 MODI.sistemo = {
-  accento: ROSA,
+  accento: CARTA.rosa, ombra: VIOLA, evidenzia: CARTA.rosa,
   entra: (L) => ({ tx: (L.s1 - 0.5) * 760, ty: (L.s2 - 0.5) * 520, r: (L.s3 - 0.5) * 200, s: 0.6 }), // si montano da sparse
   passo(S) {
     const f = S.f, t = S.t
@@ -615,7 +657,8 @@ MODI.sistemo = {
     const env = ss(0, 0.8, u) * (1 - ss(dura - 0.8, dura, u))
     if (lavoro === 'webcam' && u > 0.5 && u < 5) { S.tit.r = Math.sin(u * 2.2) * 2.2 * Math.min(1, (5 - u) * 2); S.tit.s = 1.05 }
     if (lavoro === 'sedia') S.tit.ty = 12 * Math.sin(u * 2.4) * env
-    if (f?.bolla && f.bolla !== S.m.bolla && ['OK', 'MEGLIO', 'COLORE!', 'RGB!', 'DRITTA', '!'].includes(f.bolla)) { S.colpo(); S.esplodi('pixel', 22) }
+    const fatto = { OK: 'ok!', MEGLIO: 'meglio!', 'COLORE!': 'colore!', 'RGB!': 'rgb!', DRITTA: 'dritta!', '!': 'trovato!' }[f?.bolla]
+    if (fatto && f.bolla !== S.m.bolla) { S.colpo(); S.esplodi('pixel', 22); S.timbra(fatto, VERDE) }
     S.m.bolla = f?.bolla
     S.m.giro = (S.m.giro ?? 0) + S.dt * (lavoro === 'pc' || lavoro === 'luci' ? 280 : 70) // il giro dei colori: più veloce sul pc e sulle luci
     const b = f?.bolla
@@ -655,9 +698,8 @@ MODI.sistemo = {
     if (lavoro === 'cavi') q.ty += 24 * Math.sin(Math.PI * L.u) * env // pendono come i cavi
     if (lavoro === 'tastiera' && L.i === Math.floor(u * 11) % S.lettere.length) q.ty += 8 // battute una a una
     q.ty += 2.5 * Math.sin(t * 1.5 + L.u * 5)
-    L.col = q.col = hsl((S.m.giro + L.u * 300) % 360, 100, 64)
+    L.col = q.col = scala(GIRO, ((S.m.giro + L.u * 300) % 360) / 360)
   },
-  luce(g, S) { for (const L of S.lettere) luce(g, L.px, L.py, L.h * 0.8, L.col ?? ROSA, 0.13) },
 }
 
 // ── la scritta ──
@@ -667,38 +709,43 @@ MODI.sistemo = {
 export function creaScritta(box, cosa, titolo, { tempo, dice, gradi = () => null, redbull = () => null, pausa = () => false, ricentra = () => {} }) {
   const modo = MODI[cosa] ?? MODI.legna
   const esc = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
-  box.style.setProperty('--vc', rgb(modo.accento))
+  // i colori della scena per il CSS: l'ombra piena delle lettere e l'evidenziatore della riga
+  box.style.setProperty('--ve', rgb(modo.ombra ?? VIOLA)); box.style.setProperty('--vh', rgb(modo.evidenzia ?? LIME))
   // (le lettere si costruiscono solo quando la scritta si accende, e si smontano quando sono volate via: spenta non
   // costa niente, nemmeno i livelli della scheda video che ogni lettera si porta dietro)
-  let dietro = null, davanti = null, gd = null, gv = null, testa = null, tit = null, riga = null, rigaT = null, giu = null, da = null, lettere = []
-  let W = 0, H = 0
+  let dietro = null, davanti = null, gd = null, gv = null, testa = null, tit = null, riga = null, rigaT = null, giu = null, da = null, bollo = null, timbro = null, lettere = []
+  let W = 0, H = 0, bordi = { x0: 0, x1: 0, y0: 0, y1: 0 }
   function costruisci() {
     box.innerHTML = `<canvas class="v-dietro"></canvas>
-      <div class="v-testa"><b>Giugnoh</b><span class="app">APP</span><span>torno subito</span></div>
+      <div class="v-testa"><b>Giugnoh</b><span class="v-pillola"><i></i>torno subito</span></div>
       <div class="v-titolo">${titolo.split(' ').map((p) => `<span class="v-p">${[...p].map((c) => `<span class="v-l">${esc(c)}</span>`).join('')}</span>`).join(' ')}</div>
-      <div class="v-ora"><i></i><span></span></div>
-      <div class="v-giu"><span>via da</span><b data-da>0:00</b></div>
+      <div class="v-ora"><span></span></div>
+      <div class="v-giu"><span class="v-bollo"><span>via da</span><b data-da>0:00</b></span></div>
+      <span class="v-timbro"></span>
       <canvas class="v-davanti"></canvas>`
     ;[dietro, davanti] = box.querySelectorAll('canvas'); gd = dietro.getContext('2d'); gv = davanti.getContext('2d')
     testa = box.querySelector('.v-testa'); tit = box.querySelector('.v-titolo'); riga = box.querySelector('.v-ora'); rigaT = riga.querySelector('span'); giu = box.querySelector('.v-giu'); da = box.querySelector('[data-da]')
+    bollo = box.querySelector('.v-bollo'); timbro = box.querySelector('.v-timbro')
     lettere = [...box.querySelectorAll('.v-l')].map((e, i, tutte) => ({ e, i, n: i / Math.max(1, tutte.length - 1), s1: caso(i * 7.1 + 1), s2: caso(i * 3.3 + 5), s3: caso(i * 5.7 + 9), x: 0, y: 0, w: 60, h: 100, u: 0, px: 0, py: 0, c: {} }))
     S.lettere = lettere
     misura()
   }
   function smonta() { box.innerHTML = ''; tit = null; lettere = []; S.lettere = lettere; W = H = 0; ricentra() }
 
-  // grande, ma su due righe al massimo: se ne fa tre si rimpicciolisce un po'
+  // grande, ma su due righe al massimo: se ne fa tre si rimpicciolisce un po' (Anton è stretto: ci sta grande)
   function misura() {
     if (!tit) return
-    let fs = 100
+    let fs = 128
     tit.style.fontSize = `${fs}px`
     const righe = () => new Set([...tit.querySelectorAll('.v-p')].map((p) => p.offsetTop)).size
-    while (righe() > 2 && fs > 66) { fs -= 6; tit.style.fontSize = `${fs}px` }
+    while (righe() > 2 && fs > 84) { fs -= 6; tit.style.fontSize = `${fs}px` }
     W = box.offsetWidth; H = box.offsetHeight
     let x0 = Infinity, x1 = -Infinity
+    bordi = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity }
     for (const L of lettere) {
       L.x = L.e.offsetLeft + L.e.offsetWidth / 2; L.y = L.e.offsetTop + L.e.offsetHeight / 2; L.w = L.e.offsetWidth; L.h = L.e.offsetHeight
       x0 = Math.min(x0, L.x); x1 = Math.max(x1, L.x)
+      bordi.x0 = Math.min(bordi.x0, L.x - L.w / 2); bordi.x1 = Math.max(bordi.x1, L.x + L.w / 2); bordi.y0 = Math.min(bordi.y0, L.y - L.h / 2); bordi.y1 = Math.max(bordi.y1, L.y + L.h / 2)
     }
     for (const L of lettere) { L.u = x1 > x0 ? (L.x - x0) / (x1 - x0) : 0.5; L.px = M + L.x; L.py = M + L.y }
     S.cx = M + W / 2; S.cy = M + tit.offsetTop + tit.offsetHeight / 2; S.w = tit.offsetWidth; S.h = tit.offsetHeight
@@ -706,14 +753,41 @@ export function creaScritta(box, cosa, titolo, { tempo, dice, gradi = () => null
     ricentra()
   }
 
+  // il timbro: sbatte su un angolo del titolo (uno sì e uno no a destra in alto e a sinistra in basso), resta un
+  // attimo e si stacca. Lo accompagnano i tratti di pennarello e il titolo che prende il colpo
+  let timbri = 0
+  function timbra(testo, col = ROSSO) {
+    if (!timbro || !S.vivo || !lettere.length) return
+    const destra = timbri++ % 2 === 0, r = (destra ? 1 : -1) * (6 + 8 * rnd())
+    timbro.textContent = testo; timbro.style.color = rgb(col)
+    const x = destra ? bordi.x1 - 30 : bordi.x0 + 30, y = destra ? bordi.y0 + 4 : bordi.y1 - 4
+    timbro.style.left = `${Math.round(x)}px`; timbro.style.top = `${Math.round(y)}px`
+    const k = (s, extra = '') => `translate(-50%, -50%) rotate(${r.toFixed(1)}deg) scale(${s})${extra}`
+    timbro.getAnimations?.().forEach((a) => a.cancel())
+    timbro.animate?.([
+      { opacity: 0, transform: k(2.6) },
+      { opacity: 1, transform: k(0.86), offset: 0.06 },
+      { transform: k(1.07), offset: 0.09 },
+      { opacity: 1, transform: k(1), offset: 0.12 },
+      { opacity: 1, transform: k(1), offset: 0.8 },
+      { opacity: 1, transform: k(1, ` rotate(${destra ? 5 : -5}deg)`), offset: 0.86 }, // si stacca: prima si storta,
+      { opacity: 0, transform: k(0.96, ` translateY(60px) rotate(${destra ? 16 : -16}deg)`) }, // poi cade
+    ], { duration: 2600, easing: 'linear', fill: 'both' })
+    S.botto = { x: M + x, y: M + y, r: 70 }
+    for (let i = 0; i < 9; i++) S.nasci('tratto')
+    S.botto = null
+    S.colpoTimbro = S.t
+  }
+
   // ── lo stato di un giro, e le cose che volano ──
   let cose = []
   const quote = {}
   const S = {
-    t: 0, dt: 1 / 60, f: null, m: {}, colpoT: -99, vivo: false, lettere, accento: modo.accento, gradi: null, stagione: null,
-    tit: { tx: 0, ty: 0, r: 0, s: 1 }, cx: 0, cy: 0, w: 0, h: 0, testo: '',
+    t: 0, dt: 1 / 60, f: null, m: {}, colpoT: -99, colpoTimbro: -99, vivo: false, lettere, accento: modo.accento, gradi: null, stagione: null,
+    tit: { tx: 0, ty: 0, r: 0, s: 1 }, cx: 0, cy: 0, w: 0, h: 0, testo: '', botto: null,
     colpo() { S.colpoT = S.t },
     dici(t) { S.testo = t },
+    timbra: (testo, col) => timbra(testo, col),
     nasci(tipo, L, dove, n = 1) {
       for (let i = 0; i < n && cose.length < 700; i++) {
         const p = { tipo, x: 0, y: 0, vx: 0, vy: 0, v: 0, vita: 1, s: 2, seme: rnd() }
@@ -730,8 +804,9 @@ export function creaScritta(box, cosa, titolo, { tempo, dice, gradi = () => null
     },
   }
 
-  // (le misure: adesso, quando arrivano i caratteri e quando cambia la grandezza)
+  // (le misure: adesso, quando arrivano i caratteri e quando cambia la grandezza; Anton si scarica solo quando serve)
   document.fonts?.ready.then(misura)
+  document.fonts?.load?.('400 100px "Anton"', 'sono').then(misura).catch(() => {})
   new ResizeObserver(() => { if (tit && (box.offsetWidth !== W || box.offsetHeight !== H)) misura() }).observe(box)
 
   // scrive uno stile solo se è cambiato (ogni scrittura costa)
@@ -757,6 +832,17 @@ export function creaScritta(box, cosa, titolo, { tempo, dice, gradi = () => null
     S.stagione = S.f?.stagione ?? null
     S.tit.tx = S.tit.ty = S.tit.r = 0; S.tit.s = 1
     modo.passo(S)
+    // il timbro sbatte: il titolo prende il colpo (si schiaccia e torna, come i foglietti di pzkko)
+    const tc = S.t - S.colpoTimbro
+    if (tc >= 0 && tc < 0.6) S.tit.s *= 1 - 0.07 * Math.exp(-tc * 7) * Math.sin(tc * 22)
+
+    // chi cade quando torni: si stacca (un filo su, storto) e poi cade girando, come un foglio strappato dal muro
+    const strappa = (ritardo, dir) => {
+      const u = uscita - ritardo
+      if (uscita < 0 || u <= 0) return [0, 0, 1]
+      const su = ss(0, 0.12, u), giu = clamp((u - 0.1) / 0.6)
+      return [-12 * su * (1 - giu) + 340 * giu * giu, dir * (6 * su + 26 * giu), 1 - ss(0.35, 1, giu)]
+    }
 
     // le lettere
     for (const L of lettere) {
@@ -765,10 +851,13 @@ export function creaScritta(box, cosa, titolo, { tempo, dice, gradi = () => null
       // l'entrata: ognuna dal suo punto di partenza, a onda, con la molla
       const te = tl - (0.12 + (modo.ordine ? modo.ordine(L) : L.n) * 0.55), k = molla(te * 1.15), e = modo.entra(L)
       q.tx += (1 - k) * (e.tx ?? 0); q.ty += (1 - k) * (e.ty ?? 0); q.r += (1 - k) * (e.r ?? 0)
-      const sc = 1 + (1 - Math.min(1, k)) * ((e.s ?? 1) - 1)
+      const sc = 1 + (1 - k) * ((e.s ?? 1) - 1) // (oltre la molla: si schiaccia un attimo, come un timbro)
       q.o *= clamp(te * 5)
-      // l'uscita (sei tornato): volano via in alto, a onda
-      if (uscita >= 0) { const ko = ss(0, 0.5, uscita - L.n * 0.25); q.ty -= 180 * ko * ko; q.r += (L.s1 - 0.5) * 90 * ko; q.o *= 1 - ko }
+      // l'uscita (sei tornato): si strappano a onda da sinistra, ognuna cade dalla sua parte
+      if (uscita >= 0) {
+        const dir = L.s1 < 0.5 ? -1 : 1, [dy, dr, o] = strappa(L.n * 0.3, dir * (0.8 + 1.6 * L.s2))
+        q.ty += dy; q.r += dr; q.tx += dir * 46 * clamp((uscita - L.n * 0.3 - 0.1) / 0.6); q.o *= o
+      }
       L.px = M + L.x + q.tx * S.tit.s + S.tit.tx; L.py = M + L.y + q.ty + S.tit.ty
       metti(L, 'transform', `translate(${q.tx.toFixed(1)}px,${q.ty.toFixed(1)}px) rotate(${q.r.toFixed(2)}deg) scale(${(q.sx * sc).toFixed(3)},${(q.sy * sc).toFixed(3)})`)
       metti(L, 'opacity', q.o.toFixed(2))
@@ -776,20 +865,39 @@ export function creaScritta(box, cosa, titolo, { tempo, dice, gradi = () => null
     }
     mettiE(tit, 'transform', `translate(${S.tit.tx.toFixed(1)}px,${S.tit.ty.toFixed(1)}px) rotate(${S.tit.r.toFixed(2)}deg) scale(${S.tit.s.toFixed(3)})`)
 
-    // sopra e sotto: «Giugnoh · torno subito» scende per primo, la riga e il «via da» arrivano dopo il titolo
-    const parte = (ritardo) => { const k = molla((tl - ritardo) * 1.2); return [(1 - k) * -40, clamp((tl - ritardo) * 4) * (uscita >= 0 ? 1 - ss(0, 0.4, uscita) : 1)] }
-    const [ty0, o0] = parte(0.02), [ty1, o1] = parte(0.6), [ty2, o2] = parte(0.75)
-    mettiE(testa, 'transform', `translateY(${(ty0 + 3 * Math.sin(S.t * 1.6)).toFixed(1)}px)`); mettiE(testa, 'opacity', o0.toFixed(2))
-    mettiE(riga, 'transform', `translateY(${ty1.toFixed(1)}px)`); mettiE(riga, 'opacity', (S.testo ? o1 : 0).toFixed(2))
-    mettiE(giu, 'transform', `translateY(${ty2.toFixed(1)}px)`); mettiE(giu, 'opacity', o2.toFixed(2))
-    // la riga che racconta: quando cambia, la nuova entra con un piccolo salto
+    // sopra e sotto: «Giugnoh» con la pillola si attacca per primo (scende storto e si raddrizza), la riga arriva dopo il
+    // titolo, il «via da» per ultimo, timbrato. Quando torni cadono anche loro
+    const k0 = molla((tl - 0.02) * 1.2), k1 = molla((tl - 0.6) * 1.2), k2 = molla((tl - 0.85) * 1.1)
+    const [d0, r0, o0] = strappa(0, -1), [d1, r1, o1] = strappa(0.2, 0.7), [d2, r2, o2] = strappa(0.32, 1.2)
+    mettiE(testa, 'transform', `translateY(${((1 - k0) * -50 + 3 * Math.sin(S.t * 1.6) + d0).toFixed(1)}px) rotate(${((1 - k0) * -8 + r0).toFixed(2)}deg) scale(${(1 + (1 - k0) * 0.15).toFixed(3)})`)
+    mettiE(testa, 'opacity', (clamp((tl - 0.02) * 4) * o0).toFixed(2))
+    mettiE(riga, 'transform', `translateY(${((1 - k1) * 24 + d1).toFixed(1)}px) rotate(${r1.toFixed(2)}deg)`)
+    mettiE(riga, 'opacity', (S.testo ? clamp((tl - 0.6) * 4) * o1 : 0).toFixed(2))
+    mettiE(giu, 'transform', `translateY(${d2.toFixed(1)}px) rotate(${((1 - k2) * -10 + r2).toFixed(2)}deg) scale(${(1 + (1 - k2) * 1.4).toFixed(3)})`)
+    mettiE(giu, 'opacity', (clamp((tl - 0.85) * 8) * o2).toFixed(2))
+    // la riga che racconta: quando cambia, la nuova si scrive a pennarello sull'evidenziatore, da sinistra. Se cambiano
+    // solo i numeri (i metri, i minuti, la percentuale) si aggiornano e basta
     if (S.testo !== testoOra) {
+      const chiave = (s) => (s ?? '').replace(/[\d:%]+/g, '#')
+      const nuova = chiave(S.testo) !== chiave(testoOra)
       testoOra = S.testo
-      if (S.testo) { rigaT.textContent = S.testo; rigaT.animate?.([{ opacity: 0, transform: 'translateY(18px) scale(.85)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2,.9,.25,1.25)' }) }
+      if (S.testo) {
+        rigaT.textContent = S.testo
+        if (nuova) rigaT.animate?.([
+          { clipPath: 'inset(-40px 100% -40px -40px)', transform: 'translateY(6px)' },
+          { clipPath: 'inset(-40px -40px -40px -40px)', transform: 'none' },
+        ], { duration: Math.min(900, 260 + 22 * S.testo.length), easing: 'cubic-bezier(.3,.6,.4,1)' })
+      }
     }
-    // il «via da» batte a ogni secondo
+    // il «via da» batte a ogni secondo, e a ogni minuto il timbro sbatte di nuovo
     const s = Math.floor(S.t)
-    if (s !== secondo) { if (secondo >= 0 && uscita < 0) da.animate?.([{ transform: 'scale(1.16)' }, { transform: 'none' }], { duration: 380, easing: 'ease-out' }); secondo = s }
+    if (s !== secondo) {
+      if (secondo >= 0 && uscita < 0) {
+        da.animate?.([{ transform: 'scale(1.14)' }, { transform: 'none' }], { duration: 380, easing: 'ease-out' })
+        if (Math.floor(s / 60) !== Math.floor(secondo / 60)) bollo.animate?.([{ transform: 'scale(1.45)', opacity: 0.4 }, { transform: 'scale(.92)', opacity: 1, offset: 0.45 }, { transform: 'scale(1.04)', offset: 0.7 }, { transform: 'none' }], { duration: 460, easing: 'ease-out' })
+      }
+      secondo = s
+    }
 
     // le tele: la luce dietro, le cose che volano davanti
     gd.clearRect(0, 0, dietro.width, dietro.height)
@@ -822,11 +930,16 @@ export function creaScritta(box, cosa, titolo, { tempo, dice, gradi = () => null
     parti() {
       if (fine === null && via) return
       if (!tit) costruisci()
-      inizio = performance.now() / 1000; fine = null; S.m = {}; S.colpoT = -99; testoOra = null; cose = []
+      inizio = performance.now() / 1000; fine = null; S.m = {}; S.colpoT = S.colpoTimbro = -99; testoOra = null; cose = []
+      timbro?.getAnimations?.().forEach((a) => a.cancel())
       for (const L of lettere) { L.fissa = undefined; L.mx = L.my = L.mr = 0 }
       if (!via) via = ogniGiro(giro)
     },
-    // sei tornato: le lettere volano via, poi il giro si ferma da solo
-    ferma() { if (via && fine === null) fine = performance.now() / 1000 },
+    // sei tornato: le lettere si strappano e cadono, poi il giro si ferma da solo (il timbro, se c'è, si stacca subito)
+    ferma() {
+      if (!via || fine !== null) return
+      fine = performance.now() / 1000
+      for (const a of timbro?.getAnimations?.() ?? []) if (a.playState === 'running' && a.currentTime < 2080) a.currentTime = 2080
+    },
   }
 }

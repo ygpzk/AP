@@ -16,7 +16,7 @@ namespace DirettaOS
     static class Shell
     {
         public const string Nome = "Diretta OS";
-        public const string Versione = "1.0.0";
+        public const string Versione = "1.0.2";
         public const string Publisher = "pzkko";
         public const string Sito = "https://pzkko.it/direttaos/";
         public const string Repo = "https://github.com/ygpzk/AP/tree/main/DirettaOS";
@@ -63,6 +63,7 @@ namespace DirettaOS
         public static string LogFile { get { return Path.Combine(AppDir, "diretta.log"); } }
         public static string StopFlag { get { return Path.Combine(InstallDir, "stop.flag"); } }
         public static string VbsFile { get { return Path.Combine(InstallDir, "avvio-nascosto.vbs"); } }
+        public static string AppVbsFile { get { return Path.Combine(InstallDir, "apri-diretta-os.vbs"); } }
         public static string GuidaFile { get { return Path.Combine(InstallDir, "GUIDA-INSTALLAZIONE.md"); } }
         public static string LeggimiFile { get { return Path.Combine(InstallDir, "LEGGIMI.txt"); } }
 
@@ -419,7 +420,12 @@ namespace DirettaOS
                     {
                         string riga = sr.ReadLine();
                         if (riga == null) break;
-                        if (riga.StartsWith("data: ", StringComparison.Ordinal)) return riga.Substring(6);
+                        if (riga.StartsWith("data: ", StringComparison.Ordinal))
+                        {
+                            string dato = riga.Substring(6);
+                            // il primo evento è la sessione ("avvio"): lo stato vero è quello con "attivi"
+                            if (dato.IndexOf("\"attivi\"", StringComparison.Ordinal) >= 0) return dato;
+                        }
                     }
                 }
             }
@@ -437,6 +443,34 @@ namespace DirettaOS
                 Process.Start(p);
             }
             catch (Exception e) { Term.Err("non riesco ad aprire " + cosa + ": " + e.Message); }
+        }
+
+        public static void ApriRegia()
+        {
+            string profilo = Path.Combine(InstallDir, "cache", "finestra");
+            string chrome = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Chromium", "Application", "chrome.exe");
+            if (File.Exists(chrome)) { ApriFinestra(chrome, profilo, Url); return; }
+            string edge = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Microsoft", "Edge", "Application", "msedge.exe");
+            if (!File.Exists(edge)) edge = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Microsoft", "Edge", "Application", "msedge.exe");
+            if (File.Exists(edge)) { ApriFinestra(edge, profilo, Url); return; }
+            Open(Url);
+        }
+
+        static void ApriFinestra(string exe, string profilo, string url)
+        {
+            try
+            {
+                ProcessStartInfo p = new ProcessStartInfo();
+                p.FileName = exe;
+                p.Arguments = "--user-data-dir=\"" + profilo + "\" " +
+                    "--no-first-run --no-default-browser-check " +
+                    "--disable-backgrounding-occluded-windows --disable-renderer-backgrounding " +
+                    "--disable-background-timer-throttling " +
+                    "--app=\"" + url + "\" --window-size=1500,950";
+                p.UseShellExecute = true;
+                Process.Start(p);
+            }
+            catch { Open(url); }
         }
 
         public static void OpenFolder(string path)
@@ -487,6 +521,11 @@ namespace DirettaOS
             get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Diretta OS"); }
         }
 
+        public static string StartMenuLnk
+        {
+            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Diretta OS.lnk"); }
+        }
+
         public static string DesktopLnk
         {
             get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Diretta OS.lnk"); }
@@ -494,19 +533,24 @@ namespace DirettaOS
 
         public static void CreaScorciatoie(bool desktop)
         {
+            CreaAvvioApp();
             string exe = ManagerExe;
             string icon = exe + ",0";
-            Shortcut(Path.Combine(StartMenu, "Diretta OS.lnk"), exe, "", "La regia delle sovrimpressioni", icon);
+            string wscript = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "wscript.exe");
+            string avvio = "\"" + AppVbsFile + "\"";
+            Shortcut(StartMenuLnk, wscript, avvio, "La regia delle sovrimpressioni", icon);
             Shortcut(Path.Combine(StartMenu, "Comandi e indirizzi.lnk"), exe, "commands", "Tutti i comandi di Diretta OS", icon);
             Shortcut(Path.Combine(StartMenu, "Guida all'installazione.lnk"), "notepad.exe", "\"" + GuidaFile + "\"", "La guida di Diretta OS", "notepad.exe,0");
             Shortcut(Path.Combine(StartMenu, "Disinstalla Diretta OS.lnk"), exe, "uninstall", "Togli Diretta OS dal PC", icon);
-            if (desktop) Shortcut(DesktopLnk, exe, "", "La regia delle sovrimpressioni", icon);
+            if (desktop) Shortcut(DesktopLnk, wscript, avvio, "La regia delle sovrimpressioni", icon);
         }
 
         public static void TogliScorciatoie()
         {
             try { if (File.Exists(DesktopLnk)) File.Delete(DesktopLnk); } catch { }
+            try { if (File.Exists(StartMenuLnk)) File.Delete(StartMenuLnk); } catch { }
             try { if (Directory.Exists(StartMenu)) Directory.Delete(StartMenu, true); } catch { }
+            try { if (File.Exists(AppVbsFile)) File.Delete(AppVbsFile); } catch { }
         }
 
         public static void RegistraProgramma()
@@ -535,6 +579,14 @@ namespace DirettaOS
                     catch { }
                     k.SetValue("EstimatedSize", (int)mb, RegistryValueKind.DWord);
                 }
+                using (RegistryKey k = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\App Paths\DirettaOS.exe"))
+                {
+                    if (k != null)
+                    {
+                        k.SetValue("", ManagerExe);
+                        k.SetValue("Path", InstallDir);
+                    }
+                }
             }
             catch { }
         }
@@ -542,6 +594,7 @@ namespace DirettaOS
         public static void TogliProgramma()
         {
             try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\DirettaOS", false); } catch { }
+            try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\App Paths\DirettaOS.exe", false); } catch { }
         }
 
         public static string AutostartValue
@@ -569,6 +622,16 @@ namespace DirettaOS
                 "base = fso.GetParentFolderName(WScript.ScriptFullName)\r\n" +
                 "sh.Run \"\"\"\" & base & \"\\DirettaOS.exe\"\" --start --silent\", 0, False\r\n";
             File.WriteAllText(VbsFile, vbs, Encoding.Default);
+        }
+
+        public static void CreaAvvioApp()
+        {
+            string vbs =
+                "Set fso = CreateObject(\"Scripting.FileSystemObject\")\r\n" +
+                "Set sh = CreateObject(\"WScript.Shell\")\r\n" +
+                "base = fso.GetParentFolderName(WScript.ScriptFullName)\r\n" +
+                "sh.Run \"\"\"\" & base & \"\\DirettaOS.exe\"\" open --silent\", 0, False\r\n";
+            File.WriteAllText(AppVbsFile, vbs, Encoding.Default);
         }
 
         public static void Autostart(bool on)

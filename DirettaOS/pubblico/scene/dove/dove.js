@@ -1,10 +1,10 @@
 // «Dove vivo» — la casa in 3D, in onda a schermo intero. Rifatta il 25 novembre 2026 con Babylon.js (prima three.js):
-// edifici dalle foto, luce del sole e della luna vere, ombre morbide, occlusione ambientale, la stagione degli alberi,
+// i fabbricati dal CAD con tanti poligoni lisci, luce del sole e della luna vere, ombre morbide, occlusione ambientale, la stagione degli alberi,
 // il meteo vero (nuvole, nebbia, pioggia, neve, lampi). Modulo della scena:
 //   crea(ctx) → { el, mostra(su), giro(dt, t), aggiorna(stato), comando(v) }
 // Il contratto è quello di pubblico/scene.js. Nessun dato geografico, nessun nome, nessun ufficio.
-// I pezzi: luce.js (sole, luna, stagione, tavolozza) · tele.js (texture dipinte) · geo.js (geometria) · edifici.js
-// (casa e capannone) · esterni.js (piscina, pergolato, reti, cancello, trattore) · verde.js (alberi e siepi) ·
+// I pezzi: luce.js (sole, luna, stagione, tavolozza) · tele.js (texture dipinte) · geo.js (geometria) · fabbricati.js
+// (casa e rimessa dal CAD) · esterni.js (fontana e aironi, pergolato, rete lungo i campi, cancello, trattore) · verde.js (alberi e siepi) ·
 // terra.js (il terreno vicino e la campagna lontana) · cielo.js (la cupola) · dati.js (il rilievo, in metri locali).
 import {
   Engine, Scene, Vector3, Color3, Color4, TargetCamera, DirectionalLight, HemisphericLight, ShadowGenerator, Mesh, VertexData,
@@ -14,10 +14,10 @@ import {
 import { DATI } from './dati.js'
 import { tavolozza, stagione } from './luce.js'
 import * as TELE from './tele.js'
-import { Pezzi } from './geo.js'
+import { Pezzi, dettaglio } from './geo.js'
 // (i fabbricati dal CAD, poligoni a tinta unita; edifici.js è la versione di prima, dalle foto, con le texture dipinte)
-import { costruisciFabbricati, ANGOLO, IMPRONTE } from './fabbricati.js'
-import { costruisciEsterni } from './esterni.js'
+import { costruisciFabbricati, moduloCoppi, moduloColmo, ANGOLO, IMPRONTE, MARCIAPIEDE } from './fabbricati.js'
+import { costruisciEsterni, contornoFontana } from './esterni.js'
 import { piantaAlberi, creaAlberi, creaLontani } from './verde.js'
 import { dipingiMappa, dipingiLontano, filariLontani, MAPPA, LONTANO } from './terra.js'
 import { creaCielo } from './cielo.js'
@@ -137,14 +137,16 @@ function zone() {
     cortile: R([[-9.6, -8.0], [16.4, -8.0], [16.4, -13.4], [15.8, -27.6], [9.8, -27.8], [9.8, -19.3], [-9.6, -19.3]]),
     pergolato: R([[-21.4, -2.8], [-14.2, -2.8], [-14.2, 5.2], [-21.4, 5.2]]),
     vialetto: R([[-9.4, -11.6], [-12.6, -9.6], [-16.4, -7.2], [-19.4, -4.4], [-20.6, -1.4]]),
-    casa: sposta(casa, 1.0), capannone: sposta(cap, 1.0), casaLarga: sposta(casa, 3.2), capLarga: sposta(cap, 3.2),
-    fonte: sposta(DATI.fonte.p.slice(0, -1), 3.0),
+    casa: sposta(casa, MARCIAPIEDE.largo), capannone: sposta(cap, MARCIAPIEDE.largo), casaLarga: sposta(casa, 3.2), capLarga: sposta(cap, 3.2),
+    fonte: sposta(DATI.fonte.p.slice(0, -1), 3.4),
   }
 }
 
 // ═══════════════ il mondo: motore, scena, luci, materiali, tutto ═══════════════
 async function costruisciMondo(canvas, { leggero, software = false, lato = [1920, 1080] }) {
   Logger.LogLevels = Logger.ErrorLogLevel
+  // quanto fine: senza scheda video i cerchi hanno meno lati e i tetti restano lisci (il processore non li regge)
+  dettaglio(software ? 0.35 : leggero ? 0.7 : 1)
   const engine = new Engine(canvas, false, { preserveDrawingBuffer: false, stencil: true, powerPreference: 'high-performance', alpha: false, antialias: false, doNotHandleContextLost: false }, false)
   engine.setSize(lato[0], lato[1])
   engine.enableOfflineSupport = false
@@ -248,7 +250,10 @@ async function costruisciMondo(canvas, { leggero, software = false, lato = [1920
   M.trattore = pbr('trattore', { colore: linHex(0x6a736d), rough: 0.55, metal: 0.25 })
   M.gomma = pbr('gomma', { colore: [0.015, 0.015, 0.015], rough: 0.85 })
   M.ruota = pbr('ruota', { colore: linHex(0xe0571c), rough: 0.5, metal: 0.2 })
-  M.airone = pbr('airone', { colore: linHex(0x7d8389), rough: 0.5, metal: 0.4 })
+  // gli aironi: il colore lo danno i vertici (corpo, ali, becco, zampe); il grigio è metallo, il bianco è verniciato
+  M.airone = pbr('airone', { colore: [1, 1, 1], rough: 0.42, metal: 0.45 })
+  M.aironeBianco = pbr('aironeBianco', { colore: [1, 1, 1], rough: 0.5, metal: 0.04 })
+  M.ugello = pbr('ugello', { colore: linHex(0xb08d57), rough: 0.3, metal: 0.9, riflesso: 0.6 })
   const acquaNor = tex('acqua-n', acq.nor, { normale: true, scala: 1 })
   M.acquaPiscina = pbr('acquaPiscina', { colore: linHex(0x3fc6cf), rough: 0.03, riflesso: 0.75, nor: acquaNor, bump: 0.35 })
   const acquaNor2 = tex('acqua-n2', acq.nor, { normale: true, scala: 0.2 })
@@ -267,14 +272,35 @@ async function costruisciMondo(canvas, { leggero, software = false, lato = [1920
   M.pSotto = pbr('pSotto', { colore: linHex(0x6b5646), rough: 0.9 })
   M.pFascia = pbr('pFascia', { colore: linHex(0x33261d), rough: 0.6 })
   M.pPorta = pbr('pPorta', { colore: linHex(0x26372d), rough: 0.6 })
-  M.pPersiana = pbr('pPersiana', { colore: linHex(0x2e4436), rough: 0.6, doppio: true })
+  M.pPersiana = pbr('pPersiana', { colore: linHex(0x2e4436), rough: 0.6 })
+  M.pMalta = pbr('pMalta', { colore: linHex(0xb9b2a5), rough: 0.95 })
   M.pSolaio = pbr('pSolaio', { colore: linHex(0x8e908b), rough: 0.9 })
   M.pCotto = pbr('pCotto', { colore: linHex(0xa8654a), rough: 0.85 })
   M.siepeAnima = pbr('siepeAnima',{ colore: linHex(0x1d3015), nor: tex('grana-n', gra.nor, { normale: true, scala: 0.5 }), bump: 1.2, rough: 0.95 })
 
   // ── gli edifici e quello che c'è fuori ──
-  const ed = costruisciFabbricati()
+  const ed = costruisciFabbricati({ coppi: !software, ricco: !software })
   for (const m of ed.pz.mesh(scene, M, { nome: 'edifici' })) caster(m)
+  // i coppi e i colmi: un pezzo solo, copiato con le matrici (thin instances), con la tinta di ogni coppo. Due misure:
+  // da vicino il coppo ha la mezza ellisse a 10 lati, da lontano a 4 (sotto il pixel non serve di più)
+  const coppi = { vicini: null, lontani: null, vicino: true }
+  const copie = (lista, nome, pz) => {
+    const mt = new Float32Array(lista.length * 16), co = new Float32Array(lista.length * 4)
+    lista.forEach(([m, c], i) => { mt.set(m, i * 16); co.set(c, i * 4) })
+    const [mesh] = pz.mesh(scene, M, { nome })
+    mesh.unfreezeWorldMatrix()
+    mesh.thinInstanceSetBuffer('matrix', mt, 16, true)
+    mesh.thinInstanceSetBuffer('color', co, 4, true)
+    mesh.alwaysSelectAsActiveMesh = true
+    caster(mesh)
+    return mesh
+  }
+  if (ed.coppi.length) {
+    coppi.vicini = copie(ed.coppi, 'coppi-vicini', moduloCoppi(leggero ? 6 : 10))
+    coppi.lontani = copie(ed.coppi, 'coppi-lontani', moduloCoppi(4))
+    coppi.lontani.setEnabled(false)
+    copie(ed.colmi, 'colmi', moduloColmo())
+  }
   await pausa()
   const fuori = costruisciEsterni(DATI, ed.T, sta)
   for (const m of fuori.pz.mesh(scene, M, { nome: 'fuori' })) caster(m)
@@ -301,7 +327,7 @@ async function costruisciMondo(canvas, { leggero, software = false, lato = [1920
   // ── il terreno vicino: la mappa dipinta, con la grana fine sopra ──
   const chiave = `${Math.round(sta.giorno / 7)}`
   const zoneTerra = [
-    { p: Z.casa, colore: '#a3a199' }, { p: Z.capannone, colore: '#a3a199' },
+    { p: Z.casa, colore: '#4d4c47' }, { p: Z.capannone, colore: '#4d4c47' },
     { p: sposta(DATI.case.casa.impronta, 0.2), colore: '#3a3a38' }, { p: sposta(DATI.case.capannone.impronta, 0.2), colore: '#3a3a38' },
     { p: Z.cortile, colore: '#aaa293' }, { p: Z.pergolato, colore: '#a49b8b' },
     { linea: Z.vialetto, largo: 2.2, colore: '#aaa293' },
@@ -336,7 +362,7 @@ async function costruisciMondo(canvas, { leggero, software = false, lato = [1920
     // la campagna lontana: un anello col buco dove c'è la mappa vicina
     const pz = new Pezzi()
     const cerchio = []
-    for (let k = 0; k < 96; k++) { const a = (-k / 96) * Math.PI * 2; cerchio.push([Math.cos(a) * 3300, Math.sin(a) * 3300]) }
+    for (let k = 0; k < 360; k++) { const a = (-k / 360) * Math.PI * 2; cerchio.push([Math.cos(a) * 3300, Math.sin(a) * 3300]) }
     const L = LONTANO
     pz.piano('lontano', cerchio, [[[x0, y0], [x1, y0], [x1, y1], [x0, y1]]], (x, y) => [x, -0.02, y], [0, 1, 0], (x, y) => [(x - L.x0) / L.lato, (y - L.y0) / L.lato])
     const ml = pbr('lontano', { col: tex('lontano', lontano, { scala: 1 }), rough: 1 })
@@ -388,14 +414,14 @@ async function costruisciMondo(canvas, { leggero, software = false, lato = [1920
       const [x, y, z] = l.p
       pzL.scatola('lanterna', { p: (u, yy, v) => [x + u, yy, z + v], d: (a, b, c) => [a, b, c] }, -0.09, 0.09, y - 0.16, y + 0.16, -0.09, 0.09)
       const p = CreatePlane('pozza', { size: 6 }, scene)
-      p.rotation.x = Math.PI / 2; p.position.set(x, 0.04, z); p.material = pozza; p.isPickable = false
+      p.rotation.x = Math.PI / 2; p.position.set(x, MARCIAPIEDE.alto + 0.012, z); p.material = pozza; p.isPickable = false
       lanterne.push(p)
     }
     pzL.mesh(scene, { lanterna: vetroL }, { nome: 'lanterne' })
     lanterne.materiali = [vetroL, glow, pozza]
   }
 
-  // ── pioggia, neve, le fontanelle della piscina ──
+  // ── pioggia, neve, il getto della fontana ──
   const goc = tex('goccia', TELE.goccia().col, { alpha: true })
   const aloneT = tex('alone-p', TELE.alone().col, { alpha: true })
   const pioggia = new ParticleSystem('pioggia', 7000, scene)
@@ -416,16 +442,20 @@ async function costruisciMondo(canvas, { leggero, software = false, lato = [1920
   neve.color1 = new Color4(1, 1, 1, 0.9); neve.color2 = new Color4(0.92, 0.95, 1, 0.75); neve.colorDead = new Color4(1, 1, 1, 0)
   neve.blendMode = ParticleSystem.BLENDMODE_STANDARD
   neve.emitRate = 0
+  // il getto della fontana: uno solo, una colonna d'acqua alta una quarantina di centimetri che ricade su se stessa
+  // (come nelle foto). Gocce allungate nel verso in cui vanno: da vicino è un filo d'acqua, non una nuvola
   const getti = fuori.getti.map((p, i) => {
-    const s = new ParticleSystem('getto' + i, 400, scene)
-    s.particleTexture = aloneT
+    const s = new ParticleSystem('getto' + i, 2600, scene)
+    s.particleTexture = goc
     s.emitter = new Vector3(p[0], p[1], p[2])
-    s.createPointEmitter(new Vector3(-0.15, 1, -0.15), new Vector3(0.15, 1, 0.15))
-    s.minEmitPower = 2.4; s.maxEmitPower = 2.9; s.minLifeTime = 0.55; s.maxLifeTime = 0.7
-    s.minSize = 0.05; s.maxSize = 0.11; s.gravity = new Vector3(0, -9.8, 0)
-    s.color1 = new Color4(0.9, 0.97, 1, 0.75); s.color2 = new Color4(0.8, 0.92, 1, 0.55); s.colorDead = new Color4(1, 1, 1, 0)
+    s.createPointEmitter(new Vector3(-0.022, 1, -0.022), new Vector3(0.022, 1, 0.022))
+    s.minEmitPower = 2.8; s.maxEmitPower = 3.1; s.minLifeTime = 0.56; s.maxLifeTime = 0.64
+    s.minSize = 0.034; s.maxSize = 0.055; s.minScaleY = 2.5; s.maxScaleY = 5
+    s.gravity = new Vector3(0, -9.8, 0)
+    s.billboardMode = ParticleSystem.BILLBOARDMODE_STRETCHED
+    s.color1 = new Color4(1, 1, 1, 1); s.color2 = new Color4(0.86, 0.95, 1, 0.85); s.colorDead = new Color4(0.9, 0.96, 1, 0.1)
     s.blendMode = ParticleSystem.BLENDMODE_STANDARD
-    s.emitRate = 170
+    s.emitRate = 3600
     s.start()
     return s
   })
@@ -436,7 +466,7 @@ async function costruisciMondo(canvas, { leggero, software = false, lato = [1920
   if (!leggero) {
     try {
       ao = new SSAO2RenderingPipeline('ao', scene, { ssaoRatio: 0.5, blurRatio: 0.5 }, [camera], false)
-      ao.radius = 1.4; ao.totalStrength = 1.15; ao.base = 0.08; ao.samples = 16; ao.maxZ = 420; ao.minZAspect = 0.4; ao.expensiveBlur = true
+      ao.radius = 1.4; ao.totalStrength = 1.15; ao.base = 0.08; ao.samples = 12; ao.maxZ = 420; ao.minZAspect = 0.4; ao.expensiveBlur = true
     } catch (e) { console.warn('dove: niente occlusione ambientale', e); ao = null }
   }
   // (senza GPU niente passaggi dopo: col processore il bagliore e la vignetta costano metà del fotogramma. Il tono
@@ -481,6 +511,12 @@ async function costruisciMondo(canvas, { leggero, software = false, lato = [1920
 
   // ── a ogni giro: l'acqua che si muove, le nuvole, i lampi, la pioggia attorno alla camera ──
   function anima(dt, centro) {
+    // i coppi: da vicino quelli fini, da lontano quelli leggeri (con un po' di margine, così non sfarfalla)
+    if (coppi.vicini) {
+      const p = camera.position, d = Math.hypot(p.x - 3, p.y - 3, p.z + 12)
+      const vicino = coppi.vicino ? d < 68 : d < 58
+      if (vicino !== coppi.vicino) { coppi.vicino = vicino; coppi.vicini.setEnabled(vicino); coppi.lontani.setEnabled(!vicino) }
+    }
     acquaNor.uOffset += dt * 0.012; acquaNor.vOffset += dt * 0.007
     acquaNor2.uOffset += dt * 0.004; acquaNor2.vOffset -= dt * 0.003
     if (pal?.lampi) {
@@ -536,6 +572,18 @@ export function crea(ctx) {
   const bussola = ui.querySelector('.dvw-bussola'), rosa = ui.querySelector('.dvw-rosa')
   const elOra = ui.querySelector('.dvw-ora'), elGradi = ui.querySelector('.dvw-gradi'), elMeteo = ui.querySelector('.dvw-meteo')
 
+  // ── la modalità gioco (solo in regia e nella prova, mai in onda): si cammina in prima persona, come in un gameplay.
+  // Il tasto «Gioca» e la riga dei comandi stanno fuori da .dvw-ui, così restano visibili anche quando la regia è
+  // senza GPU e questa pagina fa solo da telecomando (lì .dvw-ui è spenta per non coprire l'immagine di Camo). ──
+  const interattivo = ctx.prova || Q.has('sfondo')
+  const controlli = document.createElement('div')
+  controlli.className = 'dvw-controlli'
+  controlli.innerHTML = `
+    <button class="dvw-gioco" type="button" aria-pressed="false">Gioca</button>
+    <span class="dvw-aiuto-gioco"><b>WASD</b> muoviti · <b>mouse</b> guarda · <b>Shift</b> corri · <b>G</b> esci</span>`
+  const bGioco = controlli.querySelector('.dvw-gioco')
+  if (interattivo) { el.classList.add('dvw-interattiva'); el.appendChild(controlli) }
+
   // senza GPU: nell'anteprima dal vivo della regia la mappa non si disegna qui, si guarda quella di Camo (che la disegna
   // con la scheda video) e il mouse la guida da qui, come un telecomando. Senza l'immagine di Camo si disegna piccola
   // (960 × 540, senza ombre né occlusione), così resta girabile anche col processore.
@@ -556,6 +604,7 @@ export function crea(ctx) {
     const box = document.createElement('div')
     box.className = 'dvw-caduta'
     ui.style.display = 'none'
+    controlli.style.display = 'none'
     const xs = DATI.confine.map((p) => p[0]), ys = DATI.confine.map((p) => p[1])
     const x0 = Math.min(...xs) - 10, x1 = Math.max(...xs) + 10, y0 = Math.min(...ys) - 10, y1 = Math.max(...ys) + 10
     const W = 1920, H = 1080, s = Math.min((W * 0.76) / (x1 - x0), (H * 0.76) / (y1 - y0))
@@ -568,7 +617,7 @@ export function crea(ctx) {
       <path d="${path(DATI.confine)}" fill="none" stroke="#ccff00" stroke-opacity=".6" stroke-width="2"/>
       <path d="${path(DATI.case.casa.impronta)}" fill="#f6f4f8" fill-opacity=".16" stroke="#f6f4f8" stroke-width="2"/>
       <path d="${path(DATI.case.capannone.impronta)}" fill="#f6f4f8" fill-opacity=".12" stroke="#f6f4f8" stroke-width="2"/>
-      <path d="${path(DATI.fonte.p)}" fill="#3fc6cf" fill-opacity=".3" stroke="#3fc6cf" stroke-width="2"/>
+      <path d="${path(contornoFontana(DATI).contorno)}" fill="#3fc6cf" fill-opacity=".3" stroke="#3fc6cf" stroke-width="2"/>
       <text x="${W - 34}" y="${H - 24}" text-anchor="end" font-family="gg sans, sans-serif" font-size="15" fill="#f6f4f8" fill-opacity=".55">© OpenStreetMap contributors</text>
     </svg>`
     el.appendChild(box)
@@ -596,6 +645,13 @@ export function crea(ctx) {
   }
   // la camera nel mondo (x est, z nord), con i suoi assi: servono anche a trovare il suolo sotto il puntatore
   function posa() {
+    if (gioco || giocoRemoto) {
+      // prima persona: gli occhi a 1,68 m da terra, lo sguardo dove punta il mouse
+      const cp = Math.cos(gp), sp = Math.sin(gp)
+      const pos = [gx, OCCHI, gy]
+      const tgt = [gx + Math.sin(gh) * cp * 40, OCCHI + sp * 40, gy + Math.cos(gh) * cp * 40]
+      return { pos, tgt }
+    }
     const cp = Math.cos(cam.p), sp = Math.sin(cam.p)
     const sh = Math.sin(cam.h), ch = Math.cos(cam.h)
     const pos = [cam.x - sh * cam.d * cp, Math.max(1.2, 0.9 + cam.d * sp), cam.y - ch * cam.d * cp]
@@ -607,6 +663,11 @@ export function crea(ctx) {
       const { pos, tgt } = posa()
       mondo.camera.position.set(pos[0], pos[1], pos[2])
       mondo.camera.setTarget(new Vector3(tgt[0], tgt[1], tgt[2]))
+      // in gioco la vista si allarga (60° verticali, come in un gioco) e il piano vicino scende un po' per non
+      // bucare i muri quando ci si avvicina; in orbita torna ai 40° e ai 60 cm del cinema
+      const g = gioco || giocoRemoto
+      mondo.camera.fov += ((g ? 60 : 40) * RAD - mondo.camera.fov) * 0.14
+      mondo.camera.minZ = g ? 0.35 : 0.6
     }
     rosa.style.transform = `rotate(${-cam.h * GRADI}deg)`
   }
@@ -632,16 +693,133 @@ export function crea(ctx) {
   function segnaAttivita() { ultimaAttivita = ctx.tempo(); mescolaTour = 0; seguendo = false; daPubblicare = true }
   function segnaPubblicabile() { daPubblicare = true; inMovimento = true; quandoFermo = adesso() }
 
+  // ── la modalità gioco: si cammina in prima persona, con WASD e il mouse come in un gameplay ──
+  // La camera dell'orbita resta com'è: qui si tiene la posizione dei piedi, la rotta e l'inclinazione dello sguardo.
+  // Nel comando della scena una distanza 0 vuol dire «prima persona»: le altre pagine (Camo) la capiscono da `c`.
+  let gioco = false, giocoRemoto = false
+  let gx = 3, gy = -11, gh = 0, gp = 0, gvx = 0, gvy = 0
+  let gDes = null // la camera di gioco che arriva dalle altre pagine
+  const giu = new Set()
+  const OCCHI = 1.68 // l'altezza degli occhi da terra, in metri
+  // i volumi in cui non si passa: il corpo della casa (il portico resta camminabile), le due ali, la rimessa e la fontana
+  const SOLIDI = [
+    [[-8, -2.2], [8, -2.2], [8, 8.4], [-8, 8.4]],
+    [[-14, -2.65], [-8, -2.65], [-8, 7.35], [-14, 7.35]],
+    [[8, -2.65], [14, -2.65], [14, 7.35], [8, 7.35]],
+  ].map((p) => sposta(p.map(([u, v]) => uv2xy(u, v)), 0.35))
+  SOLIDI.push(sposta(IMPRONTE.capannone, 0.35), sposta(DATI.fonte.p.slice(0, -1), 0.25))
+  function libero(x, y) {
+    if (Math.hypot(x, y) > 310) return false
+    for (const p of SOLIDI) if (dentro([x, y], p)) return false
+    return true
+  }
+  function puntoLibero(x, y) {
+    if (libero(x, y)) return [x, y]
+    for (let r = 2; r <= 60; r += 2) for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2
+      const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r
+      if (libero(px, py)) return [px, py]
+    }
+    return [3, -11]
+  }
+  function aggiornaEtichetta() {
+    if (!bGioco) return
+    bGioco.textContent = gioco ? 'Esci dal gioco' : 'Gioca'
+    bGioco.setAttribute('aria-pressed', gioco ? 'true' : 'false')
+    el.classList.toggle('dvw-gioco-acceso', gioco)
+    const aiuto = controlli.querySelector('.dvw-aiuto-gioco')
+    if (aiuto) aiuto.innerHTML = gioco && document.pointerLockElement !== el
+      ? '<b>clic</b> prendi il mouse · <b>trascina</b> per guardare · <b>Shift</b> corri · <b>G</b> esci'
+      : '<b>WASD</b> muoviti · <b>mouse</b> guarda · <b>Shift</b> corri · <b>G</b> esci'
+  }
+  function chiediMouse() {
+    if (!gioco || document.pointerLockElement === el) return
+    try {
+      const p = el.requestPointerLock?.()
+      if (p?.catch) p.catch(() => {})
+    } catch {}
+  }
+  function entraGioco() {
+    if (gioco || guasto) return
+    const [x, y] = puntoLibero(cam.x, cam.y)
+    gioco = true; giocoRemoto = false; gDes = null
+    gx = x; gy = y; gh = cam.h; gp = 0
+    gvx = gvy = 0; giu.clear()
+    seguendo = false; volo = null; versoNord = false
+    inerzia.x = inerzia.y = inerzia.h = inerzia.p = 0
+    mescolaTour = 0; ultimaAttivita = ctx.tempo()
+    cam.x = gx; cam.y = gy; cam.h = gh
+    try { bGioco?.blur() } catch {} // (lo spazio non deve ripremere il tasto mentre si cammina)
+    applicaCamera(); segnaPubblicabile(); aggiornaEtichetta()
+  }
+  function esciGioco() {
+    if (!gioco) return
+    gioco = false; gDes = null
+    cam.x = gx; cam.y = gy; cam.h = gh; cam.d = 30; cam.p = 28 * RAD
+    Object.assign(des, cam)
+    seguendo = false; volo = null; versoNord = false
+    inerzia.x = inerzia.y = inerzia.h = inerzia.p = 0
+    gvx = gvy = 0; giu.clear()
+    mescolaTour = 0; ultimaAttivita = ctx.tempo()
+    try { document.exitPointerLock?.() } catch {}
+    applicaCamera(); segnaPubblicabile(); aggiornaEtichetta()
+  }
+  function guardaMouse(e) {
+    if (!gioco || document.pointerLockElement !== el) return
+    const dx = e.movementX || 0, dy = e.movementY || 0
+    if (!dx && !dy) return
+    const r = el.getBoundingClientRect()
+    const f = clamp(r.width / 1920, 0.3, 1)
+    gh = Math.atan2(Math.sin(gh + dx * 0.0022 * f), Math.cos(gh + dx * 0.0022 * f))
+    gp = clamp(gp - dy * 0.0022 * f, -70 * RAD, 75 * RAD)
+    segnaAttivita(); daPubblicare = true; inMovimento = true; quandoFermo = adesso()
+  }
+  function passaGioco(dt) {
+    if (versoNord) {
+      const diff = angoloCorto(gh, 0)
+      gh += diff * Math.min(1, dt * 5.5)
+      daPubblicare = true; inMovimento = true; quandoFermo = adesso()
+      if (Math.abs(diff) < 0.002) { gh = 0; versoNord = false }
+    }
+    let avanti = 0, lato = 0
+    if (giu.has('w') || giu.has('arrowup')) avanti++
+    if (giu.has('s') || giu.has('arrowdown')) avanti--
+    if (giu.has('d') || giu.has('arrowright')) lato++
+    if (giu.has('a') || giu.has('arrowleft')) lato--
+    let dx = 0, dy = 0
+    if (avanti || lato) {
+      const l = Math.hypot(avanti, lato), v = giu.has('shift') ? 12 : 5.2
+      const f = (avanti / l) * v, s = (lato / l) * v
+      dx = Math.sin(gh) * f + Math.cos(gh) * s
+      dy = Math.cos(gh) * f - Math.sin(gh) * s
+      segnaAttivita(); segnaPubblicabile()
+    }
+    const k = 1 - Math.exp(-dt * 12)
+    gvx += (dx - gvx) * k; gvy += (dy - gvy) * k
+    if (Math.abs(gvx) + Math.abs(gvy) > 0.01) {
+      const nx = gx + gvx * dt, ny = gy + gvy * dt
+      let mosso = false
+      if (libero(nx, gy)) { gx = nx; mosso = true } else gvx = 0
+      if (libero(gx, ny)) { gy = ny; mosso = true } else gvy = 0
+      if (!mosso) { gvx = 0; gvy = 0 }
+      const r = Math.hypot(gx, gy)
+      if (r > 310) { gx *= 310 / r; gy *= 310 / r; gvx = 0; gvy = 0 }
+      if (Math.abs(gvx) + Math.abs(gvy) > 0.05) { daPubblicare = true; inMovimento = true; quandoFermo = adesso() }
+    } else { gvx = 0; gvy = 0 }
+    cam.x = gx; cam.y = gy; cam.h = gh
+  }
+
   // ── mouse / dito ──
   let dito = null, inizio = null, modo = 'pan'
   el.style.touchAction = 'none'
   el.addEventListener('pointerenter', () => { el.classList.add('dvw-interagito') })
   el.addEventListener('pointerdown', (e) => {
-    if (e.target.closest?.('.dvw-bussola')) return
+    if (e.target.closest?.('.dvw-bussola, .dvw-controlli')) return
     if (e.button === 2) e.preventDefault()
+    if (gioco && document.pointerLockElement !== el) chiediMouse()
     dito = e.pointerId; el.setPointerCapture(e.pointerId)
-    modo = e.button === 2 || e.ctrlKey || e.metaKey ? 'ruota' : 'pan'
-    inizio = { x: e.clientX, y: e.clientY, g: suolo(e.clientX, e.clientY), cam: { ...cam } }
+    modo = gioco ? 'guarda' : e.button === 2 || e.ctrlKey || e.metaKey ? 'ruota' : 'pan'
+    inizio = { x: e.clientX, y: e.clientY, g: suolo(e.clientX, e.clientY), cam: { ...cam }, gioco: gioco ? { gh, gp } : null }
     trascinando = true; volo = null; versoNord = false
     inerzia.x = inerzia.y = inerzia.h = inerzia.p = 0
     ultimaMossa = adesso()
@@ -652,6 +830,13 @@ export function crea(ctx) {
     el.classList.add('dvw-interagito')
     if (!trascinando || e.pointerId !== dito || !inizio) return
     const dx = e.clientX - inizio.x, dy = e.clientY - inizio.y
+    if (modo === 'guarda' && inizio.gioco) {
+      gh = Math.atan2(Math.sin(inizio.gioco.gh + dx * 0.004), Math.cos(inizio.gioco.gh + dx * 0.004))
+      gp = clamp(inizio.gioco.gp - dy * 0.004, -70 * RAD, 75 * RAD)
+      cam.h = gh
+      segnaAttivita(); segnaPubblicabile()
+      return
+    }
     const prima = { x: cam.x, y: cam.y, h: cam.h, p: cam.p }
     if (modo === 'ruota') {
       cam.h = inizio.cam.h - dx * 0.005
@@ -687,6 +872,7 @@ export function crea(ctx) {
   el.addEventListener('contextmenu', (e) => e.preventDefault())
   el.addEventListener('wheel', (e) => {
     e.preventDefault()
+    if (gioco || giocoRemoto) return
     segnaAttivita(); volo = null; inerzia.x = inerzia.y = inerzia.h = inerzia.p = 0
     const g = suolo(e.clientX, e.clientY)
     const vecchio = cam.d
@@ -696,6 +882,7 @@ export function crea(ctx) {
     segnaPubblicabile()
   }, { passive: false })
   el.addEventListener('dblclick', (e) => {
+    if (gioco || giocoRemoto) return
     const g = suolo(e.clientX, e.clientY)
     if (!g) return
     segnaAttivita()
@@ -705,6 +892,29 @@ export function crea(ctx) {
     if (!su) return
     const t = e.target
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return
+    const k = String(e.key ?? '').toLowerCase()
+    if (k === 'g' && interattivo) {
+      e.preventDefault()
+      if (gioco) esciGioco()
+      else { entraGioco(); chiediMouse() }
+      return
+    }
+    if (gioco) {
+      if (k === 'escape') {
+        e.preventDefault()
+        if (document.pointerLockElement === el) { try { document.exitPointerLock?.() } catch {} }
+        else esciGioco()
+        return
+      }
+      if (k === 'w' || k === 'a' || k === 's' || k === 'd' || k === 'arrowup' || k === 'arrowdown' || k === 'arrowleft' || k === 'arrowright' || k === 'shift') {
+        giu.add(k)
+        if (k !== 'shift') e.preventDefault()
+        segnaAttivita(); segnaPubblicabile()
+        return
+      }
+      if (k === 'n') { e.preventDefault(); versoNord = true; segnaAttivita(); segnaPubblicabile(); return }
+      return
+    }
     const f = e.shiftKey ? 3 : 1
     const sh = Math.sin(cam.h), ch = Math.cos(cam.h), passo = cam.d * 0.16 * f
     let usato = true
@@ -723,7 +933,22 @@ export function crea(ctx) {
     des.x = cam.x; des.y = cam.y; des.d = cam.d; des.h = cam.h; des.p = cam.p
     segnaPubblicabile()
   }
+  const tastiSu = (e) => { giu.delete(String(e.key ?? '').toLowerCase()) }
   window.addEventListener('keydown', tasti)
+  window.addEventListener('keyup', tastiSu)
+  window.addEventListener('blur', () => { giu.clear() })
+  bGioco?.addEventListener('click', (e) => {
+    e.stopPropagation()
+    if (gioco) esciGioco()
+    else { entraGioco(); chiediMouse() }
+  })
+  document.addEventListener('mousemove', guardaMouse)
+  document.addEventListener('pointerlockchange', () => {
+    if (document.pointerLockElement === el) { trascinando = false; dito = null; inizio = null; el.classList.remove('dvw-trascina') }
+    aggiornaEtichetta()
+  })
+  document.addEventListener('pointerlockerror', () => { console.warn('dove: il mouse resta libero: trascinalo per guardare'); aggiornaEtichetta() })
+  aggiornaEtichetta()
   bussola.addEventListener('click', (e) => {
     e.stopPropagation()
     segnaAttivita(); versoNord = true; volo = null; inerzia.x = inerzia.y = inerzia.h = inerzia.p = 0
@@ -750,11 +975,27 @@ export function crea(ctx) {
   }
 
   // ── comandi dalle altre pagine (la camera girata dalla regia) ──
+  // d = 0 vuol dire «prima persona»: [x, y, 0, rotta, inclinazione]. Le altre pagine la ricevono come le orbite e
+  // interpolano, così Camo e la regia vedono la stessa camminata.
   function comando(v) {
     if (!v || !Array.isArray(v.c) || v.c.length < 5) return
-    if (trascinando) return
     const [x, y, d, h, p] = v.c.map(Number)
     if (![x, y, d, h, p].every(Number.isFinite)) return
+    if (d <= 0.001) {
+      if (gioco || trascinando) return // (la pagina che sta giocando non si fa comandare)
+      if (!giocoRemoto) { gx = x; gy = y; gh = h * RAD; gp = clamp(p * RAD, -70 * RAD, 75 * RAD); cam.x = gx; cam.y = gy; cam.h = gh }
+      giocoRemoto = true
+      gDes = { x, y, h: h * RAD, p: clamp(p * RAD, -70 * RAD, 75 * RAD) }
+      seguendo = false; volo = null; versoNord = false
+      mescolaTour = 0; ultimaAttivita = ctx.tempo(); daPubblicare = false
+      inerzia.x = inerzia.y = inerzia.h = inerzia.p = 0
+      return
+    }
+    if (gioco) esciGioco()
+    if (trascinando) return
+    const eraGioco = giocoRemoto
+    giocoRemoto = false; gDes = null
+    if (eraGioco) { cam.x = x; cam.y = y; cam.h = h * RAD; cam.d = 30; cam.p = 28 * RAD }
     des.x = x; des.y = y; des.d = clamp(d, 12, 320); des.h = h * RAD; des.p = clamp(p * RAD, 6 * RAD, 84 * RAD)
     seguendo = true; mescolaTour = 0; ultimaAttivita = ctx.tempo(); daPubblicare = false
     inerzia.x = inerzia.y = inerzia.h = inerzia.p = 0
@@ -772,7 +1013,7 @@ export function crea(ctx) {
     if (guasto) {
       if (ctx.prova && Q.has('nogl')) return null
       if (performance.now() - guastoAlle < 15000) return null
-      guasto = false; el.querySelector('.dvw-caduta')?.remove(); ui.style.display = ''; el.classList.remove('dvw-pronta')
+      guasto = false; el.querySelector('.dvw-caduta')?.remove(); ui.style.display = ''; controlli.style.display = ''; el.classList.remove('dvw-pronta')
     }
     if (ctx.prova && Q.has('nogl')) { guasto = true; caduta(); el.classList.add('dvw-pronta'); return null }
     tela = document.createElement('canvas')
@@ -785,7 +1026,7 @@ export function crea(ctx) {
       mondo.engine.onContextLostObservable.add(() => { console.warn('dove: contesto perso') })
       ricalcola(); applicaCamera()
       el.classList.add('dvw-pronta')
-      if (ctx.prova) { window.__dove = { mondo, cam, des, ricalcola, applicaCamera }; console.log(`dove: pronta in ${Math.round(performance.now() - t0)} ms${software ? ' (senza GPU: piccola e leggera)' : ''}`) }
+      if (ctx.prova) { window.__dove = { mondo, cam, des, ricalcola, applicaCamera, entraGioco, esciGioco, libero, statoGioco: () => ({ gioco, giocoRemoto, gx, gy, gh, gp, gvx, gvy }) }; console.log(`dove: pronta in ${Math.round(performance.now() - t0)} ms${software ? ' (senza GPU: piccola e leggera)' : ''}`) }
       return m
     }).catch((e) => {
       console.warn('dove: niente 3D', e)
@@ -854,8 +1095,46 @@ export function crea(ctx) {
     }
   }
 
+  // ── la camera si pubblica al massimo 12 volte al secondo, più un messaggio finale ──
+  function pubblica() {
+    if (!daPubblicare) return
+    const ora = adesso()
+    if (gioco) {
+      const firma = `g${gx.toFixed(2)},${gy.toFixed(2)},${(gh * GRADI).toFixed(1)},${(gp * GRADI).toFixed(1)}`
+      const manda = () => { try { ctx.manda({ c: [+gx.toFixed(2), +gy.toFixed(2), 0, +(gh * GRADI).toFixed(1), +(gp * GRADI).toFixed(1)] }) } catch {} }
+      if (firma !== ultimaInviata) {
+        if (ora - ultimoInvio >= 83) { manda(); ultimaInviata = firma; ultimoInvio = ora; quandoFermo = ora; inMovimento = true }
+      } else if (inMovimento && ora - quandoFermo > 260) { manda(); inMovimento = false; daPubblicare = false }
+      return
+    }
+    if (giocoRemoto) return
+    // (col telecomando anche mentre trascini: la mappa che vedi è quella di Camo, deve muoversi sotto il mouse)
+    if (seguendo || mescolaTour >= 0.01 || senzaTour || (trascinando && !telecomando)) return
+    const firma = `${cam.x.toFixed(2)},${cam.y.toFixed(2)},${cam.d.toFixed(1)},${(cam.h * GRADI).toFixed(1)},${(cam.p * GRADI).toFixed(1)}`
+    const manda = () => { try { ctx.manda({ c: [+cam.x.toFixed(2), +cam.y.toFixed(2), +cam.d.toFixed(1), +(cam.h * GRADI).toFixed(1), +(cam.p * GRADI).toFixed(1)] }) } catch {} }
+    if (firma !== ultimaInviata) {
+      if (ora - ultimoInvio >= 83) { manda(); ultimaInviata = firma; ultimoInvio = ora; quandoFermo = ora; inMovimento = true }
+    } else if (inMovimento && ora - quandoFermo > 260) { manda(); inMovimento = false; daPubblicare = false }
+  }
+
   // ── il giro: camera, visita guidata, pubblicazione ──
   function passoCamera(dt, tScena) {
+    if (gioco) {
+      passaGioco(dt)
+      applicaCamera()
+      pubblica()
+      return
+    }
+    if (giocoRemoto) {
+      if (gDes) {
+        const k = 1 - Math.exp(-dt * 12)
+        gx = mescola(gx, gDes.x, k); gy = mescola(gy, gDes.y, k)
+        gh += angoloCorto(gh, gDes.h) * k; gp = mescola(gp, gDes.p, k)
+      }
+      cam.x = gx; cam.y = gy; cam.h = gh
+      applicaCamera()
+      return
+    }
     const inattivo = tScena - ultimaAttivita
     if (!senzaTour && !trascinando && inattivo > 20) mescolaTour = Math.min(1, mescolaTour + dt / 2.4)
     else mescolaTour = Math.max(0, mescolaTour - dt * 3)
@@ -895,16 +1174,7 @@ export function crea(ctx) {
     }
     limite(cam)
     applicaCamera()
-    // pubblica al massimo 12 volte al secondo, più un messaggio finale (col telecomando anche mentre trascini: la mappa
-    // che vedi è quella di Camo, deve muoversi sotto il mouse)
-    if (daPubblicare && !seguendo && (!trascinando || telecomando) && mescolaTour < 0.01 && !senzaTour) {
-      const firma = `${cam.x.toFixed(2)},${cam.y.toFixed(2)},${cam.d.toFixed(1)},${(cam.h * GRADI).toFixed(1)},${(cam.p * GRADI).toFixed(1)}`
-      const ora = adesso()
-      const manda = () => { try { ctx.manda({ c: [+cam.x.toFixed(2), +cam.y.toFixed(2), +cam.d.toFixed(1), +(cam.h * GRADI).toFixed(1), +(cam.p * GRADI).toFixed(1)] }) } catch {} }
-      if (firma !== ultimaInviata) {
-        if (ora - ultimoInvio >= 83) { manda(); ultimaInviata = firma; ultimoInvio = ora; quandoFermo = ora; inMovimento = true }
-      } else if (inMovimento && ora - quandoFermo > 260) { manda(); inMovimento = false; daPubblicare = false }
-    }
+    pubblica()
   }
 
   let prossimoOrologio = 0

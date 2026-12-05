@@ -1,12 +1,16 @@
-// Diretta OS: la bandiera appesa al muro. Una bandiera del catalogo (bandiere.js) fatta di stoffa: la trama 4K di
-// tessuto-4k.jpg (strumenti/tessuto.mjs), le pieghe leggere di quando era piegata, le grinze tirate dallo scotch ai
-// quattro angoli, l'orlo cucito. Sul muro prende la luce vera della stanza, studiata sulla foto (riferimenti/<lente>.jpg):
+// Diretta OS: la bandiera appesa al muro. Una bandiera del catalogo (bandiere.js), di stoffa:
+//   - con la foto (bandiere/stoffa/<id>.webp, fatta con Replicate dal disegno vero: strumenti/bandiere.py) la stoffa è
+//     quella della foto, con la sua trama, le sue pieghe e il suo orlo; qui si aggiungono le grinze tirate dallo scotch;
+//   - senza la foto, il disegno vero (bandiere/disegno/<id>.png) e la stoffa la fa il pezzo: la trama 4K di
+//     tessuto-4k.jpg (strumenti/tessuto.mjs), le pieghe leggere di quando era piegata, le grinze dello scotch ai quattro
+//     angoli, l'orlo cucito.
+// Sul muro prende la luce vera della stanza, studiata sulla foto (riferimenti/<lente>.jpg):
 //   - quanta luce e di che colore: quella del muro proprio lì dietro (la media dei punti di muro vicini, senza la tv, le
 //     persone e le cose davanti), così una striscia bianca viene del colore del muro accanto;
 //   - da dove arriva: un punto luce che spiega com'è chiaro il muro (più chiaro vicino, più scuro lontano), e da lì il
 //     lato delle pieghe che si illumina, il lucido della stoffa e da che parte cade l'ombrina sul muro.
 // Si disegna una volta sola (una tela ferma), di nuovo solo quando la sposti, la cambi o cambia la foto della stanza.
-import { bandieraDi, PRIMA } from '/bandiere.js'
+import { bandieraDi, PRIMA, disegnoUrl, stoffaUrl } from '/bandiere.js'
 import { porta, sulPiano, scalaIn } from '/muri.js'
 
 export const LARGO = 900 // la bandiera, in pixel del pezzo (alta quanto vogliono le sue proporzioni)
@@ -31,7 +35,7 @@ const vett = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[
 const uno = (a) => { const l = Math.hypot(...a) || 1; return a.map((x) => x / l) }
 
 const B = { box: null, tela: null, ricolloca: null, id: PRIMA, muro: null, chiave: '', vuole: false, gira: false, fatto: 0 }
-export const bandieraLuce = () => B.studio && { ...B.studio, ms: B.ms, tempi: B.tempi }
+export const bandieraLuce = () => ({ ...(B.studio ?? {}), foto: B.foto, ms: B.ms, tempi: B.tempi })
 window.__bandieraLuce = bandieraLuce // (la regia la legge dall'anteprima per dire da dove arriva la luce)
 
 export function creaBandiera(ricolloca) {
@@ -103,32 +107,53 @@ async function tessuto(n) { // la trama 4K, ricampionata (bene) a n × n
   cache.tessN = n; cache.tessDati = g
   return g
 }
+// l'immagine di una bandiera: la foto della stoffa se c'è, se no il disegno. (Se la foto non c'è non la si richiede a
+// ogni disegno: si riprova dopo un minuto, così una foto fatta adesso arriva anche senza ricaricare la pagina)
+const senzaFoto = new Map()
+const immagini = new Map()
+async function carica(url) {
+  if (immagini.has(url)) return immagini.get(url)
+  const img = new Image()
+  img.src = url
+  await img.decode()
+  if (immagini.size > 6) immagini.delete(immagini.keys().next().value)
+  immagini.set(url, img)
+  return img
+}
+async function immagine(b) {
+  if (!(Date.now() < (senzaFoto.get(b.id) ?? 0))) {
+    try { return { img: await carica(stoffaUrl(b)), foto: true } } catch { senzaFoto.set(b.id, Date.now() + 60000) }
+  }
+  return { img: await carica(disegnoUrl(b)), foto: false }
+}
 async function colori(b, fw, fh, W, H, ox, oy) { // la bandiera piatta, coi suoi colori, nella tela W × H
-  const k = `${b.id}:${fw}:${fh}:${W}:${H}`
+  const { img, foto } = await immagine(b)
+  const k = `${img.src}:${fw}:${fh}:${W}:${H}`
   if (cache.svg === k) return cache.svgDati
-  const testo = b.svg.replace(/width="[\d.]+" height="[\d.]+">/, `width="${fw}" height="${fh}" preserveAspectRatio="none">`)
-  const url = URL.createObjectURL(new Blob([testo], { type: 'image/svg+xml' }))
-  try {
-    const img = new Image()
-    img.src = url
-    await img.decode()
-    const [, cx] = tela2d(W, H)
-    cx.drawImage(img, ox, oy, fw, fh)
-    cache.svg = k; cache.svgDati = cx.getImageData(0, 0, W, H).data
-    return cache.svgDati
-  } finally { URL.revokeObjectURL(url) }
+  const [, cx] = tela2d(W, H)
+  cx.imageSmoothingQuality = 'high'
+  cx.drawImage(img, ox, oy, fw, fh)
+  cache.svg = k; cache.svgDati = { d: cx.getImageData(0, 0, W, H).data, foto }
+  return cache.svgDati
 }
 // lo scotch di carta sui quattro angoli: un pezzetto di traverso, strappato ai due capi
-function nastro(W, H, ox, oy, fw, fh, pmm) {
-  const k = `${W}:${H}:${fw}:${fh}:${pmm.toFixed(3)}`
+function nastro(W, H, ox, oy, fw, fh, pmm, col) {
+  const k = `${W}:${H}:${fw}:${fh}:${pmm.toFixed(3)}:${col.length}:${col[((oy + 2) * W + ox + 2) * 4 + 3]}`
   if (cache.nastro === k) return cache.nastroDati
   const [, cx] = tela2d(W, H)
   const L = 66 / pmm, A = 21 / pmm // 66 × 21 mm
   const angoli = [[ox, oy, -45], [ox + fw, oy, 45], [ox + fw, oy + fh, -45], [ox, oy + fh, 45]]
   angoli.forEach(([x, y, g], n) => {
+    const dx = x === ox ? 1 : -1, dy = y === oy ? 1 : -1
+    // (dove l'angolo è vuoto, come in alto a destra sul Nepal, lo scotch non c'è: basta un po' di stoffa vicino
+    //  all'angolo, anche solo lungo un lato, perché la punta del Nepal in alto a sinistra è stretta)
+    const stoffa = (mx, my) => {
+      const px = Math.round(x + dx * mx / pmm), py = Math.round(y + dy * my / pmm)
+      return px >= 0 && py >= 0 && px < W && py < H && col[(py * W + px) * 4 + 3] >= 128
+    }
+    if (!stoffa(12, 12) && !stoffa(6, 26) && !stoffa(26, 6)) return
     cx.save()
     // un po' dentro la bandiera, girato quasi a 45°, ognuno un filo diverso
-    const dx = x === ox ? 1 : -1, dy = y === oy ? 1 : -1
     cx.translate(x + dx * 7 / pmm, y + dy * 7 / pmm)
     cx.rotate((g + (n % 2 ? 4 : -3)) * Math.PI / 180)
     cx.beginPath()
@@ -149,8 +174,8 @@ function nastro(W, H, ox, oy, fw, fh, pmm) {
   return a
 }
 // le pieghe: l'altezza della stoffa sul muro (millimetri), poi la pendenza in ogni punto
-async function pieghe(W, H, ox, oy, fw, fh, pmm) {
-  const k = `${W}:${H}:${fw}:${fh}:${pmm.toFixed(3)}`
+async function pieghe(W, H, ox, oy, fw, fh, pmm, foto) {
+  const k = `${W}:${H}:${fw}:${fh}:${pmm.toFixed(3)}:${foto}`
   if (cache.pieghe === k) return cache.pieghePronte
   const Wm = fw * pmm, Hm = fh * pmm, alto = new Float32Array(W * H)
   const fan = [[0, 0], [Wm, 0], [Wm, Hm], [0, Hm]].map(([x, y], n) => [x, y, Math.atan2(Hm / 2 - y, Wm / 2 - x), n * 1.7])
@@ -174,8 +199,11 @@ async function pieghe(W, H, ox, oy, fw, fh, pmm) {
       const X = Xs[i]
       if (X < -2 || X > Wm + 2) continue
       let h = 0
-      for (let n = 0; n < 3; n++) { const d = Math.abs(X - xc[n]); if (d < 45) h += xa[n] * Math.exp(-d / 6) }
-      for (let n = 0; n < 2; n++) { const d = Math.abs(Y - yc[n][i]); if (d < 45) h += ya[n][i] * Math.exp(-d / 6) }
+      // (la foto ha già le sue pieghe e il suo orlo: lì si aggiungono solo le grinze dello scotch e le onde, più piano)
+      if (!foto) {
+        for (let n = 0; n < 3; n++) { const d = Math.abs(X - xc[n]); if (d < 45) h += xa[n] * Math.exp(-d / 6) }
+        for (let n = 0; n < 2; n++) { const d = Math.abs(Y - yc[n][i]); if (d < 45) h += ya[n][i] * Math.exp(-d / 6) }
+      }
       // le grinze tirate dallo scotch: a ventaglio dall'angolo verso il centro
       for (let n = 0; n < 4; n++) {
         const [cx, cy, t0, f] = fan[n], dx = X - cx, dy = Y - cy
@@ -188,10 +216,10 @@ async function pieghe(W, H, ox, oy, fw, fh, pmm) {
         h += 1.7 * Math.exp(-r / (Wm * 0.13) - (df / 0.42) ** 2) * ss(10, 45, r) * Math.sin(df * 17 + f)
       }
       // la stoffa che non sta piatta del tutto: onde larghe
-      h += sx1[i] * sy1 + 0.5 * (sx2[i] * cy2 + cx2[i] * sy2)
+      h += (sx1[i] * sy1 + 0.5 * (sx2[i] * cy2 + cx2[i] * sy2)) * (foto ? 0.45 : 1)
       // l'orlo: la stoffa ripiegata (più alta) e la cucitura a puntini
       const bordo = Math.min(X, Y, Wm - X, Hm - Y)
-      if (bordo < 14) {
+      if (bordo < 14 && !foto) {
         h += 0.32 * ss(12, 10, bordo)
         const lungo = bordo === X || bordo === Wm - X ? Y : X
         h -= 0.28 * Math.exp(-(((bordo - 7.5) / punto) ** 2)) * (lungo % 3.6 < 2.7 ? 1 : 0.25)
@@ -332,16 +360,19 @@ async function disegna() {
   else { const t = B.box.closest('.pezzo')?.style.transform ?? '', s = +(t.match(/scale\(([\d.]+)\)/)?.[1] ?? 1); k = s * 1.2 }
   k = Math.round(Math.min(1.6, Math.max(0.22, k)) * 40) / 40
   const pmm = (m ? m.q.s || 1 : MM) / k // millimetri di stoffa per pixel della tela
-  const chiave = [b.id, k, m ? [m.q.u, m.q.v, m.q.s, m.q.r, m.pi.H.map((x) => x.toFixed(5)).join(','), m.img?.src ?? ''].join('|') : 'aria'].join('#')
+  const chiave = [b.id, Date.now() < (senzaFoto.get(b.id) ?? 0), k, m ? [m.q.u, m.q.v, m.q.s, m.q.r, m.pi.H.map((x) => x.toFixed(5)).join(','), m.img?.src ?? ''].join('|') : 'aria'].join('#')
   if (chiave === B.chiave) return
   const W = Math.round(w * k), H = Math.round(h * k), ox = Math.round(BORDO * k), oy = ox, fw = Math.round(fw0 * k), fh = Math.round(fh0 * k)
   const T = [performance.now()] // (i tempi di ogni passo: __bandieraLuce().tempi)
-  const col = await colori(b, fw, fh, W, H, ox, oy)
+  const { d: col, foto } = await colori(b, fw, fh, W, H, ox, oy)
+  B.foto = foto
   T.push(performance.now())
   const tex = await tessuto(fw)
   T.push(performance.now())
-  const nas = m ? nastro(W, H, ox, oy, fw, fh, pmm) : null
-  const { gx, gy, fondo } = await pieghe(W, H, ox, oy, fw, fh, pmm)
+  const nas = m ? nastro(W, H, ox, oy, fw, fh, pmm, col) : null
+  const { gx, gy, fondo } = await pieghe(W, H, ox, oy, fw, fh, pmm, foto)
+  // con la foto la trama è quella vera, e i colori sono già quelli della stoffa
+  const trama = foto ? 0 : 1, riflette = foto ? 0.97 : STOFFA
   if (B.muro !== m || B.id !== b.id) return // (cambiata intanto: ricomincia il giro)
   T.push(performance.now())
 
@@ -428,8 +459,8 @@ async function disegna() {
         const NL = (nx * Ld[0] + ny * Ld[1] + Ld[2]) * nl, NH = (nx * Hh[0] + ny * Hh[1] + Hh[2]) * nl
         const sh = (ka * (1 - fondo[p]) + kd * Math.max(0, NL)) / piatta
         const lu = luccica * Math.max(0, NH) ** 28
-        const t = tex[(((j - oy) % fw + fw) % fw) * fw + (((i - ox) % fw + fw) % fw)] ?? 1
-        const k1 = STOFFA * t * sh
+        const t = 1 + trama * ((tex[(((j - oy) % fw + fw) % fw) * fw + (((i - ox) % fw + fw) % fw)] ?? 1) - 1)
+        const k1 = riflette * t * sh
         const fr = LIN[col[q]] * k1 + lu, fg = LIN[col[q + 1]] * k1 + lu, fb = LIN[col[q + 2]] * k1 + lu
         R = fr * Er * cf + R * (1 - cf); G = fg * Eg * cf + G * (1 - cf); Bl = fb * Eb * cf + Bl * (1 - cf); A = cf + A * (1 - cf)
       }

@@ -3,7 +3,7 @@
 // con la stagione vera: quante foglie restano e di che colore (a fine novembre i platani sono mezzi gialli e spogli).
 // Ogni tipo ha qualche modello; gli alberi uguali sono copie leggere (thin instances) dello stesso modello.
 import { Mesh, VertexData, Matrix, Quaternion, Vector3 } from '../lib/babylon/babylon.js'
-import { Pezzi, norm } from './geo.js'
+import { Pezzi, norm, lati, fine as quantoFine } from './geo.js'
 import { rng } from './tele.js'
 
 const lin = (h) => { const c = [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255]; return c.map((v) => Math.pow(v, 2.2)) }
@@ -21,7 +21,8 @@ export const TIPI = {
 const FOGLIE_TEX = { platano: 'platano', gelso: 'gelso', pioppo: 'pioppo', tondo: 'tondo', siepe: 'siepe', vite: 'vite' }
 
 // ── un modello d'albero: rami (Pezzi 'legno') e carte di foglie ('foglie') ──
-function modello(tipo, seme, sta) {
+// fine: gli alberi vicini alla casa. Stessa forma, ma tronchi e rami tondi davvero e piegati in curva, non a tratti
+function modello(tipo, seme, sta, fine = false) {
   const r = rng(seme)
   const P = TIPI[tipo]
   const legno = new Pezzi()
@@ -45,8 +46,14 @@ function modello(tipo, seme, sta) {
       d = norm(add(ruota(d, perp(d), piega), [0, cfg.su, 0], 0.18))
       const q = add(p, d, lung / segm)
       const r1 = r0 * (1 - ((k + 1) / segm) * 0.62)
-      legno.tubo('legno', p, q, rad, r1, liv < 1 ? 8 : liv < 2 ? 6 : 4, { v0: k, v1: k + 1 })
+      if (!fine) legno.tubo('legno', p, q, rad, r1, liv < 1 ? 8 : liv < 2 ? 6 : 4, { v0: k, v1: k + 1 })
       p = q; rad = r1; pts.push(q)
+    }
+    if (fine) {
+      // (i rami: un corpo solo, curvo e senza giunture; i ramoscelli in punta restano tubi dritti, sono sottili)
+      const nL = lati(r0, 6, 40, 0.003)
+      if (liv >= max) for (let k = 0; k < segm; k++) legno.tubo('legno', pts[k], pts[k + 1], r0 * (1 - (k / segm) * 0.62), r0 * (1 - ((k + 1) / segm) * 0.62), nL, { v0: k, v1: k + 1 })
+      else legno.corpo('legno', pts, (t) => { const rr = r0 * (1 - t * 0.62); return [rr, rr] }, { per: 3, n: nL, uvM: lung / segm })
     }
     if (liv >= max) { punte.push({ p, peso: 1 }); return }
     const figli = cfg.figli[liv]
@@ -66,7 +73,7 @@ function modello(tipo, seme, sta) {
     const alto = tipo === 'platano' ? rr(3.2, 4.2) : rr(2.0, 2.6)
     const lungRami = tipo === 'platano' ? rr(6.0, 7.5) : rr(3.6, 4.4)
     const fusto = tipo === 'platano' ? 0.34 : 0.2
-    legno.tubo('legno', [0, -0.2, 0], [0, alto, 0], fusto * 1.15, fusto, 9)
+    legno.tubo('legno', [0, -0.2, 0], [0, alto, 0], fusto * 1.15, fusto, fine ? null : 9)
     const cfg = { piega: 0.55, su: 0.35, figli: [0, 4, 3, 0], apertura: [0, 0.75, 0.7], cala: 0.62, spessore: 0.55, da: 0.3 }
     const n = tipo === 'platano' ? 4 : 4
     for (let i = 0; i < n; i++) {
@@ -79,8 +86,8 @@ function modello(tipo, seme, sta) {
   } else if (tipo === 'gelso') {
     // il gelso capitozzato: tronco corto e grosso, la testa, i polloni dritti tutto intorno
     const alto = rr(1.7, 2.2)
-    legno.tubo('legno', [0, -0.2, 0], [r() * 0.2 - 0.1, alto, r() * 0.2 - 0.1], 0.3, 0.24, 9)
-    legno.tubo('legno', [0, alto - 0.1, 0], [0, alto + 0.35, 0], 0.3, 0.2, 9)
+    legno.tubo('legno', [0, -0.2, 0], [r() * 0.2 - 0.1, alto, r() * 0.2 - 0.1], 0.3, 0.24, fine ? null : 9)
+    legno.tubo('legno', [0, alto - 0.1, 0], [0, alto + 0.35, 0], 0.3, 0.2, fine ? null : 9)
     const cfg = { piega: 0.25, su: 0.5, figli: [0, 3, 2, 0], apertura: [0, 0.5, 0.6], cala: 0.55, spessore: 0.5, da: 0.45 }
     const n = 9 + Math.floor(r() * 4)
     for (let i = 0; i < n; i++) {
@@ -92,8 +99,8 @@ function modello(tipo, seme, sta) {
   } else if (tipo === 'pioppo') {
     // il pioppo cipressino: il fusto sale fino in cima, i rami corti tutti all'insù
     const alto = rr(19, 24)
-    legno.tubo('legno', [0, -0.2, 0], [0, alto * 0.55, 0], 0.32, 0.2, 8)
-    legno.tubo('legno', [0, alto * 0.55, 0], [r() * 0.3, alto, r() * 0.3], 0.2, 0.03, 6)
+    legno.tubo('legno', [0, -0.2, 0], [0, alto * 0.55, 0], 0.32, 0.2, fine ? null : 8)
+    legno.tubo('legno', [0, alto * 0.55, 0], [r() * 0.3, alto, r() * 0.3], 0.2, 0.03, fine ? null : 6)
     const cfg = { piega: 0.2, su: 0.9, figli: [0, 2, 0], apertura: [0, 0.3, 0.3], cala: 0.5, spessore: 0.5, da: 0.5 }
     for (let i = 0; i < 26; i++) {
       const h = 2.2 + (i / 26) * (alto - 3.2)
@@ -221,19 +228,22 @@ export function piantaAlberi(DATI, aMondo, evita) {
   return { alberi, siepi }
 }
 
-// ── le mesh: per ogni tipo tre modelli, ognuno con le sue copie ──
+// ── le mesh: per ogni tipo tre modelli, ognuno con le sue copie (e, vicino alla casa, la sua versione fine) ──
+const VICINI = 90
 export function creaAlberi(scene, alberi, siepi, sta, materiali, ombre) {
   const out = []
   const perTipo = new Map()
+  // (vicino alla casa il modello fine; lontano quello leggero, che a quella distanza si vede uguale)
+  const fini = quantoFine() >= 1
   for (const a of alberi) {
-    const k = `${a.tipo}-${a.var}`
+    const k = `${a.tipo}-${a.var}-${fini && Math.hypot(a.x, a.y) < VICINI ? 'f' : 'l'}`
     if (!perTipo.has(k)) perTipo.set(k, [])
     perTipo.get(k).push(a)
   }
   const m = new Matrix(), q = new Quaternion(), sc = new Vector3(), tr = new Vector3()
   for (const [k, lista] of perTipo) {
-    const [tipo, v] = k.split('-')
-    const mod = modello(tipo, 1000 + v * 77 + tipo.length * 13, sta)
+    const [tipo, v, f] = k.split('-')
+    const mod = modello(tipo, 1000 + v * 77 + tipo.length * 13, sta, f === 'f')
     const mats = { legno: materiali['legno-' + TIPI[tipo].corteccia], foglie: materiali['foglie-' + FOGLIE_TEX[tipo]] }
     const pezzi = [...mod.legno.mesh(scene, mats, { nome: 'albero-' + k }), ...mod.foglie.mesh(scene, mats, { nome: 'chioma-' + k })]
     const buf = new Float32Array(lista.length * 16)

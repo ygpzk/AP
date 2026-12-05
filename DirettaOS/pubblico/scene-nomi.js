@@ -11,15 +11,15 @@ export const SCENE_NOMI = {
 }
 
 export const SCENE_DICE = {
-  dovevivo: 'la mappa in 3D di dove vivo: i confini veri, i fabbricati, la campagna attorno. Si gira col mouse dal monitor della regia, come Google Earth; senza indirizzi',
-  azienda: 'l’azienda di famiglia come un sito che si visita da solo, con le scritte grandi (senza link e senza nome)',
+  dovevivo: 'la mappa in 3D di dove vivo: i confini veri, i fabbricati, la campagna attorno. Si gira col mouse o si cammina in prima persona dal monitor della regia; senza indirizzi',
+  azienda: 'l’azienda di famiglia come un terminale PZK//FARM che si visita da solo: i campi, le produzioni, il raccolto, la cascina. Senza nome vero e senza link',
   surf: 'il mare al tramonto, il longboard e noi due: una scena illustrata e animata',
 }
 
 // come si usa col mouse quando è in onda (la riga di aiuto sotto il monitor della regia)
 export const SCENE_MANI = {
-  dovevivo: '<b>Trascina</b>: sposta · <b>rotella</b>: zoom · <b>tasto destro</b> o <b>Ctrl + trascina</b>: ruota e inclina · <b>doppio clic</b>: vola lì',
-  azienda: '<b>Rotella</b>: scorri il sito · <b>mouse</b>: il puntatore · <b>clic</b>: entra ed esci',
+  dovevivo: '<b>Gioca</b>: WASD + mouse, <b>Shift</b> corri, <b>G</b> esci · <b>trascina</b>: sposta · <b>rotella</b>: zoom · <b>tasto destro</b> o <b>Ctrl + trascina</b>: ruota e inclina · <b>doppio clic</b>: vola lì',
+  azienda: '<b>Rotella</b>: scorri l’uplink · <b>mouse</b>: il puntatore · <b>clic</b>: entra ed esci',
   surf: 'Scena a schermo intero',
 }
 

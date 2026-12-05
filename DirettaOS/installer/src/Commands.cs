@@ -40,8 +40,8 @@ namespace DirettaOS
             Comando("config", "apre config.json nel Blocco note");
             Comando("configura", "porta, città, microfono, cuffie e nome della webcam");
             Comando("backup", "salva config, stato, foto e modelli in Documenti");
-            Comando("extra", "scarica modello volti e foto di tastiera, mouse e pad");
-            Comando("photo, shot", "scatta la foto della stanza dalla webcam Camo");
+            Comando("extra", "scarica i modelli dei volti e delle persone (e le foto di tastiera, mouse e pad)");
+            Comando("photo", "scatta la foto della stanza dalla webcam Camo");
             Comando("autostart on|off", "accende o spegne l'avvio con Windows");
             Comando("uninstall [--purge]", "disinstalla; senza --purge i dati restano in Documenti");
             Comando("version", "versione");
@@ -119,9 +119,11 @@ namespace DirettaOS
             Term.Head("Tutti gli indirizzi (su questo PC)");
             Indirizzo("/", "la regia (anteprima, scheda, torno subito, podcast)");
             Indirizzo("/o/tutto", "tutti i pezzi in una pagina sola (la più leggera)");
+            Indirizzo("/cornici", "la galleria delle 20 cornici, attorno a un video 16:9");
             Console.WriteLine();
             Term.Step("I pezzi, uno per uno:");
-            Indirizzo("/o/cornice", "il bordo che gira");
+            Indirizzo("/o/cornice", "una delle 20 cornici per il video 16:9 (?stile=1…20)");
+            Indirizzo("/o/dedsec", "il livello DedSec: HUD, ESP e i filtri");
             Indirizzo("/o/nome", "il nome animato, sopra la testa");
             Indirizzo("/o/spie", "microfono, cuffie, telefono");
             Indirizzo("/o/conto", "quanto manca al letto");
@@ -168,9 +170,9 @@ namespace DirettaOS
             Console.WriteLine();
             Term.Head("La vista esterna (webcam di un altro PC in Wi-Fi)");
             string ip = Shell.IpLocale();
-            Term.Note("In regia: «collega un portatile». Sul portatile apri https://" + (ip ?? "<ip-del-pc>") + ":" + Shell.PortaVista() + "/");
-            Term.Note("Accetta l’avviso del certificato (è fatto in casa), scrivi il codice che vedi in regia e consenti la webcam.");
-            Term.Note("Il codice vale 10 minuti e una volta; un portatile alla volta. Poi il pezzo «esterna» si accende dalla regia.");
+            Term.Note("In regia: «collega un pc». Sul portatile, nella stessa rete, apri https://" + (ip ?? "<ip-del-pc>") + ":" + Shell.PortaVista() + "/");
+            Term.Note("Accetta l’avviso del certificato (è fatto in casa) e consenti la webcam: si collega da solo, senza codice.");
+            Term.Note("Un portatile alla volta; il primo fotogramma accende il pezzo «esterna», che si spegne dalla regia.");
             Console.WriteLine();
             Term.Head("Da mettere in Camo Studio o OBS");
             Term.Note("Livello web / sorgente browser: 1920 × 1080, " + Shell.Url + "o/tutto");
@@ -312,7 +314,7 @@ namespace DirettaOS
                 Term.Plain("8  Configurazione");
                 Term.Plain("9  Log");
                 Term.Plain("10  Backup");
-                Term.Plain("11  Extra (modello volti, foto tastiera/mouse/pad)");
+                Term.Plain("11  Extra (modelli dei volti e delle persone)");
                 Term.Plain("12  Avvio automatico on/off");
                 Term.Plain("13  Disinstalla");
                 Term.Plain("0  Esci");

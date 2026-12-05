@@ -107,15 +107,25 @@ export function scrivi(g, testo, x, y, c) {
     cx += 4
   }
 }
-// il fumetto: bianco, bordo scuro, la punta verso chi parla (x, y è la punta)
-export function fumetto(g, testo, x, y, { col = '#ffffff', ink = SCURO, su = true } = {}) {
+// il fumetto: un foglietto di pzkko col bordo d'inchiostro, la punta verso chi parla (x, y è la punta). La carta dice il
+// tono: crema quando parla, gialla con l'inchiostro rosso quando esclama («TOC!», «DING!»), lilla quando chiede, rosa col cuore
+const INK = '#161616'
+function carta(testo) {
+  if (testo.includes('♥')) return ['#ffc4dc', '#d81e1e']
+  if (/!$/.test(testo)) return ['#ffd21a', '#d81e1e']
+  if (/\?$/.test(testo)) return ['#dac8ff', INK]
+  return ['#fffdf6', INK]
+}
+export function fumetto(g, testo, x, y, { col, ink = INK, scritta, su = true } = {}) {
+  const [c0, s0] = carta(testo)
+  col ??= c0; scritta ??= col === c0 ? s0 : ink
   const w = largo(testo) + 6, h = 11
   const bx = Math.round(x - w / 2), by = Math.round(su ? y - h - 3 : y + 3)
   R(g, bx + 1, by, w - 2, h, ink); R(g, bx, by + 1, w, h - 2, ink)
   R(g, bx + 1, by + 1, w - 2, h - 2, col)
   if (su) { R(g, x - 1, by + h - 1, 3, 2, ink); R(g, x, by + h, 1, 2, ink); R(g, x, by + h - 1, 1, 1, col) }
   else { R(g, x - 1, by - 1, 3, 1, ink); R(g, x, by - 2, 1, 1, ink); R(g, x, by, 1, 1, col) }
-  scrivi(g, testo, bx + 3, by + 3, ink)
+  scrivi(g, testo, bx + 3, by + 3, scritta)
 }
 
 // ── il cielo vero: il sole e la luna sopra Mantova (il nome che si vede in onda; la differenza col paese sono minuti) ──

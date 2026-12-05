@@ -52,8 +52,11 @@ namespace DirettaOS
             Term.Step("in " + destinazione);
             Directory.CreateDirectory(destinazione);
 
+            // è un aggiornamento? (c'è già l'app in questa cartella)
+            bool aggiornamento = File.Exists(Path.Combine(destinazione, "app", "server.mjs"));
+
             // se c'è già un server acceso, lo chiudo con le buone prima di toccare i file
-            if (File.Exists(Path.Combine(destinazione, "app", "server.mjs"))) ServerCtl.Stop(true, true);
+            if (aggiornamento) ServerCtl.Stop(true, true);
 
             string tmp = Path.Combine(Path.GetTempPath(), "direttaos-" + Guid.NewGuid().ToString("N"));
             try
@@ -119,15 +122,37 @@ namespace DirettaOS
 
             Term.Head("Fatto");
             Term.Ok("Diretta OS è installato in " + destinazione);
-            Term.Note("Apri la regia:  " + Path.Combine(destinazione, "DirettaOS.exe") + " start");
+            Term.Note("Apri l'app dal Desktop o dal menu Start: parte il server e si apre la regia.");
             Term.Note("Tutti i comandi: " + Path.Combine(destinazione, "DirettaOS.exe") + " commands");
             Term.Note("La guida: " + Path.Combine(destinazione, "GUIDA-INSTALLAZIONE.md"));
 
-            bool apri = !o.Silent;
-            if (!o.Silent) apri = Term.AskYes("Apro la regia adesso?", true);
+            bool apri;
+            if (aggiornamento)
+            {
+                // un aggiornamento non deve lasciare in onda il codice vecchio: si riavvia sempre,
+                // anche con --silent e anche se l'operatore non apre la regia
+                try
+                {
+                    // la regia già aperta lo vede al primo stato e mostra il banner «aggiorna».
+                    long quando = (long)(DateTime.UtcNow - new DateTime(1970, 1, 1)).TotalMilliseconds;
+                    string avviso = "{\r\n  \"file\": \"app aggiornata (v" + Shell.Versione + ")\",\r\n  \"quando\": " + quando + "\r\n}";
+                    File.WriteAllText(Path.Combine(Shell.AppDir, "aggiornamento.json"), avviso, new UTF8Encoding(false));
+                }
+                catch { }
+                Term.Step("riavvio Diretta OS con i file nuovi.");
+                int rr = ServerCtl.Restart(true);
+                if (rr != 0) Term.Warn("il server non è ripartito: usa «DirettaOS.exe start».");
+                else Term.Ok("Diretta OS è di nuovo acceso con i file nuovi.");
+                apri = !o.Silent && Term.AskYes("Apro la regia adesso?", true);
+            }
+            else
+            {
+                apri = !o.Silent;
+                if (!o.Silent) apri = Term.AskYes("Apro la regia adesso?", true);
+                if (apri) ServerCtl.Start(true);
+            }
             if (apri)
             {
-                ServerCtl.Start(true);
                 Shell.Sleep(800);
                 Shell.Open(Shell.Url);
             }
@@ -177,12 +202,12 @@ namespace DirettaOS
         {
             string f = Shell.FindFfmpeg();
             if (f != null) { Term.Ok("ffmpeg (" + f + ")"); return; }
-            Term.Warn("ffmpeg non c'è: la webcam, la lente e i volti non funzionano. Il resto sì.");
+            Term.Warn("ffmpeg non c'è: l'occhio (i volti), il monitor dal vivo e la foto della stanza non funzionano. Il resto sì.");
             if (!proponi || o.Silent || o.NoNode) return;
             if (!Term.AskYes("Lo installo adesso con winget (Gyan.FFmpeg)?", true)) return;
             int r = Shell.Esegui("winget", "install --id Gyan.FFmpeg -e --silent --accept-package-agreements --accept-source-agreements", Shell.BaseDir);
             if (r == 0) Term.Ok("ffmpeg installato (riapri il terminale se non lo vede)");
-            else Term.Warn("ffmpeg non installato: puoi farlo dopo con «DirettaOS.exe extra».");
+            else Term.Warn("ffmpeg non installato: puoi farlo dopo con «winget install --id Gyan.FFmpeg -e» o rilanciando il setup.");
         }
 
         static void ScriviLeggimi(string destinazione)
@@ -194,10 +219,9 @@ namespace DirettaOS
                 "La regia delle sovrimpressioni per le dirette. Il server ascolta solo su questo PC\r\n" +
                 "(127.0.0.1) e la regia si apre nel browser.\r\n\r\n" +
                 "PRIMI PASSI\r\n" +
-                "  1. Doppio clic su " + exe + "\r\n" +
-                "  2. «Avvia» (oppure: DirettaOS.exe start)\r\n" +
-                "  3. «Apri la regia» (oppure: DirettaOS.exe open)\r\n" +
-                "  4. In Camo Studio o OBS aggiungi un livello web 1920 × 1080:\r\n" +
+                "  1. Doppio clic sull'icona Diretta OS (Desktop o menu Start)\r\n" +
+                "  2. Il server parte da solo e la regia si apre in una finestra sua\r\n" +
+                "  3. In Camo Studio o OBS aggiungi un livello web 1920 × 1080:\r\n" +
                 "       http://localhost:" + Shell.Porta() + "/o/tutto\r\n\r\n" +
                 "COMANDI\r\n" +
                 "  DirettaOS.exe                    menu\r\n" +
@@ -213,7 +237,7 @@ namespace DirettaOS
                 "  DirettaOS.exe configura          porta, città, microfono, cuffie, Camo\r\n" +
                 "  DirettaOS.exe logs --follow      log dal vivo\r\n" +
                 "  DirettaOS.exe backup             salva config, stato e foto\r\n" +
-                "  DirettaOS.exe extra              scarica modello volti e foto di tastiera/mouse/pad\r\n" +
+                "  DirettaOS.exe extra              scarica i modelli dei volti e delle persone\r\n" +
                 "  DirettaOS.exe photo              scatta la foto della stanza da Camo\r\n" +
                 "  DirettaOS.exe autostart on|off   avvio con Windows\r\n" +
                 "  DirettaOS.exe uninstall          disinstalla (i dati si possono tenere)\r\n\r\n" +
@@ -229,10 +253,10 @@ namespace DirettaOS
         public static int Extra(Opzioni o)
         {
             Term.Head("Extra facoltativi");
-            Term.Note("Sono le cose che non posso ridistribuire nel pacchetto: il modello dei volti");
-            Term.Note("(MIT, 1,2 MB) e le foto ufficiali di Logitech e Sony. Vengono dai loro indirizzi.");
-            Term.Note("Servono per Giugnoh che segue la testa e per /o/tasti. Il resto funziona lo stesso.");
-            Term.Note("Il vecchio modello delle persone (Apache 2.0) è ancora in modelli\\persone, ma non serve più.");
+            Term.Note("Sono le cose che il pacchetto non contiene, scaricate dai loro indirizzi: il modello dei volti");
+            Term.Note("(Ultra-Light Face Detector, MIT, 1,2 MB) per Giugnoh che segue la testa, il modello delle persone");
+            Term.Note("(PP-HumanSeg Mobile, Apache 2.0, 6,2 MB) per i muri «dietro di me» e, se c'è ffmpeg, le foto");
+            Term.Note("ufficiali di Logitech e Sony (alle pagine non servono: /o/tasti le disegna). Il resto funziona lo stesso.");
             Shell.CartelleVuote();
             bool qualcosa = false;
 
@@ -246,11 +270,21 @@ namespace DirettaOS
             }
             else Term.Ok("modello dei volti già presente");
 
+            string persone = Path.Combine(Shell.AppDir, "modelli", "persone", "pphumanseg-192.onnx");
+            if (!File.Exists(persone) || o.Force)
+            {
+                Term.Step("modello delle persone (PP-HumanSeg, Apache 2.0)…");
+                if (Scarica("https://huggingface.co/opencv/human_segmentation_pphumanseg/resolve/main/human_segmentation_pphumanseg_2023mar.onnx", persone))
+                { Term.Ok("modelli\\persone\\pphumanseg-192.onnx"); qualcosa = true; }
+                else Term.Warn("non scaricato: " + persone);
+            }
+            else Term.Ok("modello delle persone già presente");
+
             string ff = Shell.FindFfmpeg();
             if (ff == null)
             {
-                Term.Warn("ffmpeg non c'è: le foto si possono scaricare, ma non ritagliare.");
-                Term.Note("Installa ffmpeg con winget, poi rilancia «DirettaOS.exe extra».");
+                Term.Warn("ffmpeg non c'è: le foto di tastiera, mouse e pad restano fuori (servirebbe a ritagliarle).");
+                Term.Note("Se ti servono, installa ffmpeg con winget e rilancia «DirettaOS.exe extra».");
             }
 
             Foto(ff, "tastiera.png", "https://resource.logitechg.com/w_1400,c_limit,q_auto,f_png/d_transparent.gif/content/dam/gaming/en/products/g413-se/g413-se-gallery-4.png", "crop=1294:440:46:283", o, ref qualcosa);

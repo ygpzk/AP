@@ -1,0 +1,155 @@
+/* Diretta OS · le 20 cornici per il video 16:9, tutte di pzkko.
+   La tela è sempre 1920 × 1080. Lo stile 1 è il nastro di carta di sempre (quattro tele); gli stili 2-20 sono un collage
+   dentro .cp-tela, fatto da pubblico/cornici.js con le immagini vere di pzkko.it (/art) e i pezzi qui sotto.
+   Tutto sta fermo, tranne tre cose piccole: la lumaca che striscia (14), il neon che sfarfalla (18) e il REC (19). */
+@font-face { font-family: "gg sans"; font-weight: 800; src: url(/fonts/ggsans-800.woff2) format("woff2"); }
+@font-face { font-family: "gg mono"; font-weight: 700; src: url(/fonts/ggmono-700.woff2) format("woff2"); }
+@font-face { font-family: "Ginto Nord"; font-weight: 800; src: url(/fonts/gintonord-800.woff2) format("woff2"); }
+@font-face { font-family: "Pricedown"; font-weight: 700; src: url(/fonts/dn-pricedown.woff2) format("woff2"); }
+@font-face { font-family: "Permanent Marker"; src: url(/fonts/permanent-marker.woff2) format("woff2"); }
+@font-face { font-family: "Anton"; src: url(/fonts/anton.woff2) format("woff2"); font-weight: 400; }
+@font-face { font-family: "Special Elite"; src: url(/fonts/special-elite.woff2) format("woff2"); font-weight: 400; }
+@font-face { font-family: "Caveat"; src: url(/fonts/caveat.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+
+.cornice {
+  position: absolute; inset: 0; isolation: isolate; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .7s ease, visibility 0s linear .8s;
+  /* la grana della carta e l'usura dei timbri (rumore SVG, ripetuto) */
+  --cp-grana: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='90'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .22 0 0 0 0 .16 0 0 0 0 .1 0 0 0 -1.7 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --cp-usura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='u' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.5' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3.2 2.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23u)'/%3E%3C/svg%3E");
+  --cp-scuro: #0b090e;
+  --cp-c2: 2px 0 0 var(--cp-scuro), -2px 0 0 var(--cp-scuro), 0 2px 0 var(--cp-scuro), 0 -2px 0 var(--cp-scuro), 1.5px 1.5px 0 var(--cp-scuro), -1.5px 1.5px 0 var(--cp-scuro), 1.5px -1.5px 0 var(--cp-scuro), -1.5px -1.5px 0 var(--cp-scuro), 0 5px 12px rgba(0, 0, 0, .55);
+  --cp-c3: 3px 0 0 var(--cp-scuro), -3px 0 0 var(--cp-scuro), 0 3px 0 var(--cp-scuro), 0 -3px 0 var(--cp-scuro), 2.2px 2.2px 0 var(--cp-scuro), -2.2px 2.2px 0 var(--cp-scuro), 2.2px -2.2px 0 var(--cp-scuro), -2.2px -2.2px 0 var(--cp-scuro), 0 6px 0 var(--cp-scuro), 0 10px 18px rgba(0, 0, 0, .5);
+}
+.cornice.su { opacity: var(--op, 1); visibility: inherit; transition: opacity .7s ease, visibility 0s; }
+
+/* ── stile 1: il nastro di carta, quattro tele sottili ── */
+.cr-carta { position: absolute; z-index: 0; background: url("/art/nastro/carta-gommata.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .45)); opacity: .97; pointer-events: none; }
+.cr-carta.su { left: 0; top: 0; width: 1920px; height: 16px; }
+.cr-carta.giu { left: 0; top: 1064px; width: 1920px; height: 16px; }
+.cr-carta.sx { left: 0; top: 16px; width: 16px; height: 1048px; }
+.cr-carta.dx { left: 1904px; top: 16px; width: 16px; height: 1048px; }
+.cornice > canvas { position: absolute; display: block; z-index: 1; mix-blend-mode: multiply; opacity: .84; }
+.cr-scotch { position: absolute; z-index: 2; width: 94px; height: 25px; background: url("/art/nastro/carta-gommata.webp") center / 100% 100% no-repeat; opacity: .9; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .45)); pointer-events: none; }
+.cr-scotch.a { left: -17px; top: -7px; rotate: -38deg; }
+.cr-scotch.b { right: -17px; top: -7px; rotate: 38deg; }
+.cr-scotch.c { left: -17px; bottom: -7px; rotate: 38deg; }
+.cr-scotch.d { right: -17px; bottom: -7px; rotate: -38deg; }
+.cr-alone { position: absolute; inset: 0; z-index: 0; box-shadow: inset 0 0 46px 6px color-mix(in srgb, var(--a) 45%, transparent), inset 0 0 14px 9px color-mix(in srgb, var(--p) 24%, transparent); pointer-events: none; }
+.cornice.gif .cr-alone { display: none; }
+.cornice[data-stile="1"] .cp-tela { display: none; }
+.cornice:not([data-stile="1"]) :is(.cr-carta, .cr-scotch, .cr-alone, canvas) { display: none; }
+
+/* ── gli stili 2-20: il collage ── */
+.cp-tela { position: absolute; inset: 0; pointer-events: none; }
+.cp, .cp-ombra { position: absolute; pointer-events: none; }
+img.cp { display: block; max-width: none; user-select: none; }
+/* l'ombra di un gruppo di strisce (una sola: il clip-path di ogni striscia taglierebbe la sua) e quella di un oggetto */
+.cp-ombra { inset: 0; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .4)) drop-shadow(0 6px 12px rgba(0, 0, 0, .28)); }
+.cp-om { filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .42)) drop-shadow(0 8px 12px rgba(0, 0, 0, .25)); }
+.cp-svg { left: 0; top: 0; overflow: visible; }
+
+/* le scritte: col centro nel punto scelto */
+.cp-s { translate: -50% -50%; white-space: nowrap; line-height: 1; font-weight: 400; }
+.cp-marker { font-family: "Permanent Marker", "Comic Sans MS", cursive; }
+.cp-mano { font-family: "Caveat", "Segoe Print", cursive; font-weight: 700; }
+.cp-mac { font-family: "Special Elite", "Courier New", monospace; }
+.cp-fa { font-family: "Anton", Impact, "Arial Narrow", sans-serif; }
+.cp-nord { font-family: "Ginto Nord", "gg sans", sans-serif; font-weight: 800; }
+.cp-pd { font-family: "Pricedown", "Anton", Impact, sans-serif; font-weight: 700; }
+.cp-mono { font-family: "gg mono", "Courier New", monospace; font-weight: 700; }
+.cp-contorno { text-shadow: var(--cp-c3); }
+.cp-stencil { font-family: "Anton", Impact, sans-serif; color: #161616; letter-spacing: .12em; text-transform: uppercase; opacity: .82; }
+
+/* il nastro: carta gommata coi denti alle estremità, come sui foglietti di pzkko; e le sue varianti */
+.cp-nastro {
+  clip-path: polygon(0 0, 4px 17%, 0 34%, 4px 50%, 0 67%, 4px 84%, 0 100%, 100% 100%, calc(100% - 4px) 84%, 100% 67%, calc(100% - 4px) 50%, 100% 34%, calc(100% - 4px) 17%, 100% 0);
+  background: linear-gradient(rgba(255, 255, 255, .34), rgba(255, 255, 255, 0) 38%, rgba(110, 90, 40, .16)), rgba(234, 222, 182, .94);
+}
+.cp-nastro::after { content: ""; position: absolute; inset: 0; background: var(--cp-grana) 0 0 / 180px 90px; opacity: .32; }
+.cp-nastro.nero { background: linear-gradient(rgba(255, 255, 255, .13), rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, .3)), repeating-linear-gradient(90deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 4px), repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 4px), #1c1b1e; }
+.cp-nastro.lime { background: linear-gradient(rgba(255, 255, 255, .4), rgba(255, 255, 255, 0) 40%, rgba(60, 80, 0, .18)), rgba(204, 255, 0, .92); }
+.cp-nastro.viola { background: linear-gradient(rgba(255, 255, 255, .3), rgba(255, 255, 255, 0) 40%, rgba(30, 0, 60, .25)), rgba(157, 0, 255, .9); }
+.cp-nastro.pacco { background: linear-gradient(rgba(255, 255, 255, .38), rgba(255, 255, 255, .06) 30%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, .22)), rgba(178, 122, 44, .7); }
+.cp-nastro.pacco::after { opacity: .1; }
+
+/* le strisce di carta lungo i lati (strappate verso il video) */
+.cp-banda { background: var(--cp-grana) 0 0 / 180px 90px, var(--cp-carta, #fffdf6); }
+.cp-banda.crema { --cp-carta: #f3ead2; }
+.cp-banda.bianco { --cp-carta: #fbfaf5; }
+.cp-banda.giornale { background: var(--cp-grana) 0 0 / 180px 90px, url("/art/carta/giornale.webp") center / 2400px auto, #e8e2d2; }
+.cp-banda.kraft { background: var(--cp-grana) 0 0 / 180px 90px, url("/art/carta/kraft.webp") center / 2600px auto, #c19866; }
+
+/* la foto attaccata con lo scotch: il bordo bianco, più alto sotto per la dedica */
+.cp-foto { inset: 0; border: solid #fbfaf4; border-width: 14px 14px 46px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .2), inset 0 3px 12px rgba(0, 0, 0, .42); }
+
+/* il foglietto colorato */
+.cp-foglio {
+  display: grid; place-items: center; text-align: center; color: #161616; font-size: 42px; line-height: .95;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, .07)), var(--cp-grana) 0 0 / 180px 90px, var(--f, #ffe14d);
+  box-shadow: 0 2px 2px rgba(0, 0, 0, .25), 0 10px 16px rgba(0, 0, 0, .35);
+}
+.cp-foglio.giallo { --f: #ffe14d; }
+.cp-foglio.azzurro { --f: #bfe1fb; }
+.cp-foglio.rosa { --f: #ffc4dc; }
+.cp-foglio.lime { --f: #e4ff8a; }
+.cp-foglio .cp-mano { font-size: 54px; color: #1446a0; }
+
+/* la graffetta: un ritaglio dell'immagine delle graffette di pzkko (--k è la scala) */
+.cp-graffetta { background: url("/art/nastro/graffette.webp") calc(-5px * var(--k)) calc(-5px * var(--k)) / calc(360px * var(--k)) calc(252px * var(--k)) no-repeat; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .55)); }
+
+/* le lettere ritagliate */
+.cp-ritaglio { padding: .1em .14em .04em; box-shadow: 0 2px 3px rgba(0, 0, 0, .42); }
+.rc-bianco { background: #fbfaf5; color: #161616; }
+.rc-nero { background: #161616; color: #fbfaf5; }
+.rc-giallo { background: #ffd21a; color: #161616; }
+.rc-giornale { background: url("/art/carta/giornale.webp") center / 900px auto, #e8e2d2; color: #161616; }
+.rc-lime { background: #ccff00; color: #161616; }
+.rc-rosa { background: #ffc4dc; color: #d81e1e; }
+.rc-viola { background: #9d00ff; color: #fff; }
+.rc-azzurro { background: #bfe1fb; color: #1446a0; }
+
+/* i timbri di gomma, consumati */
+.cp-timbro {
+  padding: .1em .36em .02em; border: .1em solid currentColor; border-radius: .1em; opacity: .9;
+  font-family: "Anton", Impact, "Arial Narrow", sans-serif; text-transform: uppercase; letter-spacing: .1em;
+  -webkit-mask: var(--cp-usura) 0 0 / 220px 220px; mask: var(--cp-usura) 0 0 / 220px 220px;
+}
+.cp-timbro-tondo { opacity: .9; font-family: "Anton", Impact, "Arial Narrow", sans-serif; -webkit-mask: var(--cp-usura) 0 0 / 220px 220px; mask: var(--cp-usura) 0 0 / 220px 220px; }
+.cp-filo { inset: 12px; border: 10px double #d81e1e; opacity: .85; -webkit-mask: var(--cp-usura) 0 0 / 220px 220px; mask: var(--cp-usura) 0 0 / 220px 220px; }
+
+/* lime → viola, il bordo del logo di pzkko */
+.cp-pzkko { inset: 0; border: 16px solid transparent; border-image: linear-gradient(120deg, #ccff00, #ccff00 42%, #9d00ff) 1; box-shadow: inset 0 0 0 3px var(--cp-scuro), inset 0 6px 18px rgba(0, 0, 0, .4); }
+/* la pillola viola, come «PUFF» */
+.cp-app { padding: 5px 16px 7px; border-radius: 10px; background: #9d00ff; color: #fff; font: 800 30px/1.1 "gg sans", "Segoe UI", sans-serif; letter-spacing: .05em; text-transform: uppercase; box-shadow: 0 0 0 3px var(--cp-scuro), 0 6px 0 var(--cp-scuro), 0 10px 18px rgba(0, 0, 0, .45); }
+
+/* l'etichetta del pacco */
+.cp-etichetta { display: grid; align-content: center; gap: 2px; padding: 10px 18px; background: #fbfaf5; color: #161616; font-family: "Special Elite", "Courier New", monospace; box-shadow: 0 2px 2px rgba(0, 0, 0, .25), 0 8px 14px rgba(0, 0, 0, .3); }
+.cp-etichetta small { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; opacity: .7; }
+.cp-etichetta b { font: 400 36px/1 "Anton", Impact, sans-serif; letter-spacing: .06em; }
+.cp-etichetta span { font-size: 15px; }
+.cp-etichetta i { position: absolute; right: 16px; top: 16px; width: 64px; height: 46px; background: repeating-linear-gradient(90deg, #161616 0 2px, transparent 2px 4px, #161616 4px 7px, transparent 7px 9px, #161616 9px 10px, transparent 10px 13px); }
+
+/* la lumaca che striscia sul bordo di sotto, sopra la riga di bava */
+.cp-strada { will-change: transform; }
+.cornice[data-anim="striscia"] .cp-strada { animation: cp-striscia 150s linear -30s infinite; } /* (parte già in vista) */
+
+/* il neon */
+.cp-neon.lime { inset: 18px; border: 5px solid #f2ffc2; border-radius: 28px; box-shadow: 0 0 4px #ccff00, 0 0 14px #ccff00, 0 0 34px rgba(204, 255, 0, .6), inset 0 0 4px #ccff00, inset 0 0 14px rgba(204, 255, 0, .7); }
+.cp-neon.viola { inset: 36px; border: 3px solid #f3d6ff; border-radius: 18px; box-shadow: 0 0 4px #c77dff, 0 0 14px #9d00ff, 0 0 30px rgba(157, 0, 255, .6), inset 0 0 4px #c77dff, inset 0 0 12px rgba(157, 0, 255, .6); }
+.cp-neon-t { font: 700 104px/1 "Caveat", "Segoe Print", cursive; color: #fff0ff; text-shadow: 0 0 4px #ff73fa, 0 0 12px #9d00ff, 0 0 28px #9d00ff, 0 0 52px rgba(157, 0, 255, .7); }
+.cp-neon-t.lime { font-size: 62px; color: #f7ffd6; text-shadow: 0 0 4px #ccff00, 0 0 12px #ccff00, 0 0 28px rgba(204, 255, 0, .8); }
+.cornice[data-anim="neon"] .cp-sfarfalla { animation: cp-sfarfalla 5.5s steps(1, end) infinite; }
+
+/* in onda: REC, il canale */
+.cp-rec { left: 70px; top: 62px; display: flex; align-items: center; gap: 14px; color: #ccff00; font: 800 30px/1 "Ginto Nord", "gg sans", sans-serif; text-transform: uppercase; text-shadow: var(--cp-c3); }
+.cp-rec i { width: 22px; height: 22px; border-radius: 50%; background: #ff3d4a; box-shadow: 0 0 0 3px var(--cp-scuro), 0 0 14px rgba(255, 61, 74, .8); }
+.cornice[data-anim="rec"] .cp-rec i { animation: cp-rec 1.6s steps(1, end) infinite; }
+.cp-canale { left: 70px; bottom: 62px; color: #f6f4f8; font: 700 22px/1 "gg mono", "Courier New", monospace; letter-spacing: .12em; text-transform: uppercase; text-shadow: var(--cp-c2); }
+
+@keyframes cp-striscia { from { transform: translateX(-200px); } to { transform: translateX(2100px); } }
+@keyframes cp-sfarfalla { 0%, 100% { opacity: 1; } 7% { opacity: .25; } 9% { opacity: 1; } 52% { opacity: .85; } 54% { opacity: .15; } 56% { opacity: 1; } }
+@keyframes cp-rec { 50% { opacity: .15; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cornice *, .cornice { animation: none !important; }
+}

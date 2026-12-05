@@ -5,6 +5,7 @@
 <title>Diretta OS · prova delle scene</title>
 <link rel="icon" href="/logo.svg">
 <style>
+  @font-face { font-family: "Permanent Marker"; src: url(/fonts/permanent-marker.woff2) format("woff2"); }
   html, body { margin: 0; background: #1b1820; color: #eee; font: 14px "Segoe UI", sans-serif; }
   canvas { image-rendering: pixelated; display: block; }
   .foglio { display: grid; grid-template-columns: repeat(var(--col), auto); gap: 4px; padding: 4px; width: max-content; }
@@ -18,6 +19,7 @@
 //   scena   fuoco | bosco | casa-mangiare | casa-bere | casa-redbull | telefono | spacco | postazione | riavvio | omino (le pose dell'omino)
 //   ora     l'ora finta (HH:MM), data (AAAA-MM-GG), meteo (sole, luna, nuvolo, nuvole, nebbia, pioggia, neve, temporale), gradi
 //   t       il secondo della scena; fermo (non si muove); foglio=n (n fotogrammi da t, ogni «passo» secondi, in griglia)
+//   scritta la scritta al centro sopra la scena, come in onda; torna=n la fa volare via dopo n secondi
 import { omino } from '/via/omino.js'
 import { tela } from '/via/pixel.js'
 const Q = new URLSearchParams(location.search)
@@ -29,6 +31,8 @@ const ora = () => {
 }
 const meteo = { icona: Q.get('meteo') ?? 'sole', gradi: +(Q.get('gradi') ?? 12), vento: +(Q.get('vento') ?? 5) }
 const t0 = +(Q.get('t') ?? 0)
+// la scena → il «torno subito» che la usa (per la scritta: ?scritta; ?torna=8 la fa volare via dopo 8 secondi)
+const COSA = { fuoco: 'legna', bosco: 'pipi', 'casa-mangiare': 'mangiare', 'casa-bere': 'bere', 'casa-redbull': 'lattina', telefono: 'telefono', spacco: 'spacco', postazione: 'sistemo', riavvio: 'riavvio' }
 
 if (scena === 'omino') {
   const [c, g] = tela(480, 270)
@@ -52,7 +56,7 @@ if (scena === 'omino') {
   const img = (src) => { if (!immagini.has(src)) { const i = new Image(); i.src = src; immagini.set(src, i) } return immagini.get(src) }
   if (Q.get('scena')?.startsWith('casa')) for (const p of ['chat-cibo/tortelli', 'chat-cibo/ramen', 'chat-cucina/risotto', 'chat-cibo/pzk-kola', 'chat-cibo/estathe', 'chat-attrezzi/lattina', 'chat-cibo/sbrisolona', 'chat-attrezzi/cornetto', 'chat-attrezzi/mortadella', 'chat-cucina/parmigiano', 'chat-cucina/salamella', 'chat-cibo/grissini', 'chat-cucina/amaretti', 'chat-cibo/frutti-bosco']) img(`/art/${p}.webp`)
   await new Promise((ok) => setTimeout(ok, 400))
-  const incolla = (cx, a, k) => { if (!a) return; const i = img(a.src), s = a.s * k; cx.imageSmoothingEnabled = false; if (i.complete) cx.drawImage(i, a.x * 4 * k - s / 2, a.y * 4 * k - s, s, s * i.naturalHeight / i.naturalWidth); if (a.nome) { cx.font = `800 ${Math.round(30 * k)}px sans-serif`; cx.fillStyle = '#ccff00'; cx.strokeStyle = '#000'; cx.lineWidth = 4 * k; cx.textAlign = 'center'; cx.strokeText(a.nome, a.x * 4 * k, a.y * 4 * k + 30 * k); cx.fillText(a.nome, a.x * 4 * k, a.y * 4 * k + 30 * k) } }
+  const incolla = (cx, a, k) => { if (!a) return; const i = img(a.src), s = a.s * k; cx.imageSmoothingEnabled = false; if (i.complete) cx.drawImage(i, a.x * 4 * k - s / 2, a.y * 4 * k - s, s, s * i.naturalHeight / i.naturalWidth); if (a.nome) { const n = a.nome.toLowerCase(), x = a.x * 4 * k, y = a.y * 4 * k + 30 * k; cx.font = `400 ${Math.round(36 * k)}px "Permanent Marker", cursive`; cx.textAlign = 'center'; const w = cx.measureText(n).width + 24 * k; cx.fillStyle = '#ffd21a'; cx.fillRect(x - w / 2, y - 32 * k, w, 40 * k); cx.fillStyle = '#161616'; cx.fillText(n, x, y) } } // (come .sv-nome: pennarello sull'evidenziatore giallo)
   if (n) {
     const passo = +(Q.get('passo') ?? 1), f = document.createElement('div'), col = +(Q.get('col') ?? 4)
     f.className = 'foglio'; f.style.setProperty('--col', col); document.body.append(f)
@@ -70,14 +74,30 @@ if (scena === 'omino') {
     s.tela.style.width = '1920px'; s.tela.style.height = '1080px'
     document.body.append(s.tela, sopra)
     const inizio = performance.now()
-    let prima = inizio
+    let prima = inizio, tOra = t0, detto = null
     const giro = (adesso) => {
       const t = Q.has('fermo') ? t0 : t0 + (adesso - inizio) / 1000
       const fatto = s.disegna(t, ora(), Math.min(0.1, (adesso - prima) / 1000)); prima = adesso
+      tOra = t; detto = { cosa: COSA[scena] ?? quale[0], t, ...(fatto ?? {}) }
       const sc = sopra.getContext('2d'); sc.clearRect(0, 0, 1920, 1080); incolla(sc, fatto?.adesivo, 1)
       if (!Q.has('fermo')) requestAnimationFrame(giro)
     }
     requestAnimationFrame(giro)
+    // la scritta al centro, come in onda (?scritta): legge il tempo e quello che la scena dice di sé
+    if (Q.has('scritta')) {
+      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/pezzi.css'
+      document.head.append(css)
+      for (let i = 0; i < 60 && !css.sheet; i++) await new Promise((ok) => setTimeout(ok, 50)) // (aspetta il foglio, al massimo 3 secondi)
+      const { creaScritta, TITOLI } = await import('/via/scritta.js')
+      const cosa = COSA[scena] ?? quale[0]
+      const posto = document.createElement('div'); posto.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center'
+      const box = document.createElement('div'); box.className = 'via'; box.dataset.via = cosa
+      posto.append(box); document.body.append(posto)
+      const sc = creaScritta(box, cosa, TITOLI[cosa], { tempo: () => tOra, dice: () => detto, gradi: () => meteo.gradi, redbull: () => +(Q.get('redbull') ?? 2) })
+      sc.parti()
+      setInterval(() => { const e = box.querySelector('[data-da]'); if (e) { const x = Math.floor(tOra); e.textContent = `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}` } }, 250)
+      if (Q.has('torna')) setTimeout(() => sc.ferma(), +Q.get('torna') * 1000)
+    }
   }
 }
 window.__pronto = true

@@ -116,6 +116,7 @@ export function creaEsterna({ stato, salvato = {}, conf = {}, log = () => {}, di
     host: os.hostname(),
     porta: PORTA,
     principale: null,
+    nomeUrl: null,
     indirizzi: [],
     https: null, // (true/false appena la porta prova ad aprirsi)
     motivo: null, // rete | cert | porta | spenta: perché la pagina non c'è
@@ -133,9 +134,11 @@ export function creaEsterna({ stato, salvato = {}, conf = {}, log = () => {}, di
 
   const parla = (x) => { if (x !== P.segnale) { P.segnale = x; diStato() } }
 
-  // ── gli indirizzi da aprire sul portatile (il nome del pc, e gli ip di ogni rete) ──
+  // ── gli indirizzi da aprire sul portatile (gli ip di ogni rete, il nome del pc come ripiego) ──
   // (prima il wifi, poi il cavo; le reti virtuali — Tailscale, VPN, macchine virtuali — solo se non c'è
   // altro: al portatile non servono e confondono il numero da scrivere)
+  // L'indirizzo principale è l'IP: il portatile apre subito, senza la risoluzione del nome (che su Windows a
+  // volte aspetta NetBIOS o passa dal router). Il nome resta come seconda riga, se l'IP non si apre.
   function indirizzi() {
     const host = os.hostname()
     const peso = (rete) => /wi-?fi|wlan|wireless/i.test(rete) ? 0 : /ethernet|lan/i.test(rete) ? 1 : /tailscale|vpn|wireguard|zerotier|virtual|vmware|hyper-v|vbox/i.test(rete) ? 3 : 2
@@ -152,7 +155,8 @@ export function creaEsterna({ stato, salvato = {}, conf = {}, log = () => {}, di
     ultimoIndirizzi = chiave
     P.host = host
     P.porta = PORTA
-    P.principale = ips.length ? `https://${host}:${PORTA}` : null
+    P.principale = ips.length ? `https://${ips[0].ip}:${PORTA}` : null
+    P.nomeUrl = `https://${host}:${PORTA}`
     P.indirizzi = ips.map((x) => ({ ...x, url: `https://${x.ip}:${PORTA}` }))
     P.rete = ips.map((x) => x.rete).filter((x, i, a) => a.indexOf(x) === i).join(' · ')
     diStato()
@@ -419,7 +423,8 @@ export function creaEsterna({ stato, salvato = {}, conf = {}, log = () => {}, di
       })
       s.listen(PORTA, '0.0.0.0', () => {
         P.https = true; P.motivo = null; dettoRete = ''
-        log(`vista: il portatile si collega da ${P.principale}${P.indirizzi.length > 1 ? ` (o ${P.indirizzi.map((x) => x.url).join(' · ')})` : ''}`)
+        const altri = [...P.indirizzi.slice(1).map((x) => x.url), P.nomeUrl].filter(Boolean)
+        log(`vista: il portatile si collega da ${P.principale}${altri.length ? ` (o ${altri.join(' · ')})` : ''}`)
         diStato()
       })
     } catch (e) {

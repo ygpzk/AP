@@ -1,6 +1,7 @@
 // Giugnoh's Cast sulla tv: la pagina che si muove. Scritto «vecchio» (niente ?. ??, niente moduli), perché il browser
 // delle tv è spesso indietro di qualche anno. I tempi dell'argomento e della fine sono quelli di cast.js, come in
 // diretta; l'ora la dà il pc (la tv può avere l'orologio un po' avanti o indietro).
+// Stile pzk (3.12.2026): i fogli, i timbri e la chiocciola sono in tv.css; qui solo cosa cambia e quando.
 (function () {
   var C = window.Cast
   var $ = function (id) { return document.getElementById(id) }
@@ -38,21 +39,39 @@
   setTimeout(tieniSveglia, 1000)
   setInterval(function () { if (!sveglia) tieniSveglia() }, 30000)
 
-  // ── le lettere: «Giugnoh's Cast» e «grazie a tutti!» ──
-  function lettere(box, testo, bianche) {
+  // ── le lettere: «giugnoh's cast» e «grazie a tutti!» in Anton, una per una (la fine le timbra in fila) ──
+  function lettere(box, testo) {
     var h = '', n = 0
     for (var i = 0; i < testo.length; i++) {
       var c = testo[i]
       if (c === ' ') { h += '<i class="sp"></i>'; continue }
-      h += '<span class="' + (bianche && i >= bianche ? 'b' : '') + '" style="--i:' + n + '">' + C.pulito(c) + '</span>'
+      h += '<span style="--i:' + n + '">' + C.pulito(c) + '</span>'
       n++
     }
     box.innerHTML = h
   }
-  lettere($('logo'), C.NOME, 10)
-  lettere($('fi-grazie'), 'grazie a tutti!', 0)
-  lettere($('s-logo-n'), C.NOME, 10) // (la schermata «solo il logo»)
-  lettere($('s-nome-n'), 'Giugnoh', 0) // (la schermata «il nome»)
+  lettere($('logo'), C.NOME.toLowerCase())
+  lettere($('fi-grazie'), 'grazie a tutti!')
+  lettere($('s-logo-n'), C.NOME.toLowerCase()) // (la schermata «solo il logo»)
+  // la schermata «il nome»: ogni lettera ritagliata da un pezzo di carta suo, coi colori del muro (carta, giallo e
+  // rosso del tema, kraft, china), un filo storta, sempre uguale (C.caso)
+  var RITAGLI = [['#fffdf6', '#161616'], ['#ffd21a', '#161616'], ['#d81e1e', '#fffdf6'], ['#c0996d', '#161616'], ['#f2eee3', '#d81e1e'], ['#161616', '#fffdf6'], ['#ffe14d', '#161616']]
+  function ritagli(box, testo) {
+    var h = ''
+    for (var i = 0; i < testo.length; i++) {
+      var k = RITAGLI[i % RITAGLI.length], r = (C.caso(i + 31) * 8 - 4).toFixed(1)
+      h += '<span style="--i:' + i + ';--c:' + k[0] + ';--t:' + k[1] + ';--r:' + r + 'deg">' + C.pulito(testo[i]) + '</span>'
+    }
+    box.innerHTML = h
+  }
+  ritagli($('s-nome-n'), 'Giugnoh')
+
+  // ── la chiocciola del marchio: dorme a podcast spento, parla in onda, balla alla fine (le pose di art/chiocciola) ──
+  var POSA = { spento: 'dorme', onda: 'parla', finita: 'balla' }, mascotte = $('mascotte'), posaOra = 'dorme'
+  function posa(fase) {
+    var p = POSA[fase] || 'dorme'
+    if (p !== posaOra) { posaOra = p; mascotte.src = '/art/chiocciola/' + p + '.webp' }
+  }
 
   // ── le barre ──
   var BARRE = 64, barre = [], eq = $('eq')
@@ -63,8 +82,8 @@
   function nastro() {
     var p = pc || {}, pezzi = ['<span class="m">' + C.pulito(C.NOME) + '</span>']
     var fase = C.fase(p)
-    if (fase === 'onda') pezzi.push('<span>puntata ' + p.puntata + ' · in diretta</span>')
-    else if (fase === 'finita') pezzi.push('<span>puntata ' + p.puntata + ' · finita, grazie a tutti</span>')
+    if (fase === 'onda') pezzi.push('<span>puntata ' + p.puntata + ', in diretta</span>')
+    else if (fase === 'finita') pezzi.push('<span>puntata ' + p.puntata + ' finita, grazie a tutti</span>')
     else pezzi.push('<span>prossima puntata: n. ' + ((p.puntata || 0) + 1) + '</span>')
     var l = p.scaletta || []
     for (var i = 0; i < l.length; i++) pezzi.push('<span>' + (i + 1) + '. ' + C.pulito(l[i].testo) + '</span>')
@@ -81,7 +100,7 @@
   }
 
   // ── l'argomento: il rullo, lo stesso della diretta ──
-  var RIGA = 30 // rem fra una voce e l'altra (= l'altezza di .voce in tv.css)
+  var RIGA = 26 // rem fra una voce e l'altra (= l'altezza di .voce in tv.css)
   var argo = $('argo'), nastri = argo.querySelectorAll('.nastro'), frecce = argo.querySelectorAll('.freccia')
   var rulloDi = 0, presoDi = 0
   function rullo(a) {
@@ -98,12 +117,12 @@
     for (var i = 0; i < vere.length; i++) {
       var s = vere[i].firstChild
       s.style.fontSize = ''
-      var w = s.offsetWidth / rem, f = w > 332 ? Math.max(11, 21 * 332 / w).toFixed(1) + 'rem' : '' // (la finestra del rullo è larga 348 rem: 384 − 3 − 3 − 15 − 15; 21 rem = .voce span in tv.css)
+      var w = s.offsetWidth / rem, f = w > 262 ? Math.max(8.5, 15.5 * 262 / w).toFixed(1) + 'rem' : '' // (la finestra del rullo è larga 272 rem: 384 − 30 − 30 − 26 − 26; 15,5 rem = .voce span in tv.css)
       for (var k = 0; k < nastri.length; k++) nastri[k].children[i].firstChild.style.fontSize = f
     }
-    var t = $('titolo')
+    var t = $('titolo').parentNode
     t.style.fontSize = ''
-    for (var g = 27; g > 12 && (t.offsetHeight / rem > g * 1.1 * 2 + 1 || t.scrollWidth / rem > 374); g -= 1) t.style.fontSize = (g - 1) + 'rem' // (27 rem e 372 rem: .titolo span in tv.css)
+    for (var g = 25; g > 11 && (t.offsetHeight / rem > g * 1.1 * 2 + 1 || t.scrollWidth / rem > 294); g -= 1) t.style.fontSize = (g - 1) + 'rem' // (25 rem e 292 rem: .titolo span in tv.css)
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (pc && pc.argomento) stringi(); nastro() })
   function faseRullo(t) { return t < C.GIRA_DA ? 'entra' : t < C.GIRA_FINO + 0.32 ? 'gira' : t < C.PRESO + 2.5 ? 'preso' : 'fermo' }
@@ -126,10 +145,10 @@
     stili(frecce[0], 'transform', 'rotate(' + (-scatto * 26).toFixed(1) + 'deg)')
     stili(frecce[1], 'transform', 'scaleX(-1) rotate(' + (-scatto * 26).toFixed(1) + 'deg)')
   }
-  // lo scatto: lampo su tutto lo schermo, la scritta che trema, i coriandoli
+  // lo scatto: il foglio sobbalza, l'evidenziatore passa sull'argomento, volano i pezzetti di carta
   function riparte(e, cl) { e.classList.remove(cl); void e.offsetWidth; e.classList.add(cl) }
   function botto(seme) {
-    riparte(argo, 'botto'); riparte($('flash'), 'va')
+    riparte(argo, 'botto')
     coriandoli(seme % 1000, 110, 150)
   }
   function coriandoli(seme, n, lontano) {
@@ -160,14 +179,14 @@
       s.style.animationDuration = Math.max(9, l.length * 3) + 's'
       s.classList.toggle('ferma', l.length <= 3)
     }
-    $('fi-dice').innerHTML = 'fine della puntata <b>' + p.puntata + '</b> di ' + C.pulito(C.NOME) + ' · alla prossima!'
+    $('fi-dice').innerHTML = 'fine della puntata <b>' + p.puntata + '</b>, alla prossima!'
     scrivi($('fi-ora'), C.ora(p.fine))
     if (fineDi !== p.fine) {
       fineDi = p.fine
       var t = (adesso() - p.fine) / 1000
-      if (t < 3) { // (appena finita: le strisce, l'insegna che si spegne, le lettere che cadono, i coriandoli)
+      if (t < 3) { // (appena finita: la saracinesca, il cartello che dondola, le lettere timbrate, i pezzetti di carta)
         riparte($('tenda'), 'va'); riparte(corpo, 'si-spegne'); riparte($('fine'), 'entra')
-        setTimeout(function () { coriandoli(p.fine % 1000, 120, 170) }, 1300)
+        setTimeout(function () { coriandoli(p.fine % 1000, 120, 170) }, 1500) // (quando la saracinesca è risalita)
         setTimeout(function () { $('fine').classList.remove('entra') }, 4200) // (poi le lettere ondeggiano)
       } else $('fine').classList.remove('entra')
     }
@@ -193,24 +212,26 @@
     }
     el.style.fontSize = lo.toFixed(2) + 'rem'
   }
-  function misura() { // (dopo un cambio di testo, di schermo o dei caratteri)
-    grandeQuanto($('s-ora-h').parentNode, 372, 140, 140, 20)
-    grandeQuanto($('s-nome-n'), 372, 150, 130, 20)
-    grandeQuanto($('s-parla-n'), 372, 110, 100, 12)
-    grandeQuanto($('s-testo-n'), 372, 190, 120, 6)
+  function misura() { // (dopo un cambio di testo, di schermo o dei caratteri; l'ora ha le sue misure fisse in tv.css)
+    grandeQuanto($('s-nome-n'), 356, 150, 110, 20)
+    grandeQuanto($('s-parla-n'), 320, 84, 80, 12)
+    grandeQuanto($('s-testo-n'), 320, 150, 100, 6)
   }
   window.addEventListener('resize', misura)
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(misura)
 
+  // il tempo: adesivi disegnati a china sul foglio, coi colori del muro (il giallo del tema, la carta, il kraft)
+  var CH = 'stroke="#161616" stroke-width="2.6" stroke-linejoin="round"'
+  var NUVOLA = function (y, colore) { return '<path d="M20 ' + (y + 14) + 'a11 11 0 0 1-1-21.9A15 15 0 0 1 48 ' + (y - 7) + 'a10.5 10.5 0 0 1 0 21z" fill="' + colore + '" ' + CH + '/>' }
   var METEO = {
-    sole: '<svg class="raggi" viewBox="0 0 64 64"><g stroke="#ccff00" stroke-width="5" stroke-linecap="round"><path d="M32 5v8M32 51v8M5 32h8M51 32h8M12.9 12.9l5.7 5.7M45.4 45.4l5.7 5.7M12.9 51.1l5.7-5.7M45.4 18.6l5.7-5.7"/></g></svg><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="12.5" fill="#ccff00"/></svg>',
-    luna: '<svg viewBox="0 0 64 64"><path d="M44 40.5A20 20 0 0 1 23.5 12a21 21 0 1 0 26.8 27.4 20 20 0 0 1-6.3 1.1z" fill="#ccff00"/><circle cx="46" cy="16" r="2.5" fill="#e2b3ff"/><circle cx="54" cy="27" r="1.8" fill="#e2b3ff"/></svg>',
-    nuvolo: '<svg class="raggi" viewBox="0 0 64 64"><circle cx="23" cy="22" r="11" fill="#ccff00"/></svg><svg class="nuvola-su" viewBox="0 0 64 64"><path d="M20 52a11 11 0 0 1-1-21.9A15 15 0 0 1 48 31a10.5 10.5 0 0 1 0 21z" fill="#f6f4f8"/></svg>',
-    nuvole: '<svg viewBox="0 0 64 64"><path d="M30 34a9 9 0 0 1 0-18 12 12 0 0 1 23 2 8 8 0 0 1 1 16z" fill="#8f86a0"/></svg><svg class="nuvola-su" viewBox="0 0 64 64"><path d="M17 54a11 11 0 0 1-1-21.9A15 15 0 0 1 45 33a10.5 10.5 0 0 1 0 21z" fill="#f6f4f8"/></svg>',
-    nebbia: '<svg class="nuvola-su" viewBox="0 0 64 64"><path d="M20 34a11 11 0 0 1-1-21.9A15 15 0 0 1 48 13a10.5 10.5 0 0 1 0 21z" fill="#f6f4f8"/><g stroke="#c9a3ff" stroke-width="5" stroke-linecap="round"><path d="M10 43h44M16 53h32"/></g></svg>',
-    pioggia: '<svg class="nuvola-su" viewBox="0 0 64 64"><path d="M20 38a11 11 0 0 1-1-21.9A15 15 0 0 1 48 17a10.5 10.5 0 0 1 0 21z" fill="#f6f4f8"/><g stroke="#8ea1ff" stroke-width="5" stroke-linecap="round"><path d="M22 46l-3 9M33 46l-3 9M44 46l-3 9"/></g></svg>',
-    neve: '<svg class="nuvola-su" viewBox="0 0 64 64"><path d="M20 38a11 11 0 0 1-1-21.9A15 15 0 0 1 48 17a10.5 10.5 0 0 1 0 21z" fill="#f6f4f8"/><g fill="#c9e4ff"><circle cx="21" cy="50" r="3.6"/><circle cx="33" cy="54" r="3.6"/><circle cx="45" cy="50" r="3.6"/></g></svg>',
-    temporale: '<svg class="nuvola-su" viewBox="0 0 64 64"><path d="M20 36a11 11 0 0 1-1-21.9A15 15 0 0 1 48 15a10.5 10.5 0 0 1 0 21z" fill="#8f86a0"/><path d="M35 33l-11 15h8l-4 13 13-17h-8z" fill="#ccff00"/></svg>'
+    sole: '<svg class="raggi" viewBox="0 0 64 64"><g stroke="#161616" stroke-width="4" stroke-linecap="round"><path d="M32 4v9M32 51v9M4 32h9M51 32h9M12.2 12.2l6.4 6.4M45.4 45.4l6.4 6.4M12.2 51.8l6.4-6.4M45.4 18.6l6.4-6.4"/></g></svg><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="13" fill="#ffd21a" ' + CH + '/></svg>',
+    luna: '<svg viewBox="0 0 64 64"><path d="M44 40.5A20 20 0 0 1 23.5 12a21 21 0 1 0 26.8 27.4 20 20 0 0 1-6.3 1.1z" fill="#ffe14d" ' + CH + '/><path d="M47 12.5l1.3 3 3 1.3-3 1.3-1.3 3-1.3-3-3-1.3 3-1.3z" fill="#161616"/><circle cx="55" cy="28" r="1.8" fill="#161616"/></svg>',
+    nuvolo: '<svg class="raggi" viewBox="0 0 64 64"><circle cx="23" cy="22" r="11" fill="#ffd21a" ' + CH + '/></svg><svg class="nuvola-su" viewBox="0 0 64 64">' + NUVOLA(38, '#fffdf6') + '</svg>',
+    nuvole: '<svg viewBox="0 0 64 64"><path d="M30 34a9 9 0 0 1 0-18 12 12 0 0 1 23 2 8 8 0 0 1 1 16z" fill="#c0996d" ' + CH + '/></svg><svg class="nuvola-su" viewBox="0 0 64 64">' + NUVOLA(40, '#fffdf6') + '</svg>',
+    nebbia: '<svg class="nuvola-su" viewBox="0 0 64 64">' + NUVOLA(20, '#f2eee3') + '<g stroke="#161616" stroke-width="3.6" stroke-linecap="round"><path d="M10 43h44M16 53h32"/></g></svg>',
+    pioggia: '<svg class="nuvola-su" viewBox="0 0 64 64">' + NUVOLA(24, '#fffdf6') + '<g stroke="#161616" stroke-width="3.6" stroke-linecap="round"><path d="M22 46l-3 9M33 46l-3 9M44 46l-3 9"/></g></svg>',
+    neve: '<svg class="nuvola-su" viewBox="0 0 64 64">' + NUVOLA(24, '#fffdf6') + '<g fill="#fffdf6" ' + CH + '><circle cx="21" cy="50" r="3.4"/><circle cx="33" cy="55" r="3.4"/><circle cx="45" cy="50" r="3.4"/></g></svg>',
+    temporale: '<svg class="nuvola-su" viewBox="0 0 64 64">' + NUVOLA(22, '#c0996d') + '<path d="M35 33l-11 15h8l-4 13 13-17h-8z" fill="#ffd21a" ' + CH + '/></svg>'
   }
   var cieloM = document.createElement('div')
   cieloM.className = 'sc-m-cielo'
@@ -259,6 +280,7 @@
     if (fase === 'onda') corpo.classList.remove('si-spegne')
     corpo.setAttribute('data-fase', fase)
     corpo.setAttribute('data-argo', fase === 'onda' && p.argomento ? 'si' : 'no')
+    posa(fase)
     palco.classList.toggle('specchio', !!p.specchio)
     schermate(p)
     scrivi($('ep'), fase === 'spento' ? 'prossima: n. ' + ((p.puntata || 0) + 1) : 'puntata ' + p.puntata)
@@ -299,7 +321,7 @@
   setInterval(orologio, 250)
 
   // ── un giro di disegno solo, al massimo 60 al secondo ──
-  var ultimo = 0, cuffie = palco.querySelector('.cuffie'), luci = palco.querySelectorAll('.lu'), nomeParla = $('s-parla-n')
+  var ultimo = 0, nomeParla = $('s-parla-n')
   function giro(ms) {
     requestAnimationFrame(giro)
     if (ms - ultimo < 15) return
@@ -318,7 +340,7 @@
       var h = Math.min(1, Math.max(0.03, calma + voce * forma * (0.35 + 0.65 * onda)))
       if (Math.abs(h - b.h) > 0.004) { b.h = h; b.el.style.transform = 'scaleY(' + h.toFixed(3) + ')' }
     }
-    stili(cuffie, 'transform', 'translateY(' + (-Math.abs(Math.sin(t * 1.6)) * 1.2 - voce * 2).toFixed(2) + 'rem) scale(' + (1 + voce * 0.12).toFixed(3) + ')')
+    stili(mascotte, 'transform', 'translateY(' + (-Math.abs(Math.sin(t * 1.6)) * 1.2 - voce * 2.4).toFixed(2) + 'rem) rotate(' + (Math.sin(t * 1.1) * 1.5 - voce * 3).toFixed(2) + 'deg) scale(' + (1 + voce * 0.06).toFixed(3) + ')') // (la chiocciola respira e, quando c'è la voce, si alza a parlare)
     if (schermoPrima === 'parla') stili(nomeParla, 'transform', 'scale(' + (1 + voce * 0.06 + 0.012 * Math.sin(t * 2.4)).toFixed(3) + ')') // (chi parla batte con la voce)
     rulloGiro()
     fineGiro()

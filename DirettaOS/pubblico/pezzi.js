@@ -2,7 +2,8 @@
 // l'indirizzo chiede, sempre sulla tela 1920 × 1080 e sempre allo stesso posto, così tenerle aperte tutte insieme o una
 // sola è uguale. Chi è acceso, la lente e i dati arrivano dal server (/api/flusso).
 // Lo stile è «sospeso»: niente riquadri, le cose galleggiano sopra la webcam con un contorno scuro che le fa leggere
-// sia sul muro bianco sia sulla tv nera.
+// sia sul muro bianco sia sulla tv nera. Le spie, «a letto fra» e il meteo sono foglietti di pzkko: carta, nastro,
+// pennarello e macchina da scrivere.
 
 // I posti, per lente: [x, y, scala]. Sono scelti sulle due foto di riferimento (0,5× e 1,0×) perché niente finisca
 // sopra chi è in webcam. Dalla regia si spostano col mouse: quelli spostati arrivano dal server (stato.posti) e vincono.
@@ -10,20 +11,22 @@ export const POSTI = {
   '05': { nome: [40, 18, 1], meteo: [640, 10, 1], spie: [1574, 20, 1], conto: [1406, 990, 1], tasti: [30, 842, .9], meme: [1350, 630, 1], adv: [1350, 812, 1], adigeo: [986, 198, 1], redbull: [548, 668, 1], social: [40, 178, 1], puff: [0, 0, 1], legna: [792, 26, 1], pipi: [792, 26, 1], bere: [792, 26, 1], mangiare: [792, 26, 1], lattina: [792, 26, 1], telefono: [792, 26, 1], spacco: [792, 26, 1], sistemo: [792, 26, 1], riavvio: [792, 26, 1] },
   '10': { nome: [40, 18, 1], meteo: [640, 10, 1], spie: [1300, 20, 1], conto: [1406, 990, 1], tasti: [24, 580, .7], meme: [1350, 618, 1], adv: [1350, 800, 1], adigeo: [1236, 182, 1], redbull: [190, 852, 1], social: [40, 178, 1], puff: [0, 0, 1], legna: [650, 34, 1], pipi: [650, 34, 1], bere: [650, 34, 1], mangiare: [650, 34, 1], lattina: [650, 34, 1], telefono: [650, 34, 1], spacco: [650, 34, 1], sistemo: [650, 34, 1], riavvio: [650, 34, 1] },
 }
+// il livello DedSec è a tutto schermo, come la cornice: non si sposta
+for (const L of ['05', '10']) POSTI[L].dedsec = [0, 0, 1]
 // (Giugnoh, quando segue la testa, e il cartellino della puff non usano il posto: x e y li dà l'occhio, il posto
 // tiene la grandezza, e per Giugnoh anche quanto sta più in là o più in alto rispetto alla testa)
 // dove arriva la punta della freccia di Adigeo, rispetto all'angolo del pezzo
 export const FRECCIA = { '05': [450, 66], '10': [530, 6] }
 export const VIA = ['legna', 'pipi', 'bere', 'mangiare', 'lattina', 'telefono', 'spacco', 'sistemo', 'riavvio'] // (i «torno subito»: la scritta sta al centro, i posti qui non contano)
-export const PEZZI = ['cornice', 'nome', 'spie', 'conto', 'meteo', 'tasti', 'social', 'meme', 'adv', 'adigeo', 'redbull', 'puff', ...VIA]
-export const NOMI = { cornice: 'Cornice', nome: 'Giugnoh', spie: 'Spie', conto: 'A letto fra', meteo: 'Meteo', tasti: 'Tastiera, mouse, controller', meme: 'Meme di pzkko', adv: 'Pubblicità', adigeo: 'Adigeo', redbull: 'Red Bull di oggi', social: 'Follower', puff: 'Puff', legna: 'Legna nella stufa', pipi: 'Pipì', bere: 'Qualcosa da bere', mangiare: 'Qualcosa da mangiare', lattina: 'Una Red Bull', telefono: 'Al telefono', spacco: 'Spacco la legna', sistemo: 'Sistemo la postazione', riavvio: 'Riavvio il pc' }
+export const PEZZI = ['cornice', 'dedsec', 'nome', 'spie', 'conto', 'meteo', 'tasti', 'social', 'meme', 'adv', 'adigeo', 'redbull', 'puff', ...VIA]
+export const NOMI = { cornice: 'Cornice', dedsec: 'DedSec', nome: 'Giugnoh', spie: 'Spie', conto: 'A letto fra', meteo: 'Meteo', tasti: 'Tastiera, mouse, controller', meme: 'Meme di pzkko', adv: 'Pubblicità', adigeo: 'Adigeo', redbull: 'Red Bull di oggi', social: 'Follower', puff: 'Puff', legna: 'Legna nella stufa', pipi: 'Pipì', bere: 'Qualcosa da bere', mangiare: 'Qualcosa da mangiare', lattina: 'Una Red Bull', telefono: 'Al telefono', spacco: 'Spacco la legna', sistemo: 'Sistemo la postazione', riavvio: 'Riavvio il pc' }
 
 import { creaDualSense, daBrowser } from '/dualsense.js'
 import { creaG413 } from '/g413.js'
 import { creaG502 } from '/g502.js'
 import { MEME, simbolo, SFUMATURE } from '/meme.js'
 import { creaSfondo } from '/via/via.js' // le scene dei «torno subito»
-import { creaScritta } from '/via/scritta.js' // e la loro scritta al centro
+import { creaScritta, TITOLI } from '/via/scritta.js' // e la loro scritta al centro
 import { ICONS } from '/assets/icons.js' // le icone dei marchi di pzkko.it
 // i pezzi del pc (app aperte, cpu, gpu, ram, ssd, hdd, temperatura, wi-fi) stanno in pc.js: qui si aggiungono agli altri
 import { PC, PC_NOMI, PC_POSTI, creaPc, pcArriva, pcNomi, appArriva } from '/pc.js'
@@ -45,12 +48,25 @@ PEZZI.splice(1, 0, 'esterna'); Object.assign(NOMI, ESTERNA_NOMI); for (const L o
 // la zona cavi (cavi.js): una macchia scura e sfocata presa dalla foto della stanza, da mettere dietro ai monitor
 import { creaCavi, CAVI_NOMI, CAVI_POSTI } from '/cavi.js'
 PEZZI.splice(1, 0, 'cavi'); Object.assign(NOMI, CAVI_NOMI); for (const L of ['05', '10']) Object.assign(POSTI[L], CAVI_POSTI[L])
+// il volantino (volantino.js): l'immagine caricata dalla regia, stampata su un foglio o ritagliata nella carta
+import { creaVolantino, VOLANTINO, VOLANTINO_NOMI, VOLANTINO_POSTI, nomeVolantino, postoVolantino } from '/volantino.js'
+PEZZI.push('volantino'); Object.assign(NOMI, VOLANTINO_NOMI); for (const L of ['05', '10']) Object.assign(POSTI[L], VOLANTINO_POSTI[L])
+// i volantini in più (volantino2, volantino3…) non stanno in PEZZI: nascono e se ne vanno dalla regia. Quelli che lo
+// stato dice che ci sono, col loro nome e il posto di partenza aggiunti a NOMI e POSTI (anche per la regia)
+export function volantiniDi(s) {
+  const l = Object.keys(s?.volantini?.pezzi ?? {}).filter((p) => p !== 'volantino' && VOLANTINO.test(p))
+  for (const p of l) if (!(p in NOMI)) { NOMI[p] = nomeVolantino(p); for (const L of ['05', '10']) POSTI[L][p] = postoVolantino(p, L) }
+  return l
+}
 // i muri della stanza: un pezzo appeso a una parete va in prospettiva su quella parete (muri.js; si spostano dalla regia)
 import { fDi, piano as muroPiano, matrice as muroMatrice, css3d, filtro as muroFiltro, luminosita } from '/muri.js'
 // un solo giro di disegno per tutta la pagina, a 60 al secondo (il monitor ne fa 164: Camo ne usa 60 al massimo)
 import { ogniGiro, frenaAnimazioni, fpsScegli } from '/giro.js'
 // le regolazioni di ogni sorgente scelte in regia: rotazione, specchio, opacità e filtri (regola.js)
 import { cssDi } from '/regola.js'
+// le 20 cornici per il video 16:9 (cornici.js) e il livello DedSec coi suoi comandi (dedsec.js)
+import { CORNICE_GIRO, STILE_CORNICE, corniciHTML, corniceVecchiaHTML, applicaCornice, disegnaCorniceVecchia } from '/cornici.js'
+import { creaDedsec } from '/dedsec.js'
 
 const scena = document.getElementById('scena')
 
@@ -99,9 +115,6 @@ const FASI = [
     colore: (i, t) => (caso(Math.floor(t * 11) * 5 + i) > .9 ? rgb('#7a2a6f') : rgb('#ff73fa')), alone: () => rgb('#eb459e') },
 ]
 export const GIRO_NOME = DURA * FASI.length
-// la cornice: quattro strisce [classe, x, y, larghezza, altezza], spesse 9 px, e la sfumatura conica che gira in 14 s
-const CORNICE = [['cr-su', 0, 0, 1920, 9], ['cr-giu', 0, 1071, 1920, 9], ['cr-sx', 0, 9, 9, 1062], ['cr-dx', 1911, 9, 9, 1062]]
-const CORNICE_GIRO = 14
 
 function avvia() {
   const chiesto = location.pathname.split('/').pop() || 'tutto'
@@ -113,7 +126,8 @@ function avvia() {
   scena.prepend(stratoMuri)
   const GIF = Q.has('gif') // (per strumenti/giugnoh-gif.mjs: niente aloni sfumati, il tempo lo dà lo strumento)
   if (GIF) scena.classList.add('gif')
-  const monta = chiesto === 'tutto' ? PEZZI : PEZZI.filter((p) => p === chiesto)
+  // (una copia: i volantini in più si aggiungono e si tolgono mentre la pagina è aperta)
+  const monta = chiesto === 'tutto' ? [...PEZZI] : PEZZI.filter((p) => p === chiesto)
   const el = {}
   let stato = null, roba = [], adv = []
   const $ = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild }
@@ -123,24 +137,28 @@ function avvia() {
   const lente = () => Q.get('lente') ?? stato?.lente ?? '10'
 
   // ── i disegni ──
+  // (la sbarra di chi non va: sotto un taglio del colore della lampada, che la stacca dall'icona, sopra la riga bianca)
+  const sbarra = (d) => `<path class="taglio" d="${d}"/><path class="sbarra" d="${d}"/>`
   const SPIE = {
-    mic: ['MIC', '<svg viewBox="0 0 24 24"><rect class="pieno" x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"/><path class="sbarra" d="M4 3l16 18"/></svg>'],
-    cuffie: ['CUFFIE', '<svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect class="pieno" x="2.8" y="13.5" width="4.6" height="7.5" rx="2"/><rect class="pieno" x="16.6" y="13.5" width="4.6" height="7.5" rx="2"/><path class="sbarra" d="M4 3l16 18"/></svg>'],
-    iphone: ['CAM', '<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><circle class="pieno" cx="12" cy="8.2" r="2.6"/><path d="M10.2 18.6h3.6"/><path class="sbarra" d="M3.5 3l17 18"/></svg>'],
+    mic: ['MIC', `<svg viewBox="0 0 24 24"><rect class="pieno" x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"/>${sbarra('M4 3l16 18')}</svg>`],
+    cuffie: ['CUFFIE', `<svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect class="pieno" x="2.8" y="13.5" width="4.6" height="7.5" rx="2"/><rect class="pieno" x="16.6" y="13.5" width="4.6" height="7.5" rx="2"/>${sbarra('M4 3l16 18')}</svg>`],
+    iphone: ['CAM', `<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><circle class="pieno" cx="12" cy="8.2" r="2.6"/><path d="M10.2 18.6h3.6"/>${sbarra('M3.5 3l17 18')}</svg>`],
   }
+  // le icone del meteo sono disegni a matita blu, non neon: solo contorni, come si scarabocchia su un post-it
+  const ico = (corpo) => `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${corpo}</svg>`
   const TEMPO = {
     // (i raggi girano: stanno in un livello a parte che la scheda video fa ruotare, senza ridisegnarli)
-    sole: '<span class="m-raggi"><svg viewBox="0 0 64 64"><g stroke="#ccff00" stroke-width="5" stroke-linecap="round"><path d="M32 5v8M32 51v8M5 32h8M51 32h8M12.9 12.9l5.7 5.7M45.4 45.4l5.7 5.7M12.9 51.1l5.7-5.7M45.4 18.6l5.7-5.7"/></g></svg></span><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="12.5" fill="#ccff00"/></svg>',
-    luna: '<svg viewBox="0 0 64 64"><path d="M44 40.5A20 20 0 0 1 23.5 12a21 21 0 1 0 26.8 27.4 20 20 0 0 1-6.3 1.1z" fill="#ccff00"/><circle cx="46" cy="16" r="2.5" fill="#e2b3ff"/><circle cx="54" cy="27" r="1.8" fill="#e2b3ff"/></svg>',
-    nuvolo: '<svg viewBox="0 0 64 64"><circle cx="23" cy="22" r="11" fill="#ccff00"/><path d="M20 52a11 11 0 0 1-1-21.9A15 15 0 0 1 48 31a10.5 10.5 0 0 1 0 21z" fill="#f6f4f8"/></svg>',
-    nuvole: '<svg viewBox="0 0 64 64"><path d="M30 34a9 9 0 0 1 0-18 12 12 0 0 1 23 2 8 8 0 0 1 1 16z" fill="#8f86a0"/><path d="M17 54a11 11 0 0 1-1-21.9A15 15 0 0 1 45 33a10.5 10.5 0 0 1 0 21z" fill="#f6f4f8"/></svg>',
-    nebbia: '<svg viewBox="0 0 64 64"><path d="M20 34a11 11 0 0 1-1-21.9A15 15 0 0 1 48 13a10.5 10.5 0 0 1 0 21z" fill="#f6f4f8"/><g stroke="#c9a3ff" stroke-width="5" stroke-linecap="round"><path d="M10 43h44M16 53h32"/></g></svg>',
-    pioggia: '<svg viewBox="0 0 64 64"><path d="M20 38a11 11 0 0 1-1-21.9A15 15 0 0 1 48 17a10.5 10.5 0 0 1 0 21z" fill="#f6f4f8"/><g stroke="#8ea1ff" stroke-width="5" stroke-linecap="round"><path d="M22 46l-3 9M33 46l-3 9M44 46l-3 9"/></g></svg>',
-    neve: '<svg viewBox="0 0 64 64"><path d="M20 38a11 11 0 0 1-1-21.9A15 15 0 0 1 48 17a10.5 10.5 0 0 1 0 21z" fill="#f6f4f8"/><g fill="#c9e4ff"><circle cx="21" cy="50" r="3.6"/><circle cx="33" cy="54" r="3.6"/><circle cx="45" cy="50" r="3.6"/></g></svg>',
-    temporale: '<svg viewBox="0 0 64 64"><path d="M20 36a11 11 0 0 1-1-21.9A15 15 0 0 1 48 15a10.5 10.5 0 0 1 0 21z" fill="#8f86a0"/><path d="M35 33l-11 15h8l-4 13 13-17h-8z" fill="#ccff00"/></svg>',
+    sole: `<span class="m-raggi">${ico('<path d="M32 5v9M32 50v9M5 32h9M50 32h9M12.4 12.4l6.4 6.4M45.2 45.2l6.4 6.4M12.4 51.6l6.4-6.4M45.2 18.8l6.4-6.4"/>')}</span>${ico('<circle cx="32" cy="32" r="11" fill="none"/>')}`,
+    luna: ico('<path d="M43 45A19 19 0 0 1 21 15a20 20 0 1 0 22 30z" fill="none"/><path class="blu" d="M48 12v7M44.5 15.5h7"/>'),
+    nuvolo: ico('<circle cx="22" cy="22" r="7" fill="none"/><path d="M19 48a10 10 0 0 1-1-20 14 14 0 0 1 27-3 9 9 0 0 1 4 17z" fill="none"/>'),
+    nuvole: ico('<path d="M34 30a8 8 0 0 1 0-16 11 11 0 0 1 21 2 7 7 0 0 1 1 14z" fill="none"/><path d="M14 52a10 10 0 0 1-1-20 14 14 0 0 1 27-3 9 9 0 0 1 4 17z" fill="none"/>'),
+    nebbia: ico('<path d="M20 40a10 10 0 0 1-1-20 14 14 0 0 1 27-3 9 9 0 0 1 4 17z" fill="none"/><path class="blu" d="M12 48h40M18 56h28"/>'),
+    pioggia: ico('<path d="M20 38a10 10 0 0 1-1-20 14 14 0 0 1 27-3 9 9 0 0 1 4 17z" fill="none"/><path class="blu" d="M22 46l-2 8M33 46l-2 8M44 46l-2 8"/>'),
+    neve: ico('<path d="M20 38a10 10 0 0 1-1-20 14 14 0 0 1 27-3 9 9 0 0 1 4 17z" fill="none"/><g class="blu"><path d="M22 48v8M18.5 50l7 4M18.5 54l7-4M42 48v8M38.5 50l7 4M38.5 54l7-4"/></g>'),
+    temporale: ico('<path d="M20 36a10 10 0 0 1-1-20 14 14 0 0 1 27-3 9 9 0 0 1 4 17z" fill="none"/><path class="rosso" d="M35 34l-9 13h7l-4 11 11-15h-7z" fill="var(--pzk-penna)" stroke="var(--pzk-penna)"/>'),
   }
   const NUVOLA = '<svg viewBox="0 0 64 34"><path d="M14 32a12 12 0 0 1-1-23.9A17 17 0 0 1 46 10a11 11 0 0 1 4 22z" fill="currentColor"/></svg>'
-  const OMBRELLO = '<svg class="ombrello" viewBox="0 0 40 40"><path d="M3 18a17 15 0 0 1 34 0c-3-2.5-6-2.5-8.5 0-2.5-2.5-6-2.5-8.5 0-2.5-2.5-6-2.5-8.5 0C8.5 15.500 5.5 15.500 3 18z" fill="#5865f2" stroke="#0b090e" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 18v15a3 3 0 0 1-6 0" fill="none" stroke="#0b090e" stroke-width="3" stroke-linecap="round"/></svg>'
+  const OMBRELLO = '<svg class="ombrello" viewBox="0 0 40 40"><path d="M3 18a17 15 0 0 1 34 0c-3-2.5-6-2.5-8.5 0-2.5-2.5-6-2.5-8.5 0-2.5-2.5-6-2.5-8.5 0C8.5 15.500 5.5 15.500 3 18z" fill="var(--pzk-penna)" stroke="var(--pzk-ink)" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 18v15a3 3 0 0 1-6 0" fill="none" stroke="var(--pzk-ink)" stroke-width="3" stroke-linecap="round"/></svg>'
   const FOGLIA = '<svg viewBox="0 0 20 12"><path d="M1 6C5 0 14 0 19 6 14 12 5 12 1 6z" fill="currentColor" stroke="#0b090e" stroke-width="1.5"/></svg>'
   const LUNA = '<svg viewBox="0 0 24 24"><path d="M17.5 15.6A8 8 0 0 1 9 4.2a8.5 8.5 0 1 0 11 11 8 8 0 0 1-2.5.4z"/></svg>'
 
@@ -150,30 +168,35 @@ function avvia() {
 
   // ── il montaggio ──
   const fatti = {
-    // quattro strisce sottili, non uno schermo intero: si ridisegna solo il bordo (cornice.gif la fa strumenti/cornice-gif.mjs)
-    cornice: () => $(`<div class="cornice${Q.has('fase') ? ' gif' : ''}">${CORNICE.map(([c, x, y, w, h]) => `<canvas class="${c}" width="${w}" height="${h}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></canvas>`).join('')}<i class="cr-alone"></i></div>`),
-    nome: () => $(`<div class="nome${GIF ? ' gif' : ''}"><div class="n-parola">${[...'Giugnoh'].map((c) => `<span>${c}</span>`).join('')}</div></div>`),
-    spie: () => $(`<div class="spie">${Object.entries(SPIE).map(([k, [et, v]]) => `<div class="spia" data-s="${k}">${k === 'mic' ? '<i class="onde"></i><svg class="livello" viewBox="0 0 100 100"><circle class="alone" cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="46"/></svg>' : ''}<div class="tondo">${v}</div><span class="et">${et}</span></div>`).join('')}</div>`),
-    conto: () => $(`<div class="conto">${LUNA}<span data-t>a letto fra</span><b data-n>–:––</b></div>`),
-    // in grande: l'icona, i gradi e la città sulla prima riga, il tempo e la minima/massima sotto
-    meteo: () => $('<div class="meteo"><div class="m-cielo"></div><div class="m-riga"><span class="m-ico"></span><div class="m-testi"><div class="m-su"><b class="m-gradi">–°</b><span class="m-nome"></span></div><span class="m-testo"></span></div></div><div class="m-suolo"></div><i class="m-lampo"></i></div>'),
+    // quattro strisce sottili per il nastro (stile 1), e la tela del collage per gli altri 19 stili (cornici.js)
+    cornice: () => $(`<div class="cornice${Q.has('fase') ? ' gif' : ''}" data-stile="1">${corniceVecchiaHTML()}${corniciHTML()}</div>`),
+    nome: () => $(`<div class="nome${GIF ? ' gif' : ''}"><div class="n-foglio"><span class="n-voce"><i></i>in diretta</span><div class="n-parola">${[...'Giugnoh'].map((c) => `<span>${c}</span>`).join('')}</div><span class="n-timbro">in onda</span></div></div>`),
+    spie: () => $(`<div class="spie"><div class="spie-testa"><b class="spie-t">spie</b><span class="spie-somma"></span></div><div class="spie-lampade">${Object.entries(SPIE).map(([k, [et, v]]) => `<div class="spia" data-s="${k}"><div class="lampada">${k === 'mic' ? '<i class="onde"></i><svg class="livello" viewBox="0 0 100 100"><circle class="pista" cx="50" cy="50" r="46"/><circle class="alone" cx="50" cy="50" r="46"/><circle class="arco" cx="50" cy="50" r="46"/></svg>' : ''}<div class="tondo">${v}</div><b class="perche"></b></div><span class="et">${et}</span></div>`).join('')}</div></div>`),
+    conto: () => $(`<div class="conto">${LUNA}<span class="conto-t" data-t>a letto fra</span><b data-n>-:--</b></div>`),
+    // un bollettino di carta attaccato col nastro: timbro del tempo, gradi, città, minima e massima; gli animali
+    // camminano sul nastro sotto il foglio
+    meteo: () => $(`<div class="meteo">
+      <div class="m-cielo"></div>
+      <div class="m-foglio">
+        <header class="m-testa"><span class="m-voce">bollettino meteo</span><b class="m-nome"></b><span class="m-ora"></span><i class="m-timbro">pzk</i></header>
+        <div class="m-scritto"><div class="m-riga"><span class="m-ico"></span><div class="m-testi"><div class="m-su"><b class="m-gradi">–°</b><span class="m-testo"></span></div><div class="m-dati"><span class="m-minmax"></span></div></div>
+          <div class="m-extra"><span><small>percepiti</small><b class="m-percepiti"></b></span><span><small>umidità</small><b class="m-umido"></b></span><span><small>vento</small><b class="m-vento"></b></span></div>
+        </div></div>
+        <i class="m-gomma" aria-hidden="true"></i><i class="m-matita" aria-hidden="true"></i>
+      </div>
+      <div class="m-suolo"></div>
+      <i class="m-lampo"></i>
+    </div>`),
     tasti: () => $(`<div class="tasti" data-fonte="tastiera">
+      <i class="t-nastro sx"></i><i class="t-nastro dx"></i>
       <div class="t-tast"><div class="t-chips"></div><div class="t-banco"><div class="t-g413"></div><div class="t-mouse"><div class="t-rot"></div><div class="t-g502"></div></div></div></div>
       <div class="t-pad"></div></div>`),
-    meme: () => $('<div class="adv"><div class="a-barra"><i></i></div></div>'),
-    adv: () => $('<div class="adv"><div class="a-barra"><i></i></div></div>'),
-    adigeo: () => $('<div class="adigeo"><svg class="ad-freccia"><g><path class="sotto"/><path class="sopra"/></g></svg><span class="ad-testo">lui è <b>Adigeo</b></span></div>'),
-    redbull: () => $('<div class="rb"><b class="rb-n">0</b><div class="rb-t"><span>Red Bull</span><small>oggi</small></div><i class="rb-piu">+1</i></div>'),
-    legna: () => via('legna', 'sono a mettere la legna nella stufa'),
-    pipi: () => via('pipi', 'sono a fare pipì'),
-    bere: () => via('bere', 'sono andato a prendere qualcosa da bere'),
-    mangiare: () => via('mangiare', 'sono andato a prendere qualcosa da mangiare'),
-    lattina: () => via('lattina', 'sono andato a prendere una Red Bull'),
-    telefono: () => via('telefono', 'sono al telefono'),
-    spacco: () => via('spacco', 'sto spaccando la legna'),
-    sistemo: () => via('sistemo', 'sto sistemando la postazione'),
-    riavvio: () => via('riavvio', 'sto riavviando il pc'),
-    social: () => $('<div class="social"><div class="so-testa">follower</div><div class="so-reti"></div></div>'),
+    meme: () => $('<div class="adv adv--pzk"><div class="a-barra"><i></i></div></div>'),
+    adv: () => $('<div class="adv adv--pzk adv--pubblicita"><div class="a-barra"><i></i></div></div>'),
+    adigeo: () => $('<div class="adigeo"><div class="ad-foglio"><span class="ad-voce">lui è</span><b class="ad-nome">Adigeo</b><i class="ad-nastro-basso"></i><span class="ad-timbro">PZK</span></div><svg class="ad-freccia"><g><path class="sotto"/><path class="sopra"/></g></svg></div>'),
+    redbull: () => $('<div class="rb"><span class="rb-voce">red bull</span><span class="rb-oggi">di oggi</span><div class="rb-conta"><b class="rb-n">0</b><span class="rb-unita">in tutto</span></div><small>nessuna ancora</small><span class="rb-nota">una tira l\'altra.</span><i class="rb-timbro">pzk</i><i class="rb-nastro-basso"></i><img class="rb-lattina" src="/art/chat-attrezzi/lattina.webp" alt=""><i class="rb-piu">+1</i></div>'),
+    ...Object.fromEntries(VIA.map((p) => [p, () => via(p)])), // (i titoli stanno in via/scritta.js, TITOLI)
+    social: () => $('<div class="social"><i class="so-nastro a" aria-hidden="true"></i><i class="so-nastro b" aria-hidden="true"></i><div class="so-testa"><span>follower</span><i class="so-timbro" aria-hidden="true">pzk</i></div><div class="so-reti"></div></div>'),
     // niente azzurro qui dentro: l'occhio cerca la puff proprio per il suo azzurro
     puff: () => $(`<div class="puff"><i class="pf-coda"></i><div class="pf-testa"><span class="app">PUFF</span><span class="pf-gusto"></span></div>
       <div class="pf-riga"><span class="pf-batt"><i></i></span><b class="pf-pct"></b><span class="pf-pod"><small>pod</small>${[1, 2, 3, 4].map((n) => `<i>${n}</i>`).join('')}</span></div></div>`),
@@ -182,7 +205,7 @@ function avvia() {
   // quello che succede nella scena); il disegno è la scena che copre la webcam (via/via.js). Gli altri link, quando sei
   // via, li spegne il server
   const scritte = {}
-  function via(nome, titolo) {
+  function via(nome, titolo = TITOLI[nome]) {
     const box = $(`<div class="via" data-via="${nome}"></div>`)
     scritte[nome] = creaScritta(box, nome, titolo, {
       tempo: () => (stato?.via?.cosa === nome ? Math.max(0, (Date.now() - stato.via.da) / 1000) : null),
@@ -198,16 +221,25 @@ function avvia() {
   for (const p of CAST) fatti[p] = () => creaCast(p)
   for (const p of SCENE) fatti[p] = () => creaScena(p)
   fatti.bandiera = () => creaBandiera(() => { if (el.bandiera && !el.bandiera.dataset.trascina) posiziona('bandiera') })
-  let vistaEsterna = null, vistaCavi = null
+  let vistaEsterna = null, vistaCavi = null, vistaDedsec = null
+  const vistaVolantini = {} // un disegnatore per volantino (volantino.js)
   fatti.esterna = () => (vistaEsterna = sorveglianza(creaEsterna())).el
   fatti.cavi = () => (vistaCavi = creaCavi()).el
+  // (quando cambia l'immagine cambia la grandezza del foglio: il pezzo si rimette a posto, anche su un muro)
+  const fattoVolantino = (p) => (vistaVolantini[p] = creaVolantino(p, () => { if (el[p] && !el[p].dataset.trascina) posiziona(p) })).el
+  fatti.volantino = () => fattoVolantino('volantino')
+  // il livello DedSec: HUD, ESP e i filtri (rain, static, PAL, glitch, mamosh, intercept, hex); comandi dalla regia
+  fatti.dedsec = () => (vistaDedsec = creaDedsec(Q)).el
   const ALTO = ['nome', 'meteo', 'spie', 'adigeo']
-  monta.forEach((p, n) => {
-    const dentro = fatti[p]()
-    if (p === 'cornice') { el[p] = dentro; dentro.style.zIndex = '9999'; scena.append(dentro); return }
+  monta.forEach(montaUno)
+  function montaUno(p, n) {
+    const dentro = VOLANTINO.test(p) ? fattoVolantino(p) : fatti[p]()
+    // la cornice sta sotto a tutti i pezzi (anche a quelli appesi ai muri e al DedSec): z 0, gli altri da 1 in su
+    if (p === 'cornice') { el[p] = dentro; dentro.style.zIndex = '0'; scena.append(dentro); return }
     const fuori = document.createElement('div')
     fuori.className = 'pezzo'; fuori.dataset.pezzo = p
     fuori.style.zIndex = String(n + 1) // (il suo posto nell'ordine, anche quando torna da uno strato)
+    if (p === 'dedsec') fuori.style.zIndex = '9998' // (sopra i pezzi e sopra la cornice)
     if (SCENE.includes(p)) { fuori.dataset.scena = p; fuori.style.zIndex = '9000' } // (una scena copre tutto, a schermo intero; sopra resta solo il podcast)
     if (ALTO.includes(p)) fuori.dataset.da = 'alto'
     dentro.classList.add('dentro')
@@ -218,33 +250,56 @@ function avvia() {
     aria.style.animationDuration = `${5 + (n % 3)}s`
     aria.append(dentro); fuori.append(aria); scena.append(fuori)
     el[p] = fuori
-  })
-  // la cornice: ogni striscia prende il suo pezzo della stessa sfumatura conica attorno al centro dello schermo
-  // (come conic-gradient(from …): 0° è in alto, in senso orario). ?fase=0…1 la tiene ferma a quel punto del giro
-  const corniceTele = el.cornice ? [...el.cornice.querySelectorAll('canvas')].map((c, i) => ({ g: c.getContext('2d'), x: CORNICE[i][1], y: CORNICE[i][2], w: CORNICE[i][3], h: CORNICE[i][4] })) : []
-  function corniceDisegna(gradi) {
-    const a = (gradi - 90) * Math.PI / 180
-    for (const { g, x, y, w, h } of corniceTele) {
-      const s = g.createConicGradient(a, 960 - x, 540 - y)
-      s.addColorStop(0, '#ccff00'); s.addColorStop(0.25, '#9d00ff'); s.addColorStop(0.5, '#ccff00'); s.addColorStop(0.75, '#9d00ff'); s.addColorStop(1, '#ccff00')
-      g.fillStyle = s; g.fillRect(0, 0, w, h)
+  }
+  // i volantini in più: in /o/tutto (e nel loro /o/volantinoN) si montano quando nascono e si smontano quando li togli.
+  // Stanno sopra al primo volantino, in fila per numero
+  function volantiniMonta(s) {
+    const ci = volantiniDi(s).filter((p) => chiesto === 'tutto' || p === chiesto)
+    for (const p of monta.filter((q) => q !== 'volantino' && VOLANTINO.test(q) && !ci.includes(q))) {
+      el[p].remove(); delete el[p]
+      vistaVolantini[p]?.via(); delete vistaVolantini[p]
+      regSvg?.querySelector(`#reg-${p}`)?.remove()
+      monta.splice(monta.indexOf(p), 1)
     }
+    for (const p of ci) if (!el[p]) { monta.push(p); montaUno(p, PEZZI.length + +p.slice(9)) }
+  }
+  // la cornice: lo stile 1 è il nastro con la sfumatura conica che gira (quattro tele, cornici.js); gli altri 19
+  // sono collage di pzkko. ?stile=1…20 sceglie uno stile, ?fase=0…1 ferma il nastro a quel punto del giro (cornice.gif).
+  let stileCornice = 0
+  function corniceStile(n) {
+    const k = STILE_CORNICE(n)
+    if (k === stileCornice) return
+    stileCornice = k
+    applicaCornice(el.cornice, k)
   }
   if (el.cornice) {
-    if (Q.has('fase')) { corniceDisegna(+Q.get('fase') * 360); window.__cornice = corniceDisegna }
-    else ogniGiro((dt, t) => { if (el.cornice.classList.contains('su') && !scena.classList.contains('dal-vivo')) corniceDisegna((t / CORNICE_GIRO * 360) % 360) })
+    corniceStile(Q.has('stile') ? +Q.get('stile') : 1)
+    if (Q.has('fase')) {
+      disegnaCorniceVecchia(el.cornice, +Q.get('fase') * 360)
+      window.__cornice = (gradi) => disegnaCorniceVecchia(el.cornice, gradi)
+    } else {
+      ogniGiro((dt, t) => {
+        if (stileCornice === 1 && el.cornice.classList.contains('su') && !scena.classList.contains('dal-vivo')) disegnaCorniceVecchia(el.cornice, (t / CORNICE_GIRO * 360) % 360)
+      })
+    }
   }
 
   // ── lo stato che arriva dal server ──
   let rbPrima = null
   function applica(s) {
     stato = s
+    volantiniMonta(s) // (prima di tutto: i volantini nati adesso devono esserci quando si accendono e si mettono a posto)
     // il tasto «risparmio GPU»: niente ombre/filtri/animazioni e giro a 30. Se l'indirizzo ha già ?fps=…, quello vince.
     const gpuLeggero = Q.get('gpu') === '0' || !!s.gpuLeggero
     document.documentElement.classList.toggle('niente-gpu', gpuLeggero)
     window.__nienteGpu = gpuLeggero
-    if (!Q.has('fps')) fpsScegli(gpuLeggero ? 30 : 60)
+    // Senza risparmio il giro va ai fotogrammi del profilo di Camo (al massimo 60): con «Riunioni HD» a 30, disegnarne
+    // 60 era metà lavoro buttato, perché in onda ne vanno 30. Se Camo è chiuso o non lo dice, 60.
+    if (!Q.has('fps')) fpsScegli(gpuLeggero ? 30 : Math.min(60, s.camo?.profilo?.fps || 60))
     const L = lente()
+    // la cornice scelta dalla regia (o dall'indirizzo: ?stile=1…20 per provarla senza toccare la diretta)
+    if (el.cornice) corniceStile(Q.has('stile') ? +Q.get('stile') : (s.cornice?.stile ?? 1))
+    vistaDedsec?.aggiorna(s)
     // la foto della stanza (rifatta ogni mezz'ora: l'ora nel nome fa prendere quella nuova, e solo quando cambia)
     const sf = `url("/rif/${L}.jpg?v=${s.foto?.[L] ?? 0}")`
     if (Q.has('sfondo') && scena.style.backgroundImage !== sf) scena.style.backgroundImage = sf
@@ -272,7 +327,7 @@ function avvia() {
       sfondo.meteo(meteoScena(s))
     }
     for (const p of ['nome', 'puff', 'adigeo', 'tasti']) el[p]?.classList.toggle('nascosto', !!via)
-    if (el.spie) for (const k of Object.keys(SPIE)) { const sp = el.spie.querySelector(`[data-s=${k}]`); sp.classList.toggle('ok', !!s.spie[k]?.ok); sp.classList.toggle('no', !s.spie[k]?.ok) }
+    if (el.spie) spieApplica(s.spie)
     if (el.meteo && s.meteo) meteoApplica(s.meteo, s.meteoProva)
     if (el.adigeo) frecciaDisegna(false)
     if (el.social) socialDisegna(s)
@@ -285,6 +340,8 @@ function avvia() {
     }
     if (el.argomento || el.fine) castArriva(s)
     vistaCavi?.aggiorna(s)
+    // (l'immagine scelta e la carta di ogni volantino: si ridisegna solo quando cambiano)
+    for (const [p, v] of Object.entries(vistaVolantini)) v.aggiorna(s.volantini?.pezzi?.[p])
     orologio()
   }
 
@@ -308,7 +365,10 @@ function avvia() {
     for (const p of VIA) if (el[p] && stato.via?.cosa === p) scrivi(el[p].querySelector('[data-da]'), tempo((Date.now() - stato.via.da) / 1000))
     if (el.redbull) {
       const u = stato.redbull?.ultima, m = u ? Math.floor((Date.now() - u) / 60000) : null
-      scrivi(el.redbull.querySelector('small'), u ? (m < 1 ? 'oggi · appena aperta' : m < 60 ? `oggi · l'ultima ${m}′ fa` : `oggi · l'ultima ${Math.floor(m / 60)}h ${due(m % 60)}′ fa`) : 'oggi')
+      const nota = u
+        ? (m < 1 ? 'aperta adesso' : m < 60 ? `l'ultima ${m}′ fa` : `l'ultima ${Math.floor(m / 60)}h ${due(m % 60)}′ fa`)
+        : 'nessuna ancora'
+      scrivi(el.redbull.querySelector('small'), nota)
     }
   }
   setInterval(orologio, 250)
@@ -329,14 +389,33 @@ function avvia() {
       metti(s, 'transform', `translate(${(l.tx ?? 0).toFixed(1)}px, ${(l.ty ?? 0).toFixed(1)}px) rotate(${(l.r ?? 0).toFixed(2)}deg) rotateY(${(l.ry ?? 0).toFixed(1)}deg) scale(${(l.s ?? 1).toFixed(3)})`)
       metti(s, 'color', css(col))
       const split = l.split ? `${-l.split}px 0 0 #ff2a6d, ${l.split}px 0 0 #05d9e8, ` : ''
-      metti(s, 'textShadow', split + (GIF ? '' : `0 0 ${Math.round(l.g ?? 18)}px ${css(alone)}, `) + '0 10px 18px rgba(0,0,0,.5)')
+      metti(s, 'textShadow', split + (GIF ? '' : `0 0 ${Math.round(l.g ?? 18)}px ${css(alone)}, `) + '0 4px 7px rgba(0,0,0,.4)')
     })
   }
   // (scrive uno stile solo se è cambiato: ogni scrittura costa un ricalcolo e un ridisegno)
   function metti(e, k, v) { const c = e.__s ?? (e.__s = {}); if (c[k] !== v) { c[k] = v; e.style[k] = v } }
   if (GIF) window.__nome = nomeDisegna
 
-  // ── le spie: l'anello del microfono segue la voce ──
+  // ── le spie: verdi o rosse col perché, il riassunto in alto; quando una cambia la lampada salta, e se smette di
+  // andare il foglietto dà una scossa (non al primo stato: all'avvio non è cambiato niente) ──
+  const spiePrima = {}
+  const riparti = (e, c) => { e.classList.remove(c); void e.offsetWidth; e.classList.add(c) } // (rifà l'animazione da capo)
+  function spieApplica(sp) {
+    const foglio = el.spie.querySelector('.spie')
+    let no = 0, rotta = false
+    for (const k of Object.keys(SPIE)) {
+      const v = sp?.[k] ?? {}, ok = !!v.ok, e = el.spie.querySelector(`[data-s=${k}]`)
+      if (!ok) { no++; scrivi(e.querySelector('.perche'), v.perche || 'non va') } // (tornata verde, il testo resta mentre l'etichetta sparisce)
+      if (!e.classList.contains(ok ? 'ok' : 'no')) { e.classList.toggle('ok', ok); e.classList.toggle('no', !ok) }
+      if (k in spiePrima && spiePrima[k] !== ok) { riparti(e, 'scatta'); if (!ok) rotta = true }
+      spiePrima[k] = ok
+    }
+    foglio.classList.toggle('ko', no > 0)
+    scrivi(foglio.querySelector('.spie-somma'), !no ? 'tutto ok' : no === 1 ? '1 non va' : `${no} non vanno`)
+    if (rotta) riparti(foglio, 'scossa')
+  }
+
+  // ── l'anello del microfono segue la voce ──
   const mic = el.spie?.querySelector('[data-s=mic]')
   const arco = mic?.querySelector('.livello')
   let micVuole = 0, micSi = 0, ondaUltima = 0, micScritto = -1
@@ -368,6 +447,7 @@ function avvia() {
   }
   const LARGO = 760 // (la larghezza del meteo in pezzi.css)
   let bestie = [], tipoMeteo = 'nuvole', vento = 0, fumettoFra = 0, lampoFra = 0
+  let meteoChiave = '', meteoPrimo = true, meteoOra = 0
   if (el.meteo) {
     const scelte = [...BESTIE].sort(() => Math.random() - .5).slice(0, 3)
     const suolo = el.meteo.querySelector('.m-suolo')
@@ -389,23 +469,61 @@ function avvia() {
     if (tipo === 'sole') h += n(12).map((i) => `<i class="scintilla" style="left:${(caso(i) * 100).toFixed(1)}%;top:${(caso(i + 20) * 80).toFixed(1)}%;animation-delay:${(-caso(i + 40) * 2.4).toFixed(2)}s"></i>`).join('')
     if (['nuvolo', 'nuvole', 'temporale', 'pioggia'].includes(tipo)) h += n(tipo === 'nuvolo' ? 2 : 4).map((i) => `<i class="nuvola${tipo === 'temporale' ? ' scura' : ''}" style="top:${(caso(i + 7) * 30 - 6).toFixed(1)}%;animation-delay:${(-caso(i + 30) * 40).toFixed(1)}s;animation-duration:${(34 + caso(i + 3) * 20).toFixed(1)}s;--grande:${(70 + caso(i + 5) * 50).toFixed(0)}px">${NUVOLA}</i>`).join('')
     if (tipo === 'nebbia') h += n(4).map((i) => `<i class="banco" style="top:${(10 + i * 22).toFixed(0)}%;animation-delay:${(-caso(i) * 18).toFixed(1)}s;animation-duration:${(16 + i * 5)}s"></i>`).join('')
-    if (ventoso) h += n(9).map((i) => `<i class="foglia" style="top:${(caso(i) * 85).toFixed(1)}%;animation-delay:${(-caso(i + 60) * 4).toFixed(2)}s;animation-duration:${(2.2 + caso(i + 2) * 1.6).toFixed(2)}s;color:${['#ccff00', '#f0b232', '#ff8a1a'][i % 3]}">${FOGLIA}</i>`).join('')
+    if (ventoso) h += n(9).map((i) => `<i class="foglia" style="top:${(caso(i) * 85).toFixed(1)}%;animation-delay:${(-caso(i + 60) * 4).toFixed(2)}s;animation-duration:${(2.2 + caso(i + 2) * 1.6).toFixed(2)}s;color:${['#b3121f', '#ffd400', '#1446a0'][i % 3]}">${FOGLIA}</i>`).join('')
     c.innerHTML = h
   }
   function meteoApplica(m, prova) {
+    if (!el.meteo) return
     const tipo = prova && prova !== 'vento' ? prova : m.icona
     const ventoso = prova === 'vento' || m.vento >= 25
     const q = (c) => el.meteo.querySelector(c)
-    q('.m-ico').innerHTML = TEMPO[tipo] ?? TEMPO.nuvole
-    q('.m-gradi').textContent = `${m.gradi}°`
-    q('.m-nome').textContent = m.nome
+    q('.m-nome').textContent = m.nome ?? ''
+    const ora = Number.isFinite(m.alle) ? new Date(m.alle).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : ''
+    q('.m-ora').textContent = ora ? `alle ${ora}` : ''
+
+    // il foglio si aggiorna solo quando cambia qualcosa: ogni due secondi arriva tutto lo stato, ma le scritte
+    // non devono rifarsi da capo se il meteo è lo stesso.
+    const chiave = [tipo, m.gradi, m.min, m.max, m.percepiti, m.umido, m.vento, m.testo, prova].join('|')
+    if (chiave === meteoChiave) return
+    meteoChiave = chiave
+    const foglio = el.meteo.querySelector('.m-foglio')
     const testi = { sole: 'sereno', luna: 'sereno', nuvolo: 'poco nuvoloso', nuvole: 'coperto', nebbia: 'nebbia', pioggia: 'pioggia', neve: 'neve', temporale: 'temporale' }
-    q('.m-testo').textContent = `${prova ? testi[tipo] : m.testo}${ventoso ? ` · vento ${Math.max(m.vento, prova === 'vento' ? 40 : 0)} km/h` : ''} · ${m.min}°/${m.max}°`
-    el.meteo.querySelector('.meteo').dataset.tipo = tipo
-    el.meteo.querySelector('.meteo').classList.toggle('ventoso', ventoso)
-    if (tipo !== tipoMeteo) fumettoFra = 1.2
-    tipoMeteo = tipo; vento = ventoso ? 1 : 0
-    cielo(tipo, ventoso)
+    const scrivi = () => {
+      q('.m-ico').innerHTML = TEMPO[tipo] ?? TEMPO.nuvole
+      q('.m-gradi').textContent = `${m.gradi}°`
+      q('.m-testo').textContent = (prova ? testi[tipo] : m.testo) ?? ''
+      q('.m-minmax').textContent = Number.isFinite(m.min) && Number.isFinite(m.max) ? `${m.min}° / ${m.max}°` : ''
+      const ventoMostrato = Math.max(Number.isFinite(m.vento) ? m.vento : 0, prova === 'vento' ? 40 : 0)
+      q('.m-vento').textContent = ventoMostrato > 0 ? `${ventoMostrato} km/h` : 'calma'
+      q('.m-percepiti').textContent = Number.isFinite(m.percepiti) ? `${m.percepiti}°` : '—'
+      q('.m-umido').textContent = Number.isFinite(m.umido) ? `${m.umido}%` : '—'
+      el.meteo.querySelector('.meteo').dataset.tipo = tipo
+      el.meteo.querySelector('.meteo').classList.toggle('ventoso', ventoso)
+      if (tipo !== tipoMeteo) fumettoFra = 1.2
+      tipoMeteo = tipo; vento = ventoso ? 1 : 0
+      cielo(tipo, ventoso)
+    }
+
+    const primo = meteoPrimo
+    meteoPrimo = false
+    clearTimeout(meteoOra)
+    foglio.classList.remove('sta-cancellando', 'sta-scrivendo')
+    void foglio.offsetWidth
+    if (document.documentElement.classList.contains('niente-gpu') || matchMedia('(prefers-reduced-motion: reduce)').matches) { scrivi(); return }
+    if (primo) {
+      scrivi()
+      foglio.classList.add('sta-scrivendo')
+      meteoOra = setTimeout(() => foglio.classList.remove('sta-scrivendo'), 2100)
+      return
+    }
+    // prima la gomma cancella i numeri vecchi, poi la matita riscrive quelli nuovi
+    foglio.classList.add('sta-cancellando')
+    meteoOra = setTimeout(() => {
+      scrivi()
+      foglio.classList.remove('sta-cancellando')
+      foglio.classList.add('sta-scrivendo')
+      meteoOra = setTimeout(() => foglio.classList.remove('sta-scrivendo'), 2100)
+    }, 1380)
   }
   function fumetto(b, testo, dura = 2600) {
     // di fianco, verso il bordo più vicino: sopra la testa coprirebbe la temperatura
@@ -467,9 +585,9 @@ function avvia() {
     const L = lente()
     if (L === frecciaLente && !daCapo) return
     frecciaLente = L
-    const testo = el.adigeo.querySelector('.ad-testo'), svg = el.adigeo.querySelector('svg')
+    const foglio = el.adigeo.querySelector('.ad-foglio'), svg = el.adigeo.querySelector('svg')
     const [tx, ty] = FRECCIA[L] ?? FRECCIA['10']
-    const sx = testo.offsetLeft + testo.offsetWidth + 10, sy = testo.offsetTop + testo.offsetHeight * .55
+    const sx = foglio.offsetLeft + foglio.offsetWidth - 2, sy = foglio.offsetTop + foglio.offsetHeight * .54
     // una curva che s'inarca, poi la punta, nella direzione d'arrivo
     const mx = (sx + tx) / 2, my = (sy + ty) / 2, dx = tx - sx, dy = ty - sy, lungo = Math.hypot(dx, dy)
     const cx = mx - dy * .28, cy = my + dx * .28 - lungo * .12
@@ -536,12 +654,16 @@ function avvia() {
   const pulito = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
   // il titolo si stringe finché ci sta in una riga, il testo finché ci sta in due
   // (si rimisura quando i caratteri sono arrivati: alla prima scheda dopo il caricamento Ginto Nord non c'è ancora, e
-  // con quello di riserva, più stretto, il titolo sembrava starci)
+  // con quello di riserva, più stretto, il titolo sembrava starci). Le misure di partenza sono quelle del CSS: i meme
+  // di pzkko usano Anton e Special Elite, più stretti di Ginto Nord e gg sans.
   function stringi(s) {
     const t = s.querySelector('.a-titolo'), x = s.querySelector('.a-testo')
     t.style.fontSize = x.style.fontSize = ''
-    for (let f = 36; t.scrollWidth > t.clientWidth + 1 && f > 22; f -= 2) t.style.fontSize = `${f - 2}px`
-    for (let f = 23; x.offsetHeight > 56 && f > 17; f--) x.style.fontSize = `${f - 1}px`
+    const ft = parseFloat(getComputedStyle(t).fontSize) || 36
+    for (let f = Math.round(ft); t.scrollWidth > t.clientWidth + 1 && f > 22; f -= 2) t.style.fontSize = `${f - 2}px`
+    const fx = parseFloat(getComputedStyle(x).fontSize) || 23
+    const max = parseFloat(getComputedStyle(x).maxHeight) || 56
+    for (let f = Math.round(fx); x.offsetHeight > max && f > 15; f--) x.style.fontSize = `${f - 1}px`
   }
   function giostra(p, lista) {
     const meme = p === 'meme'
@@ -549,11 +671,16 @@ function avvia() {
     function scheda(a) {
       const [g1, g2] = meme ? SFUMATURE[colori++ % SFUMATURE.length] : ['var(--p)', '#f0b3ff']
       const testo = pulito(a.testo).replace('{rb}', `<b>${stato?.redbull?.n ?? 0}</b>`)
-      const foglio = /manifesti|auguri/.test(a.arte ?? '') ? ` foglio" style="--storto:${(Math.random() * 8 - 4).toFixed(1)}deg` : ''
+      const carta = meme || /manifesti|auguri/.test(a.arte ?? '')
+      const foglio = carta ? ` foglio" style="--storto:${(Math.random() * (meme ? 6 : 8) - (meme ? 3 : 4)).toFixed(1)}deg` : ''
       // (chi si muove sta fuori, l'ombra sta dentro: così l'ombra si disegna una volta sola e la scheda video la sposta)
       const sim = (a.simboli ?? []).slice(0, 3).map((n, i) => `<i class="a-sim s${i}" style="--d:${(.45 + i * .18).toFixed(2)}s"><b><img src="${simbolo(n)}" alt=""></b></i>`).join('')
+      // la testa è quella del muro di pzkko: la voce rossa, pzkko.it e il timbro; le pubblicità hanno il loro «pubblicità»
+      const testa = meme
+        ? `<div class="a-testa"><span class="app meme">meme di pzkko</span><span>pzkko.it</span>${a.da ? `<span class="pm-timbro">${pulito(a.da)}</span>` : ''}</div>`
+        : `<div class="a-testa"><span class="app pubb">pubblicità</span><span>pzkko.it</span><span class="pm-timbro">pzk</span></div>`
       return `<div class="a-arte${foglio}"><div class="a-dondola"><img src="${a.arte ?? aCaso(roba) ?? ''}" alt=""></div>${sim}</div>`
-        + `<div class="a-testi"><div class="a-testa"><span class="app${meme ? ' meme' : ''}">${meme ? 'MEME' : 'ADV'}</span><span>pzkko.it${a.da ? ` · ${pulito(a.da)}` : ''}</span></div>`
+        + `<div class="a-testi">${testa}`
         + `<div class="a-titolo" style="--g1:${g1};--g2:${g2}">${pulito(a.titolo)}</div><div class="a-testo">${testo}</div></div>`
     }
     function mostra(a) {
@@ -562,9 +689,13 @@ function avvia() {
       const box = el[p].querySelector('.adv'), barra = box.querySelector('.a-barra'), nuova = document.createElement('div')
       // se ne va tutto quello che c'era, anche con due cambi di fila: mai due schede una sopra l'altra
       for (const v of box.querySelectorAll('.a-giro:not(.esce)')) { v.classList.add('esce'); setTimeout(() => v.remove(), 700) }
-      nuova.className = 'a-giro arriva'; nuova.innerHTML = scheda(a)
+      nuova.className = 'a-giro arriva'
+      if (p === 'adv') nuova.style.setProperty('--storto', `${(Math.random() * 2.6 - 1.3).toFixed(1)}deg`) // (ogni volantino appeso un po' storto)
+      nuova.innerHTML = scheda(a)
       barra.before(nuova); stringi(nuova)
-      Promise.all([document.fonts.load('800 36px "Ginto Nord"'), document.fonts.load('700 23px "gg sans"')]).then(() => nuova.isConnected && stringi(nuova), () => {})
+      const caratteri = [document.fonts.load('800 36px "Ginto Nord"'), document.fonts.load('700 23px "gg sans"')]
+      if (meme || p === 'adv') caratteri.push(document.fonts.load('400 32px "Anton"'), document.fonts.load('400 19px "Special Elite"'), document.fonts.load('400 16px "Permanent Marker"'))
+      Promise.all(caratteri).then(() => nuova.isConnected && stringi(nuova), () => {})
       requestAnimationFrame(() => requestAnimationFrame(() => nuova.classList.remove('arriva')))
       const i = barra.firstElementChild; i.classList.remove('va'); void i.offsetWidth; i.classList.add('va')
     }
@@ -680,10 +811,10 @@ function avvia() {
     return true
   }
 
-  // ── la copertura: l'occhio confronta il colore attorno a ogni pezzo appeso con la foto di inizio e manda l'elenco
-  // dei pezzi che in questo momento hanno qualcosa davanti. Non si buca più lo strato con la sagoma del corpo (niente
-  // MediaPipe): il pezzo intero sparisce, come se ci fosse passata davanti una persona. La classe .coperto è solo
-  // visiva; il riquadro del pezzo continua a essere mandato al server, così l'occhio può vederlo tornare.
+  // ── la copertura: l'occhio segmenta chi passa davanti ai pezzi appesi (PP-HumanSeg, copertura.mjs) e manda l'elenco
+  // dei pezzi che in questo momento hanno la sagoma davanti. Il pezzo intero sparisce, come se ci fosse passata davanti
+  // una persona. La classe .coperto è solo visiva; il riquadro del pezzo continua a essere mandato al server, così
+  // l'occhio può vederlo tornare.
   let copertiPrima = '', copertiScad = null
   function copertiMetti(l) {
     const k = l.slice().sort().join(',')
@@ -728,6 +859,7 @@ function avvia() {
     if (o.puff) { puffVista = o.puff; puffAlle = Date.now() }
     muovi('puff', o.puff, o.t)
     if (Array.isArray(o.coperti)) copertiMetti(o.coperti)
+    vistaDedsec?.occhio(o)
   }
   const viaOra = () => VIA.some((p) => stato?.attivi?.[p])
   const vivo = () => Date.now() - occhioAlle < 3000 // (se l'occhio tace da 3 secondi, ognuno torna al suo posto)
@@ -837,16 +969,21 @@ function avvia() {
     return s.meteoProva ? { ...m, icona: s.meteoProva === 'vento' ? m.icona : s.meteoProva, vento: s.meteoProva === 'vento' ? 40 : m.vento } : m
   }
 
-  // ── l'anteprima della regia dal vivo (?sfondo=vivo): la webcam, 10 volte al secondo. Nell'immagine di Camo i pezzi ci
+  // ── l'anteprima della regia dal vivo (?sfondo=vivo): la webcam, 720p e fino a 30 volte al secondo. Nell'immagine di Camo i pezzi ci
   // sono già, quindi qui diventano invisibili (restano lì per trascinarli: si vede solo quello che tieni in mano).
   // Chiede la foto dopo l'ultima che ha: il server la manda appena c'è, e lei la richiede subito. La decodifica la fa
-  // il browser fuori dalla pagina (createImageBitmap), poi un disegno solo sulla tela ──
+  // il browser fuori dalla pagina (createImageBitmap), poi un disegno solo sulla tela.
+  // Se le foto smettono di arrivare (Camo fermo, il telefono che singhiozza) resta l'ultima, e la regia dice da quanto è
+  // ferma (window.__vivo); solo dopo otto secondi senza niente si torna alla foto della stanza coi pezzi. Prima si
+  // tornava alla foto al primo intoppo e poi di nuovo al vivo: il monitor sfarfallava fra due immagini ──
   if (Q.get('sfondo') === 'vivo') {
     const tela = document.createElement('canvas')
-    tela.className = 'vivo-foto'; tela.width = 960; tela.height = 540
+    tela.className = 'vivo-foto'; tela.width = 1280; tela.height = 720
     const cx = tela.getContext('2d', { alpha: false })
     scena.prepend(tela)
-    let n = 0
+    let n = 0, alle = 0, conta = 0, fps = 0
+    setInterval(() => { fps = conta; conta = 0 }, 1000)
+    window.__vivo = () => ({ alle, fps, vivo: scena.classList.contains('dal-vivo') })
     const prossima = async () => {
       if (document.hidden) { setTimeout(prossima, 600); return }
       try {
@@ -858,9 +995,13 @@ function avvia() {
         const foto = await createImageBitmap(await r.blob())
         if (tela.width !== foto.width) { tela.width = foto.width; tela.height = foto.height }
         cx.drawImage(foto, 0, 0); foto.close()
+        alle = Date.now(); conta++
         scena.classList.add('dal-vivo')
         prossima()
-      } catch { scena.classList.remove('dal-vivo'); n = 0; setTimeout(prossima, 1500) } // (niente webcam: la foto della stanza)
+      } catch {
+        if (Date.now() - alle > 8000) scena.classList.remove('dal-vivo') // (niente webcam da un po': la foto della stanza)
+        n = 0; setTimeout(prossima, 1000)
+      }
     }
     prossima()
   }
@@ -899,11 +1040,13 @@ function avvia() {
   // Nei livelli di Camo il filo resta sempre aperto. Nell'anteprima della regia (una pagina dentro un'altra) si stacca
   // quando la scheda va dietro, come quello della regia: il browser tiene al massimo 6 collegamenti per sito.
   const anteprima = window.top !== window
-  let filo = null
+  let filo = null, serverPartito = null
   function collega() {
     if (filo || (anteprima && document.hidden)) return
     const pc = monta.some((p) => PC.includes(p)) // (i numeri del pc arrivano solo a chi li mostra)
     filo = new EventSource(pc ? '/api/flusso?pc' : '/api/flusso')
+    // il server è ripartito (riavvia.cmd, dopo un aggiornamento): la pagina si ricarica e prende il codice nuovo
+    filo.addEventListener('avvio', (e) => { const a = JSON.parse(e.data); if (serverPartito && a !== serverPartito) location.reload(); serverPartito = a })
     filo.addEventListener('stato', (e) => applica(JSON.parse(e.data)))
     filo.addEventListener('occhio', (e) => occhioArriva(JSON.parse(e.data)))
     filo.addEventListener('nascondi', (e) => nascondi(JSON.parse(e.data).ms))
@@ -918,7 +1061,7 @@ function avvia() {
       filo.addEventListener('tasti', (e) => tastiera(JSON.parse(e.data)))
       filo.addEventListener('pad', (e) => controller(JSON.parse(e.data)))
       filo.addEventListener('rotella', (e) => rotella(JSON.parse(e.data)))
-      filo.addEventListener('picco', (e) => { micVuole = livello(JSON.parse(e.data).mic) })
+      filo.addEventListener('picco', (e) => { micVuole = livello(JSON.parse(e.data).mic); vistaDedsec?.voce(micVuole) }) // (la bocca della maschera a LED)
     }
   }
   if (anteprima) document.addEventListener('visibilitychange', () => { if (!document.hidden) return collega(); filo?.close(); filo = null })

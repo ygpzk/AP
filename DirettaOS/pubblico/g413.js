@@ -1,5 +1,6 @@
-// La Logitech G413 SE dal vivo, sulla foto vera (foto/tastiera.png: la foto ufficiale dall'alto, 1294 × 440): i tasti
-// premuti si accendono di verde nel punto esatto. Un file solo, senza dipendenze:
+// La Logitech G413 SE in stile PZK: non è più la foto del prodotto, è un disegno a china su carta,
+// con i tasti neri, il filo giallo attorno e i tasti premuti che si accendono di fosforo.
+// Un file solo, senza dipendenze:
 //
 //   import { creaG413, daBrowser } from './g413.js'
 //   const tastiera = creaG413()            // tastiera.el va in pagina, tastiera.aggiorna([codici]) accende i tasti
@@ -7,12 +8,11 @@
 //   daBrowser(tastiera.aggiorna)           // segue i tasti premuti nella pagina, oppure passa tu i codici
 //
 // I codici sono quelli virtuali di Windows (VK): 65 = A, 160 = Shift sinistro, 13 = Invio…
-// La foto è della versione americana; i codici sono messi dove sta il tasto sulla tastiera italiana (ò à sui due tasti
-// dopo la L, ù sul tasto sopra l'Invio, < sulla metà destra dello Shift sinistro, che in Italia è un tasto a sé).
+// La disposizione è quella italiana (ò à dopo la L, ù sopra l'Invio, < sulla metà destra dello Shift sinistro).
 // Il colore dei tasti premuti è la variabile CSS --acceso.
 
 const W = 1294, H = 440
-const U = 56.67                                  // un tasto, in pixel della foto
+const U = 56.67                                  // un tasto, in unità del disegno
 const RIGA = [162, 220.5, 279, 337.5, 396]       // il centro delle cinque righe
 const ALTO = 46
 const L = (s) => [...s].map((c) => [c.charCodeAt(0), 1])
@@ -46,28 +46,65 @@ function tasti() {
   return t
 }
 
+// le scritte sui tasti: le lettere e i numeri da soli, il resto a mano
+const SEGNI = {
+  8: '⌫', 9: '⇥', 13: '↵', 16: 'MAIUSC', 17: 'CTRL', 18: 'ALT', 19: 'PAUSA', 20: 'BLOCCO', 27: 'ESC', 32: '',
+  33: 'PG↑', 34: 'PG↓', 35: 'FINE', 36: 'HOME', 37: '←', 38: '↑', 39: '→', 40: '↓', 44: 'STAMPA', 45: 'INS', 46: 'CANC',
+  91: 'WIN', 93: 'MENU', 96: '0', 97: '1', 98: '2', 99: '3', 100: '4', 101: '5', 102: '6', 103: '7', 104: '8', 105: '9',
+  106: '*', 107: '+', 109: '-', 110: '.', 111: '/', 144: 'NUM', 145: 'BLOC SCORR',
+  160: 'MAIUSC', 161: 'MAIUSC', 162: 'CTRL', 163: 'CTRL', 164: 'ALT', 165: 'ALT',
+  186: 'ò', 187: 'à', 188: '<', 189: '-', 190: '>', 191: 'ù', 192: "'", 219: 'è', 221: 'ì', 222: 'à', 226: '\\',
+}
+function etichetta(k) {
+  if (k >= 112 && k <= 123) return `F${k - 111}`
+  if (k >= 48 && k <= 57) return String.fromCharCode(k)
+  if (k >= 65 && k <= 90) return String.fromCharCode(k)
+  return SEGNI[k] ?? ''
+}
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+
 /** Crea la tastiera. `el` va in pagina, `aggiorna(codici)` accende i tasti premuti. `resta`: per quanti millisecondi un
- *  tasto rilasciato rimane acceso (un colpo veloce, sennò, in video non si vede). `foto`: l'indirizzo della foto. */
-export function creaG413({ resta = 110, foto = '/foto/tastiera.png' } = {}) {
+ *  tasto rilasciato rimane acceso (un colpo veloce, sennò, in video non si vede). */
+export function creaG413({ resta = 110 } = {}) {
   const el = document.createElement('div')
   el.className = 'g413'
   el.style.cssText = `position:relative;aspect-ratio:${W}/${H};`
-  el.innerHTML = `<img src="${foto}" alt="Logitech G413 SE" style="display:block;width:100%;height:100%">
-<svg viewBox="0 0 ${W} ${H}" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible" aria-hidden="true">
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="display:block;width:100%;height:100%;overflow:visible" role="img" aria-label="tastiera Logitech G413 SE, stile PZK">
 <style>
-  .g413 rect { fill: var(--acceso, #2dff7a); opacity: 0; transition: opacity .07s; }
-  .g413 rect.giu { opacity: .86; filter: drop-shadow(0 0 9px var(--acceso, #2dff7a)); }
+  @font-face { font-family: "PZK Anton"; src: url(/fonts/anton.woff2) format("woff2"); }
+  @font-face { font-family: "PZK Marker"; src: url(/fonts/permanent-marker.woff2) format("woff2"); }
+  .g413 .nota { fill: #161616; font: 400 27px/1 "PZK Marker", "Comic Sans MS", cursive; text-anchor: start; }
+  .g413 .nota-filo { fill: none; stroke: #b3121f; stroke-width: 3; stroke-linecap: round; }
+  .g413 .telaio { fill: #0b090e; }
+  .g413 .oro { fill: none; stroke: #ffd400; stroke-width: 5; }
+  .g413 .piastra { fill: #141018; }
+  .g413 .ombra { fill: #000; opacity: .5; }
+  .g413 .faccia { fill: #1b1916; stroke: #3a333f; stroke-width: 1.4; transition: fill .06s, stroke .06s; }
+  .g413 text.tasto { fill: #f2eee3; font: 400 17px/1 "PZK Anton", "Segoe UI Symbol", sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .g413 text.tasto.lungo { font-size: 12px; letter-spacing: -.2px; }
+  .g413 .tasto.giu .faccia { fill: var(--acceso, #ccff00); stroke: #0b090e; filter: drop-shadow(0 0 10px var(--acceso, #ccff00)); }
+  .g413 .tasto.giu .ombra { fill: var(--acceso, #ccff00); opacity: .35; }
+  .g413 .tasto.giu text.tasto { fill: #0b090e; }
 </style>
-${tasti().map(([k, x, y, w, h]) => `<rect data-k="${k}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h}" rx="7"/>`).join('')}
+<text class="nota" x="12" y="34">logitech g413 se</text>
+<path class="nota-filo" d="M12 45 C 78 41 148 47 212 43"/>
+<rect class="oro" x="1" y="55" width="1292" height="378" rx="20"/>
+<rect class="telaio" x="4" y="58" width="1286" height="372" rx="17"/>
+<rect class="piastra" x="12" y="66" width="1270" height="356" rx="12"/>
+${tasti().map(([k, x, y, w, h]) => {
+    const t = esc(etichetta(k))
+    if (!t) return `<g class="tasto" data-k="${k}"><rect class="ombra" x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" width="${w.toFixed(1)}" height="${h}" rx="7"/><rect class="faccia" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h}" rx="7"/></g>`
+    return `<g class="tasto" data-k="${k}"><rect class="ombra" x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" width="${w.toFixed(1)}" height="${h}" rx="7"/><rect class="faccia" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h}" rx="7"/><text class="tasto${t.length > 2 ? ' lungo' : ''}" x="${(x + w / 2).toFixed(1)}" y="${(y + h / 2).toFixed(1)}">${t}</text></g>`
+  }).join('')}
 </svg>`
   const per = new Map()
-  for (const r of el.querySelectorAll('[data-k]')) { const k = +r.dataset.k; per.set(k, [...(per.get(k) ?? []), r]) }
+  for (const g of el.querySelectorAll('[data-k]')) { const k = +g.dataset.k; per.set(k, [...(per.get(k) ?? []), g]) }
   let giu = new Set()
   const spegni = new Map()
   function aggiorna(codici = []) {
     const ora = new Set(codici)
-    for (const k of ora) if (per.has(k)) { clearTimeout(spegni.get(k)); for (const r of per.get(k)) r.classList.add('giu') }
-    for (const k of giu) if (!ora.has(k) && per.has(k)) spegni.set(k, setTimeout(() => { for (const r of per.get(k)) r.classList.remove('giu') }, resta))
+    for (const k of ora) if (per.has(k)) { clearTimeout(spegni.get(k)); for (const g of per.get(k)) g.classList.add('giu') }
+    for (const k of giu) if (!ora.has(k) && per.has(k)) spegni.set(k, setTimeout(() => { for (const g of per.get(k)) g.classList.remove('giu') }, resta))
     giu = ora
   }
   return { el, aggiorna }

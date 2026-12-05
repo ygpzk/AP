@@ -39,13 +39,14 @@ const BASE = {
   gamma: false, gammaVal: 1,
   nitidezza: false, nitidezzaVal: 0,
   specchia: false, griglia: false, ruota: false, torcia: false,
-  fps: 30, qualita: 'media', schermo: true,
+  fps: 60, qualita: 'media', schermo: true,
 }
 const FILTRI = ['nessuno', 'bn', 'caldo', 'freddo', 'vintage', 'vivido', 'cinema', 'sogno', 'notte']
 const EFFETTI = ['nessuno', 'grana', 'vignetta', 'morbido', 'riflesso', 'neon']
 const SFONDI = ['nessuno', 'sfocato', 'scuro', 'nero']
 const FORMATI = ['16:9', '4:3', '1:1', '9:16']
-const QUALITA = ['alta', 'media', 'bassa']
+const QUALITA = ['alta', 'media'] // (niente sotto i 720p: la qualità minima è 1280 × 720)
+const FPS = [5, 10, 15, 20, 24, 25, 30, 60]
 
 let st = { ...BASE }
 try {
@@ -60,7 +61,7 @@ st.filtro = FILTRI.includes(st.filtro) ? st.filtro : 'nessuno'
 st.effetto = EFFETTI.includes(st.effetto) ? st.effetto : 'nessuno'
 st.formato = FORMATI.includes(st.formato) ? st.formato : '16:9'
 st.qualita = QUALITA.includes(st.qualita) ? st.qualita : 'media'
-st.fps = [5, 10, 15, 20, 24, 25, 30].includes(+st.fps) ? +st.fps : 30
+st.fps = FPS.includes(+st.fps) ? +st.fps : 60
 st.zoom = clamp(num(st.zoom, 100), 100, 300)
 st.esposizione = st.esposizione === 'manuale' ? 'manuale' : 'auto'
 st.wb = st.wb === 'manuale' ? 'manuale' : 'auto'
@@ -118,7 +119,14 @@ rumore.width = rumore.height = 128
 let patternGrana = null
 
 // ── la webcam e i suoi comandi veri ──
-const VIDEO = { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } }
+// Si chiede il meglio che la webcam sa dare: 1080p60, e mai sotto 720p30. Se una webcam vecchia non accetta i minimi,
+// il secondo tentativo in avviaCamera() toglie i vincoli e si tiene quello che dà; l'uscita resta comunque 720p.
+const VIDEO = {
+  width: { ideal: 1920, min: 1280 },
+  height: { ideal: 1080, min: 720 },
+  frameRate: { ideal: 60, min: 30 },
+}
+const VIDEO_SENZA_MINIMI = { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 60 } }
 let stream = null
 let attivo = false
 let inviando = false
@@ -143,8 +151,10 @@ let hw = {
 }
 
 const ASPETTI = { '16:9': 16 / 9, '4:3': 4 / 3, '1:1': 1, '9:16': 9 / 16 }
-const LARGHEZZE = { alta: 1280, media: 960, bassa: 640 }
-const JPEG = { alta: .82, media: .72, bassa: .6 }
+// 720p è il minimo; 1080p è per i portatili che ce la fanno. Il base è la larghezza (o l'altezza nei formati verticali).
+const LARGHEZZE = { alta: 1920, media: 1280 }
+const JPEG = { alta: .85, media: .78 }
+let fpsReale = 60 // quello che la webcam manda davvero (il browser non dice sempre la verità, si rilegge dal track)
 
 // ── lo stato della pagina (pallino, velo, pannello) ──
 function segnaOk() {
@@ -423,7 +433,7 @@ async function applicaHardware() {
 // ── il disegno: qui nasce quello che parte ──
 function dimensioni() {
   const aspetto = ASPETTI[st.formato] ?? 16 / 9
-  const base = LARGHEZZE[st.qualita] ?? 960
+  const base = Math.max(1280, LARGHEZZE[st.qualita] ?? 1280) // (qualità minima: 720p)
   let W, H
   if (aspetto >= 1) { W = base; H = Math.round(base / aspetto) }
   else { H = base; W = Math.round(base * aspetto) }
@@ -722,7 +732,8 @@ async function giro() {
     if (inviabile && video.videoWidth) await invia()
   } catch {}
   if (!attivo) { inviando = false; return }
-  const fps = inviabile ? clamp(+st.fps || 30, 5, 30) : 10
+  // (mai più fotogrammi di quelli che la webcam manda davvero: sarebbero solo copie da codificare e spedire)
+  const fps = inviabile ? clamp(Math.min(+st.fps || 60, fpsReale || 60), 5, 60) : 10
   const attesa = Math.max(0, 1000 / fps - (performance.now() - partenza))
   timerInvio = setTimeout(giro, attesa)
 }
@@ -900,7 +911,10 @@ async function usaStream(s) {
       clearTimeout(ricambioFra)
       ricambioFra = setTimeout(() => { if (attivo) avviaCamera() }, 600)
     })
-    st.cam = track.getSettings?.().deviceId || st.cam
+    const impostazioni = track.getSettings?.() ?? {}
+    st.cam = impostazioni.deviceId || st.cam
+    // (la webcam può accettare 60 e consegnarne 30: si spedisce solo quello che c'è)
+    fpsReale = clamp(+impostazioni.frameRate || 60, 1, 120)
     hw = capacita(track)
     aggiornaRangeHardware()
     aggiornaOutput()
@@ -932,9 +946,13 @@ async function avviaCamera(forza = false) {
         video: { ...VIDEO, ...(st.cam ? { deviceId: { exact: st.cam } } : {}) },
       })
     } catch (e) {
-      if (st.cam && (e?.name === 'OverconstrainedError' || e?.name === 'NotFoundError')) {
-        st.cam = ''
-        s = await navigator.mediaDevices.getUserMedia({ audio: false, video: VIDEO })
+      if (e?.name === 'OverconstrainedError' || e?.name === 'NotFoundError') {
+        if (e?.name === 'NotFoundError') st.cam = ''
+        // (webcam vecchia: si riprova senza i minimi; l'uscita resta 720p, si alza nel disegno)
+        s = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: { ...VIDEO_SENZA_MINIMI, ...(st.cam ? { deviceId: { exact: st.cam } } : {}) },
+        })
       } else {
         throw e
       }
