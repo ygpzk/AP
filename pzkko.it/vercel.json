@@ -39,7 +39,7 @@
     },
     {
       "source": "/direttaos/DirettaOS-Setup.exe",
-      "destination": "/direttaos/",
+      "destination": "https://github.com/ygpzk/AP/releases/latest/download/DirettaOS-Setup.exe",
       "permanent": false
     }
   ],
