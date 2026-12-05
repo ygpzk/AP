@@ -29,7 +29,7 @@ const VETRINA = {
   musica: musica ? { titolo: 'Notti magiche in tangenziale', artista: 'I Pzkko & la Banda del Muro', album: 'Lavori in corso', img: 'finto0', inizio: ora - 72_000, fine: ora + 128_000 } : null,
   agg: ora,
 }
-const METEO = { ok: true, codice: +meteo, temperatura: 7.4, vento: 13, pioggia12: meteo === '61' ? 3.2 : 0, visibilita: meteo === '45' ? 800 : 24000 }
+const METEO = { ok: true, codice: +meteo, temperatura: 7.4, vento: 13, direzione: 90, pioggia12: meteo === '61' ? 3.2 : 0, visibilita: meteo === '45' ? 800 : 24000, giorno: q.get('giorno') === '0' ? 0 : 1, ora: new Date(ora).toISOString().slice(0, 16) }
 const finto = (dati) => new Response(JSON.stringify(dati), { headers: { 'content-type': 'application/json' } })
 const fetchVero = window.fetch.bind(window)
 window.fetch = (u, o) => {

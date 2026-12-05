@@ -1,7 +1,11 @@
 /* il foglio dello Studio (27.11.2026): solo l'indice. L'ordine conta: prima il foglio comune di tutte le app,
-   poi la base dello Studio (testata, fogli, cornici), poi una vignetta per file, così ognuna si rifà da sola. */
+   poi la base dello Studio (testata, fogli, cornici), poi il regime standard (mascotte, spie, tasti: comuni.css) e le animazioni a pixel della chiocciola
+   (pixel.css, che è GENERATO da scripts/pixel.py),
+   poi una vignetta per file, così ognuna si rifà da sola. */
 @import url("/games/pzk-stile.css");
 @import url("/assets/studio/base.css");
+@import url("/assets/studio/comuni.css");
+@import url("/art/chiocciola/pixel/pixel.css");
 @import url("/assets/studio/vignette/pip.css");
 @import url("/assets/studio/vignette/quadro.css");
 @import url("/assets/studio/vignette/diario.css");

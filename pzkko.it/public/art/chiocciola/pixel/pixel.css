@@ -1,0 +1,16 @@
+/* Le animazioni a pixel della chiocciola. GENERATO da scripts/pixel.py: non si ritocca a mano, si rilancia lo script.
+   Lo schermo è di 138 × 102 punti; --st-px dice quanti px vale un punto (1 sul lumacotchi).
+   Ogni immagine è una griglia di scatti: steps() la fa scorrere uno scatto ogni decimo di secondo, 10 fps esatti. */
+.st-pixel { display: block; width: calc(138px * var(--st-px, 1)); height: calc(102px * var(--st-px, 1)); background-repeat: no-repeat; background-position: 0 0; image-rendering: pixelated; }
+.st-pixel[data-scena="striscia"] { background-image: url(striscia.png); background-size: 2600% 400%; animation: st-px-x 2.6s steps(26, jump-none) infinite, st-px-y 10.4s steps(4, jump-none) infinite; }
+.st-pixel[data-scena="balla"] { background-image: url(balla.png); background-size: 1600% 100%; animation: st-px-x 1.6s steps(16, jump-none) infinite; }
+.st-pixel[data-scena="dorme"] { background-image: url(dorme.png); background-size: 4000% 100%; animation: st-px-x 4s steps(40, jump-none) infinite; }
+.st-pixel[data-scena="lavora"] { background-image: url(lavora.png); background-size: 2000% 100%; animation: st-px-x 2s steps(20, jump-none) infinite; }
+.st-pixel[data-scena="parla"] { background-image: url(parla.png); background-size: 2000% 100%; animation: st-px-x 2s steps(20, jump-none) infinite; }
+.st-pixel[data-scena="gioca"] { background-image: url(gioca.png); background-size: 1600% 100%; animation: st-px-x 1.6s steps(16, jump-none) infinite; }
+.st-pixel[data-scena="mangia"] { background-image: url(mangia.png); background-size: 2000% 100%; animation: st-px-x 2s steps(20, jump-none) infinite; }
+.st-pixel[data-scena="auto"] { background-image: url(auto.png); background-size: 1600% 100%; animation: st-px-x 1.6s steps(16, jump-none) infinite; }
+.st-pixel[data-scena="guscio"] { background-image: url(guscio.png); background-size: 4000% 100%; animation: st-px-x 4s steps(40, jump-none) infinite; }
+@keyframes st-px-x { from { background-position-x: 0%; } to { background-position-x: 100%; } }
+@keyframes st-px-y { from { background-position-y: 0%; } to { background-position-y: 100%; } }
+@media (prefers-reduced-motion: reduce) { .st-pixel { animation: none !important; } }

@@ -1,9 +1,14 @@
-/* la vignetta «costellazione» dello Studio: solo le sue classi (.lab-cost*), sotto #panel-studio. Si carica da studio.css.
-   06 · la carta del cielo: una stampa antica blu di Prussia attaccata al foglio col nastro, il timbro dell'osservatorio,
-   una meteora ogni tanto e, sotto, la chiocciola astronoma col cannocchiale che legge l'oroscopo della stella accesa.
-   La carta resta la stessa anche col tema scuro: è una stampa (col tema scuro la carta attorno si abbassa appena).
-   Keyframe col prefisso cost-. */
-#panel-studio .lab-cost { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; }
+/* 06 Costellazione, rifatta il 3.12.2026 nello stile del muro.
+   La carta del cielo è una stampa blu di Prussia (la foto vera della Via Lattea sotto l'incisione) attaccata al
+   foglio col nastro, con una meteora ogni tanto. Sotto, la scheda della stella guardata per ultima (o di tutta la
+   carta), su un foglietto attaccato col nastro: campi con l'etichetta sopra e il valore sotto, solo dati. Accanto la
+   chiocciola del regime standard (comuni.js), nella posa di quello che pzkko sta facendo.
+
+   Solo classi .lab-cost*, sotto #panel-studio. La carta resta carta anche col tema scuro. Keyframe col prefisso
+   cost-, fermi quando la carta non si vede e con prefers-reduced-motion. */
+
+#panel-studio .lab__card[data-lab="costellazione"] .lab__corpo { container-type: inline-size; }
+#panel-studio .lab-cost { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; min-width: 0; }
 
 /* ── la stampa ──
    carta di stracci color avorio con le macchioline di ruggine (foxing), la grana e il segno della lastra: la battuta
@@ -19,26 +24,18 @@
     url(costellazione/carta.webp) center / cover, #efe4c8;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35), inset 0 0 26px rgba(140, 105, 50, .24), var(--pzk-ombra-schermo);
   rotate: -.35deg; }
-/* col tema scuro la carta di stracci (una scansione vera) si abbassa appena: un velo sopra lo sfondo, sotto la stampa */
-[data-theme=dark] #panel-studio .lab-cost__carta { background-color: #dccfae;
-  box-shadow: inset 0 0 0 999px rgba(70, 50, 15, .12), inset 0 0 0 1px rgba(255, 255, 255, .3), inset 0 0 26px rgba(140, 105, 50, .28), var(--pzk-ombra-schermo); }
 #panel-studio .lab-cost__carta::before,
 #panel-studio .lab-cost__carta::after { content: ""; position: absolute; z-index: 3; width: 58px; height: 18px; background: var(--pzk-nastro);
   box-shadow: 0 1px 1px rgba(60, 40, 10, .14); clip-path: var(--pzk-code); pointer-events: none; }
 #panel-studio .lab-cost__carta::before { top: -8px; left: -16px; rotate: -38deg; }
-#panel-studio .lab-cost__carta::after { bottom: -8px; right: -14px; rotate: -36deg; }
+#panel-studio .lab-cost__carta::after { top: -8px; right: -14px; rotate: 34deg; }
 /* il rame: la battuta della lastra (una riga incavata scura e una chiara) tutto attorno all'incisione */
-#panel-studio .lab-cost__tela { display: block; width: 100%; min-width: 0; max-width: 100%; aspect-ratio: 6 / 5; min-height: 320px; max-height: 450px;
+#panel-studio .lab-cost__tela { display: block; width: 100%; min-width: 0; max-width: 100%; aspect-ratio: 6 / 5; min-height: 320px; max-height: 470px;
   border: 0; border-radius: 0; background: #0a1228; touch-action: none; cursor: grab;
   box-shadow: 0 0 0 1px rgba(60, 42, 12, .55), 0 0 0 4px rgba(239, 228, 200, 0), 0 0 0 5px rgba(110, 80, 30, .2), 1px 1px 0 5px rgba(255, 255, 255, .3); }
-#panel-studio .lab-cost__tela:focus-visible { outline: 3px solid var(--pzk-giallo); outline-offset: 3px; }
-
-/* il timbro dell'osservatorio, in alto a destra, mezzo fuori dalla carta: inchiostro a doppio bordo che non copre bene */
-#panel-studio .lab-cost__timbro { position: absolute; z-index: 2; top: -14px; right: 6px; max-width: calc(100% - 48px); overflow: hidden;
-  padding: 3px 7px 2px; border: 2px solid rgba(179, 18, 31, .82); border-radius: 3px; color: rgba(179, 18, 31, .86);
-  background: rgba(239, 228, 200, .55); box-shadow: inset 0 0 0 1.5px rgba(239, 228, 200, .7), inset 0 0 0 2.5px rgba(179, 18, 31, .45);
-  font: 400 9.5px/1.1 var(--pzk-mac); letter-spacing: .08em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap;
-  rotate: 5deg; pointer-events: none; mix-blend-mode: multiply; }
+/* chi arriva con la tastiera vede dov'è: un filo d'inchiostro attorno alla lastra, non un alone */
+#panel-studio .lab-cost__tela:focus { outline: none; }
+#panel-studio .lab-cost__tela:focus-visible { outline: 2px solid var(--pzk-ink); outline-offset: 4px; }
 
 /* la meteora: passa ogni tanto, in alto, e sparisce */
 #panel-studio .lab-cost__meteora { position: absolute; z-index: 1; top: 16%; left: 34%; width: 86px; height: 2px; border-radius: 2px;
@@ -54,72 +51,45 @@
   98%, 100% { opacity: 0; translate: 150px 66px; }
 }
 
-/* ── il cartellino del bagaglio ── */
-#panel-studio .lab-cost__tip { position: absolute; z-index: 4; display: grid; gap: 1px; min-width: 120px; max-width: min(196px, calc(100% - 12px));
-  padding: 6px 10px 6px 22px; overflow-wrap: anywhere;
-  border: 1.5px solid #6b5426; border-radius: 3px 10px 10px 3px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .25), rgba(0, 0, 0, 0) 40%), var(--pzk-grana), #e9d7a8;
-  color: var(--pzk-ink); box-shadow: 2px 3px 0 rgba(0, 0, 0, .28), 0 8px 18px -8px rgba(0, 0, 0, .6); pointer-events: none;
-  rotate: -2deg; transform-origin: 0 0; animation: cost-tip .22s cubic-bezier(.3, 1.5, .5, 1) both; }
-#panel-studio .lab-cost__tip[data-lato="sx"] { rotate: 2deg; transform-origin: 100% 0; }
-#panel-studio .lab-cost__tip::before { content: ""; position: absolute; left: 7px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%;
-  background: #0a1228; box-shadow: 0 0 0 2px #b79a5a, inset 1px 1px 2px rgba(0, 0, 0, .5); }
-#panel-studio .lab-cost__tip::after { content: ""; position: absolute; left: 2px; top: -19px; width: 1.5px; height: 22px; background: #b3121f;
-  rotate: -28deg; transform-origin: 50% 100%; }
-#panel-studio .lab-cost__tip[data-lato="sx"]::after { left: auto; right: 2px; rotate: 28deg; }
-#panel-studio .lab-cost__tip[data-su="1"]::after { top: auto; bottom: -19px; transform-origin: 50% 0; rotate: 28deg; }
-#panel-studio .lab-cost__tip[data-su="1"][data-lato="sx"]::after { rotate: -28deg; }
-#panel-studio .lab-cost__tip > * { min-width: 0; }
-#panel-studio .lab-cost__tip b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
-  font: 400 18px/1.05 var(--pzk-fa); letter-spacing: .01em; text-transform: lowercase; }
-#panel-studio .lab-cost__tip span { color: var(--pzk-matita); font: 400 10px/1.25 var(--pzk-mac); }
-#panel-studio .lab-cost__tip .lab-cost__tip-tipo { color: #6b5426; text-transform: uppercase; letter-spacing: .06em; font-size: 9px; }
-#panel-studio .lab-cost__tip .lab-cost__tip-cost { color: var(--pzk-penna); font: 400 12px/1.15 var(--pzk-marker); }
-#panel-studio .lab-cost__tip .lab-cost__tip-apri { color: var(--pzk-rosso); }
-@keyframes cost-tip { from { opacity: 0; scale: .85; } to { opacity: 1; scale: 1; } }
+/* ── sotto la carta: la scheda e la chiocciola ────────────────────────────────────────────────────────────────── */
+#panel-studio .lab-cost__piede { display: grid; grid-template-columns: minmax(0, 720px) auto; align-items: end; justify-content: space-between; gap: 12px 24px; min-width: 0; padding: 0 6px 2px; }
 
-/* ── l'astronoma: chiocciola col cannocchiale e il suo post-it ── */
-#panel-studio .lab-cost__piede { display: flex; justify-content: flex-end; min-width: 0; margin: -10px 0 -4px; }
-#panel-studio .lab-cost__astronoma { position: relative; display: flex; align-items: flex-end; gap: 0; min-width: 0; max-width: 100%; padding: 0; border: 0;
-  background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-#panel-studio .lab-cost__postit { position: relative; z-index: 1; display: grid; flex: 0 1 auto; gap: 2px; width: min(270px, 62vw); min-width: 0;
-  margin: 0 22px 14px 0; padding: 9px 11px 10px; overflow-wrap: anywhere;
-  background: linear-gradient(180deg, rgba(0, 0, 0, .04), rgba(0, 0, 0, 0) 22%), #fff27a; color: var(--pzk-ink);
-  box-shadow: 0 1px 1px rgba(60, 40, 0, .15), 3px 8px 12px -8px rgba(60, 40, 0, .55); rotate: 1.6deg;
-  clip-path: polygon(0 0, 100% 0, 100% 86%, 93% 100%, 0 100%); transition: rotate .25s cubic-bezier(.3, 1.6, .5, 1); }
-#panel-studio .lab-cost__chi { overflow: hidden; color: var(--pzk-matita); font: 400 9.5px/1.1 var(--pzk-mac); letter-spacing: .06em; text-overflow: ellipsis;
-  text-transform: uppercase; white-space: nowrap; }
-#panel-studio .lab-cost__frase { color: var(--pzk-rosso); font: 400 14px/1.22 var(--pzk-marker); }
-#panel-studio .lab-cost__astronoma[data-oroscopo] .lab-cost__frase { color: var(--pzk-penna); }
-#panel-studio .lab-cost__astronoma[data-oroscopo] .lab-cost__postit { rotate: -1.2deg; }
-#panel-studio .lab-cost__lumaca { flex: none; width: 118px; height: auto; overflow: visible; margin-right: 2px; }
-#panel-studio .lab-cost__cannocchiale { transform-origin: 21px 27px; transform-box: view-box; animation: cost-cerca 7s ease-in-out infinite; }
-#panel-studio .lab-cost__guscio { transform-origin: 88px 90px; transform-box: view-box; }
-@keyframes cost-cerca {
-  0%, 100% { transform: rotate(0deg); }
-  30% { transform: rotate(-7deg); }
-  55% { transform: rotate(3deg); }
+/* la scheda: un foglietto di catalogo attaccato col nastro */
+#panel-studio .lab-cost__foglio { position: relative; min-width: 0; rotate: -.5deg; }
+#panel-studio .lab-cost__nastro { position: absolute; z-index: 3; top: -10px; left: -8px; width: 62px; height: 20px; rotate: -10deg;
+  background: var(--pzk-nastro); clip-path: var(--pzk-code); pointer-events: none; }
+#panel-studio .lab-cost__scheda {
+  position: relative; display: grid; gap: 0; min-width: 0; padding: 14px 18px 14px; color: var(--pzk-ink); overflow-wrap: break-word;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, 0) 34%), var(--pzk-foglietto);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, .15), 0 12px 18px -12px rgba(0, 0, 0, .5);
 }
-@keyframes cost-ride {
-  0%, 100% { transform: translateY(0) rotate(0); }
-  25% { transform: translateY(-5px) rotate(-4deg); }
-  55% { transform: translateY(0) rotate(3deg); }
-  75% { transform: translateY(-2px) rotate(-1deg); }
-}
-#panel-studio .lab-cost__astronoma.is-ride .lab-cost__guscio { animation: cost-ride .6s cubic-bezier(.3, 1.4, .5, 1); }
-@media (hover: hover) {
-  #panel-studio .lab-cost__astronoma:hover .lab-cost__postit { rotate: -.6deg; }
-}
-#panel-studio .lab-cost__astronoma:focus-visible { outline: 2px dashed var(--pzk-rosso); outline-offset: 4px; }
-#panel-studio .lab-cost__carta[data-fermo="1"] ~ .lab-cost__piede .lab-cost__cannocchiale { animation-play-state: paused; }
+#panel-studio .lab-cost__scheda::before { content: ""; position: absolute; inset: 0; background: var(--pzk-grana) 0 0 / 180px 90px; opacity: .16; pointer-events: none; mix-blend-mode: multiply; }
+#panel-studio .lab-cost__testa { display: flex; align-items: baseline; gap: 2px 12px; }
+#panel-studio .lab-cost__occhiello { color: var(--pzk-matita); font: 400 10.5px/1.2 var(--pzk-mac); letter-spacing: .16em; text-transform: uppercase; }
+#panel-studio .lab-cost__nome { margin: 3px 0 0; padding-bottom: 8px; border-bottom: 2px solid var(--pzk-ink);
+  font: 400 clamp(24px, 5cqi, 32px)/1.05 var(--pzk-fa); letter-spacing: .01em; overflow-wrap: anywhere; }
+#panel-studio .lab-cost__dati { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px 14px; margin: 0; padding: 10px 0 2px; }
+#panel-studio .lab-cost__dati > div { display: grid; align-content: start; gap: 3px; min-width: 0; }
+#panel-studio .lab-cost__dati dt { color: var(--pzk-matita); font: 400 10.5px/1.1 var(--pzk-mac); letter-spacing: .14em; text-transform: uppercase; }
+#panel-studio .lab-cost__dati dd { margin: 0; font: 400 22px/1 var(--pzk-fa); letter-spacing: .01em; }
+#panel-studio .lab-cost__dati .lab-cost__tech { grid-column: 1 / -1; padding-top: 8px; border-top: 1px solid var(--pzk-filo); }
+#panel-studio .lab-cost__dati .lab-cost__tech dd { font: 400 13.5px/1.4 var(--pzk-mac); }
+#panel-studio .lab-cost__azioni { display: flex; justify-content: flex-end; margin-top: 10px; }
 
-@media (max-width: 760px) {
-  #panel-studio .lab-cost__lumaca { width: 96px; }
-  #panel-studio .lab-cost__frase { font-size: 13px; }
+/* la chiocciola stampata, in piedi sul foglio accanto alla scheda */
+#panel-studio .lab-cost__chiocciola { position: relative; display: block; width: clamp(86px, 18cqi, 170px); margin: 0 4px 2px 0;
+  filter: drop-shadow(0 3px 2px rgba(30, 20, 8, .3)) drop-shadow(0 10px 9px rgba(30, 20, 8, .18)); }
+#panel-studio .lab-cost__chiocciola::after { content: ""; position: absolute; z-index: -1; left: 6%; right: 4%; bottom: -3px; height: 7px; border-radius: 50%; background: rgba(50, 36, 14, .2); filter: blur(1.5px); }
+#panel-studio .lab-cost__lumaca { --st-mascotte-l: 100%; }
+
+@container (max-width: 480px) {
+  #panel-studio .lab-cost__piede { gap: 10px 10px; padding: 0 2px 2px; }
+  #panel-studio .lab-cost__scheda { padding: 12px 13px 12px; }
+  #panel-studio .lab-cost__dati { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px 10px; }
+  #panel-studio .lab-cost__dati dt { letter-spacing: .08em; }
+  #panel-studio .lab-cost__azioni { justify-content: flex-start; }
 }
+
 @media (prefers-reduced-motion: reduce) {
   #panel-studio .lab-cost__meteora { display: none; }
-  #panel-studio .lab-cost__cannocchiale,
-  #panel-studio .lab-cost__astronoma.is-ride .lab-cost__guscio,
-  #panel-studio .lab-cost__tip { animation: none; }
 }

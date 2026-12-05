@@ -1,90 +1,62 @@
-// 02 · Quadro vivo (rifatto il 27.11.2026). I cinque colori veri della copertina diventano un quadro a olio che si
-// dipinge da solo, pennellata per pennellata, mentre il brano va avanti: all'inizio c'è la tela preparata e lo schizzo a
-// carboncino, a metà brano le campiture, alla fine i tocchi di luce e il timbro. Il soggetto (paesaggio con
-// tangenziale, natura morta, ritratto della chiocciola, composizione, marina) e il titolo ironico vengono dal brano.
-// Cornice dorata pacchiana, lampada da museo, targhetta col prezzo assurdo, la chiocciola-custode col basco.
+// 02 Quadro vivo. I cinque colori veri della copertina del brano diventano un quadro a olio che si dipinge da solo,
+// pennellata per pennellata, mentre il brano va avanti: all'inizio la tela preparata e lo schizzo a carboncino, a
+// metà le campiture, alla fine i tocchi di luce. Il soggetto (paesaggio, natura morta, ritratto, composizione,
+// marina) lo sceglie il brano.
+//
+// Rifatta il 3.12.2026 nello stile del muro. Restano le cose vere: il quadro, la cornice dorata, la lampada e la
+// tavolozza coi cinque colori. Sotto, la didascalia da museo coi dati del brano e basta: artista, titolo, album, i
+// cinque colori, la durata e quanto è dipinto. Via il titolo inventato, la tecnica, il prezzo, il timbro, il cartello
+// e il fumetto del custode: erano battute. Via anche «tocca l'opera», che serviva solo alla battuta, e i suoi suoni.
+//
+// La chiocciola è quella del regime standard (comuni.js), seduta sulla cornice: fa quello che pzkko sta facendo
+// adesso (sceneDi), e se le cose vere sono più d'una le fa a turno. Anche il ritratto è lei: la sua immagine stampata
+// letta punto per punto e ridipinta a pennellate coi colori della copertina, nella posa di adesso. Nel modulo non si
+// disegna nessuna lumaca.
+//
 // Si ferma quando non si vede; con prefers-reduced-motion si dipinge tutto in un colpo, senza pennello e senza respiro.
-import { esc, semi, caso, limita } from '../utils.js'
+import { esc, ferma, semi, caso, limita } from '../utils.js'
+import { mascotte, sceneDi, posaDi, CARTELLA } from '../comuni.js'
 
 const T = {
   it: {
-    pronto: 'dal vivo',
-    attesa: 'aspetto una copertina',
-    nota: 'I cinque colori sono quelli veri della copertina del brano; il quadro si dipinge qui, una pennellata alla volta, mentre il brano va avanti. Titolo, tecnica e prezzo sono battute.',
-    etichetta: (titolo, autore) => `Quadro generato «${titolo}», ${autore}: pennellate a olio con i cinque colori della copertina.`,
-    soggetti: { paesaggio: 'Paesaggio con', natura: 'Natura morta con', ritratto: 'Ritratto della chiocciola con', astratto: 'Composizione n. {n} con', marina: 'Marina con' },
-    silenzio: 'Silenzio in sala',
-    anonimo: 'Anonimo del muro',
-    attribuito: 'attribuito a',
-    tecniche: ['olio su Spotify', 'acrilico su playlist', 'tempera su cuffie', 'olio su wifi del vicino', 'spray su ripeti brano', 'olio su riproduzione casuale', 'spatola su autoradio'],
-    tecnicaNiente: 'olio su niente (in pausa)',
-    prezzi: ['€ 4.000.000 (trattabili)', '€ 12 e un caffè', 'tre spritz e un passaggio a casa', '€ 999.999,99 + IVA', 'scambio con una bici', 'offerta libera, ma alta', 'prezzo su richiesta (della mamma)'],
-    prezzoNiente: 'non in vendita: è della chiocciola',
-    misure: (d) => `${d} di musica`,
-    misureVar: 'dimensioni variabili',
+    fonte: 'Spotify',
+    senza: 'senza musica',
+    nessuna: 'nessuna musica',
+    figura: 'Il quadro vivo, in attesa dei colori.',
+    etichetta: (titolo, autore) => `Quadro a olio «${titolo}»${autore ? `, ${autore}` : ''}, dipinto coi cinque colori della copertina.`,
+    etichettaVuota: 'Quadro a olio senza musica: il ritratto della chiocciola, coi colori del muro.',
     avanza: (p) => `dipinto al ${p}%`,
-    asciuga: 'finito, la vernice asciuga',
-    collezione: 'Collezione pzkko · sala 02',
-    timbroCorso: 'lavori in corso',
-    timbri: ['venduto', 'opera della chiocciola', "falso d'autore", 'capolavoro (dice la mamma)'],
-    timbroNiente: 'museo in pausa',
-    placca: 'scuola del muro',
-    tocca: "tocca l'opera",
-    vietato: 'vietato toccare le opere',
-    guardia: ['ehi! non si tocca', 'ho detto: non si tocca!', 'adesso chiamo il custode', 'il custode è una chiocciola: arriva giovedì', 'va bene, ormai è arte partecipativa', 'firmala almeno'],
-    dorme: 'il custode dorme',
+    finito: 'finito',
   },
   en: {
-    pronto: 'live',
-    attesa: 'waiting for a cover',
-    nota: 'The five colours are the real ones from the track cover; the painting is made here, one brushstroke at a time, while the track plays. Title, medium and price are jokes.',
-    etichetta: (titolo, autore) => `Generated painting “${titolo}”, ${autore}: oil brushstrokes in the five colours of the cover.`,
-    soggetti: { paesaggio: 'Landscape with', natura: 'Still life with', ritratto: 'Portrait of the snail with', astratto: 'Composition no. {n} with', marina: 'Seascape with' },
-    silenzio: 'Silence in the gallery',
-    anonimo: 'Anonymous of the wall',
-    attribuito: 'attributed to',
-    tecniche: ['oil on Spotify', 'acrylic on playlist', 'tempera on headphones', "oil on the neighbour's wifi", 'spray on repeat', 'oil on shuffle', 'palette knife on car radio'],
-    tecnicaNiente: 'oil on nothing (paused)',
-    prezzi: ['€4,000,000 (negotiable)', '€12 and a coffee', 'three spritzes and a lift home', '€999,999.99 + VAT', 'will swap for a bike', 'pay what you want, but a lot', 'price on request (ask mum)'],
-    prezzoNiente: "not for sale: it's the snail's",
-    misure: (d) => `${d} of music`,
-    misureVar: 'variable dimensions',
+    fonte: 'Spotify',
+    senza: 'no music',
+    nessuna: 'no music',
+    figura: 'The living painting, waiting for its colours.',
+    etichetta: (titolo, autore) => `Oil painting “${titolo}”${autore ? `, ${autore}` : ''}, painted in the five colours of the cover.`,
+    etichettaVuota: 'Oil painting with no music: a portrait of the snail, in the colours of the wall.',
     avanza: (p) => `${p}% painted`,
-    asciuga: 'finished, paint still drying',
-    collezione: 'pzkko collection · room 02',
-    timbroCorso: 'work in progress',
-    timbri: ['sold', 'snail original', 'genuine fake', 'masterpiece (says mum)'],
-    timbroNiente: 'gallery on break',
-    placca: 'school of the wall',
-    tocca: 'touch the art',
-    vietato: 'do not touch the art',
-    guardia: ['hey! no touching', 'I said: no touching!', "right, I'm calling the guard", 'the guard is a snail: he gets here Thursday', "fine, it's participatory art now", 'at least sign it'],
-    dorme: 'the guard is asleep',
+    finito: 'finished',
   },
 }
 const DBG = new URLSearchParams(location.search) // DBG
 const t = (lang, k) => (T[lang] || T.en)[k] ?? T.en[k]
 
 const SOGGETTI = ['paesaggio', 'natura', 'ritratto', 'astratto', 'marina']
-const NIENTE = ['#b3121f', '#1446a0', '#5b2c7a', '#f5ffcc', '#2b1438']
-const STOP = new Set(['the', 'and', 'with', 'from', 'your', 'that', 'this', 'what', 'when', 'feat', 'remastered', 'remaster', 'version', 'live', 'edit', 'della', 'delle', 'dello', 'degli', 'sono', 'come', 'dove', 'quando', 'perché', 'anche', 'ancora', 'tutto', 'tutti', 'questa', 'questo', 'nella', 'nelle', 'sulla', 'sulle', 'senza'])
-
-/** la parola del titolo del brano che finisce nel titolo dell'opera («Natura morta con tangenziale») */
-function parolaChiave(tr) {
-  const s = String(tr?.titolo || '').replace(/\(.*?\)|\[.*?\]/g, ' ').split(/\s[-–—]\s/)[0]
-  const parole = (s.toLowerCase().match(/[\p{L}'’]+/gu) || []).map((p) => p.replace(/^.*['’]/, ''))
-  const buone = parole.filter((p) => p.length >= 4 && !STOP.has(p))
-  return buone.at(-1) || parole.at(-1) || String(tr?.artista || '').toLowerCase().split(/\s+/)[0] || '…'
-}
-const durata = (ms) => { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}′${String(s % 60).padStart(2, '0')}″` }
+// senza copertina il quadro si dipinge coi colori del muro: rosso, penna, giallo, carta, inchiostro
+const MURO = ['#b3121f', '#1446a0', '#ffd400', '#f2eee3', '#161616']
+const GIRO = 6000 // ogni quanto, se le scene vere sono più d'una, la chiocciola sulla cornice passa alla successiva
 
 // ── il pittore: soggetti, pennellate, pennello ─────────────────────────────────────────────────────────────────
 // un rumore liscio quanto basta per far variare i toni (niente librerie)
 const rumore = (u, v, s) => 0.5 * Math.sin(u * 13.1 + s) * Math.sin(v * 9.7 + s * 1.7) + 0.5 * Math.sin((u + v * 0.7) * 7.3 + s * 2.3)
 const tang = (dx, dy) => Math.atan2(dy, dx) + Math.PI / 2
 
-/** Il soggetto: campo(u, v, a) → [colore, angolo della pennellata]. u, v in 0..1, a = larghezza/altezza. */
-function soggetto(tipo, P, rnd) {
+/**
+ * Il soggetto: campo(u, v, a) → [colore, angolo della pennellata, in primo piano?]. u, v in 0..1, a = larghezza/altezza;
+ * S è la chiocciola letta da sagoma(), per il ritratto.
+ */
+function soggetto(tipo, P, rnd, S) {
   const s = rnd() * 20
   if (tipo === 'paesaggio') {
     const sole = { x: 0.62 + rnd() * 0.22, y: 0.2 + rnd() * 0.08, r: 0.12 }
@@ -140,34 +112,31 @@ function soggetto(tipo, P, rnd) {
       return [n > 0.5 ? muro2 : muro, 0.8 + 0.35 * n]
     }
   }
-  if (tipo === 'ritratto') {
-    const g = { x: 0.6, y: 0.47, r: 0.3 }
-    const guscio = P.su(P.scuro2, P.vivo), guscio2 = P.su(guscio, P.chiaro2)
+  if (tipo === 'ritratto' && S) {
+    // La chiocciola del regime standard, in piedi in mezzo alla tela sul pavimento: alta l'84% della tela, larga
+    // quanto vuole la sua immagine. Il colore dipende da che cosa c'è in quel punto dell'immagine (inchiostro, guscio,
+    // corpo, luce, i pezzi blu), non dal colore che ha: così la dipingono i cinque colori della copertina.
+    // chiara su fondo scuro, come i ritratti: il corpo col colore più chiaro, il guscio con quello che si stacca di
+    // più sia dal corpo sia dal fondo (fra i colori della copertina, e il più vivo bruciato)
+    const corpo = P.chiaro, luce1 = P.mix(P.chiaro, '#fffdf6', 0.55)
+    const stacca = (c) => Math.min(P.dist(c, corpo), P.dist(c, P.scuro2))
+    const guscio = [P.vivo, P.contro, P.medio, P.chiaro2, P.mix(P.vivo, '#0d0a10', 0.35)].reduce((m, c) => (stacca(c) > stacca(m) ? c : m))
+    const tinte = [null, P.scuro, guscio, corpo, luce1, P.su(P.scuro2, P.contro)]
+    const pavimento = P.mix(P.medio, P.scuro, 0.45)
+    const alto = 0.84, piedi = 0.9
+    const luce = (x, y) => S.luce[limita(y, 0, S.H - 1) * S.W + limita(x, 0, S.W - 1)]
     return (u, v, a) => {
       const n = rumore(u, v, s)
-      const occhi = [[0.2, 0.17], [0.31, 0.15]]
-      for (const [ox, oy] of occhi) {
-        const d = Math.hypot((u - ox) * a, v - oy)
-        if (d < 0.02) return [P.scuro, 0]
-        if (d < 0.05) return [P.chiaro, tang((u - ox) * a, v - oy)]
+      const iu = (u - 0.5) / ((alto * S.W) / S.H / a) + 0.5, iv = (v - (piedi - alto)) / alto
+      if (iu >= 0 && iu < 1 && iv >= 0 && iv < 1) {
+        const x = (iu * S.W) | 0, y = (iv * S.H) | 0, k = S.tipo[y * S.W + x]
+        if (k) {
+          // la pennellata va lungo i contorni del disegno, di traverso a dove la luce cambia
+          const gx = luce(x + 2, y) - luce(x - 2, y), gy = luce(x, y + 2) - luce(x, y - 2)
+          return [tinte[k], Math.hypot(gx, gy) > 0.08 ? Math.atan2(gy, gx) + Math.PI / 2 : 0.2 * n, true]
+        }
       }
-      // le antenne: due segmenti dalla testa agli occhi
-      for (const [ox, oy] of occhi) {
-        const bx = 0.25, by = 0.6
-        const t = limita(((u - bx) * (ox - bx) * a * a + (v - by) * (oy - by)) / ((ox - bx) ** 2 * a * a + (oy - by) ** 2), 0, 1)
-        if (Math.hypot((u - bx - t * (ox - bx)) * a, v - by - t * (oy - by)) < 0.018) return [P.chiaro2, Math.atan2(oy - by, (ox - bx) * a)]
-      }
-      const dx = (u - g.x) * a, dy = v - g.y, d = Math.hypot(dx, dy)
-      if (d < g.r) {
-        const giro = (d / g.r) * 3.2 + Math.atan2(dy, dx) / (Math.PI * 2)
-        const banda = Math.floor(giro * 2) % 2
-        return [d > g.r * 0.93 ? P.scuro : banda ? guscio : guscio2, tang(dx, dy)]
-      }
-      const tx = (u - 0.25) * a, ty = v - 0.66
-      if (Math.hypot(tx, ty / 1.3) < 0.1) return [P.chiaro2, tang(tx, ty)]
-      const cx = (u - 0.52) / 0.36, cy = (v - 0.8) / 0.075
-      if (cx * cx + cy * cy < 1 || (u > 0.2 && u < 0.36 && v > 0.6 && v < 0.82)) return [n > 0.3 ? P.chiaro : P.chiaro2, 0.1 * n]
-      if (v > 0.86) return [P.scuro, 0.15 * n]
+      if (v > 0.88) return [pavimento, 0.12 * n]
       const rx = (u - 0.5) * a, ry = v - 0.42
       return [Math.hypot(rx, ry) + 0.06 * n < 0.62 ? P.scuro2 : P.scuro, 0.75 + 0.35 * n]
     }
@@ -216,7 +185,7 @@ function ruoli(col, api) {
   const lontano = (c) => col.reduce((m, x) => (dist(x, c) > dist(m, c) ? x : m), col[0])
   /** il colore che si stacca da `sfondo`: quello preferito se si vede, se no il più lontano della copertina */
   const su = (sfondo, pref) => (dist(sfondo, pref) > 95 ? pref : lontano(sfondo))
-  return { mix: api.mescola, vivo: col[0], contro: lontano(col[0]), scuro, scuro2: per[Math.min(1, n - 1)], medio: per[Math.floor(n / 2)], chiaro2: per[Math.max(0, n - 2)], chiaro, su }
+  return { mix: api.mescola, dist, vivo: col[0], contro: lontano(col[0]), scuro, scuro2: per[Math.min(1, n - 1)], medio: per[Math.floor(n / 2)], chiaro2: per[Math.max(0, n - 2)], chiaro, su }
 }
 
 // gli strati del pittore: [quante, larghezza min, max (px su una tela alta 250), lunghezza min, max (in altezze), quota sui contorni]
@@ -225,6 +194,7 @@ const STRATI = [[95, 30, 46, 0.22, 0.42, 0], [240, 14, 24, 0.12, 0.24, 0.15], [4
 function pennellate(campo, rnd, a, api) {
   const out = []
   for (const [quante, w0, w1, l0, l1, bordi] of STRATI) {
+    const strato = []
     for (let i = 0; i < quante; i++) {
       let u = rnd() * 1.08 - 0.04, v = rnd() * 1.08 - 0.04
       // gli ultimi strati ripassano i contorni: si cerca un punto dove il soggetto cambia colore
@@ -235,7 +205,7 @@ function pennellate(campo, rnd, a, api) {
           u = rnd(); v = rnd()
         }
       }
-      const [c0, ang0] = campo(limita(u, 0, 1), limita(v, 0, 1), a)
+      const [c0, ang0, primo] = campo(limita(u, 0, 1), limita(v, 0, 1), a)
       const vicino = rnd() < 0.07
       const base = vicino ? campo(limita(u + (rnd() - 0.5) * 0.1, 0, 1), limita(v + (rnd() - 0.5) * 0.1, 0, 1), a)[0] : c0
       const tono = api.mescola(base, rnd() < 0.5 ? '#ffffff' : '#000000', rnd() * 0.13)
@@ -256,15 +226,19 @@ function pennellate(campo, rnd, a, api) {
         pts.push([x, y])
       }
       const w = w0 + rnd() * (w1 - w0)
-      out.push({
+      strato.push({
         pts, w,
         setole: Math.round(limita(w / 2.4, 3, 12)),
         toni: [tono, api.mescola(tono, '#ffffff', 0.12), api.mescola(tono, '#000000', 0.14)],
         luce: api.mescola(tono, '#fffbe8', 0.5), ombra: api.mescola(tono, '#000000', 0.45),
         seme: (rnd() * 1e9) | 0,
         alfa: 0.82 + rnd() * 0.18,
+        primo: primo ? 1 : 0,
       })
     }
+    // la figura in primo piano (il ritratto) si dipinge dopo il fondo, strato per strato, come fa un pittore; per
+    // gli altri soggetti l'ordine non cambia
+    out.push(...strato.sort((x, y) => x.primo - y.primo))
   }
   return out
 }
@@ -333,176 +307,98 @@ function pennello(ctx, x, y, col, k, ondeggia) {
   ctx.restore()
 }
 
-// la chiocciola-custode col basco, seduta sulla cornice
-const LUMACA = `<svg class="lab-quadro__lumaca" viewBox="0 0 96 70" aria-hidden="true" focusable="false">
-  <g class="lab-quadro__corpo">
-    <path d="M12 64 C 8 56, 9 44, 15 38 C 21 33, 29 37, 30 46 L 31 53 C 52 52, 74 52, 92 62 C 88 67, 60 68, 30 68 Z" fill="#9fd4d2" stroke="#161616" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M36 62 q10 2 20 0 M60 63 q10 1 18 -1" fill="none" stroke="#161616" stroke-width="1" opacity=".45"/>
-    <path class="lab-quadro__bocca" d="M13 50 q5 5 10 0" fill="none" stroke="#161616" stroke-width="1.8" stroke-linecap="round"/>
-    <circle cx="25" cy="47" r="2.3" fill="#f08e8e" opacity=".75"/>
-    <g class="lab-quadro__guscio">
-      <circle cx="60" cy="38" r="21" fill="#e8622c" stroke="#161616" stroke-width="2"/>
-      <path d="M60 38 m0 -3 a3 3 0 1 1 -3 3 a6.5 6.5 0 1 1 6.5 6.5 a10.5 10.5 0 1 1 -10.5 -10.5 a15 15 0 1 1 15 15" fill="none" stroke="#161616" stroke-width="1.8" stroke-linecap="round"/>
-      <path d="M45 30 q4 -9 13 -11" fill="none" stroke="#fff3c4" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
-      <path d="M71 21 l12 -15" stroke="#c8331f" stroke-width="3.2" stroke-linecap="round"/>
-      <path d="M83 6 l3 -4" stroke="#2b2118" stroke-width="3.6" stroke-linecap="round"/>
-      <path class="lab-quadro__punta" d="M86 2 l2.4 -3" stroke="#e8622c" stroke-width="3.6" stroke-linecap="round"/>
-      <ellipse cx="57" cy="17.5" rx="14" ry="4.6" transform="rotate(-14 57 17.5)" fill="#1b1b1b"/>
-      <path d="M55 13 q1 -4 3 -4" fill="none" stroke="#1b1b1b" stroke-width="2.4" stroke-linecap="round"/>
-    </g>
-    <g class="lab-quadro__antenna lab-quadro__antenna--a"><path d="M16 39 L 10 15" stroke="#161616" stroke-width="2.6" stroke-linecap="round"/><path d="M16 39 L 10 15" stroke="#9fd4d2" stroke-width="1" stroke-linecap="round"/>
-      <g class="lab-quadro__occhio"><circle cx="10" cy="13" r="4" fill="#fff" stroke="#161616" stroke-width="1.6"/><circle class="lab-quadro__pupilla" cx="9" cy="13.4" r="1.7" fill="#161616"/></g>
-      <path class="lab-quadro__chiuso" d="M6 13 a4 4 0 0 1 8 0 z M6.2 13.4 q3.8 2.8 7.6 0" fill="#7fbfbd" stroke="#161616" stroke-width="1.6" stroke-linecap="round"/></g>
-    <g class="lab-quadro__antenna lab-quadro__antenna--b"><path d="M23 37 L 25 12" stroke="#161616" stroke-width="2.6" stroke-linecap="round"/><path d="M23 37 L 25 12" stroke="#9fd4d2" stroke-width="1" stroke-linecap="round"/>
-      <g class="lab-quadro__occhio"><circle cx="25" cy="10" r="4" fill="#fff" stroke="#161616" stroke-width="1.6"/><circle class="lab-quadro__pupilla" cx="24" cy="10.4" r="1.7" fill="#161616"/></g>
-      <path class="lab-quadro__chiuso" d="M21 10 a4 4 0 0 1 8 0 z M21.2 10.4 q3.8 2.8 7.6 0" fill="#7fbfbd" stroke="#161616" stroke-width="1.6" stroke-linecap="round"/></g>
-  </g>
-  <text class="lab-quadro__zzz" x="31" y="16">z<tspan dx="1" dy="-5">z</tspan><tspan dx="1" dy="-5">z</tspan></text>
-</svg>`
-
-// il cartello del museo: la mano nel cerchio rosso sbarrato
-const VIETATO = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.2" fill="#fff" stroke="#b3121f" stroke-width="2.6"/>
-  <path d="M9.4 17.6c-1.6-1-2.7-2.6-3.3-4.1-.3-.7.5-1.2 1-.7l1.3 1.3V8.2c0-.6.9-.6.9 0v3.6h.4V6.9c0-.6.9-.6.9 0v4.9h.4V6.5c0-.6.9-.6.9 0v5.3h.4V7.3c0-.6.9-.6.9 0v6.4c0 1.8-.6 3.2-1.6 3.9z" fill="#161616"/>
-  <path d="M5 5l14 14" stroke="#b3121f" stroke-width="2.6"/></svg>`
-
-// ── i suoni del museo: tutti sintetizzati, solo dopo un clic (Web Audio, niente file) ──────────────────────────
-// la ditata nel colore fresco (uno «splotch» bagnato), il fischietto del custode (pallina che frulla), e quando il
-// custode dorme il russare; da «arte partecipativa» in poi il fischio si arrende e scende.
-function suoni() {
-  let ac = null, rumore = null
-  const apri = () => {
-    if (!ac) {
-      const AC = window.AudioContext || window.webkitAudioContext
-      if (!AC) return null
-      ac = new AC()
-      rumore = ac.createBuffer(1, ac.sampleRate * 1.2, ac.sampleRate)
-      const d = rumore.getChannelData(0)
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
-    }
-    if (ac.state === 'suspended') ac.resume()
-    return ac
+// ── la chiocciola da ritrarre: la sua immagine stampata (art/chiocciola/), letta una volta per posa ─────────────────
+// Per ogni punto si tiene che cosa c'è (0 fuori, 1 inchiostro, 2 guscio, 3 corpo, 4 luce, 5 i pezzi blu) e quanto è
+// chiaro: al pittore serve sapere dove cambia, non copiarne i colori.
+const SAGOME = new Map()
+function sagoma(scena) {
+  if (!SAGOME.has(scena)) {
+    SAGOME.set(scena, new Promise((ok) => {
+      const img = new Image()
+      img.decoding = 'async'
+      img.onload = () => {
+        try {
+          const H = 150, W = Math.max(1, Math.round((H * img.naturalWidth) / img.naturalHeight))
+          const c = document.createElement('canvas')
+          c.width = W
+          c.height = H
+          const x = c.getContext('2d', { willReadFrequently: true })
+          x.drawImage(img, 0, 0, W, H)
+          const d = x.getImageData(0, 0, W, H).data
+          const tipo = new Uint8Array(W * H), luce = new Float32Array(W * H).fill(1)
+          for (let i = 0; i < W * H; i++) {
+            if (d[i * 4 + 3] < 128) continue
+            const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], l = (r * 0.3 + g * 0.59 + b * 0.11) / 255
+            luce[i] = l
+            // il guscio è terracotta (poco verde rispetto al rosso), la luce quasi bianca, il resto è corpo color crema
+            tipo[i] = l < 0.25 ? 1 : b > r + 18 ? 5 : g < r * 0.66 ? 2 : g > r * 0.9 && b > r * 0.75 ? 4 : 3
+          }
+          // il contorno a inchiostro non si dipinge: lo fa il carboncino, dove le masse cambiano. Ogni punto nero
+          // prende la massa che ha più vicina (le pupille diventano occhi bianchi, il bordo diventa corpo o guscio)
+          const masse = tipo.slice()
+          for (let y = 0; y < H; y++) {
+            for (let x = 0; x < W; x++) {
+              if (tipo[y * W + x] !== 1) continue
+              const conta = [0, 0, 0, 0, 0, 0]
+              for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) conta[tipo[limita(y + j, 0, H - 1) * W + limita(x + i, 0, W - 1)]]++
+              let k = 1
+              for (let q = 2; q <= 5; q++) if (conta[q] > (k === 1 ? 0 : conta[k])) k = q
+              masse[y * W + x] = k
+            }
+          }
+          ok({ W, H, tipo: masse, luce })
+        } catch { ok(null) }
+      }
+      img.onerror = () => ok(null)
+      img.src = `${CARTELLA}/${scena}.webp`
+    }))
   }
-  const uscita = (t) => { const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.connect(ac.destination); return g }
-  /** colore fresco sotto il dito: rumore filtrato che scende, più un tonfo morbido */
-  function ditata() {
-    if (!apri()) return
-    const t = ac.currentTime + 0.01
-    const n = ac.createBufferSource(); n.buffer = rumore
-    const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 2.2
-    f.frequency.setValueAtTime(2400, t); f.frequency.exponentialRampToValueAtTime(320, t + 0.22)
-    const g = uscita(t)
-    g.gain.linearRampToValueAtTime(0.32, t + 0.012); g.gain.exponentialRampToValueAtTime(0.001, t + 0.26)
-    n.connect(f).connect(g); n.start(t, Math.random() * 0.8); n.stop(t + 0.3)
-    const o = ac.createOscillator(); o.type = 'sine'
-    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.12)
-    const g2 = uscita(t)
-    g2.gain.linearRampToValueAtTime(0.22, t + 0.006); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.14)
-    o.connect(g2); o.start(t); o.stop(t + 0.16)
-  }
-  /** il fischietto: un sibilo acuto con la pallina che frulla (modulazione a 38 Hz) e un po' di fiato */
-  function fischio(volte, arreso) {
-    if (!apri()) return
-    let t = ac.currentTime + 0.14
-    for (let k = 0; k < volte; k++) {
-      const dur = arreso ? 0.62 : k === volte - 1 ? 0.34 : 0.15
-      const o = ac.createOscillator(); o.type = 'sine'
-      const f0 = arreso ? 2300 : 2750 + k * 40
-      o.frequency.setValueAtTime(f0, t)
-      if (arreso) o.frequency.exponentialRampToValueAtTime(700, t + dur)
-      const lfo = ac.createOscillator(); lfo.frequency.value = 38
-      const prof = ac.createGain(); prof.gain.value = 0.5
-      const am = ac.createGain(); am.gain.value = 0.5
-      lfo.connect(prof).connect(am.gain)
-      const g = uscita(t)
-      g.gain.linearRampToValueAtTime(0.075, t + 0.02); g.gain.setValueAtTime(0.075, t + dur - 0.04); g.gain.linearRampToValueAtTime(0, t + dur)
-      o.connect(am).connect(g)
-      const n = ac.createBufferSource(); n.buffer = rumore
-      const hf = ac.createBiquadFilter(); hf.type = 'highpass'; hf.frequency.value = 3500
-      const gn = uscita(t)
-      gn.gain.linearRampToValueAtTime(0.03, t + 0.02); gn.gain.linearRampToValueAtTime(0, t + dur)
-      n.connect(hf).connect(gn)
-      for (const s of [o, lfo, n]) { s.start(t); s.stop(t + dur + 0.02) }
-      t += dur + 0.07
-    }
-  }
-  /** il custode dorme: due respiri russati, rumore scuro che si apre e si chiude */
-  function russa() {
-    if (!apri()) return
-    let t = ac.currentTime + 0.12
-    for (let k = 0; k < 2; k++) {
-      const n = ac.createBufferSource(); n.buffer = rumore; n.loop = true
-      const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 6
-      f.frequency.setValueAtTime(180, t); f.frequency.linearRampToValueAtTime(520, t + 0.45); f.frequency.linearRampToValueAtTime(160, t + 0.8)
-      const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(62, t); o.frequency.linearRampToValueAtTime(74, t + 0.8)
-      const of = ac.createBiquadFilter(); of.type = 'lowpass'; of.frequency.value = 380
-      const g = uscita(t)
-      g.gain.linearRampToValueAtTime(0.13, t + 0.3); g.gain.linearRampToValueAtTime(0, t + 0.82)
-      n.connect(f).connect(g); o.connect(of).connect(g)
-      for (const s of [n, o]) { s.start(t); s.stop(t + 0.85) }
-      t += 1.05
-    }
-  }
-  const chiudi = () => { if (ac) { ac.close().catch(() => {}); ac = null } }
-  return { ditata, fischio, russa, chiudi }
+  return SAGOME.get(scena)
 }
 
 export default {
   id: 'quadro',
   titolo: { it: 'Quadro vivo', en: 'Living painting' },
   testo: {
-    it: 'La copertina di Spotify diventa cinque colori, e i cinque colori diventano un quadro a olio che si dipinge da solo mentre il brano suona. Cambia brano, cambia capolavoro.',
-    en: 'The Spotify cover becomes five colours, and the five colours become an oil painting that paints itself while the track plays. Change track, change masterpiece.',
+    it: 'I cinque colori della copertina del brano su Spotify diventano un quadro a olio, che si dipinge da solo mentre il brano suona.',
+    en: 'The five colours of the Spotify track cover become an oil painting that paints itself while the track plays.',
   },
-  tecnologie: ['Canvas 2D', 'Canvas color extraction', 'ResizeObserver', 'Web Audio'],
+  tecnologie: ['Canvas 2D', 'Canvas color extraction', 'ResizeObserver'],
   monta(el, api) {
     const lang = api.lang
     const L = (k) => t(lang, k)
-    const anno = new Date().getFullYear()
     el.innerHTML = `<div class="lab-quadro">
       <span class="lab-quadro__lampada" aria-hidden="true"><i></i></span>
-      <canvas class="lab-quadro__tela" role="img" aria-label="${esc(L('nota'))}"></canvas>
+      <canvas class="lab-quadro__tela" role="img" aria-label="${esc(L('figura'))}"></canvas>
       <span class="lab-quadro__vetro" aria-hidden="true"></span>
-      <span class="lab-quadro__placca" aria-hidden="true">${esc(L('placca'))} · ${anno}</span>
-      ${LUMACA}
-      <p class="lab-quadro__fumetto" data-fumetto aria-live="polite"></p>
+      <span class="lab-quadro__custode">${mascotte(posaDi(api.adesso()), lang, { classe: 'lab-quadro__lumaca' })}</span>
     </div>
     <div class="lab-quadro__pie">
       <div class="lab-quadro__targa">
-        <span class="lab-quadro__autore"><small data-attr>${esc(L('attribuito'))}</small> <b data-autore>—</b></span>
-        <span class="lab-quadro__opera"><cite data-titolo>—</cite>, ${anno}</span>
-        <span data-tecnica>—</span>
-        <span data-misure>—</span>
+        <b class="lab-quadro__autore" data-autore hidden></b>
+        <cite class="lab-quadro__opera" data-titolo>—</cite>
+        <span class="lab-quadro__album" data-album hidden></span>
+        <span class="lab-quadro__colori" data-colori></span>
+        <span class="lab-quadro__misure" data-misure hidden></span>
         <span class="lab-quadro__avanza"><span data-avanza>—</span><i class="lab-quadro__barra" aria-hidden="true"><i data-barra></i></i></span>
-        <span class="lab-quadro__coll">${esc(L('collezione'))}</span>
-        <span class="lab-quadro__prezzo"><i class="lab-quadro__bollino" aria-hidden="true"></i><span data-prezzo>—</span></span>
-        <span class="lab-quadro__timbro" data-timbro>${esc(L('timbroCorso'))}</span>
       </div>
-      <div class="lab-quadro__banco">
-        <span class="lab-quadro__tavolozza" aria-hidden="true"><span class="lab-quadro__palette" data-palette></span></span>
-        <span class="lab-quadro__vietato" aria-hidden="true">${VIETATO}<span>${esc(L('vietato'))}</span></span>
-        <button type="button" class="lab__bottone lab__bottone--fantasma lab-quadro__tocca" data-tocca>✋ ${esc(L('tocca'))}</button>
-      </div>
-    </div>
-    <p class="lab__nota">${esc(L('nota'))}</p>`
+      <span class="lab-quadro__tavolozza" aria-hidden="true"><span class="lab-quadro__palette" data-palette></span></span>
+    </div>`
 
     const box = el.querySelector('.lab-quadro')
     const canvas = el.querySelector('canvas')
     const $ = (s) => el.querySelector(s)
-    const titoloEl = $('[data-titolo]'), autoreEl = $('[data-autore]'), attrEl = $('[data-attr]'), tecnicaEl = $('[data-tecnica]')
-    const misureEl = $('[data-misure]'), avanzaEl = $('[data-avanza]'), barraEl = $('[data-barra]'), prezzoEl = $('[data-prezzo]')
-    const timbroEl = $('[data-timbro]'), paletteEl = $('[data-palette]'), fumetto = $('[data-fumetto]'), tocca = $('[data-tocca]')
+    const titoloEl = $('[data-titolo]'), autoreEl = $('[data-autore]'), albumEl = $('[data-album]'), coloriEl = $('[data-colori]')
+    const misureEl = $('[data-misure]'), avanzaEl = $('[data-avanza]'), barraEl = $('[data-barra]'), paletteEl = $('[data-palette]')
+    const custode = $('.lab-quadro__lumaca')
     const stato = el.closest('.lab__card')?.querySelector('.lab__stato')
-    const tema = api.tema()
-    const ripiego = [tema.p || NIENTE[0], tema.a || NIENTE[1], NIENTE[2], NIENTE[3], NIENTE[4]]
 
     let a = api.adesso()
-    let colori = ripiego
-    let quadro = null // { seme, tipo, P, campo, tratti, a, w, h }
+    let scene = sceneDi(a)
+    let colori = MURO
+    let quadro = null // { seme, tipo, S, P, campo, tratti, a, w, h }
     const buf = document.createElement('canvas')
-    let bctx = null, fatti = 0, frazione = 0, raf = 0, attivo = true, ultimo = 0, seq = 0, ultimaP = -1, ultimoTimbro = ''
-    const sfx = suoni() // l'AudioContext nasce al primo clic sull'opera
-    const ditate = [] // le ditate di chi tocca l'opera (restano finché non cambia il quadro)
-    let tocchi = 0, tFumetto = 0
+    let bctx = null, fatti = 0, frazione = 0, raf = 0, attivo = true, ultimo = 0, seq = 0, ultimaP = -1, giro = 0
     const inizio = performance.now()
 
     // ── la trama della tela (una volta sola) ──
@@ -520,7 +416,7 @@ export default {
       const tr = a.track
       const ora = Date.now()
       if (tr && tr.inizio && tr.fine && tr.fine > tr.inizio) return limita((ora - tr.inizio) / (tr.fine - tr.inizio), 0, 1)
-      // senza brano (o senza tempi): la chiocciola dipinge in un giro di tre minuti, poi lo lascia asciugare 40 secondi
+      // senza brano (o senza tempi): il quadro si dipinge in un giro di tre minuti, poi resta finito 40 secondi
       const giro = (ora % 220000) / 180000
       return Math.min(1, giro)
     }
@@ -543,7 +439,7 @@ export default {
       const asp = w / h
       if (quadro.a !== asp) {
         const r = caso(quadro.seme)
-        quadro.campo = soggetto(quadro.tipo, quadro.P, caso(quadro.seme ^ 0x5bd1e995))
+        quadro.campo = soggetto(quadro.tipo, quadro.P, caso(quadro.seme ^ 0x5bd1e995), quadro.S)
         quadro.tratti = pennellate(quadro.campo, r, asp, api)
         quadro.a = asp
       }
@@ -577,23 +473,6 @@ export default {
       }
       bctx.stroke()
       for (let i = 0; i < fatti; i++) traccia(bctx, quadro.tratti[i], w, h)
-      for (const d of ditate) ditata(bctx, d, w, h)
-    }
-
-    function ditata(ctx, d, w, h) {
-      const x = d.u * w, y = d.v * h, k = h / 250
-      ctx.save()
-      ctx.translate(x, y); ctx.rotate(d.ang)
-      ctx.globalAlpha = 0.85
-      const g = ctx.createLinearGradient(-22 * k, 0, 22 * k, 0)
-      g.addColorStop(0, d.c + '00'); g.addColorStop(0.25, d.c); g.addColorStop(1, d.c + '00')
-      ctx.fillStyle = g
-      ctx.beginPath(); ctx.ellipse(0, 0, 22 * k, 7 * k, 0, 0, Math.PI * 2); ctx.fill()
-      // le righe del polpastrello
-      ctx.strokeStyle = 'rgba(0,0,0,.22)'
-      ctx.lineWidth = 0.8
-      for (let i = 1; i <= 4; i++) { ctx.beginPath(); ctx.ellipse(-8 * k, 0, i * 2.2 * k, i * 1.6 * k, 0, -1.2, 1.2); ctx.stroke() }
-      ctx.restore()
     }
 
     function disegna(ora) {
@@ -643,7 +522,7 @@ export default {
     function avanza() {
       if (!quadro) return
       const voluti = quante(progresso())
-      if (voluti < fatti) { fatti = 0; frazione = 0; ditate.length = 0; prepara() } // giro nuovo (senza brano)
+      if (voluti < fatti) { fatti = 0; frazione = 0; prepara() } // giro nuovo (senza brano)
       const indietro = voluti - fatti
       if (indietro > 30) {
         // il «time-lapse» quando si apre a brano già iniziato: tante pennellate per volta
@@ -655,74 +534,72 @@ export default {
         while (frazione >= 1 && fatti < voluti) { traccia(bctx, quadro.tratti[fatti++], quadro.w, quadro.h); frazione -= 1 }
         if (fatti >= voluti) frazione = 0
       }
-      targa();
+      targa()
     }
 
+    /** sulla didascalia: quanto è dipinto, in cifre e in una barra */
     function targa() {
       if (!quadro) return
       const p = quadro.tratti.length ? fatti / quadro.tratti.length : 0
-      const pc = Math.round(p * 100)
+      const finito = fatti >= quadro.tratti.length
+      // 101 vuol dire «finito»: al 99,6% si legge già 100, ma il quadro non è ancora finito
+      const pc = finito ? 101 : Math.min(99, Math.round(p * 100))
       if (pc === ultimaP) return
       ultimaP = pc
-      const finito = fatti >= quadro.tratti.length
-      avanzaEl.textContent = finito ? L('asciuga') : (T[lang] || T.en).avanza(pc)
+      avanzaEl.textContent = finito ? L('finito') : (T[lang] || T.en).avanza(pc)
       barraEl.style.transform = `scaleX(${p.toFixed(3)})`
-      const timbro = finito ? quadro.timbro : L('timbroCorso')
-      if (timbro !== ultimoTimbro) {
-        ultimoTimbro = timbro
-        timbroEl.textContent = timbro
-        timbroEl.dataset.fase = finito ? 'fatto' : 'corso'
-      }
     }
 
-    function nuovoQuadro(tr) {
-      const chiave = tr ? `${tr.titolo}|${tr.artista}` : 'silenzio'
-      const seme = semi(chiave)
-      const r = caso(seme ^ 0x9e3779b9)
-      const tipo = DBG.get('qsog') || (tr ? SOGGETTI[seme % SOGGETTI.length] : 'ritratto') // DBG
-      const D = T[lang] || T.en
-      const parola = tr ? parolaChiave(tr) : ''
-      const titolo = tr ? `${D.soggetti[tipo].replace('{n}', String(7 + (seme % 90)))} ${parola}` : D.silenzio
-      const scelta = (lista) => lista[Math.floor(r() * lista.length)]
-      quadro = {
-        seme, tipo, a: 0, P: ruoli(colori, api), tratti: [],
-        titolo,
-        autore: tr ? tr.artista || D.anonimo : D.anonimo,
-        tecnica: tr ? scelta(D.tecniche) : D.tecnicaNiente,
-        prezzo: tr ? scelta(D.prezzi) : D.prezzoNiente,
-        timbro: tr ? scelta(D.timbri) : D.timbroNiente,
-      }
-      fatti = 0; frazione = 0; ultimaP = -1; ditate.length = 0
+    function nuovoQuadro(tr, seme, tipo, S) {
+      quadro = { seme, tipo, S, a: 0, P: ruoli(colori, api), tratti: [] }
+      fatti = 0; frazione = 0; ultimaP = -1
       prepara()
       // a brano già iniziato si parte quasi al punto giusto: le ultime pennellate si vedono arrivare in time-lapse
       { const v = quante(progresso()) - (api.reduced() || DBG.get('qp') ? 0 : 36); while (fatti < v) traccia(bctx, quadro.tratti[fatti++], quadro.w, quadro.h) }
-      titoloEl.textContent = quadro.titolo
-      autoreEl.textContent = quadro.autore
-      attrEl.hidden = !tr
-      tecnicaEl.textContent = quadro.tecnica
-      misureEl.textContent = tr && tr.fine > tr.inizio ? D.misure(durata(tr.fine - tr.inizio)) : D.misureVar
-      prezzoEl.textContent = quadro.prezzo
+      const titolo = tr ? tr.titolo || '—' : L('nessuna')
+      titoloEl.textContent = titolo
+      autoreEl.textContent = tr?.artista || ''
+      autoreEl.hidden = !tr?.artista
+      albumEl.textContent = tr?.album || ''
+      albumEl.hidden = !tr?.album
+      const durata = tr && tr.inizio && tr.fine > tr.inizio ? ferma(tr.fine - tr.inizio) : ''
+      misureEl.textContent = durata
+      misureEl.hidden = !durata
       box.dataset.soggetto = tipo
-      canvas.setAttribute('aria-label', D.etichetta(quadro.titolo, quadro.autore))
+      canvas.setAttribute('aria-label', tr ? (T[lang] || T.en).etichetta(titolo, tr.artista || '') : L('etichettaVuota'))
       targa()
       disegna(performance.now())
     }
 
+    /** i cinque colori: spremuti sulla tavolozza, e scritti sulla didascalia al posto della tecnica */
     function swatches() {
       paletteEl.innerHTML = colori.map((c, i) => `<i style="background:${esc(c)};--i:${i}"></i>`).join('')
+      coloriEl.innerHTML = colori.map((c) => `<span><i style="background:${esc(c)}" aria-hidden="true"></i>${esc(String(c).toUpperCase())}</span>`).join('')
     }
 
     async function colora(tr) {
       const mio = ++seq
-      const p = await api.palette(tr?.img, ripiego)
+      const seme = semi(tr ? `${tr.titolo}|${tr.artista}` : 'silenzio')
+      let tipo = DBG.get('qsog') || (tr ? SOGGETTI[seme % SOGGETTI.length] : 'ritratto') // DBG
+      const [p, S] = await Promise.all([api.palette(tr?.img, MURO), tipo === 'ritratto' ? sagoma(posaDi(a)) : null])
       if (mio !== seq) return
+      // se l'immagine della chiocciola non arriva, niente ritratto: una composizione coi colori
+      if (tipo === 'ritratto' && !S) tipo = 'astratto'
       colori = p
       swatches()
-      api.stato(stato, tr ? L('pronto') : L('attesa'), tr ? 'ok' : '')
-      nuovoQuadro(tr)
+      api.stato(stato, tr ? L('fonte') : L('senza'), tr ? 'ok' : '')
+      nuovoQuadro(tr, seme, tipo, S)
     }
 
-    function custode() { box.dataset.dorme = a.status === 'offline' ? '1' : '0' }
+    // ── la chiocciola sulla cornice: la scena vera di adesso, a turno se sono più d'una ──
+    function veste() {
+      const s = scene[Math.floor(Date.now() / GIRO) % scene.length]
+      if (custode.dataset.scena === s) return
+      custode.dataset.scena = s
+      custode.src = `${CARTELLA}/${s}.webp`
+    }
+    // le pose che possono servire si scaldano subito, così il cambio non fa un lampo bianco
+    const scalda = () => { for (const s of scene) { const i = new Image(); i.src = `${CARTELLA}/${s}.webp` } }
 
     function ciclo(ora) {
       raf = 0
@@ -733,45 +610,14 @@ export default {
     function accendi() { if (!raf && !api.reduced() && attivo) raf = requestAnimationFrame(ciclo) }
     function spegni() { cancelAnimationFrame(raf); raf = 0 }
 
-    // ── vietato toccare ──
-    function parla(testo) {
-      fumetto.textContent = testo
-      box.dataset.parla = '1'
-      clearTimeout(tFumetto)
-      tFumetto = setTimeout(() => { box.dataset.parla = '0' }, 2600)
-    }
-    function ritocca(u, v) {
-      if (!quadro) return
-      const c = quadro.P[['vivo', 'chiaro', 'medio', 'chiaro2'][tocchi % 4]]
-      const d = { u, v, ang: (Math.random() - 0.5) * 1.2, c }
-      ditate.push(d)
-      if (ditate.length > 24) ditate.shift()
-      ditata(bctx, d, quadro.w, quadro.h)
-      const D = T[lang] || T.en
-      const dorme = a.status === 'offline' && tocchi === 0
-      parla(dorme ? D.dorme : D.guardia[Math.min(tocchi, D.guardia.length - 1)])
-      // i suoni: il dito nel colore fresco, poi il custode (fischia sempre più forte, poi si arrende; o russa)
-      sfx.ditata()
-      if (dorme) sfx.russa()
-      else if (tocchi >= 4) sfx.fischio(1, true)
-      else sfx.fischio(Math.min(3, tocchi + 1), false)
-      tocchi++
-      box.dataset.scossa = String(tocchi % 2)
-      disegna(performance.now())
-    }
-    const suTela = (e) => {
-      const r = canvas.getBoundingClientRect()
-      ritocca((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height)
-    }
-    const suTasto = () => ritocca(0.2 + Math.random() * 0.6, 0.2 + Math.random() * 0.6)
-    canvas.addEventListener('click', suTela)
-    tocca.addEventListener('click', suTasto)
-
+    // senza brano il soggetto è il ritratto della posa di adesso: se la posa cambia, si ricomincia il quadro
+    const chiave = (y) => (y?.track ? `${y.track.titolo}|${y.track.artista}|${y.track.img}` : `posa:${posaDi(y)}`)
     const togli = api.onAdesso((x) => {
-      const chiave = (y) => (y?.track ? `${y.track.titolo}|${y.track.artista}|${y.track.img}` : '')
       const cambia = chiave(x) !== chiave(a)
       a = x
-      custode()
+      scene = sceneDi(x)
+      scalda()
+      veste()
       if (cambia) colora(x.track)
       else if (api.reduced() && quadro) { const v = quante(progresso()); while (fatti < v) traccia(bctx, quadro.tratti[fatti++], quadro.w, quadro.h); targa(); disegna(performance.now()) }
     })
@@ -786,15 +632,16 @@ export default {
       disegna(performance.now())
     })
     ro.observe(canvas)
-    api.quandoVisibile(el, (v) => { attivo = v; if (v) accendi(); else spegni() })
-    custode()
+    api.quandoVisibile(el, (v) => {
+      attivo = v
+      clearInterval(giro)
+      giro = v ? setInterval(veste, 1000) : 0
+      if (v) { veste(); accendi() } else spegni()
+    })
     colora(a.track)
     accendi()
-    if (DBG.get('qtocca')) { const tt = setInterval(() => { if (!quadro) return; clearInterval(tt); const st = document.createElement('style'); st.textContent = '#panel-studio .lab-quadro__fumetto{transition:none!important}'; document.head.append(st); for (let i = 0; i < +DBG.get('qtocca'); i++) suTasto() }, 200) } // DBG
     return () => {
-      togli(); spegni(); ro.disconnect(); clearTimeout(tFumetto); sfx.chiudi()
-      canvas.removeEventListener('click', suTela)
-      tocca.removeEventListener('click', suTasto)
+      togli(); spegni(); ro.disconnect(); clearInterval(giro)
     }
   },
 }

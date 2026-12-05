@@ -1,33 +1,27 @@
-/* la vignetta «radio» dello Studio: solo le sue classi (.lab-radio* e dintorni), sotto #panel-studio
-   (tranne .lab-pip*, che vale anche nella finestra Picture-in-Picture). Si carica da studio.css.
-   04 · Radio pzk (27.11): un boombox anni '80 disegnato in CSS e SVG, attaccato al foglio. Sopra il manico la
-   chiocciola DJ (dorme da spenta, annuisce al tempo del brano da accesa), l'antenna, il post-it del condominio;
-   sul piano i tasti a pianoforte (▶ è il tasto vero, gli altri fanno solo battute) e il cursore del volume; davanti
-   il display VFD (le cifre 88.8, le barre del canvas, il nome che scorre), la sintonia con la lancetta, gli
-   altoparlanti che pompano coi bassi veri (--bassi, dal modulo), la cassetta che gira e le manopole.
-   Tutte le misure sono in cqi (la radio è un contenitore): l'oggetto si rimpicciolisce intero, da 288 a 528 px.
-   I keyframe hanno il prefisso radio-.
-   28.11: più vero. Griglie di lamiera forata davanti ai coni, viti a croce, ghiere graduate sotto le manopole, la
-   scala AM sotto la FM, le targhette del modello e i caratteri che un boombox userebbe davvero: un logotipo largo
-   (Ginto Nord), la serigrafia condensata (Oswald), il display a matrice di punti (8Bit con la griglia del fosforo).
-   I nomi dei caratteri hanno il prefisso «Radio pzk» per non pestare i piedi a nessuno. */
+/* 04 Radio pzk, rifatta il 3.12.2026 nello stile del muro.
+   Un boombox vero attaccato al foglio: alluminio spazzolato (radio/alluminio.webp), plastica goffrata
+   (radio/plastica.webp), coni veri dietro la lamiera forata (radio/cono.webp), manopola di gomma
+   (radio/manopola.webp). Sul manico la chiocciola del regime standard (comuni.js), stampata: balla quando la radio
+   suona, dorme quando è spenta. Sul piano il tasto a pianoforte che sporge e, premuto, resta giù; il cursore del
+   volume. Davanti il display a fosfori (i battiti, le barre del canvas, onda, scala e tonica), la scala della
+   sintonia che qui è il tempo, gli altoparlanti che pompano coi bassi veri (--bassi, dal modulo), la cassetta con
+   l'etichetta scritta a mano e la manopola del volume.
 
-@font-face { font-family: "Radio pzk Logo"; src: url(/fonts/gintonord-800.woff2) format("woff2"); font-weight: 800; font-display: swap; }
-@font-face { font-family: "Radio pzk Serigrafia"; src: url(/fonts/oswald-600.woff2) format("woff2"); font-weight: 600; font-display: swap; }
-@font-face { font-family: "Radio pzk VFD"; src: url(/fonts/dn-8bit.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+   I caratteri sono i tre del muro: Anton per quello che è stampato sull'oggetto e per le cifre del display,
+   Special Elite per le sigle piccole, Permanent Marker per la scritta a mano sulla cassetta. I colori di inchiostri,
+   spia, lancetta e fosfori sono quelli della tavolozza; metallo, gomma e plastica restano del loro colore.
+   Tutte le misure sono in cqi (la radio è un contenitore): l'oggetto si rimpicciolisce intero. Keyframe radio-*. */
 
 #panel-studio .lab-radio {
-  --vfd: #5ef2d0; --vfd-spento: rgba(94, 242, 208, .085); --led: #ff3b30;
+  --fosforo: var(--pzk-fosforo, #ccff00); --fosforo-spento: rgba(204, 255, 0, .34);
   --cromo: linear-gradient(90deg, #6f737a, #f7f8f9 42%, #c3c6cb 60%, #7b7f86);
-  --serig: "Radio pzk Serigrafia", "Oswald", "Arial Narrow", sans-serif;
-  --logo: "Radio pzk Logo", "ABC Ginto Nord", "Arial Black", sans-serif;
-  --matrice: "Radio pzk VFD", "8Bit", "gg mono", monospace;
-  container-type: inline-size; position: relative; margin: 2px 0 0; color: #1d1e22; user-select: none; -webkit-user-select: none;
+  container-type: inline-size; position: relative; width: min(100%, 820px); margin: 2px auto 0;
+  color: var(--pzk-ink); user-select: none; -webkit-user-select: none;
 }
 #panel-studio .lab-radio__defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
-/* ── il cielo sopra la radio: manico, antenna, chiocciola, post-it ─────────────────────────────────────────────── */
-#panel-studio .lab-radio__cielo { position: relative; height: 24cqi; }
+/* ── sopra la radio: il manico, l'antenna, la chiocciola ───────────────────────────────────────────────────────── */
+#panel-studio .lab-radio__cielo { position: relative; height: 26cqi; }
 #panel-studio .lab-radio__manico { position: absolute; left: 14cqi; right: 16cqi; bottom: 0; height: 9.4cqi; }
 #panel-studio .lab-radio__manico::before { /* la barra cromata */
   content: ""; position: absolute; inset: 0 0 auto; height: 3.2cqi; border-radius: 1.6cqi;
@@ -43,7 +37,7 @@
 }
 
 #panel-studio .lab-radio__antenna {
-  position: absolute; right: 6.4cqi; bottom: -.4cqi; z-index: 0; width: max(3px, .9cqi); height: 23.5cqi; cursor: pointer;
+  position: absolute; right: 6.4cqi; bottom: -.4cqi; width: max(3px, .9cqi); height: 24cqi;
   transform-origin: 50% 100%; rotate: 15deg; border-radius: 1cqi 1cqi 0 0;
   background: linear-gradient(transparent 31%, #4b4e54 31% 32.6%, transparent 32.6% 63%, #4b4e54 63% 64.6%, transparent 64.6%), var(--cromo);
 }
@@ -54,57 +48,13 @@
 #panel-studio .lab-radio__antenna i { /* lo snodo sul corpo */
   position: absolute; left: 50%; bottom: -.4cqi; width: 2.8cqi; height: 2.2cqi; translate: -50% 0; border-radius: .6cqi .6cqi 0 0; background: #1b1c1f;
 }
-@media (hover: hover) { #panel-studio .lab-radio__antenna:hover { animation: radio-antenna .7s cubic-bezier(.3, 1.6, .5, 1); } }
-#panel-studio .lab-radio__onde { position: absolute; left: 50%; top: -1cqi; width: 0; height: 0; }
-#panel-studio .lab-radio__onde s {
-  position: absolute; left: -2.6cqi; top: -2.6cqi; width: 5.2cqi; height: 5.2cqi; border-radius: 50%;
-  border: max(1.5px, .35cqi) solid var(--pzk-rosso); border-left-color: transparent; border-bottom-color: transparent; rotate: -45deg; opacity: 0;
-}
 
-#panel-studio .lab-radio__postit {
-  position: absolute; right: 15.5cqi; top: .6cqi; z-index: 1; width: 23cqi; padding: 1.3cqi 1.3cqi 1.1cqi;
-  background: linear-gradient(175deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 40%), #fff1a1;
-  box-shadow: 0 1px 1px rgba(0, 0, 0, .12), 1px 1.4cqi 1.6cqi -1cqi rgba(0, 0, 0, .5);
-  color: #3b3208; font: 400 max(9.5px, 2.15cqi)/1.12 var(--pzk-marker); rotate: 3.5deg;
-}
-#panel-studio .lab-radio__postit::before {
-  content: ""; position: absolute; left: 50%; top: -1.2cqi; width: 9cqi; height: 2.6cqi; margin-left: -4.5cqi;
-  background: var(--pzk-nastro); clip-path: var(--pzk-code); rotate: -4deg;
-}
-
-/* la chiocciola DJ: è un bottone vero (battuta al clic) */
+/* la chiocciola stampata, seduta sulla barra del manico */
 #panel-studio .lab-radio__dj {
-  position: absolute; left: 17cqi; bottom: 8.6cqi; z-index: 2; width: 23cqi; padding: 0; border: 0; background: none;
-  cursor: pointer; transform-origin: 50% 100%; -webkit-tap-highlight-color: transparent;
+  position: absolute; z-index: 2; left: 19cqi; bottom: 8.2cqi; display: block; width: 21cqi; transform-origin: 50% 100%;
+  filter: drop-shadow(0 .4cqi .3cqi rgba(30, 20, 8, .35)) drop-shadow(0 1.2cqi 1cqi rgba(30, 20, 8, .2));
 }
-#panel-studio .lab-radio__dj:focus-visible { outline: 2px dashed var(--pzk-penna); outline-offset: 2px; border-radius: 8px; }
-#panel-studio .lab-radio__dj.giu { animation: radio-salto .45s cubic-bezier(.3, 1.6, .5, 1); }
-#panel-studio .lab-radio__lumaca { display: block; width: 100%; height: auto; overflow: visible; }
-#panel-studio .lab-radio__testa { transform-box: view-box; transform-origin: 92px 78px; transition: transform .5s cubic-bezier(.3, 1.4, .5, 1); }
-#panel-studio .lab-radio__guscio { transform-box: view-box; transform-origin: 48px 80px; }
-#panel-studio .lab-radio__zzz text { font: 400 9px var(--pzk-marker); }
-#panel-studio .lab-radio[data-on="0"] .lab-radio__testa { transform: rotate(9deg); }
-#panel-studio .lab-radio[data-on="0"] .lab-radio__occhi-aperti,
-#panel-studio .lab-radio[data-on="1"] .lab-radio__occhi-chiusi,
-#panel-studio .lab-radio[data-on="1"] .lab-radio__zzz,
-#panel-studio .lab-radio[data-on="0"] .lab-radio__occhiali { display: none; }
-#panel-studio .lab-radio__occhiali { animation: radio-occhiali .5s cubic-bezier(.3, 1.6, .5, 1) both; }
-#panel-studio .lab-radio[data-on="0"] .lab-radio__bocca { d: path("M103 57 Q108 59 113 56"); }
-
-#panel-studio .lab-radio__note { position: absolute; left: 37cqi; bottom: 21cqi; z-index: 1; pointer-events: none; }
-#panel-studio .lab-radio__note i { position: absolute; left: 0; bottom: 0; opacity: 0; color: var(--pzk-rosso); font: 700 max(13px, 3.2cqi)/1 Georgia, serif; font-style: normal; }
-#panel-studio .lab-radio__note i:nth-child(2) { left: 3cqi; color: var(--pzk-penna); }
-#panel-studio .lab-radio__note i:nth-child(3) { left: -2cqi; }
-
-/* il fumetto delle battute */
-#panel-studio .lab-radio__fumetto {
-  position: absolute; left: 39cqi; bottom: 17cqi; z-index: 6; width: max-content; max-width: min(40cqi, 230px); margin: 0; padding: 1.2cqi 1.6cqi;
-  border: 2px solid var(--pzk-ink); border-radius: 2cqi 2cqi 2cqi .4cqi; background: var(--pzk-foglietto); color: var(--pzk-ink);
-  box-shadow: .6cqi .8cqi 0 rgba(0, 0, 0, .16); font: 400 max(11px, 2.4cqi)/1.25 var(--pzk-mac);
-  opacity: 0; scale: .7; transform-origin: 0 100%; pointer-events: none; transition: opacity .18s, scale .3s cubic-bezier(.3, 1.6, .5, 1);
-}
-#panel-studio .lab-radio__fumetto[data-vede="1"] { opacity: 1; scale: 1; }
-#panel-studio .lab-radio__fumetto:empty { display: none; }
+#panel-studio .lab-radio__lumaca { --st-mascotte-l: 100%; }
 
 /* ── il corpo ───────────────────────────────────────────────────────────────────────────────────────────────────── */
 #panel-studio .lab-radio__cassa {
@@ -136,56 +86,44 @@
 #panel-studio .lab-radio__viti i:nth-child(3) { left: .9cqi; bottom: .9cqi; --a: 37deg; }
 #panel-studio .lab-radio__viti i:nth-child(4) { right: .9cqi; bottom: .9cqi; --a: 4deg; }
 
-/* il piano coi tasti */
+/* ── il piano: il tasto a pianoforte e il cursore ─────────────────────────────────────────────────────────────── */
 #panel-studio .lab-radio__controlli {
-  display: flex; align-items: center; gap: 1.2cqi; padding: 1.9cqi 3cqi 2.1cqi;
+  display: flex; align-items: center; gap: 3cqi; padding: 2cqi 3.4cqi 2.4cqi;
   border-bottom: 1px solid #8a8e95; border-radius: 2.6cqi 2.6cqi 0 0;
   background: url(radio/alluminio.webp) 0 0 / 320px 320px, linear-gradient(#ffffff, #eceef0 70%, #d8dbdf); background-blend-mode: multiply;
   box-shadow: 0 1px 0 rgba(255, 255, 255, .8);
 }
-#panel-studio .lab-radio__tasti { display: flex; gap: .8cqi; }
-#panel-studio :is(.lab-radio__tasti i, .lab-radio__play) {
-  display: inline-flex; align-items: center; justify-content: center; gap: .9cqi; min-width: max(22px, 6.2cqi); height: max(25px, 6.6cqi);
-  padding: 0 1.3cqi; border: 1px solid #4b4e55; border-radius: .5cqi .5cqi 1cqi 1cqi;
-  background: linear-gradient(#ffffff, #e1e3e6 55%, #c4c8cd); color: #2a2b2f;
+/* Il tasto vero dell'oggetto: plastica bianca che sporge (l'ombra sotto è il suo spessore). Premuto scende; da
+   accesa resta giù, rosso, agganciato, come i tasti a pianoforte delle piastre. Niente aloni. */
+#panel-studio .lab-radio .lab-radio__play {
+  display: inline-flex; align-items: center; justify-content: center; gap: 1.3cqi; flex: 0 1 auto; min-width: 0; max-width: 46cqi;
+  height: max(36px, 7.6cqi); margin: 0 0 .9cqi; padding: 0 2.6cqi 0 2.2cqi;
+  border: 1px solid #4b4e55; border-radius: .5cqi .5cqi 1cqi 1cqi;
+  background: linear-gradient(#ffffff, #e1e3e6 55%, #c4c8cd); color: var(--pzk-ink);
   box-shadow: inset 0 1px 0 #fff, 0 .9cqi 0 #6b6f76, 0 1.4cqi 1.2cqi rgba(0, 0, 0, .32);
-  font: 400 max(9px, 1.9cqi)/1 var(--pzk-fa); font-style: normal; letter-spacing: -.04em; cursor: pointer;
+  font: 400 max(17px, 3.1cqi)/1 var(--pzk-fa); letter-spacing: .02em; text-transform: lowercase; white-space: nowrap;
+  cursor: pointer; rotate: none; translate: none;
   transition: transform .09s, box-shadow .09s, background .15s;
 }
-#panel-studio .lab-radio__tasti i { flex-direction: column; gap: .35cqi; padding: .5cqi .9cqi .3cqi; }
-#panel-studio .lab-radio__tasti svg { display: block; width: max(10px, 2.6cqi); height: max(6px, 1.4cqi); fill: #26272b; }
-#panel-studio .lab-radio__tasti .lab-radio__eject svg { width: max(7px, 1.6cqi); height: max(7px, 1.5cqi); }
-#panel-studio .lab-radio__tasti u { /* la sigla stampata sul tasto */
-  display: block; color: #5a5e66; font: 600 max(6px, 1.15cqi)/1 var(--serig); letter-spacing: .08em; text-decoration: none; text-transform: uppercase; white-space: nowrap;
-}
-#panel-studio .lab-radio__tasti .lab-radio__rec u { color: #b3121f; }
-#panel-studio .lab-radio__tasti i.giu { animation: radio-premi .26s ease-out; }
-#panel-studio .lab-radio__rec b { width: max(8px, 1.8cqi); height: max(8px, 1.8cqi); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8a80, #c4161c 60%); box-shadow: 0 0 0 1px #6d0c10; }
-#panel-studio .lab-radio .lab-radio__play {
-  flex: 0 1 auto; min-width: 0; max-width: 34cqi; height: max(28px, 7.4cqi); margin: 0; gap: 1.2cqi; padding: 0 2cqi;
-  font: 600 max(11px, 2.7cqi)/1 var(--serig); text-transform: uppercase; letter-spacing: .12em; white-space: nowrap;
-}
 #panel-studio .lab-radio__play [data-etichetta] { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-#panel-studio .lab-radio__premi { /* la freccia a pennarello: sparisce quando la radio è accesa */
-  flex: 0 1 auto; min-width: 0; color: var(--pzk-rosso); font: 400 max(10px, 2.3cqi)/1 var(--pzk-marker); white-space: nowrap; rotate: -6deg;
-}
-#panel-studio .lab-radio[data-on="1"] .lab-radio__premi { visibility: hidden; }
-#panel-studio .lab-radio__play [data-icona] { flex: 0 0 auto; font: 400 .78em/1 system-ui, sans-serif; color: #2a8f4e; }
-#panel-studio .lab-radio__play[aria-pressed="true"] [data-icona] { color: #fff; }
-@media (hover: hover) { #panel-studio .lab-radio__play:not(:disabled):hover { background: linear-gradient(#ffffff, #eef0f2 55%, #d3d6da); } }
+#panel-studio .lab-radio__icona { flex: 0 0 auto; width: max(12px, 2.2cqi); height: max(12px, 2.2cqi); fill: var(--pzk-verde); }
+#panel-studio .lab-radio__icona-stop { display: none; }
+#panel-studio .lab-radio__play[aria-pressed="true"] .lab-radio__icona { fill: #fff; }
+#panel-studio .lab-radio__play[aria-pressed="true"] .lab-radio__icona-play { display: none; }
+#panel-studio .lab-radio__play[aria-pressed="true"] .lab-radio__icona-stop { display: inline; }
+@media (hover: hover) { #panel-studio .lab-radio__play:not(:disabled):not([aria-pressed="true"]):hover { background: linear-gradient(#ffffff, #eef0f2 55%, #d3d6da); } }
 #panel-studio .lab-radio__play:not(:disabled):active { transform: translateY(.8cqi); box-shadow: inset 0 1px 0 #fff, 0 .1cqi 0 #6b6f76, 0 .3cqi .4cqi rgba(0, 0, 0, .3); }
-#panel-studio .lab-radio__play[aria-pressed="true"] { /* il tasto resta giù, rosso, come un tasto a pianoforte agganciato */
-  background: linear-gradient(#ef4a4f, #b3121f 60%, #8c0c16); color: #fff; border-color: #5c070d;
-  transform: translateY(.6cqi); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 .3cqi 0 #5c070d, 0 .5cqi .6cqi rgba(0, 0, 0, .3);
+#panel-studio .lab-radio__play[aria-pressed="true"] {
+  background: linear-gradient(#d8343d, var(--pzk-rosso) 60%, #8c0c16); color: #fff; border-color: #5c070d;
+  transform: translateY(.6cqi); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 .3cqi 0 #5c070d, 0 .5cqi .6cqi rgba(0, 0, 0, .3);
 }
 #panel-studio .lab-radio__play:disabled { opacity: .45; cursor: default; }
-#panel-studio .lab-radio__play:focus-visible { outline: 3px solid var(--pzk-penna); outline-offset: 3px; }
+/* chi arriva con la tastiera vede dov'è: un filo scuro, come sui tasti del lumacotchi */
+#panel-studio .lab .lab-radio__play:focus-visible { outline: 2px solid var(--pzk-ink); outline-offset: 2px; }
 
-/* il cursore del volume: un fader con la testina cromata */
-#panel-studio .lab-radio__volume { display: grid; flex: 0 1 27cqi; min-width: 84px; margin-left: auto; gap: .3cqi; }
-#panel-studio .lab-radio__serig { color: #3b3e44; font: 600 max(8px, 1.5cqi)/1 var(--serig); letter-spacing: .24em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#panel-studio .lab-radio__tacche { display: flex; justify-content: space-between; padding: 0 .6cqi; color: #5b5f66; font: 600 max(7px, 1.3cqi)/1 var(--serig); }
-#panel-studio .lab-radio__tacche i { font-style: normal; }
+/* il cursore del volume: un fader con la testina cromata, la sigla stampata sopra */
+#panel-studio .lab-radio__volume { display: grid; flex: 0 1 30cqi; min-width: 100px; margin-left: auto; gap: .6cqi; }
+#panel-studio .lab-radio__serig { color: var(--pzk-matita); font: 400 max(10px, 1.6cqi)/1 var(--pzk-mac); letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; }
 #panel-studio .lab-radio__volume input {
   --solco: max(5px, 1.2cqi); --testa-h: max(19px, 4.4cqi);
   width: 100%; height: var(--testa-h); margin: 0; background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none;
@@ -200,153 +138,112 @@
 #panel-studio .lab-radio__volume input::-webkit-slider-thumb {
   -webkit-appearance: none; appearance: none; width: max(12px, 2.8cqi); height: var(--testa-h); margin-top: calc((var(--solco) - var(--testa-h)) / 2);
   border: 1px solid #34363b; border-radius: .5cqi;
-  background: linear-gradient(#ff3b30, #ff3b30) 50% 50% / 100% 2px no-repeat, linear-gradient(90deg, #8b8f96, #f8f9fa 45%, #a2a6ac);
+  background: linear-gradient(var(--pzk-rosso), var(--pzk-rosso)) 50% 50% / 100% 2px no-repeat, linear-gradient(90deg, #8b8f96, #f8f9fa 45%, #a2a6ac);
   box-shadow: 0 .4cqi .6cqi rgba(0, 0, 0, .5);
 }
 #panel-studio .lab-radio__volume input::-moz-range-thumb {
   width: max(12px, 2.8cqi); height: var(--testa-h); border: 1px solid #34363b; border-radius: .5cqi;
-  background: linear-gradient(#ff3b30, #ff3b30) 50% 50% / 100% 2px no-repeat, linear-gradient(90deg, #8b8f96, #f8f9fa 45%, #a2a6ac);
+  background: linear-gradient(var(--pzk-rosso), var(--pzk-rosso)) 50% 50% / 100% 2px no-repeat, linear-gradient(90deg, #8b8f96, #f8f9fa 45%, #a2a6ac);
   box-shadow: 0 .4cqi .6cqi rgba(0, 0, 0, .5);
 }
-#panel-studio .lab-radio__volume input:focus-visible { outline: 3px solid var(--pzk-penna); outline-offset: 2px; border-radius: 4px; }
+#panel-studio .lab .lab-radio__volume input:focus-visible { outline: 2px solid var(--pzk-ink); outline-offset: 2px; border-radius: 4px; }
 
-/* il frontale */
-#panel-studio .lab-radio__fronte { padding: 1.7cqi 3cqi 3.2cqi; }
-#panel-studio .lab-radio__marca { display: flex; align-items: center; gap: 1.6cqi; min-height: 5cqi; }
-#panel-studio .lab-radio__logo {
-  flex: 0 0 auto; padding: .1cqi 1.3cqi .3cqi; border-radius: .6cqi; background: #161616; color: #f2eee3;
-  font: 800 max(11px, 2.9cqi)/1.15 var(--logo); letter-spacing: -.01em; box-shadow: inset 0 -.45cqi 0 var(--pzk-rosso), 0 1px 0 rgba(255, 255, 255, .7);
+/* ── il frontale ──────────────────────────────────────────────────────────────────────────────────────────────── */
+#panel-studio .lab-radio__fronte { padding: 1.8cqi 3cqi 3.2cqi; }
+#panel-studio .lab-radio__marca { display: flex; align-items: center; justify-content: space-between; gap: 2cqi; }
+#panel-studio .lab-radio__logo { /* la placca col marchio, nera col filo rosso */
+  flex: 0 0 auto; padding: .3cqi 1.5cqi .5cqi; border-radius: .6cqi; background: var(--pzk-ink); color: var(--pzk-carta);
+  font: 400 max(17px, 3.4cqi)/1 var(--pzk-fa); letter-spacing: .03em; text-transform: lowercase;
+  box-shadow: inset 0 -.45cqi 0 var(--pzk-rosso), 0 1px 0 rgba(255, 255, 255, .7);
 }
-#panel-studio .lab-radio__nome { display: grid; gap: .3cqi; min-width: 0; }
-#panel-studio .lab-radio__nome :is(span, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: uppercase; }
-#panel-studio .lab-radio__nome span { color: #23252a; font: 600 max(8.5px, 1.95cqi)/1.05 var(--serig); letter-spacing: .18em; }
-#panel-studio .lab-radio__nome small { color: #5d6168; font: 600 max(6.5px, 1.25cqi)/1 var(--serig); letter-spacing: .2em; }
-#panel-studio .lab-radio__motto { /* scritto col pennarello sul corpo, come si fa con le cose proprie */
-  flex: 1 1 auto; min-width: 0; margin-left: auto; color: var(--pzk-rosso); font: 400 max(10px, 2.45cqi)/1.05 var(--pzk-marker);
-  text-align: right; rotate: -3deg; translate: 0 -.3cqi; overflow-wrap: anywhere;
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
-}
-#panel-studio .lab-radio__power { flex: 0 0 auto; display: grid; justify-items: center; gap: .4cqi; color: #4b4e55; font: 600 max(6.5px, 1.25cqi)/1 var(--serig); letter-spacing: .16em; text-transform: uppercase; }
-#panel-studio .lab-radio__led {
-  width: max(7px, 1.6cqi); height: max(7px, 1.6cqi); border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #a3484a, #4a0d0f 70%); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 255, 255, .8);
-}
-#panel-studio .lab-radio[data-on="1"] .lab-radio__led { background: radial-gradient(circle at 35% 30%, #ffd2cc, #ff3b30 45%, #c4161c); box-shadow: 0 0 1.4cqi .2cqi rgba(255, 59, 48, .75), 0 0 0 1px rgba(90, 0, 0, .5); }
+#panel-studio .lab-radio__marca .st-spia { width: max(10px, 1.7cqi); height: max(10px, 1.7cqi); margin-right: .6cqi; }
 
-/* il display VFD */
+/* il display a fosfori: le cifre del tempo, le barre, e il suono del seme sotto */
 #panel-studio .lab-radio__vfd {
-  position: relative; display: grid; grid-template-columns: 27cqi minmax(0, 1fr); align-items: center; gap: .5cqi 1.6cqi;
-  margin-top: 1.4cqi; padding: 1.3cqi 1.8cqi 1cqi; overflow: hidden;
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .8cqi 2.6cqi;
+  margin-top: 1.6cqi; padding: 1.4cqi 2cqi 1.2cqi; overflow: hidden;
   border: .9cqi solid #141518; border-radius: 1.6cqi;
-  background: radial-gradient(130% 150% at 50% 0%, #10201c, #050a09 70%);
+  background: radial-gradient(130% 150% at 50% 0%, #141c08, #070904 70%);
   box-shadow: 0 0 0 1px #868a91, 0 1px 0 1px rgba(255, 255, 255, .7), inset 0 0 2.6cqi rgba(0, 0, 0, .95);
+  color: var(--fosforo-spento);
 }
 #panel-studio .lab-radio__vfd::after { /* il vetro: un riflesso e la griglia a puntini del fosforo */
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(162deg, rgba(255, 255, 255, .12) 0 24%, rgba(255, 255, 255, 0) 24.4%),
-    radial-gradient(rgba(94, 242, 208, .05) 32%, transparent 36%) 0 0 / 3px 3px;
+  background: linear-gradient(162deg, rgba(255, 255, 255, .1) 0 24%, rgba(255, 255, 255, 0) 24.4%),
+    radial-gradient(rgba(204, 255, 0, .05) 32%, transparent 36%) 0 0 / 3px 3px;
 }
-#panel-studio .lab-radio__cifre { display: block; width: 100%; height: auto; overflow: visible; }
-#panel-studio .lab-radio__cifre [data-c] { fill: var(--vfd-spento); }
-#panel-studio .lab-radio__cifre [data-c].si { fill: var(--vfd); }
-#panel-studio .lab-radio__cifre text { font: 600 8.6px var(--serig); letter-spacing: .6px; fill: rgba(255, 179, 71, .2); }
-#panel-studio .lab-radio__cifre .lab-radio__mhz { font-size: 6.5px; }
-#panel-studio .lab-radio[data-on="1"] .lab-radio__cifre { filter: drop-shadow(0 0 .45cqi rgba(94, 242, 208, .65)); }
-#panel-studio .lab-radio[data-on="1"] .lab-radio__cifre :is(.lab-radio__fm, .lab-radio__mhz) { fill: #ffb347; }
-#panel-studio .lab-radio__cifre .lab-radio__st.si { fill: #ff6b5e; }
-#panel-studio .lab-radio__barre { display: block; width: 100%; height: max(46px, 13cqi); border: 0; background: none; box-shadow: none !important; }
-#panel-studio .lab-radio__riga { grid-column: 1 / -1; overflow: hidden; padding-top: .5cqi; border-top: 1px dashed rgba(94, 242, 208, .14); }
-#panel-studio .lab-radio__scorre { display: flex; width: 100%; white-space: nowrap; }
-#panel-studio :is(.lab-radio__brano, .lab-radio__eco) {
-  display: block; flex: 0 0 auto; max-width: 100%; padding-right: 8cqi; overflow: hidden; text-overflow: ellipsis;
-  color: rgba(94, 242, 208, .38); font: 400 max(11px, 2.6cqi)/1.4 var(--matrice); letter-spacing: .1em; text-transform: uppercase;
+#panel-studio .lab-radio__tempo { display: flex; align-items: baseline; gap: 1cqi; margin: 0; padding-left: .4cqi; }
+#panel-studio .lab-radio__tempo b { min-width: 2.9ch; font: 400 max(38px, 10cqi)/.86 var(--pzk-fa); letter-spacing: .02em; text-align: right; font-variant-numeric: tabular-nums; }
+#panel-studio .lab-radio__tempo small { font: 400 max(10px, 1.7cqi)/1 var(--pzk-mac); letter-spacing: .16em; text-transform: uppercase; }
+#panel-studio .lab-radio__barre { display: block; width: 100%; height: max(48px, 12cqi); border: 0; background: none; box-shadow: none !important; }
+#panel-studio .lab-radio__suono {
+  grid-column: 1 / -1; margin: 0; padding-top: .7cqi; border-top: 1px dashed rgba(204, 255, 0, .16);
+  font: 400 max(12px, 2.2cqi)/1.25 var(--pzk-fa); letter-spacing: .05em; overflow-wrap: break-word;
 }
-#panel-studio .lab-radio__riga { position: relative; }
-#panel-studio .lab-radio__riga::after { /* la matrice di punti: ogni lettera è fatta di puntini, come sul vetro vero */
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(90deg, rgba(5, 10, 9, .3) 0 1px, transparent 1px) 0 0 / 3px 3px, linear-gradient(rgba(5, 10, 9, .3) 0 1px, transparent 1px) 0 0 / 3px 3px;
-}
-#panel-studio .lab-radio__eco { display: none; }
-#panel-studio .lab-radio[data-on="1"] .lab-radio__scorre { width: max-content; animation: radio-scorri var(--scorri, 12s) linear infinite; }
-#panel-studio .lab-radio[data-on="1"] :is(.lab-radio__brano, .lab-radio__eco) { display: block; max-width: none; overflow: visible; color: var(--vfd); text-shadow: 0 0 .7cqi rgba(94, 242, 208, .7); }
+#panel-studio .lab-radio[data-on="1"] .lab-radio__vfd { color: var(--fosforo); }
+#panel-studio .lab-radio[data-on="1"] :is(.lab-radio__tempo, .lab-radio__suono) { text-shadow: 0 0 .7cqi rgba(204, 255, 0, .55); }
 
-/* la sintonia */
+/* la sintonia: una scala del tempo, da 70 a 110 battiti; la lancetta sta sui battiti del seme (--ago, dal modulo) */
 #panel-studio .lab-radio__sintonia {
-  position: relative; display: flex; height: max(32px, 8.4cqi); margin-top: 2.8cqi; overflow: visible;
+  position: relative; display: flex; height: max(34px, 7cqi); margin-top: 2.4cqi;
   border: 1px solid #000; border-radius: .9cqi; background: linear-gradient(#1d1e22, #0d0e10);
   box-shadow: inset 0 1px 3px #000, 0 1px 0 rgba(255, 255, 255, .8);
 }
-#panel-studio .lab-radio__banda {
-  display: grid; grid-template-rows: 1fr 1fr; padding: 0; border-radius: .8cqi 0 0 .8cqi; overflow: hidden;
-  font: 600 max(8px, 1.7cqi)/1 var(--serig); letter-spacing: .12em; text-transform: uppercase;
-}
-#panel-studio .lab-radio__banda b { display: grid; place-items: center; padding: 0 1.3cqi; font-weight: 600; }
-#panel-studio .lab-radio__banda b:first-child { background: var(--pzk-rosso); color: #fff; }
-#panel-studio .lab-radio__banda b:last-child { background: #2b2d33; color: #ffb347; }
-#panel-studio .lab-radio__unita { display: grid; grid-template-rows: 1fr 1fr; align-items: center; padding: 0 1cqi 0 0; color: #9da1a8; font: 600 max(6.5px, 1.15cqi)/1 var(--serig); letter-spacing: .08em; white-space: nowrap; }
-#panel-studio .lab-radio__unita b { font-weight: 600; }
-#panel-studio .lab-radio__unita b:last-child { color: #d9a04c; }
 #panel-studio .lab-radio__scala {
-  position: relative; flex: 1 1 auto; margin: 0 3cqi 0 2.4cqi;
-  background: repeating-linear-gradient(90deg, rgba(240, 236, 222, .55) 0 1px, transparent 1px 100%) 0 48% / calc(100% / 40.999) 16% repeat-x,
-    linear-gradient(rgba(240, 236, 222, .22), rgba(240, 236, 222, .22)) 0 50% / 100% 1px no-repeat,
-    repeating-linear-gradient(90deg, rgba(255, 179, 71, .45) 0 1px, transparent 1px 100%) 0 54% / calc(100% / 27.999) 9% repeat-x;
+  position: relative; flex: 1 1 auto; margin: 0 3cqi;
+  background:
+    repeating-linear-gradient(90deg, rgba(242, 238, 227, .7) 0 1px, transparent 1px 100%) 0 100% / calc((100% - 1px) / 4) 34% repeat-x,
+    repeating-linear-gradient(90deg, rgba(242, 238, 227, .45) 0 1px, transparent 1px 100%) 0 100% / calc((100% - 1px) / 20) 18% repeat-x,
+    linear-gradient(rgba(242, 238, 227, .3), rgba(242, 238, 227, .3)) 0 66% / 100% 1px no-repeat;
 }
-#panel-studio .lab-radio__scala > i, #panel-studio .lab-radio__am i {
-  position: absolute; top: 6%; translate: -50% 0; color: #ece8db; font: 600 max(8px, 1.6cqi)/1 var(--serig); font-style: normal; letter-spacing: .04em;
+#panel-studio .lab-radio__scala > i {
+  position: absolute; top: 10%; translate: -50% 0; color: var(--pzk-carta); font: 400 max(11px, 1.9cqi)/1 var(--pzk-fa); font-style: normal; letter-spacing: .04em;
 }
-#panel-studio .lab-radio__am { position: absolute; inset: 0; pointer-events: none; }
-#panel-studio .lab-radio__am i { top: auto; bottom: 6%; color: #e0a24f; font-size: max(7px, 1.35cqi); }
-#panel-studio .lab-radio__qui { /* il cerchio a pennarello sulla nostra frequenza */
-  position: absolute; top: -3.4cqi; translate: -50% 0; color: var(--pzk-rosso); font: 400 max(9px, 1.9cqi)/1 var(--pzk-marker); rotate: -6deg; white-space: nowrap;
-}
-#panel-studio .lab-radio__qui::after {
-  content: ""; position: absolute; left: 50%; top: 2.5cqi; width: max(22px, 5.4cqi); height: max(19px, 5cqi); translate: -50% 0;
-  border: max(1.5px, .4cqi) solid var(--pzk-rosso); border-radius: 48% 52% 46% 54%; rotate: 8deg; opacity: .9;
+#panel-studio .lab-radio__unita {
+  display: grid; place-items: center; padding: 0 1.8cqi; border-left: 1px solid rgba(242, 238, 227, .12);
+  color: var(--pzk-carta); font: 400 max(10px, 1.5cqi)/1 var(--pzk-mac); letter-spacing: .16em; text-transform: uppercase;
 }
 #panel-studio .lab-radio__ago {
-  --ago: 0; position: absolute; inset: -14% 0; pointer-events: none; transform: translateX(calc(var(--ago) * 100%));
+  position: absolute; inset: -12% 0; pointer-events: none;
+  transform: translateX(calc(var(--ago, 0) * 100%)); transition: transform .8s cubic-bezier(.45, 0, .3, 1);
 }
 #panel-studio .lab-radio__ago::before {
-  content: ""; position: absolute; left: -1px; top: 0; bottom: 0; width: max(2px, .45cqi); border-radius: 2px; background: #ff3b30;
+  content: ""; position: absolute; left: -1px; top: 0; bottom: 0; width: max(2px, .5cqi); border-radius: 2px;
+  background: linear-gradient(90deg, #8c0c16, #e0353f 50%, var(--pzk-rosso));
 }
-#panel-studio .lab-radio[data-on="1"] .lab-radio__ago { --ago: .0634; animation: radio-cerca 1.4s cubic-bezier(.45, 0, .3, 1) both; }
-#panel-studio .lab-radio[data-on="1"] .lab-radio__ago::before { box-shadow: 0 0 .9cqi rgba(255, 70, 50, .9); }
+/* accendendo, la lancetta fa il giro della scala e si ferma sul tempo del seme */
+#panel-studio .lab-radio[data-on="1"] .lab-radio__ago { animation: radio-cerca 1.4s cubic-bezier(.45, 0, .3, 1) both; }
 
-/* le targhette serigrafate sotto la sintonia */
-#panel-studio .lab-radio__targhe {
-  display: flex; justify-content: space-between; gap: 2cqi; margin-top: 1.5cqi; padding: 0 .4cqi;
-  color: #4b4e55; font: 600 max(6.5px, 1.3cqi)/1.1 var(--serig); letter-spacing: .22em; text-transform: uppercase;
-}
-#panel-studio .lab-radio__targhe span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#panel-studio .lab-radio__targhe span:last-child { padding: .25cqi .9cqi; border: 1px solid #6d7178; border-radius: .4cqi; }
-
-/* altoparlanti, cassetta, manopole */
+/* altoparlanti, cassetta, manopola */
 #panel-studio .lab-radio__giu {
-  display: grid; grid-template-columns: 31cqi minmax(0, 1fr) 31cqi; align-items: center; gap: 1.8cqi;
-  margin-top: 1.2cqi; padding: 1.6cqi; border-radius: 2.2cqi;
+  display: grid; grid-template-columns: 29cqi minmax(0, 1fr) 29cqi; align-items: center; gap: 1.8cqi;
+  margin-top: 2.2cqi; padding: 1.6cqi; border-radius: 2.2cqi;
   background: linear-gradient(rgba(0, 0, 0, .05), rgba(0, 0, 0, .38)), url(radio/plastica.webp) 0 0 / 256px 256px, #1c1d20; /* ABS goffrato vero */
   box-shadow: inset 0 .4cqi 1cqi rgba(0, 0, 0, .85), 0 1px 0 rgba(255, 255, 255, .85);
 }
 #panel-studio .lab-radio__cono { display: block; aspect-ratio: 1; filter: drop-shadow(0 .6cqi .7cqi rgba(0, 0, 0, .6)); }
 #panel-studio .lab-radio__cono svg { display: block; width: 100%; height: 100%; }
 #panel-studio .lab-radio__membrana { transform: translate(50px, 50px) scale(calc(1 + var(--bassi, 0) * .1)); }
-#panel-studio .lab-radio__targhetta { font: 600 3.4px var(--serig); letter-spacing: .3px; fill: #2a2b2f; }
-#panel-studio .lab-radio__centro { display: grid; gap: 1.6cqi; align-content: center; min-width: 0; }
-#panel-studio .lab-radio__cassetta { display: block; width: 100%; height: auto; }
-#panel-studio .lab-radio__c60 { font: 600 6px var(--serig); letter-spacing: .7px; fill: #fff; }
-#panel-studio .lab-radio__mano { font: 400 11px var(--pzk-marker); fill: #1446a0; }
+#panel-studio .lab-radio__centro { display: grid; gap: 2cqi; align-content: center; justify-items: center; min-width: 0; }
+/* la cassetta è un contenitore suo: l'etichetta scritta a mano si misura su di lei */
+#panel-studio .lab-radio__cassetta { container-type: inline-size; position: relative; width: 100%; }
+#panel-studio .lab-radio__scocca { display: block; width: 100%; height: auto; }
+/* la scritta a mano sta sulle due righe stampate dell'etichetta (y 30 e 43 su 104): una riga vale 13/160 della
+   larghezza; se il titolo non ci sta in due righe finisce coi puntini */
+#panel-studio .lab-radio__etichetta {
+  position: absolute; left: 14%; right: 14%; top: 16.6%; height: 26.4%; margin: 0; overflow: hidden;
+  color: var(--pzk-penna); font: 400 max(10px, 7cqi)/max(11px, 8.125cqi) var(--pzk-marker); overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+  rotate: -1deg;
+}
 #panel-studio .lab-radio__bobina { transform-box: fill-box; transform-origin: center; }
-#panel-studio .lab-radio__pomelli { display: flex; justify-content: space-around; gap: 1cqi; }
-#panel-studio .lab-radio__pomello { display: grid; justify-items: center; gap: .6cqi; }
-#panel-studio .lab-radio__pomello small { max-width: 14cqi; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #c9ccd1; font: 600 max(7px, 1.35cqi)/1.1 var(--serig); letter-spacing: .18em; text-transform: uppercase; }
 #panel-studio .lab-radio__ghiera { /* la ghiera graduata stampata sotto la manopola: tacche da 0 a 10 su 270 gradi */
   display: grid; place-items: center; padding: max(4px, 1.3cqi); border-radius: 50%;
-  background: conic-gradient(from -135deg, transparent 0 270deg, #1b1c1f 270deg) , repeating-conic-gradient(from -135.7deg, rgba(236, 232, 219, .8) 0 1.4deg, transparent 1.4deg 27deg),
+  background: conic-gradient(from -135deg, transparent 0 270deg, #1b1c1f 270deg), repeating-conic-gradient(from -135.7deg, rgba(242, 238, 227, .8) 0 1.4deg, transparent 1.4deg 27deg),
     radial-gradient(closest-side, #1b1c1f 80%, #2c2e33);
 }
 #panel-studio .lab-radio__manopola {
-  position: relative; display: block; width: max(24px, 7.6cqi); aspect-ratio: 1; border-radius: 50%; cursor: grab; touch-action: none;
+  position: relative; display: block; width: max(30px, 7.6cqi); aspect-ratio: 1; border-radius: 50%; cursor: grab; touch-action: none;
   background: url(radio/manopola.webp) center / 100% 100% no-repeat, #141416; /* foto: gomma zigrinata e tappo d'alluminio tornito */
   box-shadow: 0 0 0 1px #000, 0 .7cqi 1cqi rgba(0, 0, 0, .8);
 }
@@ -356,61 +253,35 @@
   background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, .45), transparent 45%); box-shadow: inset 0 -.3cqi .4cqi rgba(0, 0, 0, .3);
 }
 #panel-studio .lab-radio__manopola::after { /* il segno, che gira col volume */
-  content: ""; position: absolute; left: 50%; top: 19%; width: max(2px, .55cqi); height: 28%; translate: -50% 0; border-radius: 2px; background: #ff3b30;
+  content: ""; position: absolute; left: 50%; top: 19%; width: max(2px, .55cqi); height: 28%; translate: -50% 0; border-radius: 2px; background: var(--pzk-rosso);
   transform-origin: 50% 110.7%; rotate: calc(-135deg + var(--vol, .55) * 270deg); transition: rotate .12s;
 }
-#panel-studio .lab-radio__manopola--bassi { --vol: 1; cursor: pointer; }
-#panel-studio .lab-radio__manopola--bassi.giu { animation: radio-scuoti .4s; }
 
-/* il bollino «non è Spotify» sul fianco */
-#panel-studio .lab-radio__timbro {
-  position: absolute; right: 4cqi; bottom: -2.4cqi; z-index: 3; padding: .5cqi 1.4cqi .4cqi;
-  border: 2px solid var(--pzk-rosso); outline: 1px solid var(--pzk-rosso); outline-offset: -5px; background: #f6efd9; color: var(--pzk-rosso);
-  font: 400 max(10px, 2.2cqi)/1.1 var(--pzk-fa); letter-spacing: .1em; text-transform: uppercase; rotate: -5deg; white-space: nowrap;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .35);
-}
-#panel-studio .lab__card[data-lab="radio"] .lab__nota { margin-top: 18px; }
-
-/* ── acceso: si muove (e solo allora) ───────────────────────────────────────────────────────────────────────────── */
-#panel-studio .lab-radio[data-on="1"] .lab-radio__testa { animation: radio-annuisci calc(var(--battito, .7s) * 2) ease-in-out infinite; }
-#panel-studio .lab-radio[data-on="1"] .lab-radio__guscio { animation: radio-guscio var(--battito, .7s) ease-in-out infinite; }
+/* ── accesa: si muove (e solo allora) ───────────────────────────────────────────────────────────────────────────── */
+#panel-studio .lab-radio[data-on="1"] .lab-radio__dj { animation: radio-balla calc(var(--battito, .7s) * 2) ease-in-out infinite; }
 #panel-studio .lab-radio[data-on="1"] .lab-radio__bobina { animation: radio-giro 2.4s linear infinite; }
-#panel-studio .lab-radio[data-on="1"] .lab-radio__note i { animation: radio-nota 2.7s ease-out infinite; }
-#panel-studio .lab-radio[data-on="1"] .lab-radio__note i:nth-child(2) { animation-delay: .9s; }
-#panel-studio .lab-radio[data-on="1"] .lab-radio__note i:nth-child(3) { animation-delay: 1.8s; }
-#panel-studio .lab-radio[data-on="1"] .lab-radio__onde s { animation: radio-onda 1.8s ease-out infinite; }
-#panel-studio .lab-radio[data-on="1"] .lab-radio__onde s:nth-child(2) { animation-delay: .6s; }
-#panel-studio .lab-radio[data-on="1"] .lab-radio__onde s:nth-child(3) { animation-delay: 1.2s; }
 /* fuori dallo schermo tutto si ferma */
 #panel-studio .lab-radio[data-vis="0"] :is(*, *::before, *::after) { animation-play-state: paused !important; }
 
-@keyframes radio-occhiali { from { transform: translateY(-14px); opacity: 0; } }
-@keyframes radio-scorri { to { transform: translateX(-50%); } }
 @keyframes radio-giro { to { transform: rotate(-360deg); } }
-@keyframes radio-cerca { 0% { transform: translateX(0); } 55% { transform: translateX(96%); } 78% { transform: translateX(3%); } 100% { transform: translateX(6.34%); } }
-@keyframes radio-annuisci { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-8deg); } 50% { transform: rotate(1deg); } 75% { transform: rotate(-7deg); } }
-@keyframes radio-guscio { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.6px) rotate(-1.5deg); } }
-@keyframes radio-nota { 0% { opacity: 0; transform: translate(0, 0) rotate(-12deg) scale(.7); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(6cqi, -13cqi) rotate(14deg) scale(1.1); } }
-@keyframes radio-onda { 0% { opacity: .9; transform: scale(.4); } 100% { opacity: 0; transform: scale(1.8); } }
-@keyframes radio-premi { 0% { transform: translateY(0); } 35% { transform: translateY(.8cqi); box-shadow: inset 0 1px 0 #fff, 0 .1cqi 0 #6b6f76; } 100% { transform: translateY(0); } }
-@keyframes radio-salto { 0% { transform: scale(1, 1); } 30% { transform: scale(1.08, .9); } 60% { transform: translateY(-1.6cqi) scale(.96, 1.06); } 100% { transform: none; } }
-@keyframes radio-antenna { 0% { rotate: 15deg; } 30% { rotate: 6deg; } 55% { rotate: 21deg; } 78% { rotate: 12deg; } 100% { rotate: 15deg; } }
-@keyframes radio-scuoti { 0%, 100% { rotate: 0deg; } 25% { rotate: 14deg; } 50% { rotate: -10deg; } 75% { rotate: 6deg; } }
+@keyframes radio-cerca {
+  0% { transform: translateX(0); } 55% { transform: translateX(96%); }
+  78% { transform: translateX(calc(var(--ago, 0) * 100% - 4%)); } 100% { transform: translateX(calc(var(--ago, 0) * 100%)); }
+}
+/* un saltello per battito, appena storto da una parte e dall'altra */
+@keyframes radio-balla {
+  0%, 50%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-1.1cqi) rotate(-3deg); }
+  75% { transform: translateY(-1.1cqi) rotate(3deg); }
+}
 
-/* ── stretto (telefono): via i tasti finti in più, il motto va a capo ────────────────────────────────────────── */
-@container (max-width: 420px) {
-  #panel-studio .lab-radio__tasti i:is(.lab-radio__rec, .lab-radio__eject) { display: none; }
-  #panel-studio .lab-radio__nome small, #panel-studio .lab-radio__premi { display: none; }
-  #panel-studio .lab-radio__postit { width: 27cqi; right: 15cqi; }
-  #panel-studio .lab-radio__tasti u, #panel-studio .lab-radio__targhe span:first-child, #panel-studio .lab-radio__unita { display: none; }
-  #panel-studio .lab-radio__targhe { justify-content: flex-end; }
-  #panel-studio .lab-radio__nome { flex: 0 0 auto; max-width: 42cqi; }
-  #panel-studio .lab-radio__motto { font-size: max(9px, 2.2cqi); }
+/* ── stretto (telefono): altoparlanti più piccoli, così la cassetta ha posto per l'etichetta ───────────────────── */
+@container (max-width: 480px) {
+  #panel-studio .lab-radio__giu { grid-template-columns: 26cqi minmax(0, 1fr) 26cqi; }
+  #panel-studio .lab-radio__controlli { gap: 2.4cqi; padding-inline: 2.6cqi; }
+  #panel-studio .lab-radio__vfd { column-gap: 2cqi; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   #panel-studio .lab-radio :is(*, *::before, *::after) { animation: none !important; transition: none !important; }
-  #panel-studio .lab-radio[data-on="1"] .lab-radio__scorre { width: 100%; }
-  #panel-studio .lab-radio[data-on="1"] .lab-radio__brano { max-width: 100%; overflow: hidden; }
-  #panel-studio .lab-radio[data-on="1"] .lab-radio__eco { display: none; }
 }

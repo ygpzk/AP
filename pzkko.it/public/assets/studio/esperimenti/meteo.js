@@ -1,211 +1,86 @@
-// 09 · Meteo vivo. Il meteo vero di Mantova dalla funzione /api/meteo/ (Open-Meteo,
+// 09 Meteo vivo. Il meteo vero di Mantova dalla funzione /api/meteo/ (Open-Meteo,
 // in cache dieci minuti sul server): temperatura, vento, pioggia delle ultime ore
-// e un disegno che cambia con il codice WMO. Se il ponte non risponde, lo dice.
-// La grafica (29.11, rifatta «più vera»): la finestra di casa sul lago di Mezzo, con Mantova controluce (castello,
-// torre della Gabbia, cupola di Sant'Andrea) e il cielo che cambia col codice: nuvole volumetriche (rumore frattale),
-// pioggia e gocce sul vetro che rovesciano il paesaggio come lenti, neve, nebbia che si mangia la città, lampi.
-// Sul vetro il termometro a ventosa, sul davanzale la chiocciola. Sotto, una stazione meteo a cristalli liquidi con le
-// cifre a sette segmenti (quelle spente si vedono in filigrana, come sui display veri) e il nastro a matrice di punti;
-// le note sono etichette Dymo; poi il ritaglio della «Gazzetta del Muro». Con «ascolta fuori» il tempo si sente:
-// suoni sintetizzati con Web Audio, solo dopo il clic, fermi quando la scheda non si vede.
-// Le materie vere (Replicate, gpt-image-2, poi webp in vignette/meteo/): pietra e mattoni della città e le increspature
-// del lago sono texture grigie in «overlay», quindi prendono il colore che il tempo dà alla sagoma e all'acqua.
-// Le battute sono battute; i numeri sono solo quelli di /api/meteo/.
-import { esc } from '../utils.js'
+// e un disegno che cambia con il codice WMO.
+//
+// Rifatta il 2.12.2026 nello stile del muro. La finestra di casa sul lago di Mezzo
+// resta la scena (Mantova controluce, cielo, pioggia, neve, nebbia, lampi), ma il
+// resto è una sola cosa vera: il vetro con la chiocciola socchiusa sul davanzale e
+// il foglio d'osservazione attaccato sotto, coi numeri di adesso. Niente giornale,
+// niente etichette Dymo, niente battute: sul foglio vanno solo i dati.
+//
+// La chiocciola è quella del regime standard (comuni.js): la stessa mascotte del
+// lumacotchi, qui stampata su un cartoncino e appoggiata al marmo. Cambia posa col
+// tempo (dorme di notte, si chiude nel guscio col temporale) ma non ha una faccia
+// disegnata a mano nel modulo.
+//
+// Le materie sono le solite (Replicate, gpt-image-2, webp in vignette/meteo/):
+// il legno del telaio, il marmo del davanzale, la pietra e i mattoni della città
+// e le onde del lago, in «overlay», così prendono il colore che il tempo dà alla
+// sagoma e all'acqua.
+//
+// Con «ascolta fuori» il tempo si sente: suoni sintetizzati con Web Audio, solo
+// dopo il clic, fermi quando la scheda non si vede.
+import { esc, data } from '../utils.js'
+import { mascotte, CARTELLA } from '../comuni.js'
 
 const T = {
   it: {
-    nota: 'Il meteo vero di Mantova, da Open-Meteo attraverso /api/meteo/. La funzione tiene la risposta in cache dieci minuti: il servizio non vede ogni visita. Le battute invece sono nostre.',
     vento: 'vento',
     pioggia: 'pioggia 12 h',
-    neve: 'neve',
     visibilita: 'visibilità',
-    adesso: 'adesso',
     nonRisponde: 'il meteo non risponde',
     pronta: 'Open-Meteo',
-    attesa: 'guardo fuori…',
+    attesa: 'in attesa',
+    adesso: 'adesso',
     gradi: '°C',
     kmh: 'km/h',
     mm: 'mm',
     m: 'm',
+    km: 'km',
     rilevato: 'rilevato alle',
-    diretta: 'in diretta',
-    meteo: 'meteo',
-    testata: 'La Gazzetta del Muro',
-    sezione: 'il tempo · edizione di Mantova',
-    chiedi: 'senti la chiocciola',
-    sintonizzo: 'sintonizzo l’antenna…',
-    segnale: 'segnale assente',
-    torno: 'torno subito',
-    calma: '(sono una chiocciola: con calma)',
-    timbro: 'non pervenuto',
-    postit: 'non toccate l’antenna!',
-    da: 'da',
-    lontano: '← Milano (lontano)',
-    figura: (cielo, gradi) => `Il Telemuro col meteorologo-chiocciola davanti alla cartina, che indica Mantova: ${cielo}, ${gradi}.`,
-    figuraGiu: 'Il Telemuro senza segnale, col monoscopio e un biglietto «torno subito»: il meteo non risponde.',
-    figuraAttesa: 'Il Telemuro si sta sintonizzando.',
-    bussola: ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'],
+    osservazione: 'osservazione meteorologica',
+    luogo: 'Mantova',
+    aggiorna: 'aggiorna',
+    aggiorno: 'aggiorno…',
     ascolta: 'ascolta fuori',
-    zitto: 'chiudi la finestra',
-    stazione: 'stazione meteo',
-    postitFinestra: 'la chiocciola è di guardia',
+    zitto: 'spegni',
+    segnale: 'segnale assente',
+    figura: (cielo, gradi) => `La finestra di casa su Mantova: ${cielo}, ${gradi}.`,
+    figuraGiu: 'La finestra di casa su Mantova: il meteo non risponde.',
+    figuraAttesa: 'La finestra di casa su Mantova: in attesa del meteo.',
   },
   en: {
-    nota: 'The real weather in Mantova, from Open-Meteo through /api/meteo/. The function caches the answer for ten minutes: the service does not see every visit. The jokes, though, are ours.',
     vento: 'wind',
     pioggia: 'rain 12 h',
-    neve: 'snow',
     visibilita: 'visibility',
-    adesso: 'now',
-    nonRisponde: 'weather is not answering',
+    nonRisponde: 'the weather is not answering',
     pronta: 'Open-Meteo',
-    attesa: 'looking outside…',
+    attesa: 'waiting',
+    adesso: 'now',
     gradi: '°C',
     kmh: 'km/h',
     mm: 'mm',
     m: 'm',
+    km: 'km',
     rilevato: 'observed at',
-    diretta: 'live',
-    meteo: 'weather',
-    testata: 'The Wall Gazette',
-    sezione: 'weather · Mantova edition',
-    chiedi: 'ask the snail',
-    sintonizzo: 'tuning the antenna…',
-    segnale: 'no signal',
-    torno: 'back soon',
-    calma: '(I’m a snail: give it time)',
-    timbro: 'not received',
-    postit: 'don’t touch the antenna!',
-    da: 'from',
-    lontano: '← Milan (far away)',
-    figura: (cielo, gradi) => `The Telemuro TV with the snail weatherman in front of the map, pointing at Mantova: ${cielo}, ${gradi}.`,
-    figuraGiu: 'The Telemuro TV with no signal, a test card and a «back soon» note: the weather is not answering.',
-    figuraAttesa: 'The Telemuro TV is tuning in.',
-    bussola: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'],
+    osservazione: 'weather observation',
+    luogo: 'Mantova',
+    aggiorna: 'refresh',
+    aggiorno: 'refreshing…',
     ascolta: 'listen outside',
-    zitto: 'close the window',
-    stazione: 'weather station',
-    postitFinestra: 'snail on duty',
+    zitto: 'turn off',
+    segnale: 'no signal',
+    figura: (cielo, gradi) => `The window at home over Mantova: ${cielo}, ${gradi}.`,
+    figuraGiu: 'The window at home over Mantova: the weather is not answering.',
+    figuraAttesa: 'The window at home over Mantova: waiting for the weather.',
   },
 }
 const t = (lang, k) => (T[lang] || T.en)[k] ?? T.en[k]
 
-// le battute, per famiglia del tempo (e la notte serena a parte)
-const BATTUTE = {
-  it: {
-    sereno: [
-      'Sereno. La chiocciola ha messo gli occhiali da sole: oggi esce dal guscio.',
-      'Sole su Mantova: i lavori in corso procedono abbronzati.',
-      'Neanche una nuvola. Se piove è il vicino che annaffia i gerani.',
-    ],
-    notte: [
-      'Sereno di notte. Occhiali da sole lo stesso: è una questione di stile.',
-      'Cielo pulito e stelle accese: la chiocciola fa il turno di notte.',
-    ],
-    poco: [
-      'Un po’ di sole e un po’ di nuvole: il tempo non ha ancora deciso, come noi.',
-      'Nuvole sparse. Il sole fa capolino come chi arriva tardi al lavoro.',
-      'Variabile: porta ombrello e occhiali, e decidi in strada.',
-    ],
-    nuvoloso: [
-      'Coperto. Grigio padano d’ordinanza: cinquanta sfumature, tutte uguali.',
-      'Il cielo è un foglio di cartongesso. Lavori in corso anche lassù.',
-      'Nuvoloso: perfetto per stare dentro e dire che fuori è brutto.',
-    ],
-    nebbia: [
-      'Nebbia. Visibilità: zero, come sempre.',
-      'La chiocciola è davanti alla cartina. Fidatevi: c’è.',
-      'Nebbia padana: si taglia col coltello e si serve coi tortelli.',
-    ],
-    pioggia: [
-      'Piove! La chiocciola è felicissima: per lei oggi è festa.',
-      'Ombrello aperto, guscio lucido. Una lumaca non chiede altro.',
-      'Pioggia su Mantova: i laghi fanno il pieno.',
-    ],
-    neve: [
-      'Nevica. La chiocciola ha messo la sciarpa e chiama il guscio «igloo».',
-      'Neve sul muro: i graffiti vanno in letargo.',
-      'Fiocchi in arrivo. Scuole chiuse? No. Mi dispiace.',
-    ],
-    temporale: [
-      'Temporale. Il meteorologo è rientrato nel guscio e non risponde.',
-      'Tuoni e fulmini: staccate la spina del televisore, non la chiocciola.',
-      'La chiocciola vi saluta da dentro il guscio. Linea allo studio.',
-    ],
-    giu: [
-      'Il meteo non risponde. La chiocciola è uscita a guardare il cielo di persona: torna presto (è una chiocciola: presto per modo di dire).',
-      'Segnale assente. Affacciatevi alla finestra: è gratis e funziona sempre.',
-      'Il ponte col meteo è giù. Riprovo da solo fra qualche minuto.',
-    ],
-    attesa: ['Sintonizzo l’antenna. Un attimo, c’è la stagnola da sistemare.'],
-  },
-  en: {
-    sereno: [
-      'Clear skies. The snail put its sunglasses on: today it leaves the shell.',
-      'Sun over Mantova: the roadworks are getting a tan.',
-      'Not a cloud. If it rains, it’s the neighbour watering the geraniums.',
-    ],
-    notte: [
-      'Clear night. Sunglasses anyway: it’s a matter of style.',
-      'Clean sky, stars on: the snail is on the night shift.',
-    ],
-    poco: [
-      'A bit of sun, a bit of cloud: the weather hasn’t decided yet, like us.',
-      'Scattered clouds. The sun peeks in like someone late for work.',
-      'Changeable: bring an umbrella and sunglasses, decide on the street.',
-    ],
-    nuvoloso: [
-      'Overcast. Regulation Po valley grey: fifty shades, all the same.',
-      'The sky is a sheet of plasterboard. Roadworks up there too.',
-      'Cloudy: perfect for staying in and saying it’s ugly outside.',
-    ],
-    nebbia: [
-      'Fog. Visibility: zero, as usual.',
-      'The snail is in front of the map. Trust us: it is.',
-      'Po valley fog: you cut it with a knife and serve it with tortelli.',
-    ],
-    pioggia: [
-      'It’s raining! The snail is thrilled: for snails, today is a holiday.',
-      'Umbrella open, shell shiny. A snail asks for nothing more.',
-      'Rain over Mantova: the lakes are filling up.',
-    ],
-    neve: [
-      'Snowing. The snail put its scarf on and calls its shell «the igloo».',
-      'Snow on the wall: the graffiti go into hibernation.',
-      'Flakes incoming. Schools closed? No. Sorry.',
-    ],
-    temporale: [
-      'Thunderstorm. The weatherman went back into its shell and is not answering.',
-      'Thunder and lightning: unplug the TV, not the snail.',
-      'The snail greets you from inside its shell. Back to the studio.',
-    ],
-    giu: [
-      'The weather is not answering. The snail went out to look at the sky in person: back soon (it’s a snail: «soon» is relative).',
-      'No signal. Look out of the window: it’s free and it always works.',
-      'The weather bridge is down. I’ll try again on my own in a few minutes.',
-    ],
-    attesa: ['Tuning the antenna. One moment, the tinfoil needs fixing.'],
-  },
-}
+// le posizioni della mascotte: di notte dorme, col temporale e la neve si chiude
+// nel guscio, con la pioggia balla (è una chiocciola), negli altri giorni striscia.
+const posa = (f, notte) => (notte ? 'dorme' : f === 'giu' ? 'dorme' : f === 'temporale' || f === 'neve' ? 'guscio' : f === 'pioggia' ? 'balla' : 'striscia')
 
-// la temperatura: una fascia e una frase
-const FASCE = [
-  [0, 'gelo', 'Sotto zero: anche il mercurio vorrebbe un caffè caldo.', 'Below zero: even the mercury wants a hot coffee.'],
-  [8, 'freddo', 'Fa freddo: piumino, sciarpa e guscio ben chiuso.', 'Cold: puffer jacket, scarf and shell shut tight.'],
-  [16, 'fresco', 'Fresco: la giacca sì, il piumino forse.', 'Cool: jacket yes, puffer maybe.'],
-  [24, 'mite', 'Si sta bene. Sospetto.', 'It’s nice out. Suspicious.'],
-  [30, 'caldo', 'Caldo: la chiocciola cerca ombra e un ghiacciolo.', 'Warm: the snail is looking for shade and an ice lolly.'],
-  [Infinity, 'afa', 'Afa padana: si suda anche stando fermi. Soprattutto stando fermi.', 'Po valley swelter: you sweat standing still. Especially standing still.'],
-]
-const fascia = (gradi) => FASCE.find(([max]) => gradi < max)
-
-const NOTE = {
-  vento: [[5, 'calma piatta', 'flat calm'], [15, 'brezza', 'breeze'], [30, 'vento vero', 'proper wind'], [50, 'tenetevi il cappello', 'hold on to your hat'], [Infinity, 'chiudete le persiane', 'shut the shutters']],
-  pioggia: [[0.05, 'asciutto', 'bone dry'], [2, 'due gocce', 'a few drops'], [10, 'bagnato', 'wet'], [25, 'secchiate', 'buckets'], [Infinity, 'trabocca!', 'overflowing!']],
-  vis: [[1000, 'zero, come sempre', 'zero, as usual'], [5000, 'così così', 'so-so'], [15000, 'si vede bene', 'clear view'], [Infinity, 'si vedono le Alpi (quasi)', 'you can almost see the Alps']],
-}
-const nota = (tipo, v, lang) => { const r = NOTE[tipo].find(([max]) => v < max); return r ? r[lang === 'it' ? 1 : 2] : '' }
 
 const CODICI = {
   0: ['sereno', 'clear'], 1: ['quasi sereno', 'mostly clear'], 2: ['poco nuvoloso', 'partly cloudy'], 3: ['nuvoloso', 'cloudy'],
@@ -369,105 +244,6 @@ function quadrante() {
   </svg>`
 }
 
-// la chiocciola sul davanzale (la mascotte del muro, qui in versione «vera»: guscio con le bande e la spirale)
-function spirale(cx, cy, giri, r0, r1) {
-  const n = 90
-  let d = ''
-  for (let i = 0; i <= n; i++) {
-    const a = (i / n) * giri * Math.PI * 2 + 2.4
-    const rr = r0 + (r1 - r0) * (i / n)
-    d += `${i ? 'L' : 'M'}${f1(cx + Math.cos(a) * rr)} ${f1(cy + Math.sin(a) * rr)}`
-  }
-  return d
-}
-function lumaca() {
-  return `<svg class="lab-meteo__lumaca" viewBox="0 0 90 52" aria-hidden="true" focusable="false">
-    <defs>
-      <radialGradient id="mt-guscio" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#e9b77a"/><stop offset=".55" stop-color="#a8632d"/><stop offset="1" stop-color="#5a2d12"/></radialGradient>
-      <linearGradient id="mt-pelle" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9a68a"/><stop offset="1" stop-color="#7d6a52"/></linearGradient>
-    </defs>
-    <ellipse cx="44" cy="49.5" rx="40" ry="2.4" fill="rgba(0,0,0,.28)"/>
-    <path d="M4 49c8-1 18-1 28-1" stroke="rgba(255,255,255,.5)" stroke-width="1.6" stroke-linecap="round" class="lab-meteo__bava"/>
-    <g class="lab-meteo__testa">
-      <path d="M14 49c2-5 14-6 30-6h18c4-6 5-14 9-18 4-3 9-1 9 5 0 8-4 13-6 19-1 2-3 2-6 2H16c-2 0-3-1-2-2z" fill="url(#mt-pelle)"/>
-      <path d="M71 26C69 18 67 13 64 9M76 26C78 18 81 13 84 10" fill="none" stroke="#7d6a52" stroke-width="1.8" stroke-linecap="round"/>
-      <circle cx="64" cy="9" r="2" fill="#2b2118"/><circle cx="84" cy="10" r="2" fill="#2b2118"/>
-      <path d="M20 46c10-2 24-2 40-2" stroke="rgba(255,255,255,.28)" stroke-width="1"/>
-    </g>
-    <circle cx="36" cy="27" r="19" fill="url(#mt-guscio)"/>
-    <path d="${spirale(36, 27, 2.5, 1.5, 17)}" fill="none" stroke="#4a210b" stroke-width="2" stroke-linecap="round" opacity=".75"/>
-    <path d="${spirale(36, 27, 2.5, 1.5, 17)}" fill="none" stroke="#f3cf9c" stroke-width=".7" stroke-linecap="round" transform="translate(-.9 -.9)" opacity=".7"/>
-    <ellipse cx="28" cy="15" rx="7" ry="3.4" fill="#fff" opacity=".35" transform="rotate(-28 28 15)"/>
-  </svg>`
-}
-
-// ── la stazione meteo a cristalli liquidi: cifre a sette segmenti disegnate (con i segmenti spenti in filigrana,
-// come sui display veri), pittogrammi, bussola a 16 settori, barre della pioggia. Tutto in SVG con viewBox fisso:
-// i numeri non possono uscire dal riquadro.
-const SEG = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', '-': 'g', ' ': '', L: 'def', o: 'cdeg', E: 'adefg', r: 'eg', n: 'ceg' }
-function cifra(ch, dp, x, y, h, spente = true) {
-  const s = h / 18, t = 2.3, g = 0.45, xl = 1, xr = 9, top = 1, mid = 9, bot = 17
-  const H = (x0, x1, yy) => `${x0},${yy} ${x0 + t / 2},${yy - t / 2} ${x1 - t / 2},${yy - t / 2} ${x1},${yy} ${x1 - t / 2},${yy + t / 2} ${x0 + t / 2},${yy + t / 2}`
-  const V = (xx, y0, y1) => `${xx},${y0} ${xx + t / 2},${y0 + t / 2} ${xx + t / 2},${y1 - t / 2} ${xx},${y1} ${xx - t / 2},${y1 - t / 2} ${xx - t / 2},${y0 + t / 2}`
-  const P = { a: H(xl + g, xr - g, top), g: H(xl + g, xr - g, mid), d: H(xl + g, xr - g, bot), f: V(xl, top + g, mid - g), b: V(xr, top + g, mid - g), e: V(xl, mid + g, bot - g), c: V(xr, mid + g, bot - g) }
-  const accesi = SEG[ch] ?? ''
-  let o = `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s.toFixed(3)}) skewX(-7)">`
-  for (const k of 'abcdefg') if (accesi.includes(k)) o += `<polygon points="${P[k]}" class="on"/>`; else if (spente) o += `<polygon points="${P[k]}"/>`
-  if (dp || spente) o += `<circle cx="10.6" cy="17" r="1.25" class="${dp ? 'on' : ''}"/>`
-  return o + '</g>'
-}
-// scrive un numero allineato a destra su n celle (il punto decimale non occupa una cella, come sugli LCD)
-function cifre(str, n, x, y, h) {
-  const celle = []
-  for (const ch of String(str)) { if (ch === '.' || ch === ',') { if (celle.length) celle[celle.length - 1].dp = true } else celle.push({ ch, dp: false }) }
-  while (celle.length < n) celle.unshift({ ch: ' ', dp: false })
-  const passo = h * 0.68
-  return celle.slice(-n).map((c, i) => cifra(c.ch, c.dp, x + i * passo, y, h)).join('')
-}
-
-function stazioneSvg(lang) {
-  const it = lang === 'it'
-  const settori = Array.from({ length: 16 }, (_, i) => {
-    const a0 = ((i * 22.5 - 9) * Math.PI) / 180, a1 = ((i * 22.5 + 9) * Math.PI) / 180, R = 15, r = 11
-    const p = (a, rr) => `${f1(Math.sin(a) * rr)},${f1(-Math.cos(a) * rr)}`
-    return `<polygon points="${p(a0, r)} ${p(a0, R)} ${p(a1, R)} ${p(a1, r)}" data-settore="${i}"/>`
-  }).join('')
-  const barre = Array.from({ length: 8 }, (_, i) => `<rect x="${i * 4.4}" y="${f1(16 - (i + 1) * 2)}" width="3.2" height="${f1((i + 1) * 2)}" data-barra="${i}"/>`).join('')
-  const vis = Array.from({ length: 5 }, (_, i) => `<rect x="${i * 6}" y="0" width="4.6" height="9" data-vis="${i}"/>`).join('')
-  const segnale = [0, 1, 2, 3].map((i) => `<rect x="${i * 3}" y="${8 - i * 2.4}" width="2" height="${f1(2 + i * 2.4)}"/>`).join('')
-  return `<svg class="lab-meteo__lcd" viewBox="0 0 300 132" aria-hidden="true" focusable="false">
-    <g class="lab-meteo__stampa">
-      <text x="8" y="12">${it ? 'ESTERNO' : 'OUTDOOR'}</text><text x="72" y="12" class="lab-meteo__stampa-tondo">${it ? 'MANTOVA' : 'MANTUA'}</text>
-      <g transform="translate(250 4)" class="lab-meteo__rcc">${segnale}<text x="14" y="8">RCC</text></g>
-      <line x1="6" y1="78" x2="294" y2="78"/><line x1="102" y1="82" x2="102" y2="128"/><line x1="200" y1="82" x2="200" y2="128"/><line x1="186" y1="16" x2="186" y2="74"/>
-      <text x="8" y="91">${it ? 'VENTO' : 'WIND'}</text><text x="108" y="91">${it ? 'PIOGGIA 12h' : 'RAIN 12h'}</text><text x="206" y="91">${it ? 'VISIBILITÀ' : 'VISIBILITY'}</text>
-      <text x="40" y="126" class="lab-meteo__stampa-unita">km/h</text><text x="137" y="126" class="lab-meteo__stampa-unita">mm</text><text x="254" y="126" class="lab-meteo__stampa-unita" data-lcd-unita>km</text>
-    </g>
-    <g class="lab-meteo__seg" data-lcd-temp>${cifre('--.-', 3, 14, 20, 50)}</g>
-    <g class="lab-meteo__seg lab-meteo__seg--meno" data-lcd-meno><polygon points="6,44 7,43 13,43 14,44 13,45 7,45"/></g>
-    <text x="134" y="34" class="lab-meteo__lcd-gradi">°C</text>
-    <g class="lab-meteo__seg" data-lcd-ora transform="translate(198 58)">${cifre('--', 2, 0, 0, 14)}<g class="lab-meteo__duepunti"><circle cx="21.5" cy="4" r="1.1"/><circle cx="21.5" cy="10" r="1.1"/></g>${cifre('--', 2, 25, 0, 14)}</g>
-    <g class="lab-meteo__pitto" transform="translate(246 31) scale(.85)" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <g data-lcd="sereno poco"><circle cx="-14" cy="-10" r="7"/>${Array.from({ length: 8 }, (_, i) => { const a = (i * Math.PI) / 4; return `<line x1="${f1(-14 + Math.cos(a) * 10)}" y1="${f1(-10 + Math.sin(a) * 10)}" x2="${f1(-14 + Math.cos(a) * 13)}" y2="${f1(-10 + Math.sin(a) * 13)}"/>` }).join('')}</g>
-      <path data-lcd="notte" d="M-12-21a10 10 0 1 0 9 14 8 8 0 1 1-9-14z"/>
-      <path data-lcd="poco nuvoloso nebbia pioggia neve temporale" d="M-16 8h34a8 8 0 0 0 0-16 12 12 0 0 0-23-3 9 9 0 0 0-11 19z"/>
-      <g data-lcd="pioggia temporale"><line x1="-10" y1="13" x2="-13" y2="20"/><line x1="0" y1="13" x2="-3" y2="20"/><line x1="10" y1="13" x2="7" y2="20"/></g>
-      <g data-lcd="neve"><path d="M-8 12v8M-11.5 14l7 4M-11.5 18l7-4M8 12v8M4.5 14l7 4M4.5 18l7-4"/></g>
-      <path data-lcd="temporale" d="M4 10l-6 8h5l-4 7"/>
-      <g data-lcd="nebbia"><line x1="-18" y1="13" x2="20" y2="13"/><line x1="-14" y1="18" x2="24" y2="18"/></g>
-    </g>
-    <g class="lab-meteo__seg" data-lcd-vento>${cifre('--', 3, 8, 98, 22)}</g>
-    <g class="lab-meteo__bussola" transform="translate(80 106)">${settori}<text x="0" y="-16.6">N</text></g>
-    <g class="lab-meteo__seg" data-lcd-pioggia>${cifre('--.-', 3, 108, 98, 22)}</g>
-    <g class="lab-meteo__barre" transform="translate(160 99)">${barre}</g>
-    <g class="lab-meteo__seg" data-lcd-vis>${cifre('--', 3, 206, 98, 22)}</g>
-    <g class="lab-meteo__visbarre" transform="translate(256 98)">${vis}</g>
-  </svg>`
-}
-
-// ── i suoni: tutto sintetizzato con Web Audio, niente file. Pioggia = rumore rosa filtrato più le gocce sul
-// davanzale; tuono = rumore bruno passa-basso con l'inviluppo lungo; vento = rumore passa-banda che sale e scende;
-// neve = un fruscio ovattato; sereno = uccelli di giorno, grilli o civetta di notte; ponte giù = la sveglia in casa.
 function creaSuono() {
   let ctx = null, uscita = null, rosa = null, bruno = null, acceso = false
   let nodi = [], timer = []
@@ -604,241 +380,254 @@ export default {
   id: 'meteo',
   titolo: { it: 'Meteo vivo', en: 'Live weather' },
   testo: {
-    it: 'Che tempo fa davvero a Mantova adesso: temperatura, vento, pioggia delle ultime dodici ore e un disegno che cambia col codice del tempo.',
-    en: 'The actual weather in Mantova right now: temperature, wind, rain over the last twelve hours and a drawing that changes with the weather code.',
+    it: 'Il meteo vero di Mantova, dalla finestra di casa: temperatura, vento, pioggia delle ultime dodici ore e visibilità.',
+    en: 'The real weather in Mantova, from the window at home: temperature, wind, rain over the last twelve hours and visibility.',
   },
-  tecnologie: ['Fetch', '/api/meteo', 'Open-Meteo'],
+  tecnologie: ['Fetch', '/api/meteo', 'Open-Meteo', 'Web Audio'],
+
   monta(el, api) {
     const lang = api.lang
-    const L = lang === 'it' ? 'it' : 'en'
     el.innerHTML = `<div class="lab-meteo" data-meteo="attesa" data-giorno="1" data-temp="" style="--t:0;--v:0;--p:0;--sfoca:0px">
-      <figure class="lab-meteo__icona" role="img" aria-label="${esc(t(lang, 'figuraAttesa'))}" data-icona>
+      <figure class="lab-meteo__oggetto">
         <div class="lab-meteo__finestra">
           <div class="lab-meteo__vetri">
-            <div class="lab-meteo__fuori">
-              ${cielo()}
-              <div class="lab-meteo__nubi">${nubi()}</div>
-              ${citta()}
-              <div class="lab-meteo__strato lab-meteo__pioggia" data-f="pioggia temporale"><i></i><i></i></div>
-              <div class="lab-meteo__strato lab-meteo__neve" data-f="neve"><i></i><i></i></div>
-              <div class="lab-meteo__strato lab-meteo__nebbia" data-f="nebbia"><i></i><i></i><i></i></div>
-              <div class="lab-meteo__strato lab-meteo__lampo" data-f="temporale"></div>
+            <div class="lab-meteo__scena" role="img" aria-label="${esc(t(lang, 'figuraAttesa'))}" data-scena>
+              <div class="lab-meteo__fuori">
+                ${cielo()}
+                <div class="lab-meteo__nubi">${nubi()}</div>
+                ${citta()}
+                <div class="lab-meteo__strato lab-meteo__pioggia" data-f="pioggia temporale"><i></i><i></i></div>
+                <div class="lab-meteo__strato lab-meteo__neve" data-f="neve"><i></i><i></i></div>
+                <div class="lab-meteo__strato lab-meteo__nebbia" data-f="nebbia"><i></i><i></i><i></i></div>
+                <div class="lab-meteo__strato lab-meteo__lampo" data-f="temporale"></div>
+              </div>
+              <div class="lab-meteo__strato lab-meteo__appannato" aria-hidden="true"><svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid meet" focusable="false"><path d="M62 52v40M62 54c16-6 22 14 0 16M84 54h18l-18 18h18M112 40v32M128 52l-15 10 15 10" class="lab-meteo__dito"/></svg></div>
+              <div class="lab-meteo__strato lab-meteo__brina" aria-hidden="true"></div>
+              <div class="lab-meteo__strato lab-meteo__gocce" data-f="pioggia temporale" aria-hidden="true">${gocce()}</div>
+              <div class="lab-meteo__strato lab-meteo__riflesso" aria-hidden="true"></div>
             </div>
-            <div class="lab-meteo__persiane"><i></i><i></i></div>
-            <div class="lab-meteo__strato lab-meteo__appannato"><svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><path d="M62 52v40M62 54c16-6 22 14 0 16M84 54h18l-18 18h18M112 40v32M128 52l-15 10 15 10" class="lab-meteo__dito"/></svg></div>
-            <div class="lab-meteo__strato lab-meteo__brina"></div>
-            <div class="lab-meteo__strato lab-meteo__gocce" data-f="pioggia temporale" aria-hidden="true">${gocce()}</div>
-            <div class="lab-meteo__strato lab-meteo__riflesso"></div>
-            <p class="lab-meteo__biglietto" data-f="giu"><b>${esc(t(lang, 'torno'))}</b><span>${esc(t(lang, 'calma'))}</span></p>
-            <p class="lab-meteo__guardo" data-f="attesa"><span>${esc(t(lang, 'attesa'))}</span></p>
+            <div class="lab-meteo__telaio" aria-hidden="true"><i class="lab-meteo__montante"></i><i class="lab-meteo__traverso lab-meteo__traverso--s"></i><i class="lab-meteo__traverso lab-meteo__traverso--d"></i><b class="lab-meteo__maniglia"></b></div>
+            ${quadrante()}
           </div>
-          <div class="lab-meteo__telaio" aria-hidden="true"><i class="lab-meteo__montante"></i><i class="lab-meteo__traverso lab-meteo__traverso--s"></i><i class="lab-meteo__traverso lab-meteo__traverso--d"></i><b class="lab-meteo__maniglia"></b></div>
-          ${quadrante()}
+          <div class="lab-meteo__davanzale" aria-hidden="true">
+            <span class="lab-meteo__lumachina">${mascotte('striscia', lang, { classe: 'lab-meteo__lumaca' })}</span>
+          </div>
         </div>
-        <div class="lab-meteo__davanzale">${lumaca()}<span class="lab-meteo__postit">${esc(t(lang, 'postitFinestra'))}</span></div>
+        <div class="lab-meteo__foglio">
+          <i class="lab-meteo__nastro lab-meteo__nastro--s" aria-hidden="true"></i>
+          <i class="lab-meteo__nastro lab-meteo__nastro--d" aria-hidden="true"></i>
+          <article class="lab-meteo__scheda" data-scheda aria-live="polite">
+            <header class="lab-meteo__scheda-testa">
+              <span class="lab-meteo__scheda-occhiello">${esc(t(lang, 'osservazione'))}</span>
+              <span class="lab-meteo__scheda-luogo">${esc(t(lang, 'luogo'))}</span>
+              <span class="lab-meteo__scheda-data" data-data>${esc(data(Date.now(), lang))}</span>
+            </header>
+            <div class="lab-meteo__scheda-riga">
+              <p class="lab-meteo__scheda-gradi"><b data-gradi>—</b><small>${esc(t(lang, 'gradi'))}</small></p>
+              <p class="lab-meteo__scheda-cielo" data-cielo>${esc(t(lang, 'attesa'))}</p>
+              <svg class="lab-meteo__icona-stamp" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                <g data-icona="sereno"><circle cx="24" cy="24" r="8"/><path d="M24 6v5M24 37v5M6 24h5M37 24h5M11 11l4 4M33 33l4 4M37 11l-4 4M15 33l-4 4"/></g>
+                <g data-icona="poco"><circle cx="18" cy="18" r="6"/><path d="M18 5v4M5 18h4M9 9l3 3M27 9l-3 3"/><path d="M15 32h18a6 6 0 0 0 0-12 8 8 0 0 0-15-2 6 6 0 0 0-3 14z"/></g>
+                <g data-icona="nuvoloso"><path d="M12 34h24a7 7 0 0 0 0-14 10 10 0 0 0-19-2 7 7 0 0 0-5 16z"/></g>
+                <g data-icona="nebbia"><path d="M10 20h28M7 27h34M12 34h24"/></g>
+                <g data-icona="pioggia"><path d="M12 28h24a7 7 0 0 0 0-14 10 10 0 0 0-19-2 7 7 0 0 0-5 16z"/><path d="M16 34l-2 6M24 34l-2 6M32 34l-2 6"/></g>
+                <g data-icona="neve"><path d="M12 28h24a7 7 0 0 0 0-14 10 10 0 0 0-19-2 7 7 0 0 0-5 16z"/><path d="M16 34v8M12.5 36l7 4M12.5 40l7-4M32 34v8M28.5 36l7 4M28.5 40l7-4"/></g>
+                <g data-icona="temporale"><path d="M12 28h24a7 7 0 0 0 0-14 10 10 0 0 0-19-2 7 7 0 0 0-5 16z"/><path d="M24 32l-5 8h6l-3 7"/></g>
+              </svg>
+            </div>
+            <dl class="lab-meteo__scheda-dati">
+              <div><dt>${esc(t(lang, 'vento'))}</dt><dd><b data-vento>—</b><small>${esc(t(lang, 'kmh'))}</small></dd></div>
+              <div><dt>${esc(t(lang, 'pioggia'))}</dt><dd><b data-pioggia>—</b><small>${esc(t(lang, 'mm'))}</small></dd></div>
+              <div><dt>${esc(t(lang, 'visibilita'))}</dt><dd><b data-visibilita>—</b><small data-vis-unita>${esc(t(lang, 'km'))}</small></dd></div>
+            </dl>
+            <footer class="lab-meteo__scheda-piede">
+              <span data-rilevato>${esc(t(lang, 'attesa'))}</span>
+              <span>${esc(t(lang, 'pronta'))}</span>
+            </footer>
+          </article>
+        </div>
       </figure>
-      <div class="lab-meteo__comandi">
-        <button type="button" class="lab__bottone lab__bottone--fantasma" data-chiedi>${esc(t(lang, 'chiedi'))}</button>
+      <div class="lab__azioni lab-meteo__comandi">
+        <button type="button" class="lab__bottone" data-aggiorna>${esc(t(lang, 'aggiorna'))}</button>
         <button type="button" class="lab__bottone lab__bottone--fantasma lab-meteo__ascolta" data-ascolta aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 6h3l4-3v10L5 10H2z" fill="currentColor"/><path d="M11 5.5c1.2 1.4 1.2 3.6 0 5M12.8 3.6c2.2 2.4 2.2 6.4 0 8.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" class="lab-meteo__onde"/></svg><span data-ascolta-testo>${esc(t(lang, 'ascolta'))}</span></button>
       </div>
-      <div class="lab-meteo__numeri">
-        <div class="lab-meteo__stazione">
-          <div class="lab-meteo__marca" aria-hidden="true"><b>pzk</b><span>${esc(t(lang, 'stazione'))}</span><i></i></div>
-          <div class="lab-meteo__schermo">${stazioneSvg(lang)}</div>
-          <div class="lab-meteo__matrice" aria-hidden="true"><span class="lab-meteo__nastro"><span data-ticker>${esc(t(lang, 'sintonizzo'))}</span></span></div>
-        </div>
-        <div class="lab-meteo__etichette">
-          <span class="lab-meteo__strumento" data-s="vento"><small>${esc(t(lang, 'vento'))}</small><b data-vento>—</b><em data-nota-vento></em></span>
-          <span class="lab-meteo__strumento" data-s="pioggia"><small>${esc(t(lang, 'pioggia'))}</small><b data-pioggia>—</b><em data-nota-pioggia></em></span>
-          <span class="lab-meteo__strumento" data-s="vis"><small>${esc(t(lang, 'visibilita'))}</small><b data-visibilita>—</b><em data-nota-vis></em></span>
-        </div>
-      </div>
-      <div class="lab-meteo__testo">
-        <div class="lab-meteo__articolo">
-          <p class="lab-meteo__testata"><span>${esc(t(lang, 'testata'))}</span><i>${esc(t(lang, 'sezione'))}</i></p>
-          <div class="lab-meteo__riga"><b data-gradi>—</b><span data-cielo>${esc(t(lang, 'attesa'))}</span></div>
-          <small data-luogo>Mantova · ${esc(t(lang, 'adesso'))}</small>
-          <p class="lab-meteo__battuta" data-battuta aria-live="polite">${esc(BATTUTE[L].attesa[0])}</p>
-          <p class="lab-meteo__frase" data-frase></p>
-          <span class="lab-meteo__timbro" data-f="giu" aria-hidden="true">${esc(t(lang, 'timbro'))}</span>
-        </div>
-      </div>
-    </div>
-    <p class="lab__nota">${esc(t(lang, 'nota'))}</p>`
+    </div>`
+
     const box = el.querySelector('[data-meteo]')
     const $ = (s) => el.querySelector(s)
     const stato = el.closest('.lab__card')?.querySelector('.lab__stato')
-    let ultimo = 0, inCorso = false, vivo = true, chiave = 'attesa', giro = Math.floor(Math.random() * 3), dati = null, annuisce = 0
+    let ultimo = 0, inCorso = false, vivo = true, dati = null
+    let stampaTimer = 0, salutaTimer = 0
     const suono = creaSuono()
 
     const numero = (n, cifre = 0) => n.toLocaleString(lang === 'it' ? 'it-IT' : 'en-GB', { maximumFractionDigits: cifre })
-    const scegli = () => {
-      const lista = BATTUTE[L][chiave] || BATTUTE[L].attesa
-      return lista[giro % lista.length]
-    }
-    // il nastro del telegiornale: i dati veri e la battuta, ripetuti due volte per girare senza salti
-    function nastro() {
-      let testo
-      if (chiave === 'giu') testo = `${t(lang, 'segnale')} · ${t(lang, 'nonRisponde')} · ${t(lang, 'torno')}`
-      else if (!dati) testo = t(lang, 'sintonizzo')
-      else testo = `Mantova ${$('[data-gradi]').textContent} · ${$('[data-cielo]').textContent} · ${t(lang, 'vento')} ${$('[data-vento]').textContent} · ${scegli()}`
-      const tk = $('[data-ticker]')
-      tk.textContent = `${testo}  ✦  ${testo}  ✦  `
-      tk.style.animationDuration = `${Math.max(12, Math.round(testo.length * 0.22))}s`
-    }
-    function battuta() {
-      $('[data-battuta]').textContent = scegli()
-      nastro()
+
+    // le pose che possono servire: si scaldano subito, così il cambio non fa un lampo bianco
+    for (const s of ['striscia', 'balla', 'guscio', 'dorme']) {
+      const img = new Image()
+      img.src = `${CARTELLA}/${s}.webp`
     }
 
-    // la stazione LCD: legge i numeri veri (o li spegne a «--» se il ponte è giù, come fa un sensore perso)
-    function stazione(d) {
-      const ok = (n) => d && Number.isFinite(n)
-      const g = ok(d?.temperatura) ? Math.round(d.temperatura * 10) / 10 : null
-      $('[data-lcd-temp]').innerHTML = cifre(g === null ? '--.-' : Math.abs(g).toFixed(1), 3, 14, 20, 50)
-      $('[data-lcd-meno]').dataset.on = g !== null && g < 0 ? '1' : '0'
-      const hh = d && typeof d.ora === 'string' && /T(\d\d):(\d\d)/.exec(d.ora)
-      $('[data-lcd-ora]').innerHTML = `${cifre(hh ? hh[1] : '--', 2, 0, 0, 14)}<g class="lab-meteo__duepunti"><circle cx="21.5" cy="4" r="1.1"/><circle cx="21.5" cy="10" r="1.1"/></g>${cifre(hh ? hh[2] : '--', 2, 25, 0, 14)}`
-      $('[data-lcd-vento]').innerHTML = cifre(ok(d?.vento) ? String(Math.round(d.vento)) : '--', 3, 8, 98, 22)
-      const settore = ok(d?.direzione) ? Math.round((((d.direzione % 360) + 360) % 360) / 22.5) % 16 : -1
-      for (const s of el.querySelectorAll('[data-settore]')) s.classList.toggle('on', +s.dataset.settore === settore)
-      $('[data-lcd-pioggia]').innerHTML = cifre(ok(d?.pioggia12) ? (Math.min(d.pioggia12, 99.9)).toFixed(1) : '--.-', 3, 108, 98, 22)
-      const pb = ok(d?.pioggia12) ? Math.ceil(Math.min(1, d.pioggia12 / 20) * 8) : 0
-      for (const b of el.querySelectorAll('[data-barra]')) b.classList.toggle('on', +b.dataset.barra < pb)
-      const km = ok(d?.visibilita) ? d.visibilita / 1000 : null
-      $('[data-lcd-vis]').innerHTML = cifre(km === null ? '--' : km < 1 ? String(Math.round(d.visibilita / 10) * 10) : String(Math.min(999, Math.round(km))), 3, 206, 98, 22)
-      $('[data-lcd-unita]').textContent = km !== null && km < 1 ? 'm' : 'km'
-      const vb = km === null ? 0 : km >= 20 ? 5 : km >= 10 ? 4 : km >= 4 ? 3 : km >= 1 ? 2 : 1
-      for (const b of el.querySelectorAll('[data-vis]')) b.classList.toggle('on', +b.dataset.vis < vb)
-      // la pioggia e la neve pendono col vento (verso dove va)
-      const verso = ok(d?.direzione) && ((d.direzione % 360) + 360) % 360 > 0 && ((d.direzione % 360) + 360) % 360 < 180 ? -1 : 1
-      box.style.setProperty('--dx', String(verso))
+    function veste(f, notte) {
+      const img = el.querySelector('.lab-meteo__lumaca')
+      if (!img) return
+      const s = posa(f, notte)
+      if (img.dataset.scena === s) return
+      img.dataset.scena = s
+      img.src = `${CARTELLA}/${s}.webp`
+    }
+
+    function segna(scheda) {
+      if (!scheda) return
+      scheda.classList.remove('is-stampa')
+      void scheda.offsetWidth
+      scheda.classList.add('is-stampa')
+      clearTimeout(stampaTimer)
+      stampaTimer = setTimeout(() => scheda.classList.remove('is-stampa'), 700)
     }
 
     function disegna(d) {
       const f = famiglia(d.codice)
       const notte = d.giorno === 0
-      chiave = f === 'sereno' && notte ? 'notte' : f
       box.dataset.meteo = f
       box.dataset.giorno = notte ? '0' : '1'
-      const gradi = Number.isFinite(d.temperatura) ? `${Math.round(d.temperatura)}${t(lang, 'gradi')}` : '—'
-      $('[data-gradi]').textContent = gradi
-      $('[data-cielo]').textContent = etichetta(d.codice, lang)
+
+      const gradi = Number.isFinite(d.temperatura) ? Math.round(d.temperatura) : null
+      $('[data-gradi]').textContent = gradi === null ? '—' : String(gradi)
+      box.dataset.temp = gradi === null ? '' : gradi <= 0 ? 'gelo' : gradi <= 8 ? 'freddo' : ''
+      box.style.setProperty('--t', String(gradi === null ? 0 : Math.max(0.02, Math.min(1, (gradi + 10) / 50))))
+
+      const cielo = etichetta(d.codice, lang)
+      $('[data-cielo]').textContent = cielo
+      $('[data-data]').textContent = data(Date.now(), lang)
+
+      const vento = Number.isFinite(d.vento) ? d.vento : null
+      $('[data-vento]').textContent = vento === null ? '—' : numero(vento)
+      box.style.setProperty('--v', String(Math.min(1, (vento ?? 0) / 35)))
+
+      const pioggia = Number.isFinite(d.pioggia12) ? d.pioggia12 : null
+      $('[data-pioggia]').textContent = pioggia === null ? '—' : numero(pioggia, 1)
+      box.style.setProperty('--p', String(Math.min(1, (pioggia ?? 0) / 20)))
+
+      const vis = Number.isFinite(d.visibilita) ? d.visibilita : null
+      const km = vis === null ? null : vis / 1000
+      if (km === null) {
+        $('[data-visibilita]').textContent = '—'
+        $('[data-vis-unita]').textContent = t(lang, 'km')
+      } else if (km < 1) {
+        $('[data-visibilita]').textContent = numero(Math.round(vis / 10) * 10)
+        $('[data-vis-unita]').textContent = t(lang, 'm')
+      } else {
+        $('[data-visibilita]').textContent = numero(Math.round(km))
+        $('[data-vis-unita]').textContent = t(lang, 'km')
+      }
+      box.style.setProperty('--sfoca', `${km === null ? 3.2 : km >= 15 ? 0 : km >= 5 ? 0.4 : km >= 1 ? 1.3 : 3.2}px`)
+
+      const dir = Number.isFinite(d.direzione) ? ((d.direzione % 360) + 360) % 360 : null
+      box.style.setProperty('--dx', String(dir !== null && dir > 0 && dir < 180 ? -1 : 1))
+
       const ora = typeof d.ora === 'string' && /T(\d\d:\d\d)/.exec(d.ora)
-      $('[data-luogo]').textContent = ora ? `Mantova · ${t(lang, 'rilevato')} ${ora[1]}` : `Mantova · ${t(lang, 'adesso')}`
-      // il termometro e la frase sulla temperatura
-      if (Number.isFinite(d.temperatura)) {
-        const fa = fascia(d.temperatura)
-        box.dataset.temp = fa[1]
-        box.style.setProperty('--t', Math.max(0.02, Math.min(1, (d.temperatura + 10) / 50)).toFixed(3))
-        $('[data-frase]').textContent = fa[L === 'it' ? 2 : 3]
-      } else { box.dataset.temp = ''; box.style.setProperty('--t', '0'); $('[data-frase]').textContent = '' }
-      // la manica a vento: si gonfia col vento vero e punta dove va il vento
-      if (Number.isFinite(d.vento)) {
-        const dir = Number.isFinite(d.direzione) ? t(lang, 'bussola')[Math.round((((d.direzione % 360) + 360) % 360) / 45) % 8] : ''
-        box.style.setProperty('--v', Math.min(1, d.vento / 35).toFixed(3))
-        box.style.setProperty('--fl', `${(2.6 - Math.min(1, d.vento / 35) * 2).toFixed(2)}s`)
-        $('[data-vento]').textContent = `${Math.round(d.vento)} ${t(lang, 'kmh')}`
-        $('[data-nota-vento]').textContent = dir ? `${t(lang, 'da')} ${dir} · ${nota('vento', d.vento, lang)}` : nota('vento', d.vento, lang)
-        // il vento che viene da est soffia verso ovest: la manica si gira a sinistra
-        const ovest = Number.isFinite(d.direzione) && ((d.direzione % 360) + 360) % 360 > 0 && ((d.direzione % 360) + 360) % 360 < 180
-        el.querySelector('[data-verso]').setAttribute('transform', ovest ? 'translate(120 0) scale(-1 1)' : '')
-      } else { box.style.setProperty('--v', '0'); $('[data-vento]').textContent = '—'; $('[data-nota-vento]').textContent = '' }
-      // il pluviometro: 0–20 mm in scala, oltre trabocca
-      if (Number.isFinite(d.pioggia12)) {
-        box.style.setProperty('--p', Math.min(1, d.pioggia12 / 20).toFixed(3))
-        box.dataset.trabocca = d.pioggia12 > 20 ? '1' : '0'
-        $('[data-pioggia]').textContent = `${numero(d.pioggia12, 1)} ${t(lang, 'mm')}`
-        $('[data-nota-pioggia]').textContent = nota('pioggia', d.pioggia12, lang)
-      } else { box.style.setProperty('--p', '0'); $('[data-pioggia]').textContent = '—'; $('[data-nota-pioggia]').textContent = '' }
-      // l'ottotipo si sfoca con la visibilità
-      if (Number.isFinite(d.visibilita)) {
-        const km = d.visibilita / 1000
-        box.style.setProperty('--sfoca', `${(km >= 15 ? 0 : km >= 5 ? 0.4 : km >= 1 ? 1.3 : 3.2).toFixed(1)}px`)
-        $('[data-visibilita]').textContent = km < 1 ? `${numero(Math.round(d.visibilita / 10) * 10)} ${t(lang, 'm')}` : `${numero(Math.round(km))} km`
-        $('[data-nota-vis]').textContent = nota('vis', d.visibilita, lang)
-      } else { box.style.setProperty('--sfoca', '0px'); $('[data-visibilita]').textContent = '—'; $('[data-nota-vis]').textContent = '' }
-      $('[data-icona]').setAttribute('aria-label', t(lang, 'figura')(etichetta(d.codice, lang), gradi))
-      battuta()
-      stazione(d)
+      $('[data-rilevato]').textContent = ora ? `${t(lang, 'rilevato')} ${ora[1]}` : t(lang, 'adesso')
+      $('[data-scena]').setAttribute('aria-label', t(lang, 'figura')(cielo, gradi === null ? '—' : `${gradi}${t(lang, 'gradi')}`))
+
+      veste(f, notte)
+      segna($('[data-scheda]'))
       suono.cambia(f, d, notte)
     }
 
     function giu() {
-      chiave = 'giu'
       dati = null
       box.dataset.meteo = 'giu'
+      box.dataset.giorno = '1'
       box.dataset.temp = ''
-      box.style.setProperty('--t', '0'); box.style.setProperty('--v', '0'); box.style.setProperty('--p', '0'); box.style.setProperty('--sfoca', '3.2px')
+      box.style.setProperty('--t', '0')
+      box.style.setProperty('--v', '0')
+      box.style.setProperty('--p', '0')
+      box.style.setProperty('--sfoca', '3.2px')
+      box.style.setProperty('--dx', '1')
       for (const k of ['gradi', 'vento', 'pioggia', 'visibilita']) $(`[data-${k}]`).textContent = '—'
-      for (const k of ['frase', 'nota-vento', 'nota-pioggia', 'nota-vis']) $(`[data-${k}]`).textContent = ''
-      $('[data-cielo]').textContent = t(lang, 'nonRisponde')
-      $('[data-luogo]').textContent = `Mantova · ${t(lang, 'adesso')}`
-      $('[data-icona]').setAttribute('aria-label', t(lang, 'figuraGiu'))
-      battuta()
-      stazione(null)
+      $('[data-vis-unita]').textContent = t(lang, 'km')
+      $('[data-cielo]').textContent = t(lang, 'segnale')
+      $('[data-rilevato]').textContent = t(lang, 'segnale')
+      $('[data-data]').textContent = data(Date.now(), lang)
+      $('[data-scena]').setAttribute('aria-label', t(lang, 'figuraGiu'))
+      veste('giu', false)
       suono.cambia('giu', null, false)
     }
 
     async function chiedi(forza = false) {
-      if (!vivo || inCorso) return
-      if (!forza && Date.now() - ultimo < 9 * 60_000) return
+      if (!vivo || inCorso) return false
+      if (!forza && Date.now() - ultimo < 9 * 60_000) return true
       inCorso = true
       try {
         const r = await fetch('/api/meteo/', { headers: { accept: 'application/json' }, cache: 'no-store' })
         if (!r.ok) throw new Error(`meteo ${r.status}`)
         const d = await r.json()
-        if (!vivo) return
+        if (!vivo) return false
         dati = d
         disegna(d)
         api.stato(stato, t(lang, 'pronta'), 'ok')
         ultimo = Date.now()
+        return true
       } catch (e) {
-        console.warn('meteo lab:', e)
+        console.debug('meteo lab:', e)
         if (vivo) {
           giu()
           api.stato(stato, t(lang, 'nonRisponde'), 'no')
         }
+        return false
       } finally {
         inCorso = false
       }
     }
 
-    // «senti la chiocciola»: un'altra battuta, e la chiocciola annuisce
-    const bottone = $('[data-chiedi]')
-    const chiediBattuta = () => {
-      giro++
-      battuta()
-      box.classList.remove('is-annuisce')
-      void box.offsetWidth
-      box.classList.add('is-annuisce')
-      clearTimeout(annuisce)
-      annuisce = setTimeout(() => box.classList.remove('is-annuisce'), 900)
+    const bottone = $('[data-aggiorna]')
+    const etichettaBottone = bottone.textContent
+    const aggiorna = async () => {
+      if (bottone.disabled) return
+      bottone.disabled = true
+      bottone.textContent = t(lang, 'aggiorno')
+      const l = $('.lab-meteo__lumachina')
+      l.classList.remove('is-saluta')
+      void l.offsetWidth
+      l.classList.add('is-saluta')
+      clearTimeout(salutaTimer)
+      salutaTimer = setTimeout(() => l.classList.remove('is-saluta'), 700)
+      await chiedi(true)
+      bottone.disabled = false
+      bottone.textContent = etichettaBottone
     }
-    bottone.addEventListener('click', chiediBattuta)
-    // «ascolta fuori»: il suono del tempo vero, solo dopo il clic; un secondo clic lo spegne
+    bottone.addEventListener('click', aggiorna)
+
     const ascolta = $('[data-ascolta]')
     const ascoltaTesto = $('[data-ascolta-testo]')
     const premi = async () => {
       if (suono.acceso) suono.spegni()
-      else await suono.accendi(box.dataset.meteo, dati, box.dataset.giorno === '0')
+      else {
+        const acceso = await suono.accendi(box.dataset.meteo, dati, box.dataset.giorno === '0')
+        if (!acceso) return
+      }
       ascolta.setAttribute('aria-pressed', suono.acceso ? 'true' : 'false')
       ascoltaTesto.textContent = t(lang, suono.acceso ? 'zitto' : 'ascolta')
     }
     ascolta.addEventListener('click', premi)
-    // le animazioni (e l'audio) si fermano quando la scheda non si vede
+
+    // le animazioni e l'audio si fermano quando la scheda non si vede
     const smetti = api.quandoVisibile(box, (si) => { box.dataset.fermo = si ? '0' : '1'; suono.pausa(!si) })
 
+    api.stato(stato, t(lang, 'attesa'), 'attesa')
     chiedi(true)
     const timer = setInterval(() => { if (!document.hidden) chiedi() }, 10 * 60_000)
     const vis = () => { if (!document.hidden) chiedi() }
     document.addEventListener('visibilitychange', vis)
+
     return () => {
       vivo = false
       clearInterval(timer)
-      clearTimeout(annuisce)
+      clearTimeout(stampaTimer)
+      clearTimeout(salutaTimer)
       document.removeEventListener('visibilitychange', vis)
-      bottone.removeEventListener('click', chiediBattuta)
+      bottone.removeEventListener('click', aggiorna)
       ascolta.removeEventListener('click', premi)
       suono.chiudi()
       smetti?.()
