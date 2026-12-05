@@ -25,7 +25,10 @@ export default {
     await azione({ tipo: 'podcast', puntata: 1 })
     await azione({ tipo: 'podcast', cosa: 'inizia' })
     await p.dormi(5000)
-    const A = [612, 356], B = [540, 300] // il pezzo dei follower sul monitor, e dove lo porto
+    // il pezzo dei follower sul monitor, e dove lo porto: dov'è lo dice la pagina dei pezzi che sta dentro il monitor
+    // (così la scena non dipende da com'è impaginata la regia). Lo porto verso il centro del monitor: il pezzo sta
+    // spesso in un angolo, e portato verso il bordo uscirebbe dal monitor
+    const [A, B] = await p.js(`(() => { const a = document.getElementById('anteprima'), r = a.getBoundingClientRect(), k = a.clientWidth / 1920, b = a.querySelector('iframe').contentWindow.__pezzi().social.box, x = r.left + (b.left + b.width / 2) * k, y = r.top + (b.top + b.height / 2) * k; return [[Math.round(x), Math.round(y)], [Math.round(x + (x < r.left + r.width / 2 ? 72 : -72)), Math.round(y + (y < r.top + r.height / 2 ? 56 : -56))]] })()`)
     await p.film(async () => {
       await p.dormi(300)
       await p.clic('[data-scegli="meteo"]', { ms: 450, dopo: 700 })
