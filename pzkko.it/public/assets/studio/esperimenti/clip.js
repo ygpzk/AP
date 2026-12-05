@@ -1,112 +1,54 @@
-// 10 · Clip viva. Sei secondi di sigla animata registrati dal canvas con
-// MediaRecorder: si scaricano come WebM (o MP4, se il browser lo preferisce) e
-// si possono mandare col foglio di condivisione. Niente server, niente ffmpeg.
+// 10 Clip viva. Sei secondi registrati dal canvas con MediaRecorder: si scaricano come WebM (o MP4, se il browser
+// lo preferisce) e si possono mandare col foglio di condivisione. Niente server, niente ffmpeg.
 //
-// La scena (27.11.2026) è un manifesto risograph a due inchiostri presi dalla
-// copertina che si anima in un giro perfetto di 6 s: la serranda del muro si
-// alza, il titolo del brano cade parola per parola, la pallina del karaoke ci
-// salta sopra, il vinile gira (tre giri esatti), la chiocciola col boombox
-// attraversa lo schermo e si prende la multa dell'autovelox, poi la serranda
-// torna giù con la firma «pzkko.it». Il primo fotogramma è uguale all'ultimo:
-// la clip gira in loop senza scatti. Quando si registra, il giro riparte da zero.
-// I dati sono quelli veri di api.adesso(); le battute sono battute.
+// Rifatta il 3.12.2026 nello stile del muro. La videocamera da tasca e il ciak restano oggetti veri, accanto l'uno
+// all'altro sul foglio; la clip girata esce come una polaroid. Quello che finisce nella clip è un foglio stampato a
+// due inchiostri (presi dai colori della copertina; senza copertina il rosso e la penna del muro) che si anima in un
+// giro di 6 s: la serranda si alza, il titolo cade parola per parola e l'evidenziatore ci passa sopra, il vinile
+// gira con la copertina vera (o, senza musica, c'è l'icona del programma in primo piano), la chiocciola del regime
+// standard fa la posa di adesso, il nastro in basso scorre coi dati veri, poi la serranda torna giù. Il primo
+// fotogramma è uguale all'ultimo: la clip gira in loop senza scatti. Quando si registra, il giro riparte da zero.
+//
+// La chiocciola è la stessa immagine di comuni.js (public/art/chiocciola/<scena>.webp), disegnata con drawImage:
+// nel modulo non se ne disegna un'altra. I caratteri sono i tre del muro più Fake Receipt per la data della
+// videocamera, e il canvas li aspetta: col carattere di ripiego non si dipinge niente. Solo dati: niente battute,
+// niente segni di diretta, niente scritte che spiegano.
 import { esc, ferma, data as dataIt, ora, limita, caso } from '../utils.js'
 import { rgbDi, luminanza, mescola } from '../colori.js'
+import { posaDi, nomeStato, inPrimoPiano, spia, CARTELLA } from '../comuni.js'
 
 const T = {
   it: {
-    registra: 'Registra 6 secondi',
-    ferma: 'Fermo…',
-    fatto: 'fatto',
-    pronta: 'pronta',
-    no: 'MediaRecorder non disponibile',
-    nota: 'La clip nasce dal canvas: sei secondi in loop, 720 × 720, muta. Il video resta nel browser finché non lo scarichi o lo mandi.',
-    etichetta: 'La sigla animata di pzkko: un manifesto a due inchiostri con il brano, la chiocciola col boombox e le app aperte. È quello che finisce nella clip.',
-    scarica: 'Scarica la clip',
-    condividi: 'Condividi',
-    registrando: 'registro…',
+    registra: 'registra 6 secondi',
     pronti: 'pronti…',
-    errore: 'Non riesco a registrare.',
-    dida: 'tocca lo schermo: la chiocciola risponde',
-    girata: 'girata alle',
-    muta: 'muta: la musica canticchiala tu',
-    canale: 'canale 10 · sigla',
-    st: { online: 'in diretta', idle: 'in pausa', dnd: 'non disturbare', offline: 'replica' },
-    karaoke: 'karaoke · la musica mettila tu',
-    album: (x) => `dall'album «${x}»`,
-    offTitolo: 'pzkko è fuori onda',
-    offArtista: 'la chiocciola dorme',
-    offAlbum: 'torniamo dopo la pubblicità',
-    mutoFirma: '— pzkko, adesso',
-    mutoArtista: 'niente musica: si lavora',
-    mutoAlbum: 'silenzio in sala',
-    primo: 'in primo piano:',
-    fermo: 'stop · nessuna musica',
-    fuori: 'fuori onda',
-    inOnda: 'in onda',
-    replica: 'replica',
-    aperto: 'aperto sul pc:',
-    gioca: 'gioca a',
+    registrando: 'registro…',
+    no: 'MediaRecorder non disponibile',
+    errore: 'non riesco a registrare',
+    etichetta: 'Quello che finisce nella clip: il brano, la chiocciola e le app aperte di adesso, stampati a due inchiostri.',
+    scarica: 'scarica la clip',
+    condividi: 'condividi',
+    ciakN: (n) => `ciak ${n}`,
+    fatto: (n) => `ciak ${n}, 6 s`,
+    beep: 'suoni della videocamera',
     ufficio: 'in ufficio',
-    giro: 'in giro per il mondo',
-    sospese: 'trasmissioni sospese',
-    multa: 'multata!',
-    velox: 'autovelox: 0,03 km/h',
-    regolare: '0 km/h: regolare',
-    tornoSubito: 'torno subito',
-    lato: 'lato A · 33 giri',
-    sigla: 'sigla di 6 secondi',
-    battute: ['piano, vado a 0,03 km/h', 'il boombox è in comodato d\'uso', 'non toccare, è arte', 'bis! bis!', 'questo pezzo lo conosco', 'la multa la paga il guscio', 'sono in tour, scusate'],
-    sonno: ['zzz… richiama dopo', 'cinque minuti ancora', 'sogno insalata'],
-    beep: 'Suoni della videocamera',
-    ciak: { prod: 'prod.', scena: 'scena', ciak: 'ciak', rullo: 'rullo', data: 'data', muto: 'muto', titolo: 'pzkko tv' },
+    giro: 'in giro',
+    ciak: { prod: 'prod.', scena: 'scena', ciak: 'ciak', data: 'data', muto: 'muto' },
   },
   en: {
-    registra: 'Record 6 seconds',
-    ferma: 'Stopping…',
-    fatto: 'done',
-    pronta: 'ready',
-    no: 'MediaRecorder not available',
-    nota: 'The clip is born from the canvas: six looping seconds, 720 × 720, silent. The video stays in the browser until you download or send it.',
-    etichetta: 'The animated pzkko opening titles: a two-ink poster with the track, the snail with its boombox and the open apps. This is what ends up in the clip.',
-    scarica: 'Download the clip',
-    condividi: 'Share',
-    registrando: 'recording…',
+    registra: 'record 6 seconds',
     pronti: 'get ready…',
-    errore: 'I cannot record.',
-    dida: 'tap the screen: the snail talks back',
-    girata: 'shot at',
-    muta: 'silent: hum the tune yourself',
-    canale: 'channel 10 · opening',
-    st: { online: 'on air', idle: 'on a break', dnd: 'do not disturb', offline: 'rerun' },
-    karaoke: 'karaoke · bring your own music',
-    album: (x) => `from the album “${x}”`,
-    offTitolo: 'pzkko is off the air',
-    offArtista: 'the snail is asleep',
-    offAlbum: 'back after the break',
-    mutoFirma: '— pzkko, right now',
-    mutoArtista: 'no music: working',
-    mutoAlbum: 'quiet on set',
-    primo: 'in focus:',
-    fermo: 'stop · nothing playing',
-    fuori: 'off the air',
-    inOnda: 'on air',
-    replica: 'rerun',
-    aperto: 'open on the pc:',
-    gioca: 'playing',
+    registrando: 'recording…',
+    no: 'MediaRecorder not available',
+    errore: 'cannot record',
+    etichetta: 'What ends up in the clip: the track, the snail and the open apps right now, printed in two inks.',
+    scarica: 'download the clip',
+    condividi: 'share',
+    ciakN: (n) => `take ${n}`,
+    fatto: (n) => `take ${n}, 6 s`,
+    beep: 'camcorder sounds',
     ufficio: 'at the office',
-    giro: 'somewhere in the world',
-    sospese: 'programmes suspended',
-    multa: 'fined!',
-    velox: 'speed camera: 0.03 km/h',
-    regolare: '0 km/h: all good',
-    tornoSubito: 'back soon',
-    lato: 'side A · 33 rpm',
-    sigla: '6-second opening titles',
-    battute: ['easy, I do 0.03 km/h', 'the boombox is on loan', 'hands off, this is art', 'encore! encore!', 'I know this one', 'the shell pays the fine', 'on tour, sorry'],
-    sonno: ['zzz… call back later', 'five more minutes', 'dreaming of lettuce'],
-    beep: 'Camcorder sounds',
-    ciak: { prod: 'prod.', scena: 'scene', ciak: 'take', rullo: 'roll', data: 'date', muto: 'MOS', titolo: 'pzkko tv' },
+    giro: 'out and about',
+    ciak: { prod: 'prod.', scena: 'scene', ciak: 'take', data: 'date', muto: 'MOS' },
   },
 }
 const t = (lang, k) => (T[lang] || T.en)[k] ?? T.en[k]
@@ -117,17 +59,17 @@ const MIME = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'v
 const L = 6000          // il giro: sei secondi esatti
 const BATTITO = 500     // 120 bpm, dodici battiti per giro
 const LATO = 720
-const CARTA = '#f4ecda'
+const CARTA = '#f2eee3'
 const GIALLO = '#ffd400'
-const CAMERA = '#ffad33'
-const RIPIEGO = ['#ff5b2e', '#1d5f86'] // arancio fluo e blu, come il manifesto del concerto
+const ARANCIO = '#c96a00'
+const RIPIEGO = ['#b3121f', '#1446a0'] // il rosso e la penna del muro, quando una copertina non c'è
 const F = {
   fa: '"Anton", Impact, "Arial Narrow", sans-serif',
   mk: '"Permanent Marker", "Comic Sans MS", cursive',
   mac: '"Special Elite", "Courier New", monospace',
-  bit: '"8Bit", "Courier New", monospace',
+  rc: '"Fake Receipt", "Courier New", monospace',
 }
-const FONTI = ['400 100px "Anton"', '400 40px "Permanent Marker"', '400 20px "Special Elite"', '400 20px "8Bit"']
+const FONTI = ['400 100px "Anton"', '400 40px "Permanent Marker"', '400 20px "Special Elite"', '400 20px "Fake Receipt"']
 
 const fra = (x, a, b) => limita((x - a) / (b - a), 0, 1)
 const esce = (x) => 1 - (1 - x) ** 3
@@ -172,7 +114,7 @@ function inchiostri(cols) {
   return [a, daHsl(hb, 0.62, 0.29)]
 }
 
-/** La carta: crema, macchie larghe e qualche fibra. Si fa una volta sola. */
+/** La carta: macchie larghe e qualche fibra. Si fa una volta sola. */
 function cartaPronta() {
   const c = document.createElement('canvas'); c.width = c.height = LATO
   const x = c.getContext('2d')
@@ -217,8 +159,8 @@ export default {
   id: 'clip',
   titolo: { it: 'Clip viva', en: 'Living clip' },
   testo: {
-    it: 'Sei secondi della scheda «Adesso» registrati dal canvas e pronti da mandare: una sigla in loop con il brano, la chiocciola e le app aperte, senza registrare lo schermo.',
-    en: 'Six seconds of the “Now” card recorded from the canvas, ready to send: a looping opening with the track, the snail and the open apps, without screen recording.',
+    it: 'Sei secondi registrati dal canvas, senza registrare lo schermo: il brano, la chiocciola e le app aperte di adesso, in loop, 720 × 720 e senza audio. Il video resta nel browser finché non lo scarichi o lo mandi.',
+    en: 'Six seconds recorded from the canvas, without screen recording: the track, the snail and the open apps right now, looping, 720 × 720 and silent. The video stays in the browser until you download or send it.',
   },
   tecnologie: ['Canvas', 'MediaRecorder', 'Web Share'],
   monta(el, api) {
@@ -228,42 +170,41 @@ export default {
     const cq = tx('ciak')
     const oggi = new Date()
     const dataCiak = `${String(oggi.getDate()).padStart(2, '0')}.${String(oggi.getMonth() + 1).padStart(2, '0')}.${String(oggi.getFullYear()).slice(2)}`
-    el.innerHTML = `<div class="lab-clip" data-stato="stby">
-      <span class="lab-clip__schermo"><canvas class="lab-clip__tela" width="720" height="720" role="img" aria-label="${esc(tx('etichetta'))}"></canvas><i class="lab-clip__vetro" aria-hidden="true"></i></span>
-      <div class="lab-clip__velo" aria-hidden="true">
-        <i class="lab-clip__ang lab-clip__ang--a"></i><i class="lab-clip__ang lab-clip__ang--b"></i><i class="lab-clip__ang lab-clip__ang--c"></i><i class="lab-clip__ang lab-clip__ang--d"></i>
-        <span class="lab-clip__lcd"></span>
-        <span class="lab-clip__sx"><span data-rec hidden>REC</span><span class="lab-clip__stby" data-stby>STBY</span><span class="lab-clip__sp">SP</span><i class="lab-clip__mic"></i></span>
-        <span class="lab-clip__dx"><span data-tempo>00:00:00:00</span><i class="lab-clip__batt"></i></span>
-        <span class="lab-clip__conto" data-conto hidden></span>
-        <span class="lab-clip__barra"><i data-barra></i></span>
-        <span class="lab-clip__fmt">720 · 30p · 6s</span>
+    el.innerHTML = `<div class="lab-clip__set">
+      <div class="lab-clip" data-stato="stby">
+        <span class="lab-clip__schermo"><canvas class="lab-clip__tela" width="720" height="720" role="img" aria-label="${esc(tx('etichetta'))}"></canvas><i class="lab-clip__vetro" aria-hidden="true"></i></span>
+        <div class="lab-clip__velo" aria-hidden="true">
+          <i class="lab-clip__ang lab-clip__ang--a"></i><i class="lab-clip__ang lab-clip__ang--b"></i><i class="lab-clip__ang lab-clip__ang--c"></i><i class="lab-clip__ang lab-clip__ang--d"></i>
+          <span class="lab-clip__lcd"></span>
+          <span class="lab-clip__sx"><span class="lab-clip__rec" data-rec hidden>rec</span><span class="lab-clip__stby" data-stby>stby</span><i class="lab-clip__mic"></i></span>
+          <span class="lab-clip__dx" data-tempo>00:00:00:00</span>
+          <span class="lab-clip__conto" data-conto hidden></span>
+          <span class="lab-clip__barra"><i data-barra></i></span>
+        </div>
+        <b class="lab-clip__marca" aria-hidden="true">pzk</b>
+        <button type="button" class="lab-clip__beep" data-beep aria-pressed="true" aria-label="${esc(tx('beep'))}" title="${esc(tx('beep'))}">beep</button>
+        <span class="lab-clip__spia">${spia('offline', { tono: 'spento' })}</span>
       </div>
-      <span class="lab-clip__marca" aria-hidden="true">pzk·cam <b>HD 720</b></span>
-      <button type="button" class="lab-clip__beep" data-beep aria-pressed="true" aria-label="${esc(tx('beep'))}" title="${esc(tx('beep'))}">BEEP</button>
-      <span class="lab-clip__spia" aria-hidden="true"></span>
-    </div>
-    <div class="lab-clip__banco">
-      <div class="lab-clip__ciak" data-ciak data-stato="stby" aria-hidden="true">
-        <span class="lab-clip__asta lab-clip__asta--su"></span><span class="lab-clip__asta"></span>
-        <span class="lab-clip__lav">
-          <span class="lab-clip__riga"><b>${esc(cq.prod)}</b><em>${esc(cq.titolo)}</em></span>
-          <span class="lab-clip__griglia"><span><b>${esc(cq.rullo)}</b><em>A·07</em></span><span><b>${esc(cq.scena)}</b><em>10</em></span><span><b>${esc(cq.ciak)}</b><em data-ciakn>1</em></span></span>
-          <span class="lab-clip__riga"><b>${esc(cq.data)}</b><em>${dataCiak}</em><i class="lab-clip__mos">${esc(cq.muto)}</i></span>
-        </span>
+      <div class="lab-clip__lato">
+        <div class="lab-clip__ciak" data-ciak data-stato="stby" aria-hidden="true">
+          <span class="lab-clip__asta lab-clip__asta--su"></span><span class="lab-clip__asta"></span>
+          <span class="lab-clip__lav">
+            <span class="lab-clip__riga"><b>${esc(cq.prod)}</b><em data-prod>pzkko</em></span>
+            <span class="lab-clip__griglia"><span><b>${esc(cq.scena)}</b><em>10</em></span><span><b>${esc(cq.ciak)}</b><em data-ciakn>1</em></span></span>
+            <span class="lab-clip__riga"><b>${esc(cq.data)}</b><em>${dataCiak}</em><i class="lab-clip__mos">${esc(cq.muto)}</i></span>
+          </span>
+        </div>
+        <figure class="lab-clip__foto" data-foto hidden>
+          <video class="lab-clip__video" data-video controls loop muted playsinline></video>
+          <figcaption class="lab-clip__didafoto" data-didafoto></figcaption>
+        </figure>
       </div>
-      <p class="lab-clip__dida">${esc(tx('dida'))}</p>
     </div>
-    <div class="lab__azioni">
-      <button type="button" class="lab__bottone" data-registra ${supportato ? '' : 'disabled'}>● ${esc(tx('registra'))}</button>
+    <div class="lab__azioni lab-clip__comandi">
+      <button type="button" class="lab__bottone" data-registra ${supportato ? '' : 'disabled'}>${esc(tx('registra'))}</button>
       <button type="button" class="lab__bottone lab__bottone--fantasma" data-scarica hidden>${esc(tx('scarica'))}</button>
       <button type="button" class="lab__bottone lab__bottone--fantasma" data-condividi hidden>${esc(tx('condividi'))}</button>
-    </div>
-    <figure class="lab-clip__foto" data-foto hidden>
-      <video class="lab-clip__video" data-video controls loop muted playsinline></video>
-      <figcaption class="lab-clip__didafoto" data-didafoto></figcaption>
-    </figure>
-    <p class="lab__nota">${esc(tx('nota'))}</p>`
+    </div>`
     const scatola = el.querySelector('.lab-clip')
     const canvas = el.querySelector('canvas')
     const ctx = canvas.getContext('2d')
@@ -274,17 +215,18 @@ export default {
     const foto = el.querySelector('[data-foto]')
     const didaFoto = el.querySelector('[data-didafoto]')
     const recLabel = el.querySelector('[data-rec]')
-    const stbyLabel = el.querySelector('[data-stby]')
     const tempoLabel = el.querySelector('[data-tempo]')
     const contoLabel = el.querySelector('[data-conto]')
     const barra = el.querySelector('[data-barra]')
     const ciak = el.querySelector('[data-ciak]')
     const ciakN = el.querySelector('[data-ciakn]')
+    const ciakProd = el.querySelector('[data-prod]')
     const btnBeep = el.querySelector('[data-beep]')
+    const led = el.querySelector('.lab-clip__spia .st-spia')
     let nCiak = 1
 
     // ── i suoni della videocamera (29.11.2026): Web Audio sintetizzato, solo dopo un clic, volume basso. Escono dalle
-    //    casse e basta: la clip si registra dal canvas (captureStream), quindi resta muta come prima.
+    //    casse e basta: la clip si registra dal canvas (captureStream), quindi resta muta.
     let actx = null, uscita = null, rumoreBuf = null, motore = null, beepSi = true
     function audio() {
       if (!beepSi || !vivo) return null
@@ -331,7 +273,7 @@ export default {
     const suono = {
       // il bip del conto alla rovescia: due corti, l'ultimo più alto e più lungo
       conto(n) { const a = audio(); if (!a) return; tono(a, n === 1 ? 1760 : 1175, n === 1 ? 0.2 : 0.09, { tipo: 'square', vol: 0.09, filtro: 3200 }) },
-      // il ciak: la stecca di legno che sbatte (tonfo + schiocco + l'eco corta della lavagna)
+      // il ciak: la stecca di legno che sbatte (tonfo, schiocco e l'eco corta della lavagna)
       ciak() {
         const a = audio(); if (!a) return
         tono(a, 210, 0.09, { f2: 70, vol: 0.55 })
@@ -374,51 +316,56 @@ export default {
         colpo(a, 0.045, { da: 0.075, vol: 0.45, f: 1600, q: 1 })
         tono(a, 1900, 0.08, { vol: 0.08, da: 0.2 }); tono(a, 1270, 0.14, { vol: 0.08, da: 0.3 })
       },
-      // il tocco sullo schermo: la chiocciola fa «blup»
-      tocca() { const a = audio(); if (!a) return; const f = 420 + Math.random() * 160; tono(a, f, 0.16, { f2: f * 1.9, vol: 0.16, tipo: 'triangle' }); tono(a, f * 2.2, 0.09, { vol: 0.05, da: 0.09 }) },
       clic() { const a = audio(); if (!a) return; colpo(a, 0.02, { vol: 0.35, f: 4200, q: 2 }) },
     }
-    btnBeep.addEventListener('click', () => {
+    const suBeep = () => {
       beepSi = !beepSi
       btnBeep.setAttribute('aria-pressed', String(beepSi))
       if (!beepSi) suono.motore(false)
       else { suono.clic(); if (registrando) suono.motore(true) }
-    })
+    }
+    btnBeep.addEventListener('click', suBeep)
+
     const stato = el.closest('.lab__card')?.querySelector('.lab__stato')
     let corrente = api.adesso()
     let colori = [api.tema().p, api.tema().a, '#5b2c7a', '#f5ffcc', '#2b1438']
     let inkA = RIPIEGO[0], inkB = RIPIEGO[1], inkTesto = RIPIEGO[0]
     let raf = 0, attivo = true, vivo = true, registratore = null, stream = null, blob = null, url = null
-    let registrando = false, contando = false, seq = 0, fineTimer = 0, tickTimer = 0, contoTimer = 0, immagine = null, imgKey = ''
+    let registrando = false, contando = false, seq = 0, fineTimer = 0, contoTimer = 0
     let origine = performance.now(), recInizio = 0, ultimoDisegno = 0, fontiPronti = false
-    let parla = null // { fino, testo, da }
+    // le immagini che il canvas disegna: la copertina, l'icona del programma in primo piano, la chiocciola
+    let copertina = null, chiaveCopertina = '', icona = null, chiaveIcona = '', lumaca = null, scenaLumaca = ''
     // per le foto di prova: ?clipt=2500 ferma il giro a quell'istante
     const provaT = (() => { const v = new URLSearchParams(location.search).get('clipt'); return v !== null && v !== '' && isFinite(+v) ? limita(+v, 0, L - 1) : null })()
     let lay = null
     const carta = cartaPronta()
     const grana = ctx.createPattern(granaPronta(), 'repeat')
-    const rnd = caso(2611)
-    const coriandoli = Array.from({ length: 38 }, () => ({
-      t0: 1700 + rnd() * 2500, dur: 1300 + rnd() * 900, x: rnd() * LATO, dx: (rnd() - 0.5) * 120,
-      w: 10 + rnd() * 10, h: 5 + rnd() * 5, giro: rnd() * 6, vg: (rnd() - 0.5) * 14, c: Math.floor(rnd() * 3),
-    }))
 
     // ── i dati ──
+    const nomeDi = (a) => a.p?.discord_user?.global_name || a.p?.discord_user?.username || 'pzkko'
+    function carica(src, fatto) {
+      const im = new Image()
+      im.onload = () => { if (vivo) fatto(im) }
+      im.onerror = () => {}
+      im.src = src
+    }
     async function colora(a) {
       const mio = ++seq
+      // la chiocciola: la posa vera di adesso; quella vecchia resta finché la nuova non è arrivata
+      const s = posaDi(a)
+      if (s !== scenaLumaca) { scenaLumaca = s; carica(`${CARTELLA}/${s}.webp`, (im) => { if (scenaLumaca === s) { lumaca = im; ridisegna() } }) }
+      // senza musica, l'icona del programma in primo piano prende il posto del vinile
+      const su = inPrimoPiano(a)
+      const ki = !a.track && a.online && su?.i ? su.i : ''
+      if (ki !== chiaveIcona) { chiaveIcona = ki; icona = null; if (ki) carica(api.immagine(ki), (im) => { if (chiaveIcona === ki) { icona = im; ridisegna() } }) }
       const p = await api.palette(a.track?.img, colori)
       if (mio !== seq || !vivo) return
       colori = p
       ;[inkA, inkB] = a.track?.img ? inchiostri(p) : RIPIEGO
       inkTesto = luminanza(inkA) > 0.36 ? inkB : inkA
       const k = a.track?.img || ''
-      if (k && k !== imgKey) {
-        imgKey = k
-        const im = new Image()
-        im.onload = () => { if (vivo) { immagine = im; ridisegna() } }
-        im.onerror = () => { immagine = null }
-        im.src = api.immagine(k)
-      } else if (!k) { immagine = null; imgKey = '' }
+      if (k && k !== chiaveCopertina) { chiaveCopertina = k; carica(api.immagine(k), (im) => { if (chiaveCopertina === k) { copertina = im; ridisegna() } }) }
+      else if (!k) { copertina = null; chiaveCopertina = '' }
       ridisegna()
     }
 
@@ -439,22 +386,29 @@ export default {
       return s.trimEnd() + '…'
     }
 
-    /** Dove va ogni cosa: si rifà quando cambiano i dati o arrivano i font. */
+    /** Dove va ogni cosa: si rifà quando cambiano i dati, arrivano i font o arriva un'immagine. */
     function impagina() {
       const a = corrente
       const m = a.track
+      const su = inPrimoPiano(a)
       const modo = m ? 'musica' : a.online ? 'muto' : 'off'
-      const apps = (a.apps || []).map((x) => x?.n).filter(Boolean)
-      const primo = (a.apps || []).find((x) => x?.su)?.n || apps[0] || ''
+      const nome = nomeDi(a)
       const custom = a.custom?.state || ''
-      let titolo, artista, album
-      if (modo === 'musica') { titolo = m.titolo || '…'; artista = m.artista || ''; album = m.album ? tx('album')(m.album) : '' }
-      else if (modo === 'off') { titolo = tx('offTitolo'); artista = tx('offArtista'); album = tx('offAlbum') }
-      else { titolo = custom || primo || 'pzkko'; artista = custom ? tx('mutoFirma') : tx('mutoArtista'); album = primo && primo !== titolo ? `${tx('primo')} ${primo}` : tx('mutoAlbum') }
+      const gioco = a.gioco?.name || ''
+      // il titolo grande: il brano; senza musica il messaggio, o il programma in primo piano, o il nome
+      const titolo = m ? (m.titolo || '…') : custom || (modo === 'muto' ? su?.n : '') || nome
+      const seconda = m ? (m.artista || '') : [custom ? su?.n : '', gioco].filter((x) => x && x !== titolo)[0] || ''
+      const terza = m?.album || ''
+      // a destra in alto: il vinile con la copertina, o l'icona del programma; se non c'è niente, la chiocciola è più grande
+      const quadro = modo === 'musica' ? 'vinile' : icona ? 'icona' : ''
+
+      // in testata il nome, a meno che non sia già lui il titolo grande
+      ctx.font = `400 30px ${F.fa}`
+      const testa = titolo === nome ? '' : taglia(nome, 360)
 
       // il titolo: Anton, il più grande che ci sta in tre righe
       const largo = 404, alto = 214, cima = 104
-      let parole = String(titolo).toLowerCase().split(/\s+/).filter(Boolean)
+      const parole = String(titolo).toLowerCase().split(/\s+/).filter(Boolean)
       let size = 40, righeT = null
       for (let s = 120; s >= 40; s -= 4) {
         ctx.font = `400 ${s}px ${F.fa}`
@@ -482,45 +436,46 @@ export default {
 
       ctx.font = `400 32px ${F.mk}`
       let sizeArt = 32
-      while (sizeArt > 20 && ctx.measureText(artista).width > 430) { sizeArt -= 2; ctx.font = `400 ${sizeArt}px ${F.mk}` }
-      const art = taglia(artista, 430)
+      while (sizeArt > 20 && ctx.measureText(seconda).width > 410) { sizeArt -= 2; ctx.font = `400 ${sizeArt}px ${F.mk}` }
+      const art = taglia(seconda, 410)
       const yArt = fondoTitolo + 44
       ctx.font = `400 17px ${F.mac}`
-      const alb = taglia(album, 400)
+      const alb = taglia(terza, 400)
       const yAlb = yArt + 30
       const yNastro = Math.min(446, (alb ? yAlb : yArt) + 34)
 
-      // il nastro che scorre in basso
+      // il nastro che scorre in basso: i dati che non stanno già scritti in grande, a colori alterni
       const pezzi = []
-      if (modo === 'musica') pezzi.push(`♪ ${m.titolo}${m.artista ? ` — ${m.artista}` : ''}`)
-      if (modo === 'off') pezzi.push(tx('sospese'), tx('offArtista'))
-      if (custom && modo !== 'muto') pezzi.push(`«${custom}»`)
-      if (a.gioco?.name) pezzi.push(`${tx('gioca')} ${a.gioco.name}`)
-      if (apps.length) pezzi.push(`${tx('aperto')} ${apps.slice(0, 6).join(', ')}`)
-      if (a.luogo === 'ufficio') pezzi.push(tx('ufficio'))
-      else if (a.luogo === 'giro') pezzi.push(tx('giro'))
-      const testoNastro = pezzi.join('   ●   ') + '   ●   '
+      if (custom && custom !== titolo) pezzi.push(`«${custom}»`)
+      if (gioco && gioco !== seconda) pezzi.push(gioco)
+      const apps = (a.apps || []).map((x) => x?.n).filter(Boolean)
+      if (apps.length) pezzi.push(apps.slice(0, 6).join(', '))
+      if (a.luogo === 'ufficio') pezzi.push(t(lang, 'ufficio'))
+      else if (a.luogo === 'giro') pezzi.push(t(lang, 'giro'))
       ctx.font = `400 21px ${F.mac}`
-      const wNastro = Math.max(200, ctx.measureText(testoNastro).width)
-      const giri = Math.max(1, Math.round(640 / wNastro))
+      const GAP = 54
+      const voc = pezzi.map((s) => ({ s, w: ctx.measureText(s).width }))
+      const wNastro = voc.reduce((n, v) => n + v.w + GAP, 0)
+      const giri = wNastro ? Math.max(1, Math.round(640 / wNastro)) : 1
 
-      lay = { modo, voci, size, art, sizeArt, yArt, alb, yAlb, yNastro, testoNastro, wNastro, giri, status: a.status in T.it.st ? a.status : 'offline' }
+      lay = { modo, quadro, testa, voci, size, art, sizeArt, yArt, alb, yAlb, yNastro, nastro: voc, gap: GAP, wNastro, giri, stato: nomeStato(a.status, lang), dorme: a.status === 'offline' || !a.online }
     }
 
     // ── i pezzi della scena ──
     function inchiostro(fn) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; fn(); ctx.restore() }
 
-    function timbro(x, y, rot, testo, colore, size, k = 1) {
+    /** Un timbro a due filetti, appoggiato col bordo destro a `destra`. */
+    function timbro(destra, y, rot, testo, colore, size, k = 1) {
       if (k <= 0) return
       ctx.save()
-      ctx.translate(x, y); ctx.rotate(rot)
+      ctx.font = `400 ${size}px ${F.fa}`
+      try { ctx.letterSpacing = '2px' } catch {}
+      const w = ctx.measureText(testo).width + 22, h = size + 14
+      ctx.translate(destra - w / 2, y); ctx.rotate(rot)
       const s = 1 + (1 - esce(k)) * 0.7
       ctx.scale(s, s)
       ctx.globalAlpha = Math.min(1, k * 1.6)
       ctx.globalCompositeOperation = 'multiply'
-      ctx.font = `400 ${size}px ${F.fa}`
-      try { ctx.letterSpacing = '2px' } catch {}
-      const w = ctx.measureText(testo).width + 22, h = size + 14
       ctx.strokeStyle = colore; ctx.fillStyle = colore
       ctx.lineWidth = 3.2
       ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 6); ctx.stroke()
@@ -532,39 +487,20 @@ export default {
       ctx.restore()
     }
 
-    function testata(tl, pulse) {
+    // la testata: il nome, due filetti, e il timbro con lo stato del profilo
+    function testata(tl) {
       ctx.textBaseline = 'alphabetic'
       inchiostro(() => {
-        ctx.font = `400 30px ${F.fa}`
-        ctx.fillStyle = inkA; ctx.fillText('pzkko tv', 34, 50)
-        ctx.fillStyle = inkB; ctx.fillText('pzkko tv', 36, 52)
-        const w = ctx.measureText('pzkko tv').width
-        ctx.font = `400 15px ${F.mac}`
+        if (lay.testa) {
+          ctx.font = `400 30px ${F.fa}`
+          ctx.fillStyle = inkA; ctx.fillText(lay.testa, 34, 50)
+          ctx.fillStyle = inkB; ctx.fillText(lay.testa, 36, 52)
+        }
         ctx.fillStyle = inkB
-        ctx.fillText(tx('canale'), 36 + w + 14, 50)
         ctx.fillRect(34, 62, 652, 2)
         ctx.fillRect(34, 66, 652, 1)
       })
-      const k = fra(tl, 900, 1150)
-      const st = tx('st')[lay.status].toUpperCase()
-      timbro(604, 38, -0.07, st, lay.status === 'offline' ? inkB : inkA, 21, k)
-      if (k >= 1 && lay.status === 'online') {
-        // il bollino «in diretta» che pulsa col battito (meno di 3 volte al secondo)
-        ctx.save(); ctx.globalCompositeOperation = 'multiply'
-        ctx.fillStyle = inkA; ctx.globalAlpha = 0.55 + 0.45 * pulse
-        ctx.beginPath(); ctx.arc(510, 38, 5 + pulse * 2, 0, Math.PI * 2); ctx.fill(); ctx.restore()
-      }
-      if (lay.modo === 'musica') {
-        const kk = fra(tl, 1900, 2200)
-        if (kk > 0) {
-          ctx.save(); ctx.globalAlpha = kk
-          ctx.translate(36, 92); ctx.rotate(-0.02)
-          ctx.font = `400 15px ${F.mk}`
-          ctx.fillStyle = inkTesto
-          ctx.fillText(tx('karaoke'), 0, 0)
-          ctx.restore()
-        }
-      }
+      timbro(688, 36, -0.07, lay.stato.toUpperCase(), lay.dorme ? inkB : inkA, 21, fra(tl, 900, 1150))
     }
 
     function titolo(tl, pulse) {
@@ -584,7 +520,7 @@ export default {
         ctx.translate(v.x + v.w / 2, v.y + dy)
         ctx.rotate(rot); ctx.scale(s, s)
         ctx.globalAlpha = Math.min(1, k * 2.5)
-        // l'evidenziatore del karaoke, quando la pallina ci atterra
+        // l'evidenziatore del muro passa sulle parole una alla volta, al tempo
         if (lay.modo === 'musica') {
           const ke = fra(tl, inizioK + v.i * passo, inizioK + v.i * passo + 160)
           if (ke > 0) {
@@ -605,31 +541,10 @@ export default {
         ctx.fillStyle = inkB; ctx.fillText(v.s, 0, 0)
         ctx.restore()
       }
-      // la pallina del karaoke
-      if (lay.modo === 'musica' && n && tl > 1850 && tl < 5150) {
-        const u = limita((tl - inizioK) / passo, -1, n - 0.001)
-        const i = Math.floor(u), f = u - i
-        const centro = (j) => { const v = lay.voci[limita(j, 0, n - 1)]; return [v.x + v.w / 2, v.y - lay.size * 0.72] }
-        let x, y
-        if (u < 0) { const [cx, cy] = centro(0); x = cx; y = cy - (1 - esce(fra(tl, 1850, inizioK))) * 140 }
-        else {
-          const [x0, y0] = centro(i), [x1, y1] = centro(i + 1 < n ? i + 1 : i)
-          x = x0 + (x1 - x0) * f
-          y = y0 + (y1 - y0) * f - Math.sin(f * Math.PI) * (i + 1 < n ? 54 : 22)
-        }
-        const fuori = fra(tl, 5000, 5150)
-        y += fuori * fuori * 300
-        const schiaccia = u >= 0 ? Math.max(0, 1 - (u - i) * 8) : 0
-        ctx.save(); ctx.globalCompositeOperation = 'multiply'
-        ctx.translate(x, y); ctx.scale(1 + schiaccia * 0.25, 1 - schiaccia * 0.22)
-        ctx.fillStyle = inkA; ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.fill()
-        ctx.fillStyle = inkB; ctx.beginPath(); ctx.arc(-1.5, 1.5, 11, Math.PI * 0.1, Math.PI * 1.1); ctx.globalAlpha = 0.35; ctx.fill()
-        ctx.restore()
-      }
     }
 
     function didascalie(tl) {
-      // l'artista a pennarello, scritto da sinistra a destra
+      // la seconda riga a pennarello (l'artista, o il programma), scritta da sinistra a destra
       const k = fra(tl, 1250, 1850)
       if (k > 0 && lay.art) {
         ctx.save()
@@ -662,93 +577,57 @@ export default {
       }
       // il contanastro: dove siamo nel brano, quello vero
       const kn = fra(tl, 2000, 2300)
-      if (kn > 0) {
+      const m = corrente.track
+      if (kn > 0 && lay.modo === 'musica' && m?.inizio && m?.fine && m.fine > m.inizio) {
         ctx.save(); ctx.globalAlpha = kn; ctx.globalCompositeOperation = 'multiply'
-        ctx.font = `400 16px ${F.mac}`; ctx.fillStyle = inkB; ctx.strokeStyle = inkB
+        ctx.font = `400 16px ${F.mac}`; ctx.fillStyle = inkB; ctx.strokeStyle = inkB; ctx.textBaseline = 'alphabetic'
         const y = lay.yNastro
-        const m = corrente.track
-        if (lay.modo === 'musica' && m?.inizio && m?.fine && m.fine > m.inizio) {
-          const ora2 = Date.now(), dur = m.fine - m.inizio
-          const pc = limita((ora2 - m.inizio) / dur, 0, 1)
-          ctx.fillText(`▶ ${ferma(Math.max(0, ora2 - m.inizio))}`, 36, y)
-          const x0 = 118, lw = 230
-          ctx.lineWidth = 1.5; ctx.setLineDash([3, 4])
-          ctx.beginPath(); ctx.moveTo(x0, y - 5); ctx.lineTo(x0 + lw, y - 5); ctx.stroke(); ctx.setLineDash([])
-          ctx.fillStyle = inkA; ctx.fillRect(x0, y - 8, lw * pc, 6)
-          ctx.fillStyle = inkB; ctx.beginPath(); ctx.arc(x0 + lw * pc, y - 5, 6, 0, Math.PI * 2); ctx.fill()
-          ctx.fillText(ferma(dur), x0 + lw + 12, y)
-        } else {
-          ctx.fillText(`■ ${lay.modo === 'off' ? tx('fuori') : tx('fermo')}`, 36, y)
-        }
+        const adesso = Date.now(), dur = m.fine - m.inizio
+        const pc = limita((adesso - m.inizio) / dur, 0, 1)
+        // il triangolo del «play» è disegnato: il carattere della macchina da scrivere non ce l'ha
+        ctx.beginPath(); ctx.moveTo(37, y - 13); ctx.lineTo(49, y - 6.5); ctx.lineTo(37, y); ctx.closePath(); ctx.fill()
+        ctx.fillText(ferma(Math.max(0, adesso - m.inizio)), 56, y)
+        const x0 = 118, lw = 230
+        ctx.lineWidth = 1.5; ctx.setLineDash([3, 4])
+        ctx.beginPath(); ctx.moveTo(x0, y - 5); ctx.lineTo(x0 + lw, y - 5); ctx.stroke(); ctx.setLineDash([])
+        ctx.fillStyle = inkA; ctx.fillRect(x0, y - 8, lw * pc, 6)
+        ctx.fillStyle = inkB; ctx.beginPath(); ctx.arc(x0 + lw * pc, y - 5, 6, 0, Math.PI * 2); ctx.fill()
+        ctx.fillText(ferma(dur), x0 + lw + 12, y)
         ctx.restore()
       }
     }
 
+    // a destra in alto: il vinile con la copertina vera che gira (tre giri esatti per giro di clip)
     function vinile(tl) {
       const k = esce(fra(tl, 450, 1050))
       const cx = 590 + (1 - k) * 280, cy = 214, r = 128
+      const ang = (tl / L) * Math.PI * 2 * 3
       ctx.save()
-      if (lay.modo === 'off') {
-        // il monoscopio: la chiocciola dorme, la tv fa la replica
-        ctx.translate(cx, cy)
-        ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.clip()
-        ctx.globalCompositeOperation = 'multiply'
-        const barre = [inkA, GIALLO, mescola(inkA, CARTA, 0.55), inkB, mescola(inkB, CARTA, 0.6), CARTA]
-        const bw = (r * 2) / barre.length
-        barre.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(-r + i * bw, -r, bw + 1, r * 1.1) })
-        ctx.fillStyle = inkB
-        for (let i = 0; i < 12; i++) ctx.fillRect(-r + (i * r * 2) / 12, r * 0.1, (r * 2) / 24, 34)
-        ctx.fillStyle = mescola(inkB, CARTA, 0.35); ctx.fillRect(-r, r * 0.1 + 34, r * 2, r)
-        ctx.restore()
-        ctx.globalCompositeOperation = 'multiply'
-        ctx.strokeStyle = inkB; ctx.lineWidth = 4
-        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke()
-        ctx.lineWidth = 1.5
-        ctx.beginPath(); ctx.arc(0, 0, r * 0.62, 0, Math.PI * 2); ctx.stroke()
-        ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.moveTo(0, -r); ctx.lineTo(0, r); ctx.stroke()
-        ctx.fillStyle = CARTA; ctx.globalCompositeOperation = 'source-over'
-        ctx.fillRect(-62, -20, 124, 40)
-        ctx.strokeStyle = inkB; ctx.lineWidth = 2; ctx.strokeRect(-62, -20, 124, 40)
-        ctx.fillStyle = inkB; ctx.font = `400 26px ${F.fa}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-        ctx.fillText('PZKKO TV', 0, 2)
-        ctx.restore()
-        return
-      }
-      const gira = lay.modo === 'musica'
-      const ang = gira ? (tl / L) * Math.PI * 2 * 3 : 0.3
       ctx.globalCompositeOperation = 'multiply'
       ctx.translate(cx, cy)
-      // il disco
       ctx.fillStyle = mescola(inkB, '#000000', 0.25)
       ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill()
       ctx.globalCompositeOperation = 'source-over'
-      ctx.strokeStyle = 'rgba(244,236,218,.13)'; ctx.lineWidth = 1
+      ctx.strokeStyle = 'rgba(242,238,227,.13)'; ctx.lineWidth = 1
       for (let rr = 56; rr < r - 3; rr += 5) { ctx.beginPath(); ctx.arc(0, 0, rr, 0, Math.PI * 2); ctx.stroke() }
       // il riflesso sta fermo: è il disco che gira
-      ctx.fillStyle = 'rgba(244,236,218,.16)'
+      ctx.fillStyle = 'rgba(242,238,227,.16)'
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, r - 4, -2.3, -1.75); ctx.closePath(); ctx.fill()
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, r - 4, 0.85, 1.35); ctx.closePath(); ctx.fill()
       // l'etichetta: la copertina vera, che gira
       ctx.save(); ctx.rotate(ang)
       ctx.beginPath(); ctx.arc(0, 0, 50, 0, Math.PI * 2); ctx.clip()
-      if (immagine) ctx.drawImage(immagine, -50, -50, 100, 100)
-      else {
-        ctx.fillStyle = inkA; ctx.fillRect(-50, -50, 100, 100)
-        ctx.fillStyle = CARTA; ctx.font = `400 22px ${F.fa}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-        ctx.fillText('pzkko', 0, -14)
-        ctx.font = `400 11px ${F.mac}`; ctx.fillText(tx('lato'), 0, 14)
-      }
+      if (copertina) ctx.drawImage(copertina, -50, -50, 100, 100)
+      else { ctx.fillStyle = inkA; ctx.fillRect(-50, -50, 100, 100) }
       ctx.restore()
       ctx.save(); ctx.rotate(ang)
-      ctx.strokeStyle = 'rgba(244,236,218,.6)'; ctx.lineWidth = 3; ctx.lineCap = 'round'
+      ctx.strokeStyle = 'rgba(242,238,227,.6)'; ctx.lineWidth = 3; ctx.lineCap = 'round'
       ctx.beginPath(); ctx.arc(0, 0, 44, -0.4, 0.3); ctx.stroke()
       ctx.restore()
       ctx.fillStyle = CARTA; ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, Math.PI * 2); ctx.fill()
-      // il braccio: giù se suona, su se no
+      // il braccio, appoggiato sul disco
       ctx.globalCompositeOperation = 'multiply'
-      const px = 112, py = -118
-      const braccio = gira ? 0.2 : -0.28
-      ctx.translate(px, py); ctx.rotate(braccio)
+      ctx.translate(112, -118); ctx.rotate(0.2)
       ctx.fillStyle = inkA; ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill()
       ctx.strokeStyle = inkB; ctx.lineWidth = 6; ctx.lineCap = 'round'
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-6, 120); ctx.lineTo(-30, 162); ctx.stroke()
@@ -756,265 +635,87 @@ export default {
       ctx.restore()
     }
 
-    const xChiocciola = (tl) => -260 + (tl / L) * 1240
-
-    function chiocciola(x, y, s, tl, pulse, ferma2) {
-      const dorme = lay.modo === 'off'
-      const assonnata = lay.status === 'idle'
-      const onda = ferma2 ? 0 : Math.sin((tl / L) * Math.PI * 2 * 12)
-      const salto = parla && performance.now() < parla.fino ? Math.abs(Math.sin((performance.now() - parla.da) / 130)) * 16 * Math.max(0, 1 - (performance.now() - parla.da) / 900) : 0
+    // senza musica: l'icona del programma in primo piano, come un adesivo
+    function adesivo(tl) {
+      if (!icona) return
+      const k = esce(fra(tl, 450, 1050))
+      const cx = 590 + (1 - k) * 280, cy = 206, s = 188
       ctx.save()
-      ctx.translate(x, y - salto); ctx.scale(s, s)
-      ctx.lineJoin = 'round'; ctx.lineCap = 'round'
-      // il corpo, che si allunga e si accorcia mentre striscia
-      const st = 1 + onda * 0.05
-      ctx.save(); ctx.scale(st, 1)
-      ctx.beginPath()
-      ctx.moveTo(-128, 0)
-      ctx.quadraticCurveTo(-70, -10, 20, -16)
-      ctx.bezierCurveTo(48, -20, 60, -44, 66, -70)
-      ctx.arc(84, -78, 19, Math.PI * 1.05, Math.PI * 0.15)
-      ctx.bezierCurveTo(104, -52, 104, -22, 114, 0)
-      ctx.closePath()
-      ctx.fillStyle = '#fbf6e8'; ctx.fill()
-      ctx.globalCompositeOperation = 'multiply'
-      ctx.fillStyle = mescola(inkB, CARTA, 0.78); ctx.fill()
-      ctx.strokeStyle = inkB; ctx.lineWidth = 3.4; ctx.stroke()
-      // i puntini della pelle e il bordo del piede
-      ctx.fillStyle = inkB
-      for (const [px, py] of [[-96, -6], [-70, -9], [-44, -10], [60, -36], [74, -54], [92, -40], [98, -18], [84, -16]]) { ctx.beginPath(); ctx.arc(px, py, 2, 0, Math.PI * 2); ctx.fill() }
-      ctx.lineWidth = 1.6
-      ctx.beginPath()
-      for (let j = 0; j <= 20; j++) { const px = -118 + j * 11.5, py = -3 + Math.sin(j * 1.3 + tl / 90) * 1.4; j ? ctx.lineTo(px, py) : ctx.moveTo(px, py) }
-      ctx.stroke()
+      ctx.translate(cx, cy); ctx.rotate(0.05)
+      ctx.fillStyle = 'rgba(40,30,10,.16)'; ctx.beginPath(); ctx.roundRect(-s / 2 + 5, -s / 2 + 8, s, s, 34); ctx.fill()
+      ctx.fillStyle = '#fffdf6'; ctx.beginPath(); ctx.roundRect(-s / 2, -s / 2, s, s, 34); ctx.fill()
+      ctx.strokeStyle = inkB; ctx.lineWidth = 3; ctx.stroke()
+      const lato = 116, q = Math.min(lato / (icona.naturalWidth || lato), lato / (icona.naturalHeight || lato))
+      const w = (icona.naturalWidth || lato) * q, h = (icona.naturalHeight || lato) * q
+      ctx.drawImage(icona, -w / 2, -h / 2, w, h)
       ctx.restore()
-      ctx.globalCompositeOperation = 'multiply'
-      // gli occhi sulle antenne
-      const ond2 = ferma2 ? 0 : Math.sin(tl / 160) * 4 + pulse * 3
-      const occhi = dorme ? [[80, -90, 72, -106], [94, -92, 104, -104]] : [[80, -92, 70 + ond2, -142 - pulse * 4], [94, -94, 108 + ond2 * 0.7, -134 - pulse * 3]]
-      ctx.strokeStyle = inkB; ctx.lineWidth = 4
-      for (const [a, b, c, d] of occhi) { ctx.beginPath(); ctx.moveTo(a, b); ctx.quadraticCurveTo((a + c) / 2 - 6, (b + d) / 2, c, d); ctx.stroke() }
-      for (const [, , c, d] of occhi) {
-        ctx.save(); ctx.globalCompositeOperation = 'source-over'
-        ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.arc(c, d, 9, 0, Math.PI * 2); ctx.fill(); ctx.restore()
-        ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(c, d, 9, 0, Math.PI * 2); ctx.stroke()
-        if (dorme) { ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(c, d - 1, 5, 0.2, Math.PI - 0.2); ctx.stroke() }
-        else {
-          ctx.fillStyle = inkB; ctx.beginPath(); ctx.arc(c + 3, d + 1, 3.8, 0, Math.PI * 2); ctx.fill()
-          if (assonnata) { ctx.beginPath(); ctx.arc(c, d, 9, Math.PI, 0); ctx.closePath(); ctx.fill() }
-        }
-      }
-      // il berretto da notte, col pompon
-      if (dorme) {
-        ctx.fillStyle = inkA
-        ctx.beginPath(); ctx.moveTo(64, -86); ctx.quadraticCurveTo(84, -112, 104, -88); ctx.quadraticCurveTo(80, -84, 64, -86); ctx.fill()
-        ctx.beginPath(); ctx.moveTo(70, -96); ctx.quadraticCurveTo(60, -122, 34, -112); ctx.lineTo(96, -98); ctx.closePath(); ctx.fill()
-        ctx.lineWidth = 2.4; ctx.stroke()
-        ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#fffaf0'
-        ctx.beginPath(); ctx.arc(32, -112, 8, 0, Math.PI * 2); ctx.fill(); ctx.restore()
-        ctx.beginPath(); ctx.arc(32, -112, 8, 0, Math.PI * 2); ctx.stroke()
-        ctx.lineWidth = 5; ctx.strokeStyle = mescola(inkA, CARTA, 0.5); ctx.beginPath(); ctx.moveTo(64, -88); ctx.quadraticCurveTo(84, -96, 104, -89); ctx.stroke()
-        ctx.strokeStyle = inkB
-      }
-      // la bocca: sorride, o russa
-      ctx.lineWidth = 2.6
-      ctx.beginPath()
-      if (dorme) ctx.arc(98, -66, 4, 0, Math.PI * 2)
-      else ctx.arc(94, -72, 8, 0.25, Math.PI * 0.85)
-      ctx.stroke()
-      ctx.fillStyle = inkA; ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.arc(84, -64, 5, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1
-      // il guscio a spirale
-      const gx = -30, gy = -64, gr = 58
-      ctx.fillStyle = inkA; ctx.beginPath(); ctx.arc(gx, gy, gr, 0, Math.PI * 2); ctx.fill()
-      ctx.strokeStyle = inkB; ctx.lineWidth = 3.4; ctx.stroke()
-      ctx.lineWidth = 3
-      ctx.beginPath()
-      for (let a = 0; a <= Math.PI * 4.3; a += 0.12) {
-        const rr = gr * (1 - a / (Math.PI * 4.7)), px = gx + Math.cos(a + 2.6) * rr, py = gy + Math.sin(a + 2.6) * rr
-        a ? ctx.lineTo(px, py) : ctx.moveTo(px, py)
-      }
-      ctx.stroke()
-      ctx.lineWidth = 1.3; ctx.globalAlpha = 0.6
-      for (let j = 0; j < 9; j++) { const a = 0.4 + j * 0.3; ctx.beginPath(); ctx.moveTo(gx + Math.cos(a) * gr * 0.62, gy + Math.sin(a) * gr * 0.62); ctx.lineTo(gx + Math.cos(a) * gr * 0.94, gy + Math.sin(a) * gr * 0.94); ctx.stroke() }
-      ctx.globalAlpha = 1
-      // il boombox sul guscio
+    }
+
+    // la chiocciola del regime standard, l'immagine vera: entra quando si alza la serranda e fa la posa di adesso
+    function chiocciola(tl) {
+      if (!lumaca?.naturalWidth) return
+      const grande = !lay.quadro
+      const maxH = grande ? 330 : 236, maxW = grande ? 300 : 250
+      const q = Math.min(maxH / lumaca.naturalHeight, maxW / lumaca.naturalWidth)
+      const w = lumaca.naturalWidth * q, h = lumaca.naturalHeight * q
+      const k = esce(fra(tl, 600, 1400))
+      const x = 584 + (1 - k) * 420
+      const scena = scenaLumaca
+      let dy = 0, rot = 0, sx = 1, sy = 1
+      if (scena === 'balla') { const b = Math.sin((tl / BATTITO) * Math.PI); dy = -Math.abs(b) * 14; rot = b * 0.04 }
+      else if (scena === 'dorme' || scena === 'guscio') { const r = Math.sin((tl / L) * Math.PI * 4); sy = 1 + r * 0.015; sx = 1 - r * 0.008 }
+      else dy = -Math.abs(Math.sin((tl / L) * Math.PI * 6)) * 5
       ctx.save()
-      ctx.translate(-30, -150 - pulse * 5)
-      ctx.rotate(ferma2 ? -0.04 : Math.sin((tl / L) * Math.PI * 2 * 6) * 0.05)
-      ctx.lineWidth = 4.5; ctx.strokeStyle = inkB
-      ctx.beginPath(); ctx.moveTo(-44, -30); ctx.lineTo(-40, -50); ctx.lineTo(40, -50); ctx.lineTo(44, -30); ctx.stroke()
-      if (lay.modo === 'musica') { ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(50, -30); ctx.lineTo(74, -78); ctx.stroke(); ctx.beginPath(); ctx.arc(74, -78, 3, 0, Math.PI * 2); ctx.fill() }
-      ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#fbf6e8'
-      ctx.beginPath(); ctx.roundRect(-68, -32, 136, 64, 7); ctx.fill(); ctx.restore()
-      ctx.fillStyle = mescola(inkB, CARTA, 0.82); ctx.beginPath(); ctx.roundRect(-68, -32, 136, 64, 7); ctx.fill()
-      ctx.lineWidth = 3.4; ctx.stroke()
-      const casse = lay.modo === 'musica' ? pulse * 3 : 0
-      for (const sx of [-38, 38]) {
-        ctx.fillStyle = inkA; ctx.beginPath(); ctx.arc(sx, 3, 20 + casse, 0, Math.PI * 2); ctx.fill()
-        ctx.lineWidth = 2.4; ctx.stroke()
-        ctx.fillStyle = inkB; ctx.beginPath(); ctx.arc(sx, 3, 8 + casse * 0.6, 0, Math.PI * 2); ctx.fill()
-        ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(sx, 3, 14 + casse, 0, Math.PI * 2); ctx.stroke()
-      }
-      ctx.lineWidth = 2; ctx.strokeRect(-14, -14, 28, 20)
-      ctx.beginPath(); ctx.arc(-6, -4, 3.4, 0, Math.PI * 2); ctx.arc(6, -4, 3.4, 0, Math.PI * 2); ctx.stroke()
-      ctx.fillStyle = inkB
-      for (let j = 0; j < 4; j++) ctx.fillRect(-15 + j * 8, 12, 6, 6)
-      ctx.fillRect(-60, -27, 22, 3)
-      ctx.restore()
+      ctx.translate(x, 631 + dy); ctx.rotate(rot); ctx.scale(sx, sy)
+      ctx.drawImage(lumaca, -w / 2, -h, w, h)
       ctx.restore()
     }
 
-    function note(tl, pulse) {
-      if (lay.modo !== 'musica') return
-      ctx.save(); ctx.globalCompositeOperation = 'multiply'
-      for (let b = 0; b < L / BATTITO; b++) {
-        const t0 = b * BATTITO
-        const eta = ((tl - t0) % L + L) % L
-        if (eta > 1500) continue
-        const k = eta / 1500
-        const s = 0.9
-        const lato = b % 2 ? 38 : -38
-        const ox = xChiocciola(t0) + (-30 + lato) * s
-        const oy = 628 + (-150 + 3) * s
-        const x = ox + Math.sin(k * 7 + b) * 14 + lato * k * 0.8
-        const y = oy - 30 - k * 170
-        ctx.globalAlpha = Math.sin(k * Math.PI) * 0.95
-        ctx.fillStyle = b % 3 === 0 ? inkA : inkB; ctx.strokeStyle = ctx.fillStyle
-        ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(k * 5 + b) * 0.3)
-        ctx.lineWidth = 3
-        ctx.beginPath(); ctx.ellipse(0, 0, 7, 5, -0.4, 0, Math.PI * 2); ctx.fill()
-        ctx.beginPath(); ctx.moveTo(6, -2); ctx.lineTo(6, -26)
-        if (b % 2) { ctx.quadraticCurveTo(14, -20, 16, -12) } else { ctx.lineTo(24, -30); ctx.lineTo(24, -6) }
-        ctx.stroke()
-        if (!(b % 2)) { ctx.beginPath(); ctx.ellipse(18, 0, 7, 5, -0.4, 0, Math.PI * 2); ctx.fill() }
-        ctx.restore()
-      }
-      ctx.restore()
-    }
-
-    function zeta(x, tl) {
-      ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = inkB
-      for (let j = 0; j < 3; j++) {
-        const p = ((tl / 2000) + j / 3) % 1
-        ctx.globalAlpha = Math.sin(p * Math.PI)
-        ctx.font = `400 ${18 + p * 22}px ${F.mk}`
-        ctx.fillText('z', x + p * 46 + Math.sin(p * 6) * 6, 628 - 130 - p * 110)
-      }
-      ctx.restore()
-    }
-
-    function strada(tl) {
+    // il suolo dove sta la chiocciola: una riga e il tratteggio sotto
+    function suolo() {
       inchiostro(() => {
         ctx.strokeStyle = inkB; ctx.lineWidth = 2.5
         ctx.beginPath(); ctx.moveTo(24, 630); ctx.lineTo(696, 630); ctx.stroke()
         ctx.lineWidth = 1.4
         for (let x = 30; x < 696; x += 13) { ctx.beginPath(); ctx.moveTo(x, 633); ctx.lineTo(x - 7, 640); ctx.stroke() }
-        // l'autovelox
-        ctx.fillStyle = inkB
-        ctx.fillRect(652, 520, 5, 110)
-        ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#fbf6e8'; ctx.fillRect(626, 486, 54, 40); ctx.restore()
-        ctx.fillStyle = mescola(inkA, CARTA, 0.6); ctx.fillRect(626, 486, 54, 40)
-        ctx.lineWidth = 2.6; ctx.strokeRect(626, 486, 54, 40)
-        ctx.fillStyle = inkB; ctx.beginPath(); ctx.arc(640, 506, 9, 0, Math.PI * 2); ctx.fill()
-        ctx.fillRect(656, 496, 18, 5); ctx.fillRect(656, 506, 12, 5)
       })
     }
 
     function nastro(tl) {
-      const y0 = 646, h = 40
-      ctx.save()
-      ctx.globalCompositeOperation = 'multiply'
-      ctx.fillStyle = inkB; ctx.fillRect(0, y0, LATO, h)
-      ctx.globalCompositeOperation = 'source-over'
-      ctx.beginPath(); ctx.rect(0, y0, LATO, h); ctx.clip()
-      ctx.font = `400 21px ${F.mac}`; ctx.fillStyle = CARTA; ctx.textBaseline = 'middle'
-      const passo = lay.wNastro
-      let x = 130 - ((tl / L) * lay.giri * passo) % passo
-      while (x < LATO) { ctx.fillText(lay.testoNastro, x, y0 + h / 2 + 1); x += passo }
-      // l'etichetta fissa a sinistra
-      ctx.fillStyle = lay.modo === 'off' ? CARTA : inkA
-      ctx.fillRect(0, y0, 124, h)
-      ctx.fillStyle = lay.modo === 'off' ? inkB : '#fffaf0'
-      ctx.font = `400 22px ${F.fa}`
-      ctx.fillText((lay.modo === 'off' ? tx('replica') : tx('inOnda')).toUpperCase(), 14, y0 + h / 2 + 1)
-      ctx.restore()
-      // sotto: la data e la firma, a macchina
+      if (lay.nastro.length) {
+        const y0 = 646, h = 40
+        ctx.save()
+        ctx.globalCompositeOperation = 'multiply'
+        ctx.fillStyle = inkB; ctx.fillRect(0, y0, LATO, h)
+        ctx.globalCompositeOperation = 'source-over'
+        ctx.beginPath(); ctx.rect(0, y0, LATO, h); ctx.clip()
+        ctx.font = `400 21px ${F.mac}`; ctx.textBaseline = 'middle'
+        const passo = lay.wNastro
+        let x = 24 - ((tl / L) * lay.giri * passo) % passo
+        while (x < LATO) {
+          for (const [i, v] of lay.nastro.entries()) {
+            if (x + v.w > 0 && x < LATO) { ctx.fillStyle = i % 2 ? GIALLO : CARTA; ctx.fillText(v.s, x, y0 + h / 2 + 1) }
+            x += v.w + lay.gap
+          }
+        }
+        ctx.restore()
+      }
+      // sotto, a destra: da dove viene
       inchiostro(() => {
         ctx.font = `400 16px ${F.mac}`; ctx.fillStyle = inkB; ctx.textBaseline = 'alphabetic'
-        ctx.textAlign = 'right'; ctx.fillText('pzkko.it/#studio', 684, 711); ctx.textAlign = 'left'
+        ctx.textAlign = 'right'; ctx.fillText('pzkko.it', 684, 711); ctx.textAlign = 'left'
       })
     }
 
-    function camera(tl) {
-      // la data in arancio, come le videocamere di una volta
+    function camera() {
+      // la data impressa dalla videocamera, in arancio come una volta
       ctx.save()
-      ctx.font = `400 18px ${F.bit}`; ctx.textBaseline = 'alphabetic'
-      const testo = `▶ ${ora(Date.now(), lang)}  ${dataIt(Date.now(), lang).toUpperCase()}`
-      ctx.fillStyle = 'rgba(40,20,0,.6)'
+      ctx.font = `400 19px ${F.rc}`; ctx.textBaseline = 'alphabetic'
+      const testo = `${ora(Date.now(), lang)}  ${dataIt(Date.now(), lang).replace(/\./g, '').toUpperCase()}`
+      ctx.fillStyle = 'rgba(22,22,22,.45)'
       ctx.fillText(testo, 38, 713)
-      ctx.fillStyle = CAMERA
+      ctx.fillStyle = ARANCIO
       ctx.fillText(testo, 36, 711)
-      ctx.restore()
-    }
-
-    function multa(tl) {
-      if (lay.modo === 'off') {
-        const k = fra(tl, 2400, 2600)
-        if (k > 0 && tl < 5300) timbro(568, 400, -0.12, tx('regolare').toUpperCase(), inkB, 20, k)
-        return
-      }
-      // il lampo quando la testa passa davanti all'autovelox (uno solo per giro)
-      const tLampo = ((612 - 100 + 260) / 1240) * L
-      const kl = fra(tl, tLampo, tLampo + 180)
-      if (kl > 0 && kl < 1) { ctx.save(); ctx.fillStyle = `rgba(255,252,240,${0.6 * (1 - kl)})`; ctx.fillRect(0, 0, LATO, LATO); ctx.restore() }
-      const k = fra(tl, tLampo + 120, tLampo + 300)
-      if (k > 0 && tl < 5300) {
-        timbro(578, 386, -0.13, tx('multa').toUpperCase(), '#d4141f', 30, k)
-        ctx.save(); ctx.globalAlpha = k; ctx.globalCompositeOperation = 'multiply'
-        ctx.translate(586, 430); ctx.rotate(-0.13)
-        ctx.font = `400 17px ${F.mac}`; ctx.fillStyle = '#d4141f'; ctx.textAlign = 'center'
-        ctx.fillText(tx('velox'), 0, 0)
-        ctx.restore()
-      }
-    }
-
-    function coriandoliDipingi(tl) {
-      if (lay.modo !== 'musica') return
-      const tinte = [inkA, inkB, GIALLO]
-      ctx.save(); ctx.globalCompositeOperation = 'multiply'
-      for (const c of coriandoli) {
-        const k = (tl - c.t0) / c.dur
-        if (k <= 0 || k >= 1) continue
-        const x = c.x + c.dx * k + Math.sin(k * 9 + c.giro) * 16
-        const y = -20 + k * 690
-        ctx.save(); ctx.translate(x, y); ctx.rotate(c.giro + c.vg * k)
-        ctx.scale(1, Math.cos(k * 14 + c.giro))
-        ctx.fillStyle = tinte[c.c]; ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h)
-        ctx.restore()
-      }
-      ctx.restore()
-    }
-
-    function fumetto() {
-      if (!parla) return
-      const adesso = performance.now()
-      if (adesso > parla.fino) { parla = null; return }
-      const k = Math.min(1, (adesso - parla.da) / 160), fuori = fra(adesso, parla.fino - 200, parla.fino)
-      const tl = tempoGiro(adesso)
-      const sx = lay.modo === 'off' ? 330 : xChiocciola(tl)
-      ctx.save()
-      ctx.font = `400 21px ${F.mk}`
-      const w = ctx.measureText(parla.testo).width + 30, h = 46
-      const bx = limita(sx + 40, 16, LATO - w - 16), by = 404
-      ctx.globalAlpha = k * (1 - fuori)
-      ctx.translate(bx + w / 2, by + h / 2); ctx.scale(0.8 + 0.2 * esce(k), 0.8 + 0.2 * esce(k)); ctx.translate(-w / 2, -h / 2)
-      ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = inkB; ctx.lineWidth = 3
-      ctx.beginPath(); ctx.roundRect(0, 0, w, h, 16); ctx.fill(); ctx.stroke()
-      const cx = limita(sx + 70 - bx, 24, w - 24)
-      ctx.beginPath(); ctx.moveTo(cx - 10, h - 1.5); ctx.lineTo(cx - 2, h + 18); ctx.lineTo(cx + 10, h - 1.5); ctx.fill()
-      ctx.beginPath(); ctx.moveTo(cx - 10, h); ctx.lineTo(cx - 2, h + 18); ctx.lineTo(cx + 10, h); ctx.stroke()
-      ctx.fillStyle = inkB; ctx.textBaseline = 'middle'
-      ctx.fillText(parla.testo, 15, h / 2 + 2)
       ctx.restore()
     }
 
@@ -1037,22 +738,13 @@ export default {
       }
       ctx.fillStyle = 'rgba(70,40,10,.12)'
       for (let j = 0; j < 9; j++) { ctx.beginPath(); ctx.ellipse(60 + j * 80, 690 - (j % 3) * 20, 50, 14, 0, 0, Math.PI * 2); ctx.fill() }
-      // il cartello «torno subito» col nastro
-      ctx.save(); ctx.translate(520, 120); ctx.rotate(0.06)
-      ctx.fillStyle = '#fffdf6'; ctx.fillRect(0, 0, 150, 74)
-      ctx.fillStyle = 'rgba(234,222,182,.92)'; ctx.fillRect(48, -9, 56, 18)
-      ctx.fillStyle = '#161616'; ctx.font = `400 19px ${F.mac}`; ctx.textAlign = 'center'
-      ctx.fillText(tx('tornoSubito'), 75, 34)
-      ctx.font = `400 11px ${F.mac}`; ctx.fillText(tx('sigla'), 75, 56)
-      ctx.restore()
       // la firma: pzkko.it a bomboletta
       ctx.save(); ctx.translate(360, 380); ctx.rotate(-0.09)
       ctx.font = `400 116px ${F.mk}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
       ctx.lineJoin = 'round'
-      ctx.strokeStyle = '#fffaf0'; ctx.lineWidth = 22; ctx.strokeText('pzkko.it', 0, 0)
+      ctx.strokeStyle = '#fffdf6'; ctx.lineWidth = 22; ctx.strokeText('pzkko.it', 0, 0)
       ctx.strokeStyle = '#161616'; ctx.lineWidth = 9; ctx.strokeText('pzkko.it', 0, 0)
       ctx.fillStyle = inkA; ctx.fillText('pzkko.it', 0, 0)
-      ctx.fillStyle = inkA
       for (const [dx, l] of [[-190, 46], [-82, 70], [12, 34], [130, 58], [210, 28]]) { ctx.fillRect(dx, 40, 5, l); ctx.beginPath(); ctx.arc(dx + 2.5, 40 + l, 4.5, 0, Math.PI * 2); ctx.fill() }
       ctx.restore()
       // la sbarra in fondo con la serratura
@@ -1069,28 +761,24 @@ export default {
     }
 
     function dipingi(adesso) {
-      if (!lay || lay.font !== fontiPronti) { impagina(); lay.font = fontiPronti }
-      const tl = tempoGiro(adesso)
-      const fb = (tl % BATTITO) / BATTITO
-      const pulse = (1 - fb) ** 3
       ctx.save()
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1
       ctx.drawImage(carta, 0, 0)
-      testata(tl, pulse)
-      vinile(tl)
+      // finché i caratteri non sono arrivati resta il foglio bianco: niente scritte col carattere di ripiego
+      if (!fontiPronti) { ctx.restore(); return }
+      if (!lay) impagina()
+      const tl = tempoGiro(adesso)
+      const fb = (tl % BATTITO) / BATTITO
+      const pulse = lay.modo === 'musica' ? (1 - fb) ** 3 : 0
+      testata(tl)
+      if (lay.quadro === 'vinile') vinile(tl)
+      else if (lay.quadro === 'icona') adesivo(tl)
       titolo(tl, pulse)
       didascalie(tl)
-      strada(tl)
-      const off = lay.modo === 'off'
-      const sx = off ? 330 : xChiocciola(tl)
-      if (sx > -260 && sx < 900) chiocciola(sx, 628, 0.9, tl, lay.modo === 'musica' ? pulse : 0, off)
-      if (off) zeta(sx + 78, tl)
-      note(tl, pulse)
-      multa(tl)
-      coriandoliDipingi(tl)
+      suolo()
+      chiocciola(tl)
       nastro(tl)
-      camera(tl)
-      fumetto()
+      camera()
       // la grana: buchi nell'inchiostro, che «bolle» quattro volte al secondo
       const sc = Math.floor(tl / 250)
       ctx.save(); ctx.translate((sc * 97) % 256, (sc * 53) % 256)
@@ -1112,7 +800,7 @@ export default {
         barra.style.transform = `scaleX(${limita(el2 / L, 0, 1)})`
       }
       // il giro fermo (movimento ridotto) non si ridisegna a vuoto; altrimenti 30 fotogrammi al secondo bastano
-      const fermo = api.reduced() && !registrando && !parla
+      const fermo = api.reduced() && !registrando
       if (registrando || (!fermo && adesso - ultimoDisegno > 31)) { dipingi(adesso); ultimoDisegno = adesso }
       if (fermo) { dipingi(adesso); raf = 0; return }
       raf = requestAnimationFrame(ciclo)
@@ -1124,7 +812,17 @@ export default {
       return MIME.find((m) => MediaRecorder.isTypeSupported?.(m)) || ''
     }
     const pausa = (ms) => new Promise((r) => { contoTimer = window.setTimeout(r, ms) })
-    function mostraStato(s) { scatola.dataset.stato = s; ciak.dataset.stato = s }
+    // lo stato della videocamera: sul corpo, sul ciak e sulla spia (quella del regime standard)
+    const LUCE = { stby: 'spento', conto: 'giallo', rec: 'rosso', fatto: 'verde' }
+    function mostraStato(s) {
+      scatola.dataset.stato = s
+      ciak.dataset.stato = s
+      if (led) led.dataset.tono = LUCE[s] || 'spento'
+    }
+
+    // i caratteri: il canvas li usa solo quando sono arrivati (e la registrazione li aspetta)
+    const fonti = Promise.all(FONTI.map((f) => document.fonts?.load(f).catch(() => null)))
+      .then(() => { if (vivo) { fontiPronti = true; ridisegna(); accendi() } })
 
     async function registra() {
       if (!supportato || registrando || contando) return
@@ -1132,9 +830,10 @@ export default {
         // il conto alla rovescia, come la coda di una pellicola: 3, 2, 1
         contando = true
         btn.disabled = true
-        btn.textContent = `● ${tx('pronti')}`
+        btn.textContent = tx('pronti')
         mostraStato('conto')
-        stbyLabel.textContent = 'STBY'
+        api.stato(stato, tx('ciakN')(nCiak), 'attesa')
+        await fonti
         for (const n of [3, 2, 1]) {
           contoLabel.hidden = false
           contoLabel.textContent = String(n)
@@ -1148,12 +847,13 @@ export default {
         registrando = true
         mostraStato('rec')
         // il ciak: numero della ripresa, la stecca che sbatte, il nastro che parte
-        ciakN.textContent = String(nCiak++)
+        const questo = nCiak++
+        ciakN.textContent = String(questo)
         ciak.dataset.batte = '0'; void ciak.offsetWidth; ciak.dataset.batte = '1'
         suono.ciak(); suono.rec(); suono.motore(true)
         recLabel.hidden = false
-        btn.textContent = `● ${tx('registrando')}`
-        api.stato(stato, tx('registrando'), '')
+        btn.textContent = tx('registrando')
+        api.stato(stato, 'rec', 'acceso')
         origine = performance.now() // la clip parte dal primo fotogramma del giro: il loop torna perfetto
         recInizio = origine
         dipingi(origine)
@@ -1172,7 +872,7 @@ export default {
           recLabel.hidden = true
           mostraStato('fatto')
           btn.disabled = false
-          btn.textContent = `● ${tx('registra')}`
+          btn.textContent = tx('registra')
           try { stream?.getTracks().forEach((x) => x.stop()) } catch {}
           stream = null
           const tipo2 = registratore?.mimeType || tipo || 'video/webm'
@@ -1180,16 +880,16 @@ export default {
           if (url) URL.revokeObjectURL(url)
           url = URL.createObjectURL(blob)
           video.src = url
-          video.hidden = false
           foto.hidden = false
+          // la didascalia della polaroid: cosa c'era e quando è stata girata
           const tr = corrente.track
-          didaFoto.textContent = `${tx('girata')} ${ora(Date.now(), lang)} · 6 s${tr?.titolo ? ` · «${tr.titolo}»` : ''} · ${tx('muta')}`
+          const quando = `${dataIt(Date.now(), lang)}, ${ora(Date.now(), lang)}`
+          didaFoto.textContent = tr?.titolo ? `${tr.titolo}\n${quando}` : quando
           btnScarica.hidden = false
           btnCondividi.hidden = false
-          api.stato(stato, tx('fatto'), 'ok')
+          api.stato(stato, tx('fatto')(questo), 'ok')
           tempoLabel.textContent = '00:00:06:00'
           barra.style.transform = ''
-          clearInterval(tickTimer)
         }
         registratore.start(200)
         fineTimer = window.setTimeout(() => { try { registratore?.stop() } catch {} }, L)
@@ -1201,44 +901,36 @@ export default {
         contoLabel.hidden = true
         mostraStato('stby')
         btn.disabled = false
-        btn.textContent = `● ${tx('registra')}`
+        btn.textContent = tx('registra')
         recLabel.hidden = true
         api.stato(stato, tx('errore'), 'no')
       }
     }
-    btn.addEventListener('click', registra)
-    btnScarica.addEventListener('click', () => { if (blob) { const est = (blob.type.includes('mp4') ? 'mp4' : 'webm'); api.scarica(blob, `pzkko-clip.${est}`) } })
-    btnCondividi.addEventListener('click', async () => {
+    const nomeFile = () => `pzkko-clip.${blob?.type.includes('mp4') ? 'mp4' : 'webm'}`
+    const suScarica = () => { if (blob) api.scarica(blob, nomeFile()) }
+    const suCondividi = async () => {
       if (!blob) return
-      const est = blob.type.includes('mp4') ? 'mp4' : 'webm'
-      const file = new File([blob], `pzkko-clip.${est}`, { type: blob.type || 'video/webm' })
+      const file = new File([blob], nomeFile(), { type: blob.type || 'video/webm' })
       try {
         if (navigator.canShare?.({ files: [file] }) && navigator.share) await navigator.share({ files: [file], title: 'pzkko', text: 'pzkko.it/#studio' })
-        else api.scarica(blob, `pzkko-clip.${est}`)
+        else api.scarica(blob, nomeFile())
       } catch (e) { if (e?.name !== 'AbortError') console.error(e) }
-    })
-    // l'uovo di pasqua: si tocca lo schermo e la chiocciola risponde
-    let nBattuta = 0
-    const tocca = () => {
-      const lista = lay?.modo === 'off' ? tx('sonno') : tx('battute')
-      const adesso = performance.now()
-      parla = { da: adesso, fino: adesso + 2300, testo: lista[nBattuta++ % lista.length] }
-      suono.tocca()
-      accendi()
     }
-    canvas.addEventListener('click', tocca)
+    btn.addEventListener('click', registra)
+    btnScarica.addEventListener('click', suScarica)
+    btnCondividi.addEventListener('click', suCondividi)
 
-    // i font della pagina: il canvas li usa solo quando sono arrivati
-    Promise.all(FONTI.map((f) => document.fonts?.load(f).catch(() => null))).then(() => { if (vivo) { fontiPronti = true; ridisegna(); accendi() } })
-
-    api.stato(stato, supportato ? tx('pronta') : tx('no'), supportato ? 'ok' : 'no')
-    const togli = api.onAdesso((a) => { corrente = a; lay = null; colora(a); accendi() })
+    api.stato(stato, supportato ? tx('ciakN')(nCiak) : tx('no'), supportato ? '' : 'no')
+    const togli = api.onAdesso((a) => { corrente = a; ciakProd.textContent = nomeDi(a); lay = null; colora(a); accendi() })
     api.quandoVisibile(el, (v) => { attivo = v; if (v) accendi(); if (!v && !registrando) { cancelAnimationFrame(raf); raf = 0 } })
     colora(corrente); accendi()
     return () => {
       vivo = false
-      togli(); clearTimeout(fineTimer); clearTimeout(contoTimer); clearInterval(tickTimer); cancelAnimationFrame(raf); raf = 0
-      canvas.removeEventListener('click', tocca)
+      togli(); clearTimeout(fineTimer); clearTimeout(contoTimer); cancelAnimationFrame(raf); raf = 0
+      btnBeep.removeEventListener('click', suBeep)
+      btn.removeEventListener('click', registra)
+      btnScarica.removeEventListener('click', suScarica)
+      btnCondividi.removeEventListener('click', suCondividi)
       try { if (registratore?.state !== 'inactive') registratore?.stop() } catch {}
       try { stream?.getTracks().forEach((x) => x.stop()) } catch {}
       if (url) URL.revokeObjectURL(url)

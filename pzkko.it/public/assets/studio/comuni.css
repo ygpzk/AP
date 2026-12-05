@@ -1,0 +1,137 @@
+/* Il regime standard dello Studio (1.12.2026): i pezzi che TUTTE le finestre hanno uguali.
+   Va insieme a comuni.js. Si carica dopo base.css e prima delle vignette, così una vignetta può ritoccare
+   qualcosa di suo ma parte sempre da qui.
+
+   Qui dentro: la mascotte (una sola, grande o piccola col guscio colorato), la spia di stato, il timbro del
+   supporto, e i tasti. Le animazioni a pixel hanno il loro foglio, generato: /art/chiocciola/pixel/pixel.css.
+   I tasti stavano in /games/pzk-stile.css e lì restano per le app del profilo e la Frontiera; lo Studio li
+   riallinea qui, perché erano di due famiglie diverse e sulla stessa riga non si allineavano. */
+
+/* ── una regola per tutto questo foglio ───────────────────────────────────────────────────────────────────────── */
+/* I pezzi standard si scrivono con :where(#panel-studio, .lab-pip) davanti: così valgono nella pagina e nella
+   finestra staccata, ma pesano quanto una classe sola. Una vignetta che deve spostare o ridimensionare un pezzo lo
+   fa con una sua classe e vince, senza dover inseguire un #id. (Due volte, prima di questa regola, il foglio comune
+   ha vinto su quello della vignetta: la chiocciola usciva dallo schermo, la chiocciolina scivolava sotto la barra.) */
+
+/* ── l'inchiostro comune ──────────────────────────────────────────────────────────────────────────────────────── */
+/* I pezzi standard non devono dipendere dalle variabili di una vignetta: `.st-stato` leggeva --pp-ink e --pp-matita,
+   che sono di pip.css, e in tutte le altre nove sarebbe caduta sui valori di ripiego. Qui valgono per tutti, anche
+   dentro la finestra staccata, dove non esistono né #panel-studio né le --pzk-*. */
+:where(#panel-studio, .lab-pip) { --st-ink: #161616; --st-matita: #5a544c; --st-tenue: #7a7266; }
+
+/* ── la mascotte: la stessa chiocciola ovunque, come immagine (public/art/chiocciola/) ────────────────────────── */
+/* La misura passa da due variabili invece che da un selettore più forte: una vignetta che vuole la chiocciola
+   alta quanto il suo schermo le cambia sull'elemento, e non deve vincere una gara di specificità con questo
+   foglio (che la vinceva lui, e la chiocciola usciva dalla scena). */
+:where(#panel-studio, .lab-pip) .st-mascotte {
+  display: block; width: var(--st-mascotte-l, 100%); height: var(--st-mascotte-a, auto); max-width: 100%;
+  object-fit: contain; object-position: 50% 100%;
+}
+
+/* ── la spia: un led vero ─────────────────────────────────────────────────────────────────────────────────────── */
+:where(#panel-studio, .lab-pip) .st-spia {
+  flex: 0 0 auto; display: inline-block; width: 12px; height: 12px; border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #cfcabd, #8e887c 60%, #5d584f);
+  box-shadow: inset 0 -1px 2px rgba(0, 0, 0, .45), 0 0 0 2px rgba(255, 253, 246, .9), 0 0 0 3px rgba(22, 22, 22, .3);
+  vertical-align: -1px;
+}
+:where(#panel-studio, .lab-pip) .st-spia[data-tono="verde"] {
+  background: radial-gradient(circle at 34% 28%, #9cf2b8, #23864a 58%, #0d4425);
+  box-shadow: inset 0 -1px 2px rgba(0, 0, 0, .35), 0 0 0 2px rgba(255, 253, 246, .9), 0 0 0 3px rgba(22, 22, 22, .3), 0 0 9px 1px rgba(35, 134, 74, .55);
+}
+:where(#panel-studio, .lab-pip) .st-spia[data-tono="giallo"] {
+  background: radial-gradient(circle at 34% 28%, #ffe59a, #c96a00 58%, #6b3500);
+  box-shadow: inset 0 -1px 2px rgba(0, 0, 0, .35), 0 0 0 2px rgba(255, 253, 246, .9), 0 0 0 3px rgba(22, 22, 22, .3), 0 0 9px 1px rgba(201, 106, 0, .5);
+}
+:where(#panel-studio, .lab-pip) .st-spia[data-tono="rosso"] {
+  background: radial-gradient(circle at 34% 28%, #ff9ba1, #b3121f 58%, #5d0810);
+  box-shadow: inset 0 -1px 2px rgba(0, 0, 0, .35), 0 0 0 2px rgba(255, 253, 246, .9), 0 0 0 3px rgba(22, 22, 22, .3), 0 0 9px 1px rgba(179, 18, 31, .5);
+}
+
+/* ── la chiocciolina col guscio colorato ──────────────────────────────────────────────────────────────────────── */
+/* Due pezzi (scripts/lumaca-guscio.py): il corpo col guscio in grigio chiaro, e sopra la sfumatura ritagliata sulla
+   sagoma del guscio e moltiplicata sul grigio, così il colore prende la grana della stampa. La sfumatura arriva in
+   --st-guscio (comuni.js, sfumatura()): senza, il guscio resta della sua terracotta. */
+:where(#panel-studio, .lab-pip) .st-lumaca {
+  position: relative; display: inline-block; flex: 0 0 auto; width: var(--st-lumaca-l, 40px); aspect-ratio: 460 / 498; line-height: 0;
+}
+:where(#panel-studio, .lab-pip) .st-lumaca img { display: block; width: 100%; height: 100%; }
+:where(#panel-studio, .lab-pip) .st-lumaca i {
+  position: absolute; inset: 0; mix-blend-mode: multiply;
+  background: var(--st-guscio, linear-gradient(135deg, #e8853a 8%, #c96a00 52%, #8f3d00 94%));
+  -webkit-mask: url(/art/chiocciola/lumaca-guscio.webp) 0 0 / 100% 100% no-repeat;
+  mask: url(/art/chiocciola/lumaca-guscio.webp) 0 0 / 100% 100% no-repeat;
+}
+:where(#panel-studio, .lab-pip) .st-lumaca[data-senza="1"] i { display: none; }
+
+/* ── la riga di stato: spia, nome grosso, nota a lato ─────────────────────────────────────────────────────────── */
+:where(#panel-studio, .lab-pip) .st-stato {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 3px 9px; margin: 0;
+  color: var(--st-ink); font: 400 23px/1.05 "Anton", Impact, sans-serif; letter-spacing: .01em; text-transform: lowercase;
+}
+:where(#panel-studio, .lab-pip) .st-stato span {
+  color: var(--st-matita); font: 400 12.5px/1.25 "Special Elite", "Courier New", monospace; text-transform: none; letter-spacing: 0;
+}
+:where(#panel-studio, .lab-pip) .st-stato b { font-weight: 400; }
+
+/* ── il timbro del supporto, in testa alla scheda ─────────────────────────────────────────────────────────────── */
+/* (migliorato l'1.12: prima era una scritta sola e non si capiva se la finestra fosse aperta o no) */
+#panel-studio .lab__stato, #panel-studio .st-timbro {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 9px 3px; border: 2.5px solid currentColor; border-radius: 3px;
+  background: rgba(255, 255, 255, .78); color: var(--pzk-matita); box-shadow: none;
+  font: 400 11.5px/1.15 var(--pzk-mac); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap;
+  transform: rotate(-3deg); mix-blend-mode: multiply;
+}
+#panel-studio .lab__stato::before, #panel-studio .st-timbro::before {
+  content: ""; flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: .85;
+}
+#panel-studio .lab__stato[data-tono="ok"], #panel-studio .st-timbro[data-tono="ok"] { color: var(--pzk-verde); }
+#panel-studio .lab__stato[data-tono="no"], #panel-studio .st-timbro[data-tono="no"] { color: var(--pzk-rosso); }
+#panel-studio .lab__stato[data-tono="attesa"], #panel-studio .st-timbro[data-tono="attesa"] { color: var(--pzk-arancio); }
+#panel-studio .lab__stato[data-tono="acceso"], #panel-studio .st-timbro[data-tono="acceso"] {
+  color: var(--pzk-foglietto); background: var(--pzk-rosso); border-color: var(--pzk-rosso); mix-blend-mode: normal;
+}
+
+/* ── i tasti: una famiglia sola, allineata ────────────────────────────────────────────────────────────────────── */
+/* Prima il tasto grosso era Anton 19 storto e quello secondario Special Elite 13 dritto: due misure, due caratteri,
+   due inclinazioni, e sulla stessa riga non si allineavano. Adesso stessa altezza, stesso carattere, stessa
+   inclinazione: cambia solo quanto pesano. */
+#panel-studio .lab__azioni { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 14px; }
+#panel-studio :is(.lab__bottone, .lab__bottone--fantasma) {
+  --t-h: 36px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  box-sizing: border-box; min-height: var(--t-h); padding: 0 13px;
+  border: 0; border-radius: 0;
+  font: 400 19px/1 var(--pzk-fa); letter-spacing: .012em; text-transform: lowercase; text-decoration: none; white-space: nowrap;
+  cursor: pointer; rotate: -1.5deg; transform: none;
+  transition: translate .16s cubic-bezier(.22, 1, .36, 1), background .12s, color .12s, box-shadow .12s, opacity .15s;
+}
+/* il tasto principale: il nero storto del muro */
+#panel-studio .lab__bottone:not(.lab__bottone--fantasma) {
+  background: var(--pzk-ink); color: #fff; box-shadow: 3px 3px 0 rgba(0, 0, 0, .18);
+}
+/* il tasto secondario: carta col filo nero, stessa altezza e stessa riga di base */
+#panel-studio .lab__bottone--fantasma {
+  padding: 0 11px; border: 2px solid var(--pzk-ink); border-radius: 2px;
+  background: var(--pzk-foglietto); color: var(--pzk-ink); box-shadow: 2px 3px 0 rgba(0, 0, 0, .16);
+  font-size: 17px;
+}
+@media (hover: hover) {
+  #panel-studio .lab__bottone:not(.lab__bottone--fantasma):not(:disabled):hover { translate: 0 -2px; box-shadow: 3px 5px 0 rgba(0, 0, 0, .16); }
+  #panel-studio .lab__bottone--fantasma:not(:disabled):hover { translate: 0 -2px; background: #fff; box-shadow: 2px 5px 0 rgba(0, 0, 0, .14); }
+}
+#panel-studio :is(.lab__bottone, .lab__bottone--fantasma):not(:disabled):active { translate: 0 2px; box-shadow: 1px 1px 0 rgba(0, 0, 0, .2); }
+/* Acceso. Il principale diventa rosso. Il secondario NON diventa nero pieno: lo era, e sulla riga finivano due
+   tasti neri di uguale peso, così non si capiva più qual era l'azione principale. Adesso si abbassa e si accende
+   con l'evidenziatore giallo, che è il modo del muro di dire «questo è attivo». */
+#panel-studio .lab__bottone:not(.lab__bottone--fantasma):is([aria-pressed="true"], [data-on="1"]) { background: var(--pzk-rosso); color: #fff; }
+#panel-studio .lab__bottone--fantasma:is([aria-pressed="true"], [data-on="1"]) {
+  background: linear-gradient(transparent 8%, var(--pzk-giallo) 8% 92%, transparent 92%), var(--pzk-foglietto);
+  color: var(--pzk-ink); translate: 0 2px; box-shadow: 0 0 0 rgba(0, 0, 0, .2);
+}
+#panel-studio :is(.lab__bottone, .lab__bottone--fantasma):disabled { opacity: .35; cursor: default; translate: 0 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  #panel-studio :is(.lab__bottone, .lab__bottone--fantasma) { transition: none; }
+}

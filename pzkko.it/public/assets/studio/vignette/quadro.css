@@ -1,22 +1,18 @@
-/* la vignetta «quadro» dello Studio: solo le sue classi (.lab-quadro* e dintorni), sotto #panel-studio
-   (tranne .lab-pip*, che vale anche nella finestra Picture-in-Picture). Si carica da studio.css.
-   02 · il quadro (27.11.2026, rifatto «più vero» il 29.11): un olio che si dipinge col brano, in una cornice barocca
-   vera (foglia d'oro intagliata, quadro/cornice.webp in border-image) attaccata al foglio col nastro (sì, col nastro),
-   la lampada da quadro in ottone, la tela di lino che si vede sotto il colore, la chiocciola-custode col basco seduta
-   sulla cornice; sotto la didascalia da museo (cartoncino, gg sans come le etichette vere), il bollino rosso, il timbro,
-   la tavolozza di noce coi cinque colori veri e il cartello smaltato «vietato toccare». */
-@font-face { font-family: "Quadro Didone"; font-display: swap; src: url(/fonts/abril-fatface.woff2) format("woff2"); }
-@font-face { font-family: "Quadro Sans"; font-weight: 400; font-style: normal; font-display: swap; src: url(/fonts/ggsans-400.woff2) format("woff2"); }
-@font-face { font-family: "Quadro Sans"; font-weight: 400; font-style: italic; font-display: swap; src: url(/fonts/ggsans-400i.woff2) format("woff2"); }
-@font-face { font-family: "Quadro Sans"; font-weight: 600; font-style: normal; font-display: swap; src: url(/fonts/ggsans-600.woff2) format("woff2"); }
-@font-face { font-family: "Quadro Sans"; font-weight: 700; font-style: normal; font-display: swap; src: url(/fonts/ggsans-700.woff2) format("woff2"); }
+/* 02 Il quadro vivo, rifatta il 3.12.2026 nello stile del muro.
+   Un olio che si dipinge col brano, in una cornice barocca vera (foglia d'oro intagliata, quadro/cornice.webp in
+   border-image) attaccata al foglio col nastro, con la lampada da quadro in ottone e la tela di lino che si vede sotto
+   il colore. Sulla cornice è seduta la chiocciola del regime standard (comuni.js). Sotto, la didascalia da museo:
+   un cartoncino spesso coi dati veri del brano, scritti coi caratteri del muro (Anton per artista e titolo, Special
+   Elite per il resto); accanto, la tavolozza di noce coi cinque colori veri.
+
+   Solo classi .lab-quadro*, sotto #panel-studio. Keyframe col prefisso quadro-. Con prefers-reduced-motion niente
+   si muove. */
 
 #panel-studio .lab__card[data-lab="quadro"] .lab__corpo { container-type: inline-size; }
 
 /* ── la cornice ───────────────────────────────────────────────────────────────────────────────────────────────── */
 #panel-studio .lab__card[data-lab="quadro"] .lab-quadro {
   --bordo: 32px;
-  --museo: "Quadro Sans", "gg sans", "Helvetica Neue", Arial, sans-serif;
   position: relative; z-index: 1; margin: 46px 4px 8px; padding: 0; rotate: .7deg;
   border: var(--bordo) solid #8a6414;
   border-image: url(quadro/cornice.webp) 17.1% / var(--bordo) round;
@@ -34,10 +30,9 @@
 
 /* la tela: lino preparato sotto, il colore sopra */
 #panel-studio .lab__card[data-lab="quadro"] .lab-quadro__tela {
-  position: relative; display: block; width: 100%; height: 250px; border-radius: 0; cursor: pointer;
+  position: relative; display: block; width: 100%; height: 250px; border-radius: 0;
   background: #d8c6a0; box-shadow: none; outline: 0;
 }
-#panel-studio .lab__card[data-lab="quadro"] .lab-quadro__tela:focus-visible { outline: 2px solid var(--pzk-giallo); outline-offset: 3px; }
 /* il vetro che non c'è: la trama del lino, la vernice lucida, l'ombra che la cornice butta sulla tela */
 #panel-studio .lab-quadro__vetro { position: absolute; inset: 0; pointer-events: none; }
 #panel-studio .lab-quadro__vetro::before {
@@ -47,10 +42,6 @@
   content: ""; position: absolute; inset: 0;
   background: linear-gradient(118deg, rgba(255, 255, 255, 0) 32%, rgba(255, 250, 230, .1) 43%, rgba(255, 255, 255, 0) 55%);
   box-shadow: inset 0 0 0 1px rgba(20, 10, 0, .75), inset 0 9px 9px -5px rgba(0, 0, 0, .7), inset 7px 0 8px -6px rgba(0, 0, 0, .55), inset -4px 0 6px -5px rgba(0, 0, 0, .4);
-}
-@container (max-width: 420px) {
-  #panel-studio .lab__card[data-lab="quadro"] .lab-quadro { --bordo: 26px; margin-top: 40px; }
-  #panel-studio .lab__card[data-lab="quadro"] .lab-quadro__tela { height: 220px; }
 }
 
 /* la lampada da quadro, in ottone, sopra la cornice */
@@ -67,130 +58,63 @@
 }
 @keyframes quadro-lampada { 50% { opacity: .66; } }
 
-/* la placca d'ottone sulla cornice, in basso: incisa, con due viti a taglio */
-#panel-studio .lab-quadro__placca {
-  position: absolute; z-index: 3; left: 50%; bottom: calc(-1 * var(--bordo) + 7px); translate: -50% 0;
-  max-width: 46%; padding: 2px 13px 1px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
-  background:
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0) 0 2px, rgba(255, 255, 255, .08) 2px 3px),
-    linear-gradient(#fff2bd, #e0b452 40%, #b0862c 75%, #8e6a1e);
-  border-radius: 1.5px;
-  box-shadow: 0 0 0 1px #4a3006, inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 -1px 0 rgba(70, 45, 0, .5), 0 2px 3px rgba(0, 0, 0, .55);
-  color: #3a2804; font: 600 8px/1.45 var(--museo); letter-spacing: .2em; text-transform: uppercase;
-  text-shadow: 0 1px 0 rgba(255, 245, 205, .75), 0 -.5px 0 rgba(50, 30, 0, .5);
-  pointer-events: none;
+/* ── la chiocciola seduta sulla cornice, in basso a destra ────────────────────────────────────────────────────── */
+/* la mascotte stampata (comuni.js): la sua base poggia sulla modanatura di sotto, l'ombra cade sull'oro */
+#panel-studio .lab-quadro__custode {
+  position: absolute; z-index: 4; right: 3%; bottom: calc(-1 * var(--bordo) + 8px); display: block; width: clamp(78px, 12%, 112px);
+  rotate: -2deg; filter: drop-shadow(1px 3px 2px rgba(40, 22, 0, .5)) drop-shadow(0 8px 8px rgba(0, 0, 0, .25)); pointer-events: none;
 }
-#panel-studio .lab-quadro__placca::before, #panel-studio .lab-quadro__placca::after {
-  content: ""; position: absolute; top: 50%; width: 4px; height: 4px; margin-top: -2px; border-radius: 50%;
-  background: linear-gradient(45deg, transparent 42%, #4a3006 42% 58%, transparent 58%), radial-gradient(circle at 35% 35%, #fff1c0, #a37a22 70%);
-  box-shadow: 0 0 0 .5px #3b2905;
-}
-#panel-studio .lab-quadro__placca::before { left: 4px; }
-#panel-studio .lab-quadro__placca::after { right: 4px; rotate: 70deg; }
+#panel-studio .lab-quadro__lumaca { --st-mascotte-l: 100%; }
 
-/* ── la chiocciola-custode ────────────────────────────────────────────────────────────────────────────────────── */
-#panel-studio .lab-quadro__lumaca {
-  position: absolute; z-index: 4; right: 3%; bottom: calc(-1 * var(--bordo) + 12px); width: 84px; height: auto; overflow: visible;
-  filter: drop-shadow(1px 3px 2px rgba(0, 0, 0, .45)); pointer-events: none;
-}
-#panel-studio .lab-quadro__corpo { transform-box: fill-box; transform-origin: 50% 100%; animation: quadro-respiro 4.6s ease-in-out infinite; }
-#panel-studio .lab-quadro__antenna { transform-box: fill-box; transform-origin: 60% 100%; animation: quadro-antenna 3.4s ease-in-out infinite alternate; }
-#panel-studio .lab-quadro__antenna--b { animation-delay: -1.3s; animation-duration: 2.9s; }
-#panel-studio .lab-quadro__punta { animation: quadro-punta 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 0 100%; }
-#panel-studio .lab-quadro__chiuso, #panel-studio .lab-quadro__zzz { opacity: 0; }
-#panel-studio .lab-quadro__zzz { fill: #fffdf6; stroke: #161616; stroke-width: .8px; paint-order: stroke; font: 400 13px/1 var(--pzk-marker); }
-#panel-studio .lab-quadro[data-dorme="1"] .lab-quadro__pupilla { opacity: 0; }
-#panel-studio .lab-quadro[data-dorme="1"] .lab-quadro__chiuso { opacity: 1; }
-#panel-studio .lab-quadro[data-dorme="1"] .lab-quadro__zzz { opacity: 1; animation: quadro-zzz 3s ease-in-out infinite; }
-#panel-studio .lab-quadro[data-dorme="1"] .lab-quadro__antenna { animation: none; rotate: -14deg; }
-#panel-studio .lab-quadro[data-dorme="1"] .lab-quadro__antenna--b { rotate: 10deg; }
-@media (hover: hover) {
-  #panel-studio .lab__card[data-lab="quadro"]:hover .lab-quadro:not([data-dorme="1"]) .lab-quadro__antenna { animation-duration: .9s; }
-}
-#panel-studio .lab-quadro[data-scossa="1"] .lab-quadro__lumaca { animation: quadro-no-a .55s ease-in-out; }
-#panel-studio .lab-quadro[data-scossa="0"] .lab-quadro__lumaca { animation: quadro-no-b .55s ease-in-out; }
-@keyframes quadro-respiro { 50% { transform: scale(1.015, 1.035); } }
-@keyframes quadro-antenna { from { rotate: -7deg; } to { rotate: 8deg; } }
-@keyframes quadro-punta { 50% { rotate: 25deg; } }
-@keyframes quadro-zzz { 50% { translate: 3px -4px; } }
-@keyframes quadro-no-a { 20% { translate: -4px 0; rotate: -4deg; } 45% { translate: 4px 0; rotate: 4deg; } 70% { translate: -2px 0; rotate: -2deg; } }
-@keyframes quadro-no-b { 20% { translate: -4px 0; rotate: -4deg; } 45% { translate: 4px 0; rotate: 4deg; } 70% { translate: -2px 0; rotate: -2deg; } }
-
-/* il fumetto del custode */
-#panel-studio .lab-quadro__fumetto {
-  position: absolute; z-index: 6; right: calc(3% + 62px); bottom: 34px; max-width: min(62%, 250px); margin: 0; padding: 6px 11px 5px;
-  background: #fffdf6; border: 2px solid var(--pzk-ink); border-radius: 14px 14px 3px 14px;
-  box-shadow: 2px 3px 0 rgba(0, 0, 0, .3);
-  color: var(--pzk-ink); font: 400 14px/1.15 var(--pzk-marker); overflow-wrap: anywhere;
-  opacity: 0; scale: .6; transform-origin: 100% 100%; pointer-events: none;
-  transition: opacity .18s ease, scale .32s cubic-bezier(.3, 1.7, .5, 1);
-}
-#panel-studio .lab-quadro__fumetto:empty { display: none; }
-#panel-studio .lab-quadro__fumetto::after {
-  content: ""; position: absolute; right: -9px; bottom: -2px; width: 12px; height: 10px;
-  background: #fffdf6; border-right: 2px solid var(--pzk-ink); border-bottom: 2px solid var(--pzk-ink); transform: skewX(-35deg);
-}
-#panel-studio .lab-quadro[data-parla="1"] .lab-quadro__fumetto { opacity: 1; scale: 1; }
-
-/* ── sotto il quadro: la didascalia e il banco del pittore ────────────────────────────────────────────────────── */
+/* ── sotto il quadro: la didascalia e la tavolozza ────────────────────────────────────────────────────────────── */
 #panel-studio .lab-quadro__pie {
-  --museo: "Quadro Sans", "gg sans", "Helvetica Neue", Arial, sans-serif;
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 14px 16px; margin: 22px 2px 0;
-  color: var(--pzk-ink); font: 400 12px/1.4 var(--pzk-mac);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 18px 22px; margin: 24px 2px 0;
+  color: var(--pzk-ink);
 }
-/* la didascalia: cartoncino bianco spesso (forex), il bordo che si vede di taglio, gg sans come nei musei */
+/* la didascalia: cartoncino bianco spesso (forex), il bordo che si vede di taglio. Si legge come quelle dei musei:
+   l'artista, il titolo, poi i dati più piccoli riga per riga, senza etichette */
 #panel-studio .lab-quadro__targa {
-  position: relative; display: flex; flex-direction: column; gap: 1px; min-width: 0; max-width: 330px; padding: 12px 16px 12px 15px;
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; max-width: 450px;
+  padding: 14px 18px 13px 17px;
   background: linear-gradient(172deg, #ffffff 0%, #fbfaf6 60%, #f1eee6 100%);
   box-shadow: 1px 1px 0 #e4e0d6, 2px 2px 0 #d6d1c4, 3px 3px 0 #c9c3b4, 3px 4px 2px rgba(0, 0, 0, .18), 6px 12px 14px -8px rgba(0, 0, 0, .55);
-  color: #26221e; font: 400 11.5px/1.38 var(--museo); rotate: -.7deg;
+  color: var(--pzk-ink); font: 400 13px/1.35 var(--pzk-mac); rotate: -.7deg;
 }
-#panel-studio .lab-quadro__targa > span { min-width: 0; overflow-wrap: anywhere; }
-#panel-studio .lab-quadro__autore small { display: block; margin-bottom: 1px; color: #77706a; font: italic 400 10.5px/1.2 var(--museo); }
-#panel-studio .lab-quadro__autore small[hidden] { display: none; }
-#panel-studio .lab-quadro__autore b {
+#panel-studio .lab-quadro__targa > * { max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
+#panel-studio .lab-quadro__targa [hidden] { display: none; }
+#panel-studio .lab-quadro__autore {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
-  font: 700 13px/1.2 var(--museo); letter-spacing: .06em; text-transform: uppercase;
+  font: 400 15px/1.15 var(--pzk-fa); letter-spacing: .06em; text-transform: uppercase;
 }
 #panel-studio .lab-quadro__opera {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
-  margin: 5px 0 4px; font: 400 18px/1.12 "Quadro Didone", Georgia, serif; color: #1a1714;
+  margin: 1px 0 2px; font: 400 27px/1.04 var(--pzk-fa); font-style: normal; letter-spacing: .005em;
 }
-#panel-studio .lab-quadro__opera cite { font-style: normal; }
-#panel-studio .lab-quadro__targa > [data-tecnica], #panel-studio .lab-quadro__targa > [data-misure] { color: #4a443d; }
-#panel-studio .lab-quadro__avanza { display: flex; align-items: center; gap: 8px; margin-top: 4px; color: var(--pzk-rosso); font-weight: 600; font-size: 11px; }
+#panel-studio .lab-quadro__album { color: var(--pzk-testo); }
+/* i cinque colori, dove nelle didascalie vere c'è la tecnica: il campione e il suo codice */
+#panel-studio .lab-quadro__colori { display: flex; flex-wrap: wrap; gap: 3px 11px; margin-top: 5px; color: var(--pzk-testo); font-size: 11.5px; letter-spacing: .06em; }
+#panel-studio .lab-quadro__colori:empty { display: none; }
+#panel-studio .lab-quadro__colori span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+#panel-studio .lab-quadro__colori i { flex: 0 0 auto; width: 11px; height: 11px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(22, 22, 22, .3); }
+#panel-studio .lab-quadro__misure { color: var(--pzk-testo); letter-spacing: .04em; }
+#panel-studio .lab-quadro__avanza {
+  display: flex; align-items: center; gap: 10px; align-self: stretch; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(22, 22, 22, .14);
+  color: var(--pzk-matita); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase;
+}
 #panel-studio .lab-quadro__avanza > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#panel-studio .lab-quadro__barra { position: relative; flex: 0 0 56px; height: 3px; background: rgba(0, 0, 0, .1); border-radius: 2px; overflow: hidden; }
+#panel-studio .lab-quadro__barra { position: relative; flex: 0 1 90px; min-width: 40px; height: 4px; background: rgba(22, 22, 22, .12); border-radius: 2px; overflow: hidden; }
 #panel-studio .lab-quadro__barra > i { position: absolute; inset: 0; background: var(--pzk-rosso); transform-origin: 0 50%; transform: scaleX(0); }
-#panel-studio .lab-quadro__coll { margin-top: 6px; color: #8a837a; font-size: 9px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
-#panel-studio .lab-quadro__prezzo { display: flex; align-items: center; gap: 8px; margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(0, 0, 0, .1); color: var(--pzk-rosso); font: 400 15px/1.15 var(--pzk-marker); rotate: -1deg; }
-#panel-studio .lab-quadro__prezzo > span { min-width: 0; overflow-wrap: anywhere; }
-/* il bollino rosso delle gallerie («venduto»): vinile lucido */
-#panel-studio .lab-quadro__bollino { flex: 0 0 auto; width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #ffb3b3 0 8%, #ec2a35 30%, #b3121f 70%, #7c0a12); box-shadow: 0 1px 1px rgba(0, 0, 0, .35), inset 0 -1px 1px rgba(0, 0, 0, .25); }
 
-/* il timbro: «lavori in corso» mentre si dipinge, poi il verdetto, che cade col tonfo */
-#panel-studio .lab-quadro__timbro {
-  position: absolute; z-index: 2; right: -14px; top: -16px; max-width: min(150px, 55%); padding: 4px 8px 3px;
-  border: 3px double currentColor; border-radius: 5px; color: #c96a00; overflow-wrap: anywhere;
-  font: 400 13px/1.05 var(--pzk-fa); letter-spacing: .07em; text-align: center; text-transform: uppercase;
-  background: rgba(255, 253, 246, .35); rotate: 9deg; opacity: .88; mix-blend-mode: multiply;
-  -webkit-mask: var(--pzk-grana) 0 0 / 90px 45px, linear-gradient(#000, #000); -webkit-mask-composite: xor; mask-composite: exclude;
-  pointer-events: none;
-}
-#panel-studio .lab-quadro__timbro[data-fase="fatto"] { color: var(--pzk-rosso); rotate: -11deg; animation: quadro-timbro .5s cubic-bezier(.2, .9, .3, 1.4) both; }
-@keyframes quadro-timbro { from { scale: 2.4; opacity: 0; rotate: -2deg; } 60% { scale: .94; opacity: .95; } to { scale: 1; } }
-
-/* il banco: la tavolozza di noce coi cinque colori veri, il cartello, il tasto */
-#panel-studio .lab-quadro__banco { display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; max-width: 150px; padding-top: 2px; }
+/* la tavolozza di noce coi cinque colori veri, spremuti dal tubetto */
 #panel-studio .lab-quadro__tavolozza {
-  position: relative; display: block; width: 136px; aspect-ratio: 300 / 210; rotate: -8deg;
+  position: relative; display: block; width: 172px; aspect-ratio: 300 / 210; margin: 4px 10px 0 0; rotate: -8deg;
   background: url(quadro/tavolozza.webp) center / contain no-repeat;
   filter: drop-shadow(1px 3px 2px rgba(0, 0, 0, .35)) drop-shadow(2px 8px 8px rgba(0, 0, 0, .25));
 }
 #panel-studio .lab-quadro__palette { position: absolute; inset: 0; display: block; }
-/* i colori spremuti dal tubetto: un ricciolo d'olio col suo riflesso */
+/* ogni colore è un ricciolo d'olio col suo riflesso; le misure sono in percentuale, così crescono con la tavolozza */
 #panel-studio .lab-quadro__palette i {
-  position: absolute; width: 19px; height: 15px; border: 0;
+  position: absolute; width: 14%; height: 15.5%; border: 0;
   border-radius: 52% 48% 56% 44% / 58% 50% 50% 42%;
   box-shadow: inset -2px -3px 3px rgba(0, 0, 0, .32), inset 2px 2px 1px rgba(255, 255, 255, .35), 0 1px 1px rgba(40, 20, 0, .45);
   rotate: calc(var(--i, 0) * 37deg);
@@ -200,31 +124,20 @@
   background: rgba(255, 255, 255, .7); filter: blur(.6px); rotate: -25deg;
 }
 #panel-studio .lab-quadro__palette i:nth-child(1) { left: 36%; top: 12%; }
-#panel-studio .lab-quadro__palette i:nth-child(2) { left: 57%; top: 10%; width: 17px; }
-#panel-studio .lab-quadro__palette i:nth-child(3) { left: 75%; top: 30%; height: 17px; }
+#panel-studio .lab-quadro__palette i:nth-child(2) { left: 57%; top: 10%; width: 12.5%; }
+#panel-studio .lab-quadro__palette i:nth-child(3) { left: 75%; top: 30%; height: 17.5%; }
 #panel-studio .lab-quadro__palette i:nth-child(4) { left: 70%; top: 60%; }
-#panel-studio .lab-quadro__palette i:nth-child(5) { left: 47%; top: 66%; width: 16px; }
+#panel-studio .lab-quadro__palette i:nth-child(5) { left: 47%; top: 66%; width: 12%; }
 
-/* il cartello smaltato del museo: la mano nel cerchio sbarrato, le lettere bianche su rosso */
-#panel-studio .lab-quadro__vietato {
-  display: flex; align-items: center; gap: 6px; max-width: 150px; min-width: 0; padding: 4px 8px 4px 5px;
-  border-radius: 4px; background: linear-gradient(#fdfcf8, #ecebe4); color: var(--pzk-rosso);
-  box-shadow: inset 0 0 0 1.5px var(--pzk-rosso), inset 0 0 0 3px #fff, 0 1px 1px rgba(0, 0, 0, .3), 1px 3px 4px -1px rgba(0, 0, 0, .3);
-  font: 700 8.5px/1.15 var(--museo); letter-spacing: .08em; text-align: left; text-transform: uppercase; rotate: 2deg;
-}
-#panel-studio .lab-quadro__vietato svg { flex: 0 0 auto; width: 20px; height: 20px; }
-#panel-studio .lab-quadro__vietato > span { min-width: 0; overflow-wrap: anywhere; }
-#panel-studio .lab-quadro__tocca { max-width: 100%; font-size: 12px; }
-
-/* foglio stretto: la didascalia sopra, il banco sotto, in riga */
-@container (max-width: 420px) {
+/* ── foglio stretto: cornice più sottile, la didascalia sopra e la tavolozza sotto ────────────────────────────── */
+@container (max-width: 460px) {
+  #panel-studio .lab__card[data-lab="quadro"] .lab-quadro { --bordo: 26px; margin-top: 40px; }
+  #panel-studio .lab__card[data-lab="quadro"] .lab-quadro__tela { height: 220px; }
+  #panel-studio .lab-quadro__custode { right: 2%; width: 74px; }
   #panel-studio .lab-quadro__pie { grid-template-columns: minmax(0, 1fr); }
-  #panel-studio .lab-quadro__targa { max-width: none; margin-right: 12px; }
-  #panel-studio .lab-quadro__banco { flex-flow: row wrap; justify-content: center; gap: 10px 14px; max-width: none; }
-  #panel-studio .lab-quadro__tavolozza { width: 110px; }
-  #panel-studio .lab-quadro__lumaca { width: 70px; right: 2%; }
-  #panel-studio .lab-quadro__fumetto { right: calc(2% + 52px); bottom: 26px; font-size: 13px; }
-  #panel-studio .lab-quadro__placca { max-width: 56%; padding-inline: 10px; font-size: 7.5px; letter-spacing: .07em; }
+  #panel-studio .lab-quadro__targa { max-width: none; margin-right: 10px; }
+  #panel-studio .lab-quadro__opera { font-size: 24px; }
+  #panel-studio .lab-quadro__tavolozza { justify-self: center; width: 140px; margin: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
