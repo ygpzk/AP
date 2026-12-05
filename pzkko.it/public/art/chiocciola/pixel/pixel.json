@@ -1,0 +1,87 @@
+{
+  "largo": 138,
+  "alto": 102,
+  "scene": {
+    "striscia": {
+      "scatti": 104,
+      "colonne": 26,
+      "righe": 4,
+      "sprite": [
+        89,
+        36
+      ]
+    },
+    "balla": {
+      "scatti": 16,
+      "colonne": 16,
+      "righe": 1,
+      "sprite": [
+        102,
+        66
+      ]
+    },
+    "dorme": {
+      "scatti": 40,
+      "colonne": 40,
+      "righe": 1,
+      "sprite": [
+        93,
+        62
+      ]
+    },
+    "lavora": {
+      "scatti": 20,
+      "colonne": 20,
+      "righe": 1,
+      "sprite": [
+        106,
+        42
+      ]
+    },
+    "parla": {
+      "scatti": 20,
+      "colonne": 20,
+      "righe": 1,
+      "sprite": [
+        109,
+        63
+      ]
+    },
+    "gioca": {
+      "scatti": 16,
+      "colonne": 16,
+      "righe": 1,
+      "sprite": [
+        107,
+        45
+      ]
+    },
+    "mangia": {
+      "scatti": 20,
+      "colonne": 20,
+      "righe": 1,
+      "sprite": [
+        99,
+        43
+      ]
+    },
+    "auto": {
+      "scatti": 16,
+      "colonne": 16,
+      "righe": 1,
+      "sprite": [
+        104,
+        53
+      ]
+    },
+    "guscio": {
+      "scatti": 40,
+      "colonne": 40,
+      "righe": 1,
+      "sprite": [
+        69,
+        40
+      ]
+    }
+  }
+}

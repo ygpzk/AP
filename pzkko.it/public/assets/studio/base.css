@@ -31,7 +31,14 @@
 #panel-studio .lab__api li[data-ok="true"] i { background: var(--pzk-verde); }
 
 /* ── i fogli ──────────────────────────────────────────────────────────────────────────────────────────────────── */
-#panel-studio .lab__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 46px 40px; align-items: start; padding: 26px 22px 18px; }
+/* Una colonna sola (1.12.2026). pzkko: «da un desktop non si vede così in piccolo, quindi su due colonne non si
+   può fare: 1 colonna, ogni a capo c'è una finestra». Quindi ogni esperimento è un foglio largo per conto suo, uno
+   sotto l'altro, e dentro si impagina in orizzontale invece che schiacciarsi in verticale. Il foglio non va oltre
+   una misura leggibile: su uno schermo molto largo resta centrato e non diventa una striscia. */
+#panel-studio .lab__grid {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 58px; align-items: start;
+  max-width: 1080px; margin: 0 auto; padding: 30px 26px 18px;
+}
 #panel-studio .lab__card {
   --nastro: 76px; --fuori: 26px; --r: -.5deg;
   position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 10px; min-width: 0;
@@ -53,7 +60,9 @@
 #panel-studio .lab__n { flex: 0 0 auto; color: var(--pzk-rosso); font: 400 30px/.9 var(--pzk-fa); letter-spacing: .01em; transform: rotate(-5deg) translateY(1px); }
 #panel-studio .lab__capo h3 { flex: 1 1 150px; min-width: 0; margin: 1px 0 0; color: var(--pzk-ink); font: 400 26px/1 var(--pzk-fa); letter-spacing: .005em; text-transform: lowercase; overflow-wrap: break-word; }
 #panel-studio .lab__stato { flex: 0 1 auto; max-width: 100%; margin: 2px -4px 0 auto; overflow: hidden; text-overflow: ellipsis; font-size: 10px; transform: rotate(4deg); }
-#panel-studio .lab__descr { margin: 0; color: var(--pzk-testo); font: 400 13px/1.42 var(--pzk-mac); }
+/* su una colonna sola il foglio è largo: senza un limite la riga diventa lunghissima e non si segue più */
+#panel-studio .lab__descr { max-width: 78ch; margin: 0; color: var(--pzk-testo); font: 400 13px/1.46 var(--pzk-mac); }
+#panel-studio .lab__nota { max-width: 78ch; }
 #panel-studio .lab__corpo { min-width: 0; }
 #panel-studio .lab__tech { display: flex; flex-wrap: wrap; gap: 6px 7px; margin-top: auto; padding-top: 4px; }
 #panel-studio .lab__nota { margin: 9px 0 0; color: var(--pzk-matita); font: 400 11.5px/1.42 var(--pzk-mac); }

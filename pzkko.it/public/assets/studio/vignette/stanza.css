@@ -1,20 +1,15 @@
-/* la vignetta «stanza» dello Studio: solo le sue classi (.lab-stanza* e i pezzi del disegno .stz-*), sotto #panel-studio
-   (tranne .lab-pip*, che vale anche nella finestra Picture-in-Picture). Si carica da studio.css.
-   07 · la stanza: una polaroid attaccata col nastro. Dentro, la cameretta-studio della chiocciola: la luce è vera
-   (il buio copre tutto tranne dove c'è luce: la finestra, lo schermo, la lampada), gli stati si vedono da lontano. */
+/* 07 La stanza, rifatta il 3.12.2026 nello stile del muro.
+   Una polaroid attaccata col nastro. Dentro, la cameretta-studio disegnata in SVG (esperimenti/stanza.js): la luce
+   è vera (il buio copre tutto tranne dove c'è luce: la finestra, lo schermo, la lampada) e la chiocciola è quella
+   del regime standard, stampata, sulla sedia o nel letto. Sotto la foto, la didascalia a pennarello coi dati.
 
-/* ── i caratteri veri degli oggetti (dalla cartella /fonts/ del sito) ────────────────────────────────────────────
-   lo schermo, la sveglia e il codice: Cascadia Code (un mono da terminale); i cartelli stampati: Oswald, il
-   condensato dei cartelli da negozio; i post-it: Patrick Hand (penna a sfera); il cartone della pizza: Shrikhand,
-   il corsivo grasso delle pizzerie da asporto. */
-@font-face { font-family: "stz Cascadia"; src: url(/fonts/cascadia-code.woff2) format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "stz Oswald"; src: url(/fonts/oswald-600.woff2) format("woff2"); font-weight: 600; font-display: swap; }
-@font-face { font-family: "stz Patrick"; src: url(/fonts/patrick-hand.woff2) format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "stz Shrikhand"; src: url(/fonts/shrikhand.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+   Solo classi .lab-stanza* e i pezzi del disegno .stz-*, sotto #panel-studio. Keyframe: stanza-*.
+   Asset: vignette/stanza/ (fondo, finestra di giorno e di notte, legno, tappeto, pianta).
+   Le scritte nel disegno sono due, e solo cifre: la sveglia e il bollino delle app in più, in Anton. */
 
 /* ── la polaroid ─────────────────────────────────────────────────────────────────────────────────────────────── */
 #panel-studio .lab-stanza {
-  position: relative; padding: 8px 8px 2px; background: #fffdf6; border-radius: 1px; rotate: -.6deg;
+  position: relative; padding: 8px 8px 2px; background: var(--pzk-foglietto); border-radius: 1px; rotate: -.6deg;
   box-shadow: 0 1px 1px rgba(40, 30, 10, .14), 0 10px 18px -10px rgba(40, 30, 10, .55);
 }
 #panel-studio .lab-stanza::before {
@@ -28,48 +23,16 @@
   background-size: auto, 180px 90px; mix-blend-mode: multiply; opacity: .24;
 }
 #panel-studio .lab-stanza__svg { display: block; width: 100%; height: auto; }
+/* la didascalia scritta a mano sotto la foto: solo i dati, separati da virgole */
 #panel-studio .lab-stanza__didascalia {
-  min-width: 0; margin: 6px 4px 3px; min-height: 1.3em; color: var(--pzk-ink); font: 400 13.5px/1.3 var(--pzk-marker); overflow-wrap: anywhere;
+  min-width: 0; margin: 6px 4px 3px; min-height: 1.3em; color: var(--pzk-ink); font: 400 15px/1.3 var(--pzk-marker); overflow-wrap: anywhere;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
 }
 
-/* sotto la foto: il tasto per bussare e il post-it con la battuta */
-#panel-studio .lab-stanza__sotto { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 14px; margin-top: 12px; }
-#panel-studio .lab-stanza__bussa { flex: 0 0 auto; margin-top: 4px; }
-#panel-studio .lab-stanza__battuta {
-  position: relative; flex: 1 1 170px; min-width: 0; max-width: 290px; overflow-wrap: anywhere; min-height: 2.6em; margin: 0 2px 0 auto; padding: 12px 12px 11px;
-  background: linear-gradient(#fff6a0, #ffe95e); color: var(--pzk-ink); font: 400 14px/1.25 var(--pzk-marker); rotate: 2.2deg;
-  box-shadow: 0 1px 1px rgba(40, 30, 10, .18), 2px 9px 12px -8px rgba(40, 30, 10, .55); text-wrap: balance;
-}
-#panel-studio .lab-stanza__battuta::before {
-  content: ""; position: absolute; top: -8px; left: 38%; width: 46px; height: 15px; rotate: -4deg;
-  background: var(--pzk-nastro); clip-path: var(--pzk-code);
-}
-#panel-studio .lab-stanza__battuta:empty { display: none; }
-
-/* il fumetto quando si bussa */
-#panel-studio .lab-stanza__fumetto {
-  position: absolute; z-index: 2; max-width: 46%; margin: 0; padding: 6px 10px 7px; display: none;
-  background: #fffdf6; color: var(--pzk-ink); border: 2px solid var(--pzk-ink); border-radius: 14px 14px 14px 4px;
-  font: 400 13px/1.2 var(--pzk-marker); box-shadow: 2px 3px 0 rgba(0, 0, 0, .35); overflow-wrap: anywhere;
-}
-#panel-studio .lab-stanza__fumetto::after {
-  content: ""; position: absolute; bottom: -10px; left: 14px; width: 14px; height: 10px; background: var(--pzk-ink);
-  clip-path: polygon(0 0, 100% 0, 10% 100%);
-}
-#panel-studio .lab-stanza[data-fumetto] .lab-stanza__fumetto { display: block; animation: stanza-fumetto .35s cubic-bezier(.2, 1.5, .4, 1) both; }
-#panel-studio .lab-stanza[data-fumetto="sedia"] .lab-stanza__fumetto { left: 33%; top: 25%; }
-#panel-studio .lab-stanza[data-fumetto="letto"] .lab-stanza__fumetto { left: 7%; top: 27%; }
-
-/* ── i caratteri del disegno ─────────────────────────────────────────────────────────────────────────────────── */
-#panel-studio .stz-t:not([fill]) { fill: var(--pzk-ink); }
-#panel-studio .stz-t--marker { font-family: var(--pzk-marker); }
-#panel-studio .stz-t--mac { font-family: var(--pzk-mac); }
-#panel-studio .stz-t--fa { font-family: var(--pzk-fa); letter-spacing: .02em; }
-#panel-studio .lab-stanza__piu { fill: #fffdf6; font-family: var(--pzk-fa); }
+/* ── le scritte del disegno: cifre in Anton ──────────────────────────────────────────────────────────────────── */
+#panel-studio .stz-t { font-family: var(--pzk-fa); }
 #panel-studio .stz-badge { display: none; }
 #panel-studio .lab-stanza[data-troppe="true"] .stz-badge { display: inline; }
-#panel-studio .stz-lumaca { cursor: pointer; }
 
 /* ── la luce ─────────────────────────────────────────────────────────────────────────────────────────────────── */
 #panel-studio .lab-stanza__buio { fill: #0a0e2c; opacity: 0; transition: opacity .9s ease; }
@@ -123,88 +86,37 @@
 #panel-studio .stz-archi path:nth-child(2n) { animation-delay: .13s; }
 #panel-studio .stz-note use { transform-box: fill-box; transform-origin: 50% 50%; animation: stanza-nota 2.7s ease-out infinite; animation-delay: var(--d); }
 
-/* ── la chiocciola: alla scrivania se è online, nel letto se no ──────────────────────────────────────────────── */
-#panel-studio .lab-stanza[data-online="true"] .stz-lumaca--letto,
-#panel-studio .lab-stanza[data-online="false"] :is(.stz-lumaca--sedia, .stz-codice, .stz-pausa, .stz-vapore) { display: none; }
-#panel-studio .stz-lumaca { transform-box: fill-box; transform-origin: 50% 100%; }
-#panel-studio .stz-lumaca__corpo { transform-box: fill-box; transform-origin: 50% 100%; }
-#panel-studio .stz-cuffie, #panel-studio .stz-occhi--felici, #panel-studio .stz-palpebre, #panel-studio .stz-cartello, #panel-studio .stz-pausa { display: none; }
-#panel-studio .lab-stanza[data-music="true"] .stz-cuffie { display: inline; }
-#panel-studio .lab-stanza[data-music="true"] .stz-lumaca--sedia .stz-occhi--aperti { display: none; }
-#panel-studio .lab-stanza[data-music="true"] .stz-lumaca--sedia .stz-occhi--felici { display: inline; }
-#panel-studio .lab-stanza[data-stato="idle"] .stz-palpebre { display: inline; }
-#panel-studio .lab-stanza[data-stato="idle"] .stz-pausa { display: inline; }
-#panel-studio .lab-stanza[data-stato="dnd"] .stz-cartello { display: inline; }
-#panel-studio .lab-stanza[data-stato="idle"] .stz-codice { display: none; }
-/* lavora: legge lo schermo e batte sui tasti */
-#panel-studio .stz-lumaca--sedia .stz-lumaca__corpo { animation: stanza-scrive 1.6s ease-in-out infinite; }
-#panel-studio .stz-lumaca--sedia .stz-pupille { animation: stanza-legge 4s ease-in-out infinite; }
-/* balla */
-#panel-studio .lab-stanza[data-music="true"] .stz-lumaca--sedia .stz-lumaca__corpo { animation: stanza-balla .52s ease-in-out infinite alternate; }
-/* in pausa: respira piano */
-#panel-studio .lab-stanza[data-stato="idle"] .stz-lumaca--sedia .stz-lumaca__corpo { animation: stanza-respira 4.2s ease-in-out infinite; }
-#panel-studio .stz-pausa circle { animation: stanza-puntini 2.4s ease-in-out infinite; }
-#panel-studio .stz-pausa circle:nth-child(2) { animation-delay: .3s; }
-#panel-studio .stz-pausa circle:nth-child(3) { animation-delay: .6s; }
-/* dorme */
-#panel-studio .stz-lumaca--letto .stz-guscio { transform-box: fill-box; transform-origin: 50% 100%; animation: stanza-respira 4.2s ease-in-out infinite; }
-#panel-studio .stz-lumaca--letto .stz-cuffie { animation: none; }
-#panel-studio .stz-zzz { display: none; }
-#panel-studio .lab-stanza[data-online="false"] .stz-zzz { display: inline; }
-#panel-studio .stz-zzz text { animation: stanza-zzz 3.3s ease-out infinite; animation-delay: var(--d); }
-/* bussare: salta */
-#panel-studio .lab-stanza[data-salto="true"] .stz-lumaca { animation: stanza-salto .8s cubic-bezier(.3, 1.4, .5, 1); }
+/* ── la chiocciola del regime standard: sulla sedia se è online, nel letto se no ─────────────────────────────── */
+#panel-studio .lab-stanza[data-online="true"] .stz-mascotte--letto,
+#panel-studio .lab-stanza[data-online="false"] :is(.stz-mascotte--sedia, .stz-vapore) { display: none; }
+#panel-studio .stz-mascotte { transform-box: fill-box; transform-origin: 50% 100%; }
+/* con la musica si dondola a tempo; quando dorme respira piano */
+#panel-studio .stz-mascotte--sedia[data-scena="balla"] { animation: stanza-balla .52s ease-in-out infinite alternate; }
+#panel-studio .stz-mascotte--letto { animation: stanza-respira 4.2s ease-in-out infinite; }
 
-/* le cose che si muovono da sole */
-#panel-studio .stz-ragnetto { animation: stanza-ragno 7s ease-in-out infinite; }
-#panel-studio .lab-stanza[data-music="true"] .stz-ragnetto { animation-duration: 1.04s; }
+/* ── le cose che si muovono da sole ──────────────────────────────────────────────────────────────────────────── */
 #panel-studio .stz-vapore path { animation: stanza-vapore 2.6s ease-out infinite; }
 #panel-studio .stz-vapore path + path { animation-delay: 1.3s; }
-#panel-studio .stz-codice text { animation: stanza-codice 2.4s ease-out infinite; animation-delay: var(--d); }
 #panel-studio .lab-stanza__lucine > g { animation: stanza-lucina 2.4s ease-in-out infinite alternate; animation-delay: var(--d); }
 
-/* ── i caratteri degli oggetti ───────────────────────────────────────────────────────────────────────────────── */
-#panel-studio .stz-t--mono { font-family: "stz Cascadia", "Cascadia Code", Consolas, monospace; }
-#panel-studio .stz-t--cartello { font-family: "stz Oswald", Oswald, "Arial Narrow", sans-serif; font-weight: 600; letter-spacing: .04em; }
-#panel-studio .stz-t--mano { font-family: "stz Patrick", "Patrick Hand", "Comic Sans MS", cursive; }
-#panel-studio .stz-t--pizza { font-family: "stz Shrikhand", Shrikhand, Georgia, serif; }
-
-/* ── la scrivania da gamer: led dietro, ventole rgb, webcam, sveglia ─────────────────────────────────────────── */
-#panel-studio .stz-led-stop { stop-color: #b84dff; animation: stanza-led 14s linear infinite; }
+/* ── la scrivania: la striscia led dietro, le ventole, la sveglia (fosfori, come gli schermi del muro) ───────── */
 #panel-studio :is(.lab-stanza__led, .lab-stanza__rgb, .lab-stanza__bagliore, .stz-m-led, .stz-m-rgb) { opacity: 0; transition: opacity .9s ease; }
 #panel-studio .lab-stanza[data-online="true"] :is(.lab-stanza__led, .lab-stanza__rgb, .stz-m-led, .stz-m-rgb) { opacity: 1; }
 #panel-studio .lab-stanza[data-online="true"][data-notte="false"] .lab-stanza__led { opacity: .55; }
 #panel-studio .lab-stanza[data-online="true"][data-schermo="on"] .lab-stanza__bagliore { opacity: 1; }
-#panel-studio .stz-rgb, #panel-studio .stz-rgb-tasti { transition: opacity .9s ease; animation: stanza-arcobaleno 9s linear infinite; }
-#panel-studio .lab-stanza__rgb { animation: stanza-arcobaleno 9s linear infinite; }
-#panel-studio .lab-stanza[data-online="false"] :is(.stz-rgb, .stz-rgb-tasti) { opacity: .12; animation: none; }
+#panel-studio .stz-rgb, #panel-studio .stz-rgb-tasti { transition: opacity .9s ease; }
+#panel-studio .lab-stanza[data-online="false"] :is(.stz-rgb, .stz-rgb-tasti) { opacity: .12; }
 #panel-studio .stz-pc-led { animation: stanza-disco 1.7s steps(2) infinite; }
-#panel-studio .lab-stanza[data-online="false"] .stz-pc-led { fill: #ff9a2a; animation: stanza-respiro-led 4s ease-in-out infinite; }
-#panel-studio .stz-webcam-led { opacity: 0; transition: opacity .4s ease; }
-#panel-studio .lab-stanza[data-online="true"] .stz-webcam-led { opacity: 1; }
-#panel-studio .lab-stanza__sveglia { filter: drop-shadow(0 0 1.2px rgba(255, 59, 47, .9)); }
+#panel-studio .lab-stanza[data-online="false"] .stz-pc-led { fill: #ffe59a; animation: stanza-respiro-led 4s ease-in-out infinite; }
+#panel-studio .lab-stanza__sveglia { filter: drop-shadow(0 0 1.2px rgba(204, 255, 0, .8)); }
 #panel-studio .stz-cassa-led { opacity: .25; }
 #panel-studio .lab-stanza[data-music="true"] .stz-cassa-led { opacity: 1; }
-
-/* ── gli oggetti si toccano: ognuno ha il suo suono ──────────────────────────────────────────────────────────── */
-#panel-studio .lab-stanza [data-suono] { cursor: pointer; }
-@media (hover: hover) {
-  #panel-studio .lab-stanza [data-suono]:hover { filter: brightness(1.12) saturate(1.06); }
-}
-#panel-studio .lab-stanza .stz-toccato { animation: stanza-tocco .6s ease-out; }
-#panel-studio .lab-stanza[data-scatto="true"][data-online="true"] :is(.lab-stanza__alone, .lab-stanza__cono) { animation: stanza-sfarfalla .5s steps(1); }
-
-@keyframes stanza-led { 0%, 100% { stop-color: #b84dff; } 33% { stop-color: #2bd9ff; } 66% { stop-color: #ff2bd6; } }
-@keyframes stanza-arcobaleno { to { filter: hue-rotate(360deg); } }
-@keyframes stanza-disco { 50% { opacity: .25; } }
-@keyframes stanza-respiro-led { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
-@keyframes stanza-tocco { 0% { filter: brightness(1.7) drop-shadow(0 0 4px #fff6c8); } 100% { filter: none; } }
-@keyframes stanza-sfarfalla { 0% { opacity: .1; } 25% { opacity: .9; } 50% { opacity: .25; } 75% { opacity: 1; } }
 
 /* fermi quando la scheda non si vede */
 #panel-studio .lab-stanza[data-ferma="true"] *, #panel-studio .lab-stanza[data-ferma="true"] *::after { animation-play-state: paused !important; }
 
-@keyframes stanza-fumetto { from { opacity: 0; transform: translateY(6px) scale(.8); } to { opacity: 1; transform: none; } }
+@keyframes stanza-disco { 50% { opacity: .25; } }
+@keyframes stanza-respiro-led { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
 @keyframes stanza-accendi { 0% { opacity: 0; } 30% { opacity: .7; } 45% { opacity: .35; } 100% { opacity: 1; } }
 @keyframes stanza-piccione { 0% { opacity: 1; transform: translate(124px, 96px) scale(.8); } 50% { transform: translate(184px, 78px) scale(1); } 100% { opacity: 1; transform: translate(248px, 86px) scale(.9); } }
 @keyframes stanza-cadente { 0% { opacity: 0; transform: translate(236px, 64px); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(156px, 96px); } }
@@ -219,19 +131,11 @@
   60% { opacity: 1; transform: translate(calc(var(--dx) * .6), -36px) scale(1) rotate(10deg); }
   100% { opacity: 0; transform: translate(var(--dx), -62px) scale(.9) rotate(-6deg); }
 }
-@keyframes stanza-scrive { 0%, 100% { transform: none; } 20% { transform: translateY(-1px) rotate(-1deg); } 40% { transform: none; } 60% { transform: translateY(-1px) rotate(-.6deg); } }
-@keyframes stanza-legge { 0%, 100% { transform: translate(0, 0); } 30% { transform: translate(1.4px, -.4px); } 60% { transform: translate(-.4px, .2px); } }
-@keyframes stanza-balla { from { transform: rotate(-5deg) translateY(0); } to { transform: rotate(5deg) translateY(-4px); } }
-@keyframes stanza-respira { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035, 1.05); } }
-@keyframes stanza-puntini { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
-@keyframes stanza-zzz { 0% { opacity: 0; transform: translate(0, 6px) rotate(-10deg); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(-14px, -34px) rotate(8deg); } }
-@keyframes stanza-salto { 0%, 100% { transform: none; } 30% { transform: translateY(-16px) scale(.96, 1.06); } 55% { transform: translateY(0) scale(1.06, .92); } 75% { transform: translateY(-4px); } }
+@keyframes stanza-balla { from { transform: rotate(-4deg); } to { transform: rotate(4deg) translateY(-2px); } }
+@keyframes stanza-respira { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03, 1.045); } }
 @keyframes stanza-vapore { 0% { opacity: 0; transform: translateY(2px); } 30% { opacity: .8; } 100% { opacity: 0; transform: translateY(-8px); } }
-@keyframes stanza-codice { 0% { opacity: 0; transform: translateY(4px); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px); } }
-@keyframes stanza-ragno { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
 @keyframes stanza-lucina { from { opacity: .62; } to { opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
   #panel-studio .lab-stanza *, #panel-studio .lab-stanza *::after { animation: none !important; transition: none !important; }
-  #panel-studio .lab-stanza[data-fumetto] .lab-stanza__fumetto { animation: none; }
 }

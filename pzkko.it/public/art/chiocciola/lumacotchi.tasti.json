@@ -1,0 +1,27 @@
+{
+  "larghezza": 883,
+  "altezza": 1388,
+  "tasti": [
+    {
+      "nome": "a",
+      "x": 19.706,
+      "y": 78.026,
+      "larghezza": 13.817,
+      "altezza": 8.79
+    },
+    {
+      "nome": "b",
+      "x": 43.148,
+      "y": 78.026,
+      "larghezza": 13.817,
+      "altezza": 8.79
+    },
+    {
+      "nome": "c",
+      "x": 66.478,
+      "y": 78.026,
+      "larghezza": 13.817,
+      "altezza": 8.79
+    }
+  ]
+}
