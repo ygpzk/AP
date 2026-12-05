@@ -12,10 +12,10 @@ export const CONFIG = {
   profileApi: 'https://dcdn.dstn.to/profile/',
   profile: {
     username: 'pzkko',
-    displayName: 'pzkko',
+    displayName: 'Giugnoh',
     // (26.11) Il profilo «segnaletica»: cartello con la lumaca, banner «lavori in corso», tema
     // giallo → rosso, decorazione «Questionable», effetto «Boost Relic». Su Discord sta nel profilo
-    // di un server, e Lanyard e dcdn danno solo il profilo principale, rimasto quello di prima:
+    // di un server, e Lanyard e dcdn danno solo il profilo principale, che non ha questi cosmetici:
     // perciò le voci elencate in `fisso` non si prendono dal vivo ma da qui (foto e banner sono file
     // del sito, in /media/profilo/). Quando il profilo principale di Discord diventa questo, basta
     // svuotare `fisso` e il sito torna a seguirlo da solo.
@@ -23,25 +23,30 @@ export const CONFIG = {
     avatarSrc: '/media/profilo/avatar.webp',
     bannerSrc: '/media/profilo/banner.webp',
     // i pronomi: solo questo valore scritto a mano; il campo di Discord non viene mai letto
-    pronouns: 'passo/carrabile',
+    pronouns: '★★★★★',
     avatar: 'd4c872e1182f1e7ed9ef6d54cf17666b',
     banner: 'a_ec2559d3be64aa2b509c96f456b28d19',
     bannerColor: '#ffd21a',
     theme: ['#ffd21a', '#d81e1e'],
     bio: 'geometra prestato ai siti web. studio costruzioni e gestione del territorio tra italia e san marino. codice scritto a mano, cantieri sempre aperti.\n🚧 🚧 🚧',
     decoration: 'a_68257352645ca6367a8594a91dd2f790',
-    // lo stile del nome: carattere 17 (Pricedown), effetto 1 (tinta unita)
-    nameStyle: { font_id: 17, effect_id: 1, colors: [] },
+    // lo stile del nome: carattere 4 (Jellybean), effetto 1 (tinta unita)
+    nameStyle: { font_id: 4, effect_id: 1, colors: [] },
     // gli oggetti da collezione (SKU di Discord): effetto del profilo, cornice, decorazione
     effectSku: '1139323098370424932',
     frameSku: '1509183144786657413',
     decorationSku: '1357589632623317114',
-    guild: { tag: 'NODE', id: '425824580918181889', badge: 'de1a71e54518bf5b4b1e271f823093a0' },
+    guild: null,
     badges: [
+      { id: 'account_age', icon: '2f766b95be1f0bfcc69404ab898cf71a', description: 'Account Age' },
       { id: 'premium', icon: '7294f50817c5fe9fd98631d230ac2e5d', description: 'Subscriber since 11/11/26', link: 'https://discord.com/settings/premium' },
       { id: 'guild_booster_lvl1', icon: '51040c70d4f20a921ad6674ff86fc95c', description: 'Server boosting since 11/11/26', link: 'https://discord.com/settings/guild-boosting' },
-      { id: 'hypesquad_house_3', icon: '3aa41de486fa12454c3761e8e223442e', description: 'HypeSquad Balance' },
+      { id: 'game_variety', icon: 'f2e95dea497883ba979fbb7262df4fb1', description: 'Game Variety' },
+      { id: 'quest_completed', icon: '7d9ae358c8c5e118768335dbe68b4fb8', description: 'Completed a Quest', link: 'https://discord.com/discovery/quests' },
       { id: 'legacy_username', icon: '6de6d34650760ba5551a79732e98ed60', description: 'Originally known as Pzkko#1631' },
+      { id: 'game_time', icon: '7f60a090de6cfe230bbc32c482fbaf2c', description: 'Game Time' },
+      { id: 'hypesquad_house_3', icon: '3aa41de486fa12454c3761e8e223442e', description: 'HypeSquad Balance' },
+      { id: 'streaming', icon: '046ddc05551d3b91d269460956d81188', description: 'Streaming' },
     ],
     connections: [
       { type: 'domain', name: 'pzkko.it', id: 'pzkko.it', verified: true },
@@ -56,7 +61,7 @@ export const CONFIG = {
 
   domain: 'pzkko.it',
 
-  updated: '2026-11-18',
+  updated: '2026-12-05',
 }
 
 // Gli oggetti da collezione come li dà Discord, di riserva se la sua API non risponde
