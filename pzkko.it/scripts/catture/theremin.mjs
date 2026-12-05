@@ -4,7 +4,7 @@
 export default {
   vista: { w: 1280 },
   freccia: false, // il campo ha già il suo punto luminoso: la freccia del mouse sopra non serve
-  note: 'Catture vere del theremin (games/theremin/) in funzione il 28.11.2026, da ospite: il puntatore tenuto premuto e mosso sul campo, scala e timbro cambiati coi loro tasti; nella terza foto suonano i sensori di movimento, con l’inclinazione del telefono simulata dal browser. L’audio del pc è muto.',
+  note: 'Catture vere del theremin (games/theremin/) in funzione il 5.12.2026, da ospite: il puntatore tenuto premuto e mosso sul campo, scala e timbro cambiati coi loro tasti; nella terza foto suonano i sensori di movimento, con l’inclinazione del telefono simulata dal browser. L’audio del pc è muto.',
   async scena(p) {
     await p.apri('qui:theremin')
     const D = 'dialog[open][data-app="theremin"]'
@@ -63,9 +63,13 @@ export default {
     await p.foto(2, { it: 'La scala cromatica col dente di sega: una nota grave, suonata piano', en: 'The chromatic scale on the sawtooth: a low note, played softly' })
     await p.su()
 
-    // 3 — i sensori di movimento: il telefono inclinato sceglie la nota e il volume (scala blues)
+    // 3 — i sensori di movimento: il telefono inclinato sceglie la nota e il volume (scala blues). Il tasto dei sensori
+    // c'è solo dove si tocca (pointer:coarse): qui il browser fa da telefono, col tocco emulato
     await p.clic(`${D} [data-scala="blues"]`, { dopo: 150 })
+    await p.cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
+    await p.finche(`getComputedStyle(document.querySelector('${D} .th-sensori')).display !== 'none'`)
     await p.clic(`${D} [data-sensori]`, { dopo: 300 })
+    await p.finche(`/accesi/.test(document.querySelector('${D} [data-sensori-stato]').textContent)`)
     for (let i = 0; i <= 40; i++) { await p.orientamento(0, 30 + i * 0.6, -28 + i * 1.1); await p.dormi(25) }
     await p.foto(3, { it: 'Coi sensori di movimento: inclinando il telefono si sceglie la nota', en: 'With the motion sensors: tilting the phone picks the note' })
   },

@@ -1,37 +1,136 @@
-/* SPETTRO: il monitor. Pannello scuro, barre logaritmiche, forma d'onda e croma dell'accordo.
-   Claude Code: .sp-* è il disegno, i ganci sono data-tela, data-mic, data-accordo, data-croma. */
+/* SPETTRO: l'analizzatore da banco. Una cassa chiara da laboratorio; a sinistra il vetro ai fosfori con lo spettro, la
+   scala dei dB, la forma d'onda, il cursore della nota e il livello; a destra il pannello: l'interruttore armato del
+   microfono (un tasto rosso nel suo collare, che acceso resta giù e diventa verde), l'accordo, la croma come dodici
+   spie disposte come una tastiera, e i tre numeri. A microfono spento o negato il vetro resta acceso con la sua griglia.
+   I ganci restano: data-mic, data-congela, data-picchi, data-stato; .sp-scena con data-tela; .sp-lettura con data-nota,
+   data-freq, data-cents; .sp-livello con data-barra e data-db; .sp-vuoto[data-vuoto]; .sp-accordo[data-accordo];
+   .sp-croma con gli span[data-c]; .sp-numeri con data-nota2, data-freq2, data-cents2. */
 
-.sp-scena{background:#0d100c;border:1.5px solid #2a2e26;min-height:360px;overflow:hidden}
-.sp-scena canvas{width:100%;height:100%}
-.sp-comandi{padding:8px 12px}
-.sp-lettura{position:absolute;left:12px;top:8px;display:flex;align-items:baseline;gap:9px;pointer-events:none;flex-wrap:wrap;max-width:calc(100% - 130px)}
-.sp-lettura b{font:400 40px/1 "Anton",Impact,sans-serif;color:#ccff00;letter-spacing:.02em;text-shadow:0 0 12px rgba(204,255,0,.35)}
-.sp-lettura span{font:400 12px/1 "Special Elite","Courier New",monospace;color:#9fb35e}
-.sp-livello{position:absolute;right:12px;top:10px;width:96px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none}
-.sp-livello b{font:400 11px/1 "Special Elite","Courier New",monospace;color:#ccff00}
-.sp-livello i{display:block;width:100%;height:5px;background:rgba(204,255,0,.16);position:relative}
-.sp-livello i::after{content:"";position:absolute;inset:0;right:auto;width:calc(var(--v,0) * 100%);background:#ccff00;box-shadow:0 0 8px rgba(204,255,0,.5)}
-.sp-vuoto{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font:400 16px/1.4 "Permanent Marker","Comic Sans MS",cursive;color:rgba(204,255,0,.55);pointer-events:none}
-.sp-vuoto[hidden]{display:none}
-.sp-accordo{margin:0 0 8px;font:400 30px/1 "Anton",Impact,sans-serif;color:var(--lab-inchiostro);letter-spacing:.01em;min-height:30px}
-.sp-croma{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;align-items:end;height:78px}
-.sp-croma span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;font:400 9px/1 "Special Elite","Courier New",monospace;color:var(--lab-matita)}
-.sp-croma span i{display:block;width:100%;height:calc(6px + var(--v,0) * 50px);background:rgba(22,22,22,.16);border-top:2px solid transparent;transition:height .06s linear}
-.sp-croma span.is-on i{background:var(--lab-accento);border-top-color:#5a0a12}
-.sp-croma span.is-on em{color:var(--lab-inchiostro);font-style:normal;font-weight:700}
-.sp-croma em{font-style:normal}
-.sp-numeri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.sp-numeri div{min-width:0}
-.sp-numeri b{display:block;font:400 19px/1 "Anton",Impact,sans-serif;color:var(--lab-inchiostro);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sp-numeri span{display:block;margin-top:3px;font:400 10px/1 "Special Elite","Courier New",monospace;color:var(--lab-matita);text-transform:lowercase}
-.lab-colonna--lato .lab-pannello{padding:8px 10px}
-
-@media (max-width:900px){
-  .sp-scena{min-height:300px}
-  .lab-colonna--lato{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fg.lab[data-app="spettro"]{--lab-accento:#ccff00}
+.fg.lab[data-app="spettro"] .sp-strumento{
+  --cassa:#cdc6b5;--seri:#4c4538;
+  flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;padding:16px;
+  border-color:#6f675a;color:#2a241c;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),inset 0 -12px 20px rgba(60,50,30,.18),0 2px 0 rgba(0,0,0,.25),0 14px 24px -10px rgba(0,0,0,.5);
 }
-@media (max-width:560px){
-  .lab-colonna--lato{grid-template-columns:minmax(0,1fr)}
-  .sp-lettura b{font-size:32px}
-  .sp-croma{height:64px}
+.fg.lab[data-app="spettro"] .sp-strumento.lab-cassa::after{--v:radial-gradient(circle,#f4f1e8 0,#9d968a 2px,#4a453d 3.4px,transparent 4px)}
+
+/* ── il vetro ────────────────────────────────────────────────────────────────────────────────────────────────── */
+.fg.lab[data-app="spettro"] .sp-scena{min-height:300px;border-color:#3b3a35}
+.fg.lab[data-app="spettro"] .sp-scena>:not(canvas){position:absolute;z-index:3}
+/* il cursore della nota, scritto sul vetro come sugli analizzatori veri */
+.fg.lab[data-app="spettro"] .sp-lettura{left:12px;top:10px;display:flex;align-items:baseline;gap:10px;max-width:calc(100% - 170px);pointer-events:none}
+.fg.lab[data-app="spettro"] .sp-lettura b{font:400 26px/1 var(--pzk-fa);letter-spacing:.02em;color:var(--pzk-fosforo);text-shadow:0 0 10px rgba(204,255,0,.4)}
+.fg.lab[data-app="spettro"] .sp-lettura span{font:400 12px/1 var(--pzk-mac);color:rgba(204,255,0,.72);white-space:nowrap}
+/* il livello: una barra a tacche e i dB */
+.fg.lab[data-app="spettro"] .sp-livello{right:12px;top:12px;display:flex;align-items:center;gap:8px;pointer-events:none}
+.fg.lab[data-app="spettro"] .sp-livello i{position:relative;display:block;width:104px;height:8px;background:rgba(204,255,0,.12)}
+.fg.lab[data-app="spettro"] .sp-livello i::after{
+  content:"";position:absolute;inset:0;right:auto;width:calc(var(--v,0) * 100%);
+  background:linear-gradient(90deg,#7fd400,#ccff00 70%,#ffd400 88%,#ff5a2a);background-size:104px 100%;
+}
+.fg.lab[data-app="spettro"] .sp-livello i,.fg.lab[data-app="spettro"] .sp-livello i::after{
+  -webkit-mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 8px);mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 8px);
+}
+.fg.lab[data-app="spettro"] .sp-livello b{min-width:62px;font:400 12px/1 var(--pzk-mac);color:var(--pzk-fosforo);text-align:right;white-space:nowrap}
+/* il vetro senza microfono: la griglia resta, la scritta è ai fosfori */
+.fg.lab[data-app="spettro"] .sp-vuoto{
+  inset:0;display:flex;align-items:center;justify-content:center;padding:24px 18%;
+  color:var(--pzk-fosforo);font:400 19px/1.3 var(--pzk-marker);text-align:center;text-transform:lowercase;text-shadow:0 0 14px rgba(204,255,0,.35);
+  pointer-events:none;
+}
+.fg.lab[data-app="spettro"] .sp-vuoto[hidden]{display:none}
+
+/* ── il pannello ─────────────────────────────────────────────────────────────────────────────────────────────── */
+.fg.lab[data-app="spettro"] .sp-pannello{display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-width:0;min-height:0}
+/* senza microfono i numeri sul vetro non dicono niente: resta la scritta */
+.fg.lab[data-app="spettro"] .sp-scena:has(.sp-vuoto:not([hidden])) :is(.sp-lettura,.sp-livello){visibility:hidden}
+
+/* l'interruttore armato: il tasto rosso nel collare; acceso resta giù e si accende verde */
+.fg.lab[data-app="spettro"] .sp-accensione{display:flex;align-items:center;gap:12px;min-height:64px}
+.fg.lab[data-app="spettro"] .sp-armato{
+  flex:none;display:inline-flex;align-items:center;gap:12px;padding:0;border:0;background:none;color:#2a241c;
+  font:400 22px/1 var(--pzk-fa);letter-spacing:.01em;text-transform:lowercase;cursor:pointer;
+}
+.fg.lab[data-app="spettro"] .sp-armato::before{
+  content:"";flex:none;width:60px;height:60px;border-radius:50%;
+  background:
+    radial-gradient(circle at 43% 36%,rgba(255,220,210,.9) 0 2px,transparent 7px),
+    radial-gradient(circle,#e0301f 0 15px,#8f150b 17px,#121210 18px 21px,#55534d 22px 25px,#262522 26px 28px,transparent 29px);
+  box-shadow:0 3px 4px rgba(0,0,0,.35);
+  transition:background .1s;
+}
+@media (hover:hover){.fg.lab[data-app="spettro"] .sp-armato:not(:disabled):hover::before{background:radial-gradient(circle at 43% 36%,rgba(255,230,220,1) 0 2px,transparent 7px),radial-gradient(circle,#ef4130 0 15px,#9b1a0e 17px,#121210 18px 21px,#55534d 22px 25px,#262522 26px 28px,transparent 29px)}}
+.fg.lab[data-app="spettro"] .sp-armato:not(:disabled):active::before,
+.fg.lab[data-app="spettro"] .sp-armato[aria-pressed="true"]::before{
+  background:
+    radial-gradient(circle at 43% 38%,rgba(240,255,210,.95) 0 2px,transparent 7px),
+    radial-gradient(circle,#a6e14c 0 13px,#3f7d12 15.5px,#121210 17px 21px,#55534d 22px 25px,#262522 26px 28px,transparent 29px);
+}
+.fg.lab[data-app="spettro"] .sp-armato:disabled{cursor:default}
+.fg.lab[data-app="spettro"] .sp-armato:focus-visible{outline:3px solid var(--pzk-giallo);outline-offset:3px}
+.fg.lab[data-app="spettro"] .sp-stato{margin:0;min-width:0;font:400 12px/1.3 var(--pzk-mac);color:#4c4538}
+
+/* le finestrelle ai fosfori: l'accordo, la nota, la frequenza, i centesimi */
+.fg.lab[data-app="spettro"] .sp-finestra{display:flex;flex-direction:column;gap:6px;padding:9px 12px 10px;border-color:#57534a}
+.fg.lab[data-app="spettro"] .sp-finestra>*{position:relative;z-index:3}
+.fg.lab[data-app="spettro"] .sp-finestra .lab-seri{color:rgba(204,255,0,.6)}
+.fg.lab[data-app="spettro"] .sp-finestra b{font:400 22px/1 var(--pzk-fa);letter-spacing:.02em;color:var(--pzk-fosforo);text-shadow:0 0 10px rgba(204,255,0,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fg.lab[data-app="spettro"] .sp-finestra--accordo{min-height:104px;justify-content:space-between}
+.fg.lab[data-app="spettro"] .sp-accordo{margin:0;min-height:30px;font:400 30px/1 var(--pzk-fa);letter-spacing:.01em;color:var(--pzk-fosforo);text-shadow:0 0 12px rgba(204,255,0,.38);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.fg.lab[data-app="spettro"] .sp-numeri{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px}
+.fg.lab[data-app="spettro"] .sp-finestra--nota{grid-column:1/-1}
+.fg.lab[data-app="spettro"] .sp-finestra--nota{min-height:148px;justify-content:space-between}
+.fg.lab[data-app="spettro"] .sp-finestra--nota b{font-size:86px;line-height:.84}
+
+/* la croma: dodici spie disposte come i tasti, la luce è quanto pesa la nota */
+.fg.lab[data-app="spettro"] .sp-croma{
+  display:grid;grid-template-columns:repeat(14,minmax(0,1fr));grid-template-rows:auto auto;row-gap:8px;padding:13px 8px 11px;border-radius:5px;
+  background:linear-gradient(180deg,#2b2925,#1f1d1a);box-shadow:inset 0 2px 5px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.4);
+}
+.fg.lab[data-app="spettro"] .sp-croma span{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.fg.lab[data-app="spettro"] .sp-croma span[data-c="0"]{grid-column:1/3;grid-row:2}
+.fg.lab[data-app="spettro"] .sp-croma span[data-c="1"]{grid-column:2/4;grid-row:1}
+.fg.lab[data-app="spettro"] .sp-croma span[data-c="2"]{grid-column:3/5;grid-row:2}
+.fg.lab[data-app="spettro"] .sp-croma span[data-c="3"]{grid-column:4/6;grid-row:1}
+.fg.lab[data-app="spettro"] .sp-croma span[data-c="4"]{grid-column:5/7;grid-row:2}
+.fg.lab[data-app="spettro"] .sp-croma span[data-c="5"]{grid-column:7/9;grid-row:2}
+.fg.lab[data-app="spettro"] .sp-croma span[data-c="6"]{grid-column:8/10;grid-row:1}
+.fg.lab[data-app="spettro"] .sp-croma span[data-c="7"]{grid-column:9/11;grid-row:2}
+.fg.lab[data-app="spettro"] .sp-croma span[data-c="8"]{grid-column:10/12;grid-row:1}
+.fg.lab[data-app="spettro"] .sp-croma span[data-c="9"]{grid-column:11/13;grid-row:2}
+.fg.lab[data-app="spettro"] .sp-croma span[data-c="10"]{grid-column:12/14;grid-row:1}
+.fg.lab[data-app="spettro"] .sp-croma span[data-c="11"]{grid-column:13/15;grid-row:2}
+.fg.lab[data-app="spettro"] .sp-croma i{
+  position:relative;display:block;width:16px;height:16px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#6c5a52,#3a2c27 60%,#1d1512);box-shadow:inset 0 0 0 1px rgba(0,0,0,.5);
+}
+.fg.lab[data-app="spettro"] .sp-croma i::after{
+  content:"";position:absolute;inset:0;border-radius:50%;opacity:var(--v,0);
+  background:radial-gradient(circle at 35% 30%,#fff0e8,#ff4a3a 45%,#a10e08);
+}
+.fg.lab[data-app="spettro"] .sp-croma span.is-on i::after{opacity:1;box-shadow:0 0 7px 1px rgba(255,74,58,.6)}
+.fg.lab[data-app="spettro"] .sp-croma em{font:400 10px/1 var(--pzk-mac);font-style:normal;color:#a39b8b;white-space:nowrap}
+.fg.lab[data-app="spettro"] .sp-croma span.is-on em{color:#fff4e0}
+.fg.lab[data-app="spettro"] .sp-croma :is(span[data-c="1"],span[data-c="3"],span[data-c="6"],span[data-c="8"],span[data-c="10"]) em{order:-1}
+
+.fg.lab[data-app="spettro"] .sp-tasti{display:flex;flex-wrap:wrap;gap:8px 10px}
+.fg.lab[data-app="spettro"] .sp-tasti .lab-chiave{flex:1 1 auto}
+
+/* ── il telefono: il vetro sopra, il pannello sotto ─────────────────────────────────────────────────────────── */
+@media (max-width:840px),(max-height:640px){
+  .fg.lab[data-app="spettro"] .sp-strumento{flex:none;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px}
+  .fg.lab[data-app="spettro"] .sp-scena{min-height:0;height:290px}
+  .fg.lab[data-app="spettro"] .sp-lettura b{font-size:22px}
+  .fg.lab[data-app="spettro"] .sp-livello i{width:72px}
+  .fg.lab[data-app="spettro"] .sp-livello b{min-width:0}
+  .fg.lab[data-app="spettro"] .sp-lettura{max-width:calc(100% - 150px);flex-wrap:wrap;row-gap:4px}
+  .fg.lab[data-app="spettro"] .sp-vuoto{padding:24px 12%}
+  .fg.lab[data-app="spettro"] .sp-pannello{gap:12px}
+  .fg.lab[data-app="spettro"] .sp-finestra--accordo{min-height:0}
+  .fg.lab[data-app="spettro"] .sp-finestra--nota{min-height:0}
+  .fg.lab[data-app="spettro"] .sp-finestra--nota b{font-size:52px}
+}
+@media (prefers-reduced-motion:reduce){
+  .fg.lab[data-app="spettro"] .sp-armato::before{transition:none}
 }

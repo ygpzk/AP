@@ -9,7 +9,7 @@
   "poster": "film.webp",
   "w": 1280,
   "h": 720,
-  "seconds": 9.1
+  "seconds": 8.1
  },
  "shots": [
   {
@@ -34,5 +34,5 @@
    "en": "Monochrome on a green with chroma lowered, and the CSS variables copied"
   }
  ],
- "notes": "Catture vere della Tavolozza (games/tavolozza/) in funzione il 28.11.2026, da ospite: i colori escono dal cursore trascinato, dai tasti delle armonie, da «a caso» e da esadecimali battuti nel campo."
+ "notes": "Catture vere della Tavolozza (games/tavolozza/) in funzione il 5.12.2026, da ospite: i colori escono dal cursore trascinato, dai tasti delle armonie, da «a caso» e da esadecimali battuti nel campo."
 }

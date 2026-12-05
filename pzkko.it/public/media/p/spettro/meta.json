@@ -9,7 +9,7 @@
   "poster": "film.webp",
   "w": 1280,
   "h": 720,
-  "seconds": 9.5
+  "seconds": 10.8
  },
  "shots": [
   {
@@ -34,5 +34,5 @@
    "en": "Noise lights every frequency at once"
   }
  ],
- "notes": "Catture vere dello spettro (games/spettro/) in funzione il 28.11.2026, da ospite. Il microfono è quello finto del browser: ascolta un suono preparato apposta (quattro accordi arpeggiati con la batteria, una nota sola, un fruscio). Barre, picchi, nota, decibel e accordo li calcola l’app dal vivo."
+ "notes": "Catture vere dello spettro (games/spettro/) in funzione il 5.12.2026, da ospite. Il microfono è quello finto del browser: ascolta un suono preparato apposta (quattro accordi arpeggiati con la batteria, una nota sola, un fruscio). Barre, picchi, nota, decibel e accordo li calcola l’app dal vivo."
 }

@@ -3,7 +3,7 @@
 // vera.
 export default {
   vista: { w: 1280 },
-  note: 'Catture vere del synth (games/synth/) in funzione il 28.11.2026, da ospite: note suonate dalla tastiera del computer, filtro, ottava e onde cambiati col mouse. L’audio del pc è muto, l’oscilloscopio mostra l’onda vera.',
+  note: 'Catture vere del synth (games/synth/) in funzione il 5.12.2026, da ospite: note suonate dalla tastiera del computer, filtro, ottava e onde cambiati col mouse. L’audio del pc è muto, l’oscilloscopio mostra l’onda vera.',
   async scena(p) {
     await p.apri('qui:synth')
     await p.finche(`document.querySelector('dialog[open][data-app="synth"] [data-midi="60"]')`)

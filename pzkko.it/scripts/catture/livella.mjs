@@ -2,8 +2,8 @@
 // dai sensori emulati del browser (DeviceOrientation, p.orientamento), cambiata a piccoli passi come una mano che
 // appoggia il telefono su un piano; i tasti («accendi i sensori», «calibra qui») sono premuti davvero.
 export default {
-  vista: { w: 960 },
-  note: 'Catture vere della Livella (games/livella/) in funzione il 28.11.2026, da ospite. Non c\'è un telefono: l\'inclinazione arriva dai sensori emulati del browser (DeviceOrientation), mossa a piccoli passi; bolla, numeri e scritte sono quelli che l\'app calcola. La bussola resta ferma perché il browser qui non dà il nord.',
+  vista: { w: 1280 }, // la cassetta è alta: a 1280 ci sta tutta, dalla livella ai tasti
+  note: 'Catture vere della Livella (games/livella/) in funzione il 5.12.2026, da ospite. Non c\'è un telefono: l\'inclinazione arriva dai sensori emulati del browser (DeviceOrientation), mossa a piccoli passi; bolla, numeri e scritte sono quelli che l\'app calcola. La bussola resta ferma perché il browser qui non dà il nord.',
   async scena(p) {
     await p.apri('qui:livella')
     await p.finche(`document.querySelector('dialog[open] [data-sensori]')`)

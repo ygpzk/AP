@@ -2,12 +2,14 @@
 // filmato: il giro «base» che già suona, dei passi accesi col mouse mentre gira, i giri pronti. L'audio è muto, il
 // trasporto è quello vero.
 export default {
-  vista: { w: 960 },
-  note: 'Catture vere della batteria (games/batteria/) in funzione il 28.11.2026, da ospite: passi accesi a uno a uno col mouse, giri pronti e cursori veri, il passo che suona si accende. L’audio del pc è muto.',
+  vista: { w: 1280 }, // la macchina è alta: a 1280 ci stanno tutte e sei le file della pista
+  note: 'Catture vere della batteria (games/batteria/) in funzione il 5.12.2026, da ospite: passi accesi a uno a uno col mouse, giri pronti e cursori veri, il passo che suona si accende. L’audio del pc è muto.',
   async scena(p) {
     await p.apri('qui:batteria')
     const D = 'dialog[open][data-app="batteria"]'
     await p.finche(`document.querySelector('${D} [data-play]')`)
+    // dove la mano riposa fra un gesto e l'altro: la lamiera fra la manopola dei battiti e quella dello swing
+    const riposo = await p.punto(`${D} .bt-manopole`, { dx: 0.34, dy: 0.5 })
     // accende un passo con un clic vero; se il clic non ha preso (il passo è rimasto spento) lo rifà
     const pad = async (str, passo, o = {}) => {
       const sel = `${D} [data-str="${str}"][data-passo="${passo}"]`
@@ -39,7 +41,7 @@ export default {
     for (let i = 0; i < 16; i++) await pad(file[onda[i]], i, { ms: 120, dopo: 60 })
     for (const i of [0, 4, 8, 12]) await pad('cassa', i, { ms: 120, dopo: 60 })
     await p.clic(`${D} [data-play]`, { dopo: 100 })
-    await p.muovi(330, 452, 150)
+    await p.muovi(...riposo, 150)
     await p.dormi(1100)
     await alPasso()
     await p.foto(1, { it: 'Un giro disegnato a mano: ogni passo si accende con un clic', en: 'A hand-drawn pattern: every step lights up with a click' })
@@ -48,7 +50,7 @@ export default {
     // il filmato: il giro «base» suona già quando parte
     await p.clic(`${D} [data-preset="base"]`, { dopo: 200 })
     await p.clic(`${D} [data-play]`, { dopo: 200 })
-    await p.muovi(330, 452, 200)
+    await p.muovi(...riposo, 200)
     await p.dormi(300)
 
     const t0 = Date.now()
@@ -74,7 +76,7 @@ export default {
     await p.clic(`${D} [data-preset="break"]`, { dopo: 200 })
     await cursore('bpm', 0.5)
     await cursore('swing', 0.55)
-    await p.muovi(330, 452, 150)
+    await p.muovi(...riposo, 150)
     await p.dormi(700)
     await alPasso()
     await p.foto(2, { it: 'Il giro «break» con lo swing: il passo che suona si accende', en: 'The “break” pattern with swing: the playing step lights up' })

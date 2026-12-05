@@ -4,7 +4,7 @@
 // carico del pc), quindi qui la mano si muove a orologio: «vai» porta il mouse in un tempo vero.
 export default {
   vista: { w: 1280 },
-  note: 'Catture vere di Sabbia (games/sabbia/) in funzione il 28.11.2026, da ospite: materiali scelti coi loro tasti e disegnati col puntatore, la fisica è quella dell\'automa.',
+  note: 'Catture vere di Sabbia (games/sabbia/) in funzione il 5.12.2026, da ospite: materiali scelti coi loro tasti e disegnati col puntatore, la fisica è quella dell\'automa.',
   async scena(p) {
     await p.apri('qui:sabbia')
     await p.finche(`document.querySelector('dialog[open] [data-scena] canvas')`)

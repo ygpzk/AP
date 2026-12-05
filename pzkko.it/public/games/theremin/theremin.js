@@ -145,9 +145,12 @@ function disegna() {
   ctx.textBaseline = 'middle'
   for (let i = 0; i < note.length; i++) {
     const y = h - (i + 0.5) * passo
-    ctx.strokeStyle = i % 5 === 0 ? 'rgba(204,255,0,.2)' : 'rgba(204,255,0,.075)'
+    // le corde: quelle dei do più spesse e più chiare (solo il colore e lo spessore, la posizione è quella di prima)
+    ctx.lineWidth = i % 5 === 0 ? 1.6 : 1
+    ctx.strokeStyle = i % 5 === 0 ? 'rgba(204,255,0,.34)' : 'rgba(204,255,0,.15)'
     ctx.beginPath(); ctx.moveTo(58, y); ctx.lineTo(w - 8, y); ctx.stroke()
-    ctx.fillStyle = i % 5 === 0 ? 'rgba(204,255,0,.75)' : 'rgba(204,255,0,.35)'
+    ctx.lineWidth = 1
+    ctx.fillStyle = i % 5 === 0 ? 'rgba(204,255,0,.9)' : 'rgba(204,255,0,.52)'
     ctx.fillText(nota(note[i]), 10, y)
   }
   // la linea del volume
@@ -166,12 +169,6 @@ function disegna() {
     ctx.fillStyle = '#ccff00'; ctx.shadowColor = 'rgba(204,255,0,.9)'; ctx.shadowBlur = 18; ctx.fill(); ctx.shadowBlur = 0
     ctx.strokeStyle = 'rgba(204,255,0,.35)'; ctx.lineWidth = 1
     ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke()
-  } else {
-    ctx.fillStyle = 'rgba(204,255,0,.35)'
-    ctx.font = '14px "Permanent Marker","Comic Sans MS",cursive'
-    ctx.textAlign = 'center'
-    ctx.fillText('accendi e muovi il dito qui', w / 2, h / 2)
-    ctx.textAlign = 'left'
   }
 }
 
@@ -182,30 +179,31 @@ export async function apri() {
 }
 
 async function costruisci() {
-  const pannello = (t, c) => `<section class="lab-pannello"><h3>${t}</h3>${c}</section>`
+  // lo strumento: un mobile di legno con la lastra ai fosfori (il campo), la colonna del volume e l'antenna; a lato la
+  // piastra coi comandi: la leva che accende, il display della nota, la scala, il timbro, lo spazio, i sensori.
+  const SEGNO = { sine: 'M2 9C5 1 8 1 11 9S17 17 20 9', triangle: 'M2 13L6.5 5 11 13 15.5 5 20 13', sawtooth: 'M2 13L11 5V13L20 5V13' }
   dlg = await creaFoglio({
     chiave: 'theremin',
     titolo: 'theremin',
     voce: 'la mano destra sceglie la nota, l’altezza dà il volume',
-    corpo: `<div class="lab-griglia">
-      <div class="lab-colonna">
-        <div class="lab-scena th-scena" data-scena tabindex="0" aria-label="il campo del theremin: muovi il puntatore">
+    corpo: `<div class="th-mobile">
+      <div class="th-campo">
+        <div class="lab-scena th-scena lab-vetro" data-scena tabindex="0" aria-label="il campo del theremin: muovi il puntatore">
           <canvas data-tela></canvas>
-          <div class="th-lettura"><b data-nota>do4</b><span data-hz>261.63 Hz</span></div>
-          <div class="th-volume" data-volume style="--v:.5"><i></i><span data-volume-val>50%</span></div>
         </div>
-        <div class="lab-fila lab-fila--tra">
-          <div class="lab-fila"><button type="button" class="th-suona" data-suona aria-pressed="false">suona</button><span class="lab-led" data-stato></span><span class="lab-etichetta">strumento</span></div>
-          <p class="lab-nota">più in alto = più forte · più a destra = più acuto</p>
-        </div>
+        <div class="th-volume" data-volume style="--v:.5" aria-hidden="true"><i></i><span data-volume-val>50%</span></div>
+        <i class="th-antenna" aria-hidden="true"></i>
       </div>
-      <aside class="lab-colonna lab-colonna--lato">
-        ${pannello('scala', `<div class="th-scala" role="group" aria-label="la scala">${Object.entries(SCALE).map(([k, v]) => `<button type="button" class="lab-tasto" data-scala="${k}" aria-pressed="${S.scala === k}">${v.nome}</button>`).join('')}</div>`)}
-        ${pannello('timbro', `<div class="th-onde" role="group" aria-label="l'onda">${ONDE.map(([o, n]) => `<button type="button" class="lab-tasto" data-onda="${o}" aria-pressed="${S.onda === o}">${n}</button>`).join('')}</div>
-          <div class="lab-fila lab-fila--tra" style="margin-top:8px"><span class="lab-etichetta">spazio</span><button type="button" class="lab-tasto" data-spazio aria-pressed="${S.spazio}">${S.spazio ? 'acceso' : 'spento'}</button></div>`)}
-        ${pannello('sensori', `<button type="button" class="lab-tasto" data-sensori>inclina il telefono</button><p class="lab-nota" data-sensori-stato>sul telefono: inclina a destra e sinistra per la nota, avanti e indietro per il volume.</p>`)}
-        ${pannello('come suona', `<p class="lab-nota">Un oscillatore che scivola tra le note della scala, un filtro passa-basso e un riverbero fatto di rumore che si spegne. Nessun campione, nessun file scaricato.</p>`)}
-      </aside>
+      <div class="th-piastra">
+        <div class="th-lettura lab-vetro"><b class="lab-cifra" data-nota>do4</b><span data-hz>261.63 Hz</span></div>
+        <div class="th-leva"><button type="button" class="th-suona" data-suona aria-pressed="false">suona</button><span class="lab-led" data-stato></span></div>
+        <div class="th-gruppo"><span class="lab-seri">scala</span><div class="th-scala" role="group" aria-label="la scala">${Object.entries(SCALE).map(([k, v]) => `<button type="button" class="lab-chiave" data-scala="${k}" aria-pressed="${S.scala === k}">${v.nome}</button>`).join('')}</div></div>
+        <div class="th-gruppo th-gruppo--fila">
+          <div><span class="lab-seri">timbro</span><div class="th-onde" role="group" aria-label="l'onda">${ONDE.map(([o, n]) => `<button type="button" class="lab-chiave th-onda" data-onda="${o}" aria-pressed="${S.onda === o}" aria-label="${n}" title="${n}"><svg viewBox="0 0 22 18" aria-hidden="true"><path d="${SEGNO[o]}"/></svg></button>`).join('')}</div></div>
+          <div><span class="lab-seri">spazio</span><button type="button" class="lab-chiave th-spazio" data-spazio aria-pressed="${S.spazio}">${S.spazio ? 'acceso' : 'spento'}</button></div>
+        </div>
+        <div class="th-gruppo th-sensori"><button type="button" class="lab-chiave" data-sensori>sensori</button><p class="th-sensori__stato" data-sensori-stato></p></div>
+      </div>
     </div>`,
   })
   const q = (s) => dlg.corpo.querySelector(s)
