@@ -9,8 +9,7 @@
 // nuove: gadget, oggetti, traguardi, info), così le voci stanno in un posto solo. L'altezza è --barra (barra.css): la home
 // ci sposta sotto il wallet e il cercapersone.
 // ACCOUNT nella home apre il cercapersone sull'app Account (games/pzk.js, apriWallet('conto')); nelle altre pagine porta
-// alla home con #account, che fa lo stesso. WIKI è pzkkopedia (/wiki/), piena dal 2.11. Una voce senza indirizzo (null) si
-// vedrebbe col timbro «presto».
+// alla home con #account, che fa lo stesso. Una voce senza indirizzo (null) si vedrebbe col timbro «presto».
 
 import { src } from '../chat/icone.js'
 // il fruscio dei pezzi di carta (e i suonini dei tasti e le musichette di tutta la pagina: suono/interfaccia.js)
@@ -25,7 +24,6 @@ const VOCI = [
   ['/traguardi/', 'traguardi', 'trofeo', 'gli achievement: quelli fatti e quelli da fare', 'rosa', 'tondo'],
   ['#account', 'account', 'app-account', 'il conto: crealo, entra, cambia, invia', 'quaderno', 'mono'],
   ['/info/', 'info', 'cuore', 'cos’è pzkko, chi l’ha fatto, il copyright', 'bianca', 'mano'],
-  ['/wiki/', 'wiki', 'manuale-landini', 'pzkkopedia, l’enciclopedia libera del muro: una voce per ogni cosa del sito', 'grigia', 'bungee'],
 ]
 // (fuori dalla home, prima di tutte) INDIETRO (26.10, pzkko: «premendo i tasti in topbar non ho modo di tornare
 // indietro»): una freccia di cartoncino rosso; porta sempre alla home pulita, «/» (pzkko: «quando faccio indietro deve
