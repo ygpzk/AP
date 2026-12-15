@@ -1,10 +1,8 @@
 # File locali: restano sul pc e non si pubblicano.
 *.local.md
-/etichette/
-/pip/
 
-# Prove e documenti fuori dai progetti.
-/esperimenti/
+# Le guide per ricreare i programmi usciti dal repository.
+/ARCHIVIO-PROGETTI/
 
 # Allegati delle email.
 /albertopecchini.it/tools/email-generator/emails/attachments/
@@ -12,11 +10,9 @@
 # Note di lavoro interne.
 /pzkko.it/design/
 /pzkko.it/CLAUDE.md
-/DirettaOS/AGGIUNTA-SOTTOPAGINE.md
-/DirettaOS/DESIGN-VISTA-ESTERNA.md
-/DirettaOS/MESSAGGIO-OPENCODE.md
-/DirettaOS/RISPOSTA-CLAUDE.md
 
-# Email scritte e orario delle lezioni.
+# Email scritte.
 /albertopecchini.it/tools/email-generator/emails/in/
-/LezioniOS/orario.json
+
+# Moduli npm: si rifanno con npm install.
+node_modules/
