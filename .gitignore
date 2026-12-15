@@ -1,15 +1,8 @@
 # File locali: restano sul pc e non si pubblicano.
 *.local.md
 
-# Le guide per ricreare i programmi usciti dal repository.
-/ARCHIVIO-PROGETTI/
-
 # Allegati delle email.
 /albertopecchini.it/tools/email-generator/emails/attachments/
-
-# Note di lavoro interne.
-/pzkko.it/design/
-/pzkko.it/CLAUDE.md
 
 # Email scritte.
 /albertopecchini.it/tools/email-generator/emails/in/

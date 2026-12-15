@@ -6,11 +6,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "online": "node tools/online.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "check": "node tools/privacy.mjs dist",
-    "onion": "node tools/onion/pubblica.mjs",
     "email": "node tools/email-generator/cli.js",
     "email:new": "node tools/email-generator/cli.js new",
     "email:list": "node tools/email-generator/cli.js list",

@@ -48,11 +48,11 @@ AP/
 │  ├─ public/            immagini, tavole, catture
 │  ├─ plugins/           plugin Vite: pagine e immagini adattive
 │  ├─ api/               funzioni: contatti, email
-│  └─ tools/             catture, generatore di email, immagini di anteprima
+│  └─ tools/             catture, generatore di email, controllo di riservatezza
 ├─ pzkko.it/             profilo dal vivo
 │  ├─ public/            pagine, giochi, app, media, caratteri
 │  ├─ api/               funzioni: stato, community, voti, portafoglio, meteo
-│  ├─ scripts/           controllo di sicurezza, CSP, catture
+│  ├─ scripts/           sviluppo, anteprima, controllo di sicurezza, CSP, media
 │  └─ src/               Tailwind CSS
 ├─ .github/workflows/    build.yml, catture.yml
 ├─ AGENTS.md             regole per gli agenti

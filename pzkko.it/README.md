@@ -57,11 +57,11 @@ nel sito.
 - `public/media/p/<progetto>/`: le catture vere dei progetti in funzione, tutte
   16:9: `cover.webp` (1280 × 720, la miniatura viva), `film.mp4` con `film.webp`
   (il filmato e il suo primo fotogramma), `f1.webp` `f2.webp` `f3.webp` (le tre
-  foto della scheda) e `meta.json` (misure e didascalie). Le fa
-  `node scripts/cattura.mjs <chiave>` con la scena `scripts/catture/<chiave>.mjs`.
+  foto della scheda) e `meta.json` (misure e didascalie).
   Niente disegni né simulazioni: se un progetto non gira, resta senza immagine.
-- **Diretta OS**: la scheda del progetto e la guida `/direttaos/`. Il sorgente e
-  l'installer sono nella cartella `DirettaOS/` del repository; le catture in
+  Gli script che rifanno le catture non stanno più nel repository.
+- **Diretta OS**: la scheda del progetto e la guida `/direttaos/`. Il sorgente
+  non sta più nel repository pubblico (è archiviato sul pc del progetto); le catture in
   `public/media/p/direttaos/` sono vere (la regia ha l'anteprima su fondo neutro
   al posto della webcam). Il setup (`DirettaOS-Setup.exe`, 46 MB) non sta nei
   file del repository né nel sito: sta nelle release di GitHub (tag
@@ -115,8 +115,8 @@ sono solo l'aggancio in `renderBoard` e `mioRedattore()`.
 - **I redattori** sono pzkko (il profilo del sito, dal vivo) e quelli in
   `public/media/cast/redattori.json`: profilo, tema, badge, tag e foto vere,
   scaricate dalla CDN di Discord in `public/media/cast/`. Si rinfrescano con
-  `scripts/cast-profili.py`, lanciato col Python del collegamento Discord (vedi
-  la testa dello script). I soprannomi e l'ordine stanno in `PODCAST.cast`; al
+  lo strumento esterno `cast-profili.py`, archiviato fuori dal repository.
+  I soprannomi e l'ordine stanno in `PODCAST.cast`; al
   clic su un redattore si apre la sua scheda: le stesse classi della scheda del
   profilo, coi suoi colori calcolati come li calcola Discord.
 - **Il voto** va da mezza a cinque stelle, senza account: il browser tiene il
@@ -314,8 +314,8 @@ prove al collaudo.
 3. **L'anatomia.** La chiocciola non ha la faccia: gli occhi sono le due palline
    in cima ai cornini, e sotto i cornini c'è solo la bocca. È scritto nei prompt,
    e chi rigenera lo lascia lì.
-4. **Immagini, non codice.** Gli oggetti si generano con `scripts/immagini.py`;
-   non si impilano gradienti CSS.
+4. **Immagini, non codice.** Gli oggetti sono immagini, non si impilano
+   gradienti CSS.
 5. **Poche scritte, e solo dati.** Niente battute, niente «dal vivo» o altri
    segni di diretta, niente orari di lettura, legende o etichette che spiegano
    quello che si vede, niente testo sotto i 10 px. Lo spazio vuoto non si
@@ -342,46 +342,11 @@ con una sua classe senza inseguire un `#id`.
 
 ### Gli strumenti dello Studio
 
-- `scripts/immagini.py` chiede a `openai/gpt-image-2` su Replicate un foglio con
-  più disegni su fondo magenta (prompt in `scripts/prompts/`), toglie il magenta
-  con la chiave cromatica, ritaglia i pezzi in webp e accanto a ognuno scrive un
-  `.webp.json` col prompt intero. `--finestra-verde` buca uno schermo disegnato
-  in verde pieno e ne scrive la misura in `<nome>.vetro.json`; `--riferimento f`
-  fa vedere al modello un foglio già fatto, perché esca della stessa mano;
-  `--da-foglio f` ritaglia un foglio già scaricato senza rigenerarlo. **Il token
-  di Replicate non sta nel repository**: si passa solo nel comando,
-  `REPLICATE_API_TOKEN=… python scripts/immagini.py …`.
-- `scripts/pixel.py` porta i fogli a pixel (`scripts/sorgenti/pixel-*.png`,
-  prompt `scripts/prompts/pixel-a.txt`, `pixel-b.txt`, `pixel-c.txt`: dodici
-  tessere, una riga per scena, quattro tempi) alle strisce animate in
-  `public/art/chiocciola/pixel/`, e scrive il foglio `pixel.css` che le fa
-  andare: è generato, non si ritocca a mano. Quale tempo va a ogni decimo di
-  secondo lo dicono le sequenze in `SEQUENZE`. Una scena nuova vuole le sue
-  quattro tessere in un foglio, il nome in `FOGLI`, la sequenza in `SEQUENZE` e
-  la regola in `sceneDi()`.
-- `scripts/lumacotchi-tasti.py` stacca i tre tasti dalla scocca del lumacotchi
-  (scava le sedi e scrive dove stanno in `lumacotchi.tasti.json`);
-  `scripts/lumaca-guscio.py` ricava dalla posa «striscia» i due pezzi della
-  chiocciolina col guscio da colorare. Si rilanciano dopo aver rigenerato
-  l'immagine da cui partono. Le misure del vetro e dei tasti
-  (`lumacotchi.vetro.json`, `lumacotchi.tasti.json`) sono ricopiate in
-  `esperimenti/pip.js`: se cambiano, si ricopiano.
+Le immagini e le miniature dello Studio sono file del sito (`public/art/`, `public/assets/miniature/`, `public/assets/studio/`). Gli script che le generano e i collaudi delle vignette non stanno più nel repository (sono archiviati fuori): qui restano solo i risultati.
+
 - `/studio-prova/` monta il guscio vero dello Studio con dati finti
   (`public/studio-prova/prova.js`), scelti nell'indirizzo: `solo`, `stato`,
   `musica`, `app`, `lang`, `luogo`, `meteo`, `giorno`, `custom`, `gioco`, `tema`.
-- `scripts/studio-foto.mjs` fotografa una o più vignette (`--solo pip,radio`)
-  con i dati di `--q`, larghe `--w`, dopo che sono montate davvero; `--out` dice
-  dove salvare, `--tutta` prende la pagina intera.
-- `scripts/studio-collaudo.mjs` è il collaudo di una vignetta: apre la pagina col
-  browser vero, preme i tasti e controlla che facciano quello che dicono, che le
-  immagini arrivino, che ogni tasto abbia un nome e che non ci siano errori in
-  console. Le prove di ogni vignetta stanno in `PROVE` dentro lo script; `--vedi`
-  mostra il browser. Esce con 1 se qualcosa non va.
-
-Foto e collaudo usano Edge, Chromium o Chrome; `STUDIO_BROWSER` ne impone uno.
-
-    node scripts/studio-foto.mjs --solo pip --q "stato=dnd" --w 1000 --out foto.png
-    node scripts/studio-collaudo.mjs --solo pip --q "stato=online"
 
 ## La Frontiera
 

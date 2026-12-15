@@ -3,8 +3,8 @@
 // sito, così i siti si ricostruiscono insieme senza pestarsi i piedi); qui solo l'ordine.
 //
 // Dal 26.11.2026 i siti pubblicati sono due: Rivalta sul Mincio è un progetto nascosto e il suo
-// nome è il paese, quindi resta nel repository (tools/tempo/siti.mjs lo ricostruisce ancora) ma
-// non va online (tools/privacy.mjs lo toglie anche da dist/).
+// nome è il paese, quindi le sue pagine e foto non stanno più nel repository (sono archiviate
+// fuori) e non vanno online (tools/privacy.mjs le escluderebbe anche da dist/).
 
 import ap from './tempo/ap.js'
 import cascina from './tempo/cascina.js'
