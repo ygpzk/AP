@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": "2026-12-16T07:06:27+00:00",
+  "updated": "2026-12-16T08:06:28+00:00",
   "accounts": [
     {
       "username": "albertoxpecchini",
@@ -159,7 +159,7 @@
           "author": "farpa_flow",
           "stats": {
             "views": 32700,
-            "likes": 6754
+            "likes": 6758
           },
           "url": "https://www.tiktok.com/@farpa_flow/video/7718035540351700257"
         },
@@ -189,7 +189,7 @@
           "author": "nicholasfearn",
           "stats": {
             "views": 2700000,
-            "likes": 455000
+            "likes": 455100
           },
           "url": "https://www.tiktok.com/@nicholasfearn/video/7716305090293796118"
         },
@@ -204,7 +204,7 @@
           "author": "anqqssia",
           "stats": {
             "views": 1900000,
-            "likes": 521300
+            "likes": 523100
           },
           "url": "https://www.tiktok.com/@anqqssia/video/7715790668404247841"
         },
@@ -233,8 +233,8 @@
           "cover": "albertoxpecchini/r/7716616784748530974.webp",
           "author": "cgdstudiosroblox",
           "stats": {
-            "views": 336500,
-            "likes": 44200
+            "views": 337700,
+            "likes": 44400
           },
           "url": "https://www.tiktok.com/@cgdstudiosroblox/video/7716616784748530974"
         },
@@ -262,7 +262,7 @@
           "cover": "albertoxpecchini/r/7717345332266274081.webp",
           "author": "gspamm222_",
           "stats": {
-            "views": 551400,
+            "views": 551800,
             "likes": 88500
           },
           "url": "https://www.tiktok.com/@gspamm222_/photo/7717345332266274081"
@@ -278,7 +278,7 @@
           "author": "jkl.qp",
           "stats": {
             "views": 2000000,
-            "likes": 567200
+            "likes": 567300
           },
           "url": "https://www.tiktok.com/@jkl.qp/video/7713606241255263496"
         },
@@ -292,7 +292,7 @@
           "cover": "albertoxpecchini/r/7707380169186643231.webp",
           "author": "flipp32009",
           "stats": {
-            "views": 137400,
+            "views": 137500,
             "likes": 33400
           },
           "url": "https://www.tiktok.com/@flipp32009/video/7707380169186643231"
@@ -307,8 +307,8 @@
           "cover": "albertoxpecchini/r/7710369637745118478.webp",
           "author": "bunuy",
           "stats": {
-            "views": 288800,
-            "likes": 57400
+            "views": 289100,
+            "likes": 57500
           },
           "url": "https://www.tiktok.com/@bunuy/video/7710369637745118478"
         },
@@ -323,7 +323,7 @@
           "author": "mothertucker4",
           "stats": {
             "views": 1600000,
-            "likes": 284900
+            "likes": 285000
           },
           "url": "https://www.tiktok.com/@mothertucker4/video/7716978319194934542"
         },
@@ -337,25 +337,10 @@
           "cover": "albertoxpecchini/r/7717039472466070823.webp",
           "author": "gabbo3224",
           "stats": {
-            "views": 660600,
+            "views": 660700,
             "likes": 140900
           },
           "url": "https://www.tiktok.com/@gabbo3224/video/7717039472466070823"
-        },
-        {
-          "id": "7714331103468752161",
-          "at": "2026-12-01T13:44:41+00:00",
-          "type": "video",
-          "durata": 47,
-          "w": 1002,
-          "h": 576,
-          "cover": "albertoxpecchini/r/7714331103468752161.webp",
-          "author": "naty.flammi",
-          "stats": {
-            "views": 190000,
-            "likes": 48300
-          },
-          "url": "https://www.tiktok.com/@naty.flammi/video/7714331103468752161"
         },
         {
           "id": "7700733394765892897",
@@ -397,7 +382,7 @@
           "cover": "albertoxpecchini/r/7715050594825948436.webp",
           "author": "aldvxxx",
           "stats": {
-            "views": 776500,
+            "views": 777000,
             "likes": 121600
           },
           "url": "https://www.tiktok.com/@aldvxxx/video/7715050594825948436"
@@ -412,8 +397,8 @@
           "cover": "albertoxpecchini/r/7713119255910272289.webp",
           "author": "the0rdered",
           "stats": {
-            "views": 102500,
-            "likes": 21900
+            "views": 102600,
+            "likes": 22000
           },
           "url": "https://www.tiktok.com/@the0rdered/video/7713119255910272289"
         },
@@ -442,7 +427,7 @@
           "cover": "albertoxpecchini/r/7711071784019250465.webp",
           "author": "language_inspo",
           "stats": {
-            "views": 898600,
+            "views": 899000,
             "likes": 169700
           },
           "url": "https://www.tiktok.com/@language_inspo/video/7711071784019250465"
@@ -532,7 +517,7 @@
           "cover": "albertoxpecchini/r/7703262761307950350.webp",
           "author": "yourcopiumdealer",
           "stats": {
-            "views": 636800,
+            "views": 636900,
             "likes": 110600
           },
           "url": "https://www.tiktok.com/@yourcopiumdealer/video/7703262761307950350"
@@ -548,9 +533,24 @@
           "author": "vladrybchinskiy0",
           "stats": {
             "views": 2100000,
-            "likes": 417700
+            "likes": 417900
           },
           "url": "https://www.tiktok.com/@vladrybchinskiy0/video/7708027322338872594"
+        },
+        {
+          "id": "7714331103468752161",
+          "at": "2026-12-01T13:44:41+00:00",
+          "type": "video",
+          "durata": 47,
+          "w": 1002,
+          "h": 576,
+          "cover": "albertoxpecchini/r/7714331103468752161.webp",
+          "author": "naty.flammi",
+          "stats": {
+            "views": 190000,
+            "likes": 48300
+          },
+          "url": "https://www.tiktok.com/@naty.flammi/video/7714331103468752161"
         },
         {
           "id": "7711408795603176712",
@@ -1786,7 +1786,7 @@
           "url": "https://www.tiktok.com/@julibenianova/photo/7462876678985977111"
         }
       ],
-      "synced": "2026-12-16T07:06:27+00:00"
+      "synced": "2026-12-16T08:06:28+00:00"
     }
   ]
 }
