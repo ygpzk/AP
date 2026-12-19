@@ -87,7 +87,7 @@ export function createSpotifyReader({ store = windowsSpotifyStore(), fetchImpl =
     token = data.access_token
     expiresAt = clock() + data.expires_in * 1000
   }
-  const playback = () => readSpotifyPlayback({ accessToken: token, clock, fetchImpl, signal: AbortSignal.timeout(15_000) })
+  const playback = () => readSpotifyPlayback({ accessToken: token, clock, fetchImpl, signal: AbortSignal.timeout(3000) })
   async function sample() {
     const remaining = retryAt - clock()
     if (remaining > 0) throw new SpotifyPlaybackError('Attesa Spotify', { status: 429, retryAfterMs: remaining })

@@ -30,15 +30,15 @@ test('modalità locale: lettura vuota, scrittura autenticata atomica e lettura d
   const stateFile = path.join(directory, 'state.json')
   process.env.ACTIVITY_STATE_FILE = stateFile
   process.env.ACTIVITY_WRITE_TOKEN = 'local-test'
-  delete process.env.SUPABASE_URL
-  delete process.env.SUPABASE_PUBLISHABLE_KEY
-  delete process.env.SUPABASE_SECRET_KEY
+  process.env.SUPABASE_URL = 'https://example.supabase.co'
+  process.env.SUPABASE_PUBLISHABLE_KEY = 'public-test'
+  process.env.SUPABASE_SECRET_KEY = 'secret-test'
   const { default: handler } = await import(`./activity.mjs?local=${Date.now()}`)
 
-  const call = async (method, body, token = 'local-test') => {
+  const call = async (method, body, token = 'local-test', url = '/api/activity/') => {
     const req = {
       method,
-      url: '/api/activity/',
+      url,
       headers: { authorization: `Bearer ${token}`, 'content-length': String(Buffer.byteLength(body || '')) },
       body,
     }
@@ -76,4 +76,8 @@ test('modalità locale: lettura vuota, scrittura autenticata atomica e lettura d
   assert.equal(value.sections.pc.data.online, true)
   assert.equal(value.sections.app.data.name, 'Code')
   assert.equal(value.sections.devices.data.items.find((item) => item.id === 'desktop').connected, true)
+
+  const config = await call('GET', undefined, 'local-test', '/api/activity/?config')
+  assert.equal(config.statusCode, 200)
+  assert.deepEqual(JSON.parse(config.body), { ok: true, url: 'https://example.supabase.co', key: 'public-test' })
 })

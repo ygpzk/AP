@@ -13,7 +13,7 @@ const TTL = {
   location: 90_000,
   devices: 90_000,
   app: 20_000,
-  spotify: 12_000,
+  spotify: 30_000,
 }
 const now = () => Date.now()
 const clampText = (value, max = 80) =>

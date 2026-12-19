@@ -80,7 +80,8 @@ test('expires sections independently', () => {
   const result = cleanSnapshot(baseSnapshot(), instant + 15_000)
   assert.equal(snapshotIsFresh(result, 'pc', instant + 15_000), true)
   assert.equal(snapshotIsFresh(result, 'app', instant + 25_000), false)
-  assert.equal(snapshotIsFresh(result, 'spotify', instant + 15_000), false)
+  assert.equal(snapshotIsFresh(result, 'spotify', instant + 15_000), true)
+  assert.equal(snapshotIsFresh(result, 'spotify', instant + 31_000), false)
 })
 
 test('missing sections start stale instead of receiving a fabricated fresh timestamp', () => {

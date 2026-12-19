@@ -40,8 +40,11 @@ function baseUrl() {
 
 async function handleRead(res, url) {
   const supabase = baseUrl()
-  if (!supabase && STATE_FILE) {
-    if (url.searchParams.has('config')) return json(res, 503, { ok: false })
+  if (url.searchParams.has('config')) {
+    if (!supabase || !PUBLISHABLE_KEY) return json(res, 503, { ok: false })
+    return json(res, 200, { ok: true, url: supabase.origin, key: PUBLISHABLE_KEY })
+  }
+  if (STATE_FILE) {
     try {
       const value = JSON.parse(await readFile(STATE_FILE, 'utf8'))
       return json(res, 200, cleanSnapshot(value?.state ?? value))
@@ -49,10 +52,6 @@ async function handleRead(res, url) {
       if (error?.code === 'ENOENT') return json(res, 200, { ok: true, state: null })
       return json(res, 503, { ok: false })
     }
-  }
-  if (url.searchParams.has('config')) {
-    if (!supabase || !PUBLISHABLE_KEY) return json(res, 503, { ok: false })
-    return json(res, 200, { ok: true, url: supabase.origin, key: PUBLISHABLE_KEY })
   }
   if (!supabase || !PUBLISHABLE_KEY) return json(res, 503, { ok: false })
 
@@ -98,7 +97,7 @@ async function handleWrite(req, res) {
     return json(res, 400, { ok: false })
   }
 
-  if (!supabase && STATE_FILE) {
+  if (STATE_FILE) {
     await mkdir(path.dirname(STATE_FILE), { recursive: true })
     const temporary = `${STATE_FILE}.${process.pid}.${Date.now()}.tmp`
     try {

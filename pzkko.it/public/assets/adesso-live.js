@@ -1,4 +1,5 @@
 import { ascoltaAttivita } from './activity-feed.js'
+import { spotifyPosition } from './spotify-time.js'
 import { appIconMarkup, appIconUrl, deviceIcon } from './chat-icons.js'
 import { ICONS } from './icons.js'
 
@@ -118,16 +119,34 @@ export function monta(root, {
   const music = find('.al-music'), playstate = find('.al-playstate')
   const trackLink = find('.al-track__lines a'), artists = find('.al-artists'), album = find('.al-album'), output = find('.al-output')
   const cover = find('.al-record img'), timeline = find('.al-timeline'), bar = find('.al-timeline__fill'), times = find('.al-timeline small')
-  let track = null, anchor = 0, timer = 0, logoKey = null, devicesKey = '', discordKey = ''
+  let track = null, anchor = 0, frame = 0, logoKey = null, devicesKey = '', discordKey = ''
   let lastSnapshot = null
 
-  function tick() {
+  function draw() {
     if (!track?.durationMs) return
-    const elapsed = track.isPlaying ? Math.max(0, Date.now() - anchor) : 0
-    const position = Math.min(track.durationMs, track.progressMs + elapsed)
+    const position = spotifyPosition(track, anchor)
     const display = `${clock(position)} / ${clock(track.durationMs)}`
-    bar.style.transform = `scaleX(${track.durationMs ? position / track.durationMs : 0})`
+    bar.style.transform = `scaleX(${position / track.durationMs})`
     setText(times, display)
+  }
+
+  function tick() {
+    frame = 0
+    if (!root.isConnected || document.hidden) return
+    draw()
+    if (track?.isPlaying && track.durationMs) frame = requestAnimationFrame(tick)
+  }
+
+  function stopTick() {
+    if (frame) cancelAnimationFrame(frame)
+    frame = 0
+  }
+
+  function syncTick() {
+    const active = Boolean(track?.isPlaying && track.durationMs && root.isConnected && !document.hidden)
+    if (active && !frame) frame = requestAnimationFrame(tick)
+    else if (!active) stopTick()
+    draw()
   }
 
   function renderDiscord(list) {
@@ -162,8 +181,6 @@ export function monta(root, {
 
   function render(snapshot) {
     lastSnapshot = snapshot
-    clearInterval(timer)
-    timer = 0
     const sections = snapshot?.sections || {}
     const fresh = (key) => Boolean(sections[key]?.fresh && sections[key].expiresAt > Date.now())
     const data = (key) => fresh(key) ? sections[key].data : null
@@ -247,11 +264,8 @@ export function monta(root, {
     }
     cover.parentElement.hidden = !artwork
     timeline.hidden = !track?.durationMs
-    if (!timeline.hidden) {
-      anchor = track.observedAt || sections.spotify.updatedAt
-      tick()
-      if (track.isPlaying) timer = setInterval(tick, 1000)
-    }
+    anchor = track?.observedAt || sections.spotify?.updatedAt || 0
+    syncTick()
 
     const activeDevices = [
       ['desktop', 'active_on_discord_desktop'],
@@ -283,8 +297,15 @@ export function monta(root, {
     cover.parentElement.hidden = true
     cover.removeAttribute('src')
   })
+  const visibility = () => syncTick()
+  document.addEventListener('visibilitychange', visibility)
   render(null)
   const unsubscribe = ascoltaAttivita(render)
   const unsubscribePresence = onPresence?.(() => render(lastSnapshot))
-  return () => { clearInterval(timer); unsubscribe(); unsubscribePresence?.() }
+  return () => {
+    stopTick()
+    document.removeEventListener('visibilitychange', visibility)
+    unsubscribe()
+    unsubscribePresence?.()
+  }
 }

@@ -6,11 +6,12 @@ import { collectActivitySnapshot } from '../collector.mjs'
 import { readStarlinkDevices } from '../sources/starlink.mjs'
 import { createSpotifyReader } from '../sources/spotify-oauth.mjs'
 import { readForegroundApp } from './foreground.mjs'
-import { createPublisher } from './publisher.mjs'
+import { createConfiguredPublisher } from './publisher.mjs'
 import { uploadActivityIcon } from './icons.mjs'
 
-const DEFAULT_POLL_MS = 3000
-const DEFAULT_HEARTBEAT_MS = 30_000
+const DEFAULT_POLL_MS = 1000
+const DEFAULT_HEARTBEAT_MS = 10_000
+const SEEK_TOLERANCE_MS = 1500
 const SESSION_TTL_MS = 45_000
 const LOCK_STALE_MS = 120_000
 
@@ -47,7 +48,7 @@ export async function loadConfig(env = process.env) {
   let file = {}
   if (env.ACTIVITY_CONFIG) file = JSON.parse(await readFile(env.ACTIVITY_CONFIG, 'utf8'))
   const config = { ...file }
-  for (const key of ['routerHost', 'clientNames', 'publishUrl', 'iconPublishUrl', 'writeToken', 'stateDir', 'iconDirectory', 'supabaseUrl', 'supabaseSecretKey']) {
+  for (const key of ['routerHost', 'clientNames', 'publishUrl', 'remotePublishUrl', 'iconPublishUrl', 'writeToken', 'remoteWriteToken', 'stateDir', 'iconDirectory', 'supabaseUrl', 'supabasePublishableKey', 'supabaseSecretKey']) {
     const envKey = `ACTIVITY_${key.replace(/[A-Z]/g, (letter) => `_${letter}`).toUpperCase()}`
     if (env[envKey] !== undefined) config[key] = env[envKey]
   }
@@ -58,6 +59,7 @@ export async function loadConfig(env = process.env) {
   if (!config.clientNames || typeof config.clientNames !== 'object' || Array.isArray(config.clientNames)) throw new Error('Mappatura client Starlink mancante')
   if (typeof config.publishUrl !== 'string' || !config.publishUrl) throw new Error('ACTIVITY_PUBLISH_URL mancante')
   if (typeof config.writeToken !== 'string' || !config.writeToken) throw new Error('ACTIVITY_WRITE_TOKEN mancante')
+  if (config.remotePublishUrl && (typeof config.remoteWriteToken !== 'string' || !config.remoteWriteToken)) throw new Error('ACTIVITY_REMOTE_WRITE_TOKEN mancante')
   config.iconPublishUrl ||= iconRelayUrl(config.publishUrl)
   config.routerHost = config.routerHost.trim()
   config.stateDir = path.resolve(config.stateDir || defaultStateDirectory())
@@ -106,8 +108,27 @@ async function writeEnvelope(file, value) {
 
 function fingerprint(snapshot) {
   const sections = {}
-  for (const [key, section] of Object.entries(snapshot.sections)) sections[key] = section.data
+  for (const [key, section] of Object.entries(snapshot.sections)) {
+    const data = section.data
+    // Il timer avanza nei browser: non pubblicare ogni secondo solo perché
+    // progressMs e observedAt cambiano. Titolo, pausa e gli altri dati contano.
+    sections[key] = key === 'spotify' && data && typeof data === 'object'
+      ? { ...data, progressMs: 0, observedAt: 0 }
+      : data
+  }
   return JSON.stringify(sections)
+}
+
+function timelineJump(previous, next) {
+  const before = previous?.sections?.spotify
+  const after = next?.sections?.spotify
+  const a = before?.data, b = after?.data
+  if (!a || !b) return false
+  const aAt = Number.isSafeInteger(a.observedAt) ? a.observedAt : before.updatedAt
+  const bAt = Number.isSafeInteger(b.observedAt) ? b.observedAt : after.updatedAt
+  if (![a.progressMs, b.progressMs, aAt, bAt].every(Number.isSafeInteger)) return true
+  const elapsed = a.isPlaying && b.isPlaying ? Math.max(0, bAt - aAt) : 0
+  return Math.abs(b.progressMs - (a.progressMs + elapsed)) > SEEK_TOLERANCE_MS
 }
 
 async function sessionActive(file, now) {
@@ -149,20 +170,32 @@ export async function collectOnce({
   try {
     if (mode === 'service' && await sessionActive(sessionFile, now())) return { skipped: true }
     const envelope = await readEnvelope(stateFile)
-    const updates = {}
-    try { updates.pc = await readPc(config) } catch {}
+    const starlink = { host: config.routerHost, clientNames: config.clientNames }
+    const readings = {
+      pc: Promise.resolve().then(() => readPc(config)),
+      devices: Promise.resolve().then(() => readDevices(starlink)),
+    }
     if (mode === 'session') {
-      try { updates.app = await readApp(config) } catch {}
-      try { updates.spotify = await readSpotify(config) } catch {}
+      readings.app = Promise.resolve().then(() => readApp(config))
+      readings.spotify = Promise.resolve().then(() => readSpotify(config))
+    }
+    const keys = Object.keys(readings)
+    const results = await Promise.allSettled(keys.map((key) => readings[key]))
+    const deviceResult = results[keys.indexOf('devices')]
+    if (deviceResult.status === 'rejected') throw deviceResult.reason
+    const updates = {}
+    for (const key of ['pc', 'app', 'spotify']) {
+      const index = keys.indexOf(key)
+      if (index >= 0 && results[index].status === 'fulfilled') updates[key] = results[index].value
     }
     const snapshot = await collectActivitySnapshot({
       previous: envelope?.state || null,
       updates,
-      starlink: { host: config.routerHost, clientNames: config.clientNames },
-      readDevices,
+      starlink,
+      readDevices: async () => deviceResult.value,
     })
     const nextFingerprint = fingerprint(snapshot)
-    const changed = nextFingerprint !== envelope?.fingerprint
+    const changed = nextFingerprint !== envelope?.fingerprint || timelineJump(envelope?.state, snapshot)
     const due = !envelope?.publishedAt || now() - envelope.publishedAt >= config.heartbeatMs
     const shouldPublish = changed || due
     if (shouldPublish) {
@@ -225,7 +258,7 @@ export async function runCollector({
         return section
       }
     : readApp
-  const publisher = publish || createPublisher({ endpoint: config.publishUrl, token: config.writeToken })
+  const publisher = publish || createConfiguredPublisher(config)
   let failures = 0
   while (!signal?.aborted) {
     try {

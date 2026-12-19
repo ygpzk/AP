@@ -2,8 +2,9 @@
 // scade alla propria ora; un errore HTTP non è uno snapshot vuoto.
 const listeners = new Set()
 let snapshot = null, expiryTimer, pollTimer, heartbeat, joinTimer
-let generation = 0, request, socket, joined = false, pending = false
+let generation = 0, request, socket, pending = false
 let nextConnection = 0
+const FALLBACK_POLL_MS = ['localhost', '127.0.0.1'].includes(globalThis.location?.hostname) ? 1000 : 2000
 
 function visible() {
   return listeners.size > 0 && !document.hidden
@@ -39,7 +40,7 @@ async function refresh() {
   const controller = new AbortController()
   request = controller
   const timeout = setTimeout(() => controller.abort(), 6000)
-  let delay = 4000
+  let delay = FALLBACK_POLL_MS
   try {
     const response = await fetch('/api/activity/', { signal: controller.signal, cache: 'no-store' })
     if (!response.ok) throw new Error('unavailable')
@@ -50,7 +51,7 @@ async function refresh() {
     else throw new Error('invalid snapshot')
     notify()
     if (!socket && Date.now() >= nextConnection) connect(generation)
-    if (joined) delay = 30000
+    // Il socket può restare connesso senza eventi: il polling breve non si ferma.
   } catch { delay = 10000 }
   finally {
     clearTimeout(timeout)
@@ -97,7 +98,6 @@ async function connect(run) {
       if (msg.event === 'phx_reply' && msg.ref === '1') {
         if (msg.payload?.status !== 'ok') { ws.close(); return }
         clearTimeout(joinTimer)
-        joined = true
         refresh()
       } else if (msg.event === 'postgres_changes') schedule(30)
       else if (['phx_error', 'phx_close'].includes(msg.event)) ws.close()
@@ -107,7 +107,6 @@ async function connect(run) {
       clearInterval(heartbeat)
       clearTimeout(joinTimer)
       socket = null
-      joined = false
       schedule(0)
     }
   } catch { /* Il polling resta attivo se il canale non è disponibile. */ }
@@ -121,7 +120,7 @@ function stop() {
   clearInterval(heartbeat)
   request?.abort()
   request = null
-  pending = joined = false
+  pending = false
   if (socket) {
     socket.onopen = socket.onmessage = socket.onclose = null
     socket.close()
