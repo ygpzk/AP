@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict'
+import { mkdtemp, mkdir, readFile, writeFile } from 'node:fs/promises'
+import os from 'node:os'
+import path from 'node:path'
+import test from 'node:test'
+import { collectOnce } from './collector.mjs'
+import { readForegroundApp } from './foreground.mjs'
+
+const root = process.env.OPENCODE_TEMP || path.join(os.tmpdir(), 'opencode')
+await mkdir(root, { recursive: true })
+const aliases = {
+  'iphone-16-pro': ['primary'], 'iphone-se-1': ['secondary'], desktop: ['desktop'],
+  epson: ['printer'], lg: ['tv'],
+}
+
+async function fixture(t) {
+  const stateDir = await mkdtemp(path.join(root, 'activity-test-'))
+  t.after(async () => { const { rm } = await import('node:fs/promises'); await rm(stateDir, { recursive: true, force: true }) })
+  let now = Date.now()
+  const config = { stateDir, routerHost: 'router.local', clientNames: aliases, heartbeatMs: 10_000 }
+  const published = []
+  const devices = async () => ({ updatedAt: now, data: { connected: ['iphone-16-pro', 'iphone-se-1', 'desktop', 'epson', 'lg'] } })
+  const pc = async () => ({ updatedAt: now, data: { online: true } })
+  const app = async () => ({ updatedAt: now, data: { foreground: { id: 'chrome', name: 'Chrome', icon: 'chrome' } } })
+  const spotify = async () => ({ updatedAt: now, data: { isPlaying: true, title: 'Test', artists: ['Artist'], album: 'Album', durationMs: 1000, progressMs: 100, observedAt: now } })
+  const publish = async (snapshot) => { published.push(snapshot) }
+  return { stateDir, config, published, devices, pc, app, spotify, publish, now: () => now, advance: (ms) => { now += ms } }
+}
+
+test('sessione pubblica app e Spotify; servizio si mette in attesa', async (t) => {
+  const f = await fixture(t)
+  const first = await collectOnce({ mode: 'session', config: f.config, readDevices: f.devices, readPc: f.pc, readApp: f.app, readSpotify: f.spotify, publish: f.publish, now: f.now })
+  assert.equal(first.published, true)
+  assert.equal(first.snapshot.sections.location.data.value, 'ufficio')
+  assert.equal(first.snapshot.sections.app.data.name, 'Chrome')
+  assert.equal(f.published.length, 1)
+
+  await writeFile(path.join(f.stateDir, 'session.json'), JSON.stringify({ updatedAt: f.now() }))
+  const skipped = await collectOnce({ mode: 'service', config: f.config, readDevices: f.devices, readPc: f.pc, publish: f.publish, now: f.now })
+  assert.equal(skipped.skipped, true)
+  assert.equal(f.published.length, 1)
+})
+
+test('dopo la sessione il servizio conserva app e Spotify con timestamp indipendenti', async (t) => {
+  const f = await fixture(t)
+  await collectOnce({ mode: 'session', config: f.config, readDevices: f.devices, readPc: f.pc, readApp: f.app, readSpotify: f.spotify, publish: f.publish, now: f.now })
+  await writeFile(path.join(f.stateDir, 'session.json'), JSON.stringify({ updatedAt: f.now() - 50_000 }))
+  f.advance(11_000)
+  const result = await collectOnce({ mode: 'service', config: f.config, readDevices: f.devices, readPc: f.pc, publish: f.publish, now: f.now })
+  assert.equal(result.snapshot.sections.app.data.id, 'chrome')
+  assert.equal(result.snapshot.sections.spotify.data.title, 'Test')
+  assert.equal(result.snapshot.sections.pc.data.online, true)
+})
+
+test('router non raggiungibile non pubblica e non cancella lo stato precedente', async (t) => {
+  const f = await fixture(t)
+  await collectOnce({ mode: 'session', config: f.config, readDevices: f.devices, readPc: f.pc, readApp: f.app, readSpotify: f.spotify, publish: f.publish, now: f.now })
+  const before = await readFile(path.join(f.stateDir, 'state.json'), 'utf8')
+  await assert.rejects(collectOnce({
+    mode: 'session', config: f.config,
+    readDevices: async () => { throw new Error('router down') }, readPc: f.pc, readApp: f.app, readSpotify: f.spotify, publish: f.publish, now: f.now,
+  }), /router down/)
+  assert.equal(await readFile(path.join(f.stateDir, 'state.json'), 'utf8'), before)
+  assert.equal(f.published.length, 1)
+})
+
+test('il sensore non propaga titolo, percorso o campi extra', async () => {
+  const result = await readForegroundApp({ run: async () => ({ id: 'chrome', name: 'Chrome', icon: 'chrome', title: 'segreto', path: 'C:\\segreto\\chrome.exe' }) })
+  assert.deepEqual(result.data, { foreground: { id: 'chrome', name: 'Chrome', icon: 'chrome' } })
+  assert.equal(JSON.stringify(result).includes('segreto'), false)
+})

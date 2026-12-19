@@ -28,6 +28,7 @@ const IMMAGINI = [
 const CONNESSIONI = [
   'https://api.lanyard.rest',
   'wss://api.lanyard.rest',
+  'wss://*.supabase.co',
   'https://desktop-inpvhr2.tail6c90b3.ts.net', // (il canale diretto: SSE dei conti e della vetrina, dal pc)
   'https://dcdn.dstn.to',
   'https://discord.com',

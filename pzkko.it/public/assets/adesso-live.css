@@ -1,0 +1,239 @@
+/* «adesso»: lo stesso cartoncino kraft in Attività e sotto Giugnoh.
+   Il layout segue la larghezza del contenitore, non quella della finestra. */
+.adesso-live {
+  min-width: 0;
+  container: adesso / inline-size;
+  color: var(--pz-ink);
+  color-scheme: light;
+  font-family: var(--pz-mac);
+}
+.adesso-live, .adesso-live * { box-sizing: border-box; }
+.adesso-live [hidden] { display: none !important; }
+.adesso-live .al-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  max-inline-size: 860px;
+  min-block-size: 220px;
+  padding: 30px 24px 23px;
+  overflow: hidden;
+  border: 5px solid #0e0802;
+  border-radius: 2px;
+  background-color: #c69a67;
+  background-image: url("/art/carta/kraft.webp");
+  background-position: calc(50% + 5px) 6px;
+  background-repeat: no-repeat;
+  background-size: 116% 100%;
+  background-origin: padding-box;
+  background-clip: padding-box;
+  box-shadow: none;
+  color: #050505;
+}
+.adesso-live .al-head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 20px; }
+.adesso-live .al-heading { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; }
+.adesso-live .al-title {
+  margin: 0;
+  font: 400 40px/.85 var(--pz-fa);
+  letter-spacing: .005em;
+  text-transform: lowercase;
+}
+.adesso-live .al-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin-top: 13px;
+  padding: 2px 8px 1px;
+  border: 2px solid currentColor;
+  border-radius: 2px;
+  background: #f9f3e9;
+  color: #087f3e;
+  font: 400 clamp(11px, 1.8cqi, 12px)/1.1 var(--pz-mac);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  rotate: -4deg;
+}
+.adesso-live .al-live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.adesso-live .al-live[data-state="online"] { color: #087f3e; }
+.adesso-live .al-live[data-state="idle"] { color: #9a5a00; }
+.adesso-live .al-live[data-state="dnd"] { color: var(--pz-rosso); }
+.adesso-live .al-live[data-state="offline"] { color: var(--pz-matita); }
+.adesso-live .al-statuses {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  font-size: clamp(11px, 1.6cqi, 13px);
+}
+.adesso-live .al-statuses > div { display: flex; align-items: center; gap: 6px; min-width: 0; margin: 0; }
+.adesso-live .al-statuses dt, .adesso-live .al-statuses dd { display: inline; margin: 0; }
+.adesso-live .al-statuses dd { color: var(--pz-testo); overflow-wrap: anywhere; }
+.adesso-live .status-dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--pz-matita); }
+.adesso-live .status-line[data-state="on"] .status-dot,
+.adesso-live .status-line[data-status="location"][data-state="ufficio"] .status-dot { background: var(--pz-verde); }
+.adesso-live .status-line[data-status="location"][data-state="mondo"] .status-dot { background: var(--pz-penna); }
+.adesso-live .status-line[data-state="off"] .status-dot { background: var(--pz-rosso); }
+.adesso-live .status-line[data-state="unknown"] .status-dot { background: var(--pz-matita); opacity: .55; }
+.adesso-live .al-empty {
+  max-width: 100%;
+  margin: 34px 0 0 1px;
+  color: #050505;
+  font: 400 clamp(12px, 1.8cqi, 13px)/1.2 var(--pz-marker);
+  text-transform: uppercase;
+  rotate: -1deg;
+  transform-origin: left center;
+}
+.adesso-live .al-discord { margin-top: 22px; }
+.adesso-live .al-discord-game + .al-discord-game { margin-top: 16px; padding-top: 14px; border-top: 1px dashed rgba(27, 25, 22, .28); }
+.adesso-live .al-discord-game .al-track__lines { flex: 1; }
+.adesso-live .al-discord-game .al-track__lines b { font: 400 clamp(22px, 3cqi, 28px)/1.05 var(--pz-fa); text-transform: lowercase; overflow-wrap: anywhere; }
+.adesso-live .al-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 20px;
+  color: #050505;
+  font: 400 12px/1.2 var(--pz-mac);
+}
+.adesso-live .al-presence-devices { display: flex; flex-wrap: wrap; gap: 8px; }
+.adesso-live .al-device-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-block-size: 20px;
+  padding: 1px 8px 1px 6px;
+  border: 1.5px solid #1b1916;
+  border-radius: 2px;
+  background: #fffefa;
+  box-shadow: 2px 2px 0 rgba(27, 25, 22, .28);
+  color: #1b1916;
+  font: 400 12px/1.1 var(--pz-mac);
+  white-space: nowrap;
+}
+.adesso-live .al-device-chip__icon { display: inline-flex; flex: 0 0 auto; width: 13px; height: 13px; }
+.adesso-live .al-device-chip__icon svg { display: block; width: 100%; height: 100%; }
+.adesso-live .al-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 24px; margin-top: 16px; }
+.adesso-live .al-main:has(> .al-app[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.adesso-live[data-empty="true"] .al-main { margin-top: auto; padding-top: 18px; }
+.adesso-live .al-section-title {
+  margin: 0 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed rgba(27, 25, 22, .28);
+  color: rgba(27, 25, 22, .76);
+  font: 400 12px/1.2 var(--pz-mac);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.adesso-live .al-app, .adesso-live .al-devices { min-width: 0; }
+.adesso-live .al-app__row { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.adesso-live .al-app__logo {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 7px;
+  border: 1px solid rgba(27, 25, 22, .42);
+  background: rgba(255, 255, 255, .58);
+  box-shadow: 2px 2px 0 rgba(27, 25, 22, .32);
+}
+.adesso-live .al-app__logo.is-generic { opacity: .55; }
+.adesso-live .al-app__logo img, .adesso-live .al-app__logo svg,
+.adesso-live .al-device__icon img, .adesso-live .al-device__icon svg { display: block; width: 100%; height: 100%; object-fit: contain; }
+.adesso-live .pixel-icon { image-rendering: pixelated; }
+.adesso-live .al-app__text { display: grid; min-width: 0; gap: 3px; }
+.adesso-live .al-app__text b { font: 400 clamp(20px, 3cqi, 28px)/1.05 var(--pz-fa); text-transform: lowercase; overflow-wrap: anywhere; }
+.adesso-live .al-app__text span { color: var(--pz-testo); font-size: 13px; overflow-wrap: anywhere; }
+.adesso-live .al-device-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; margin: 0; padding: 0; list-style: none; }
+.adesso-live .al-device { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.adesso-live .al-device__icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 4px;
+  border: 1px solid rgba(27, 25, 22, .32);
+  background: rgba(255, 255, 255, .45);
+}
+.adesso-live .al-device__text { display: grid; min-width: 0; gap: 1px; }
+.adesso-live .al-device__text b { font: 400 12px/1.15 var(--pz-mac); overflow-wrap: anywhere; }
+.adesso-live .al-device__text .sub { color: var(--pz-testo); font: 400 11px/1.15 var(--pz-mac); overflow-wrap: anywhere; }
+.adesso-live .al-device[data-state="connected"] .al-device__icon { border-color: var(--pz-verde); }
+.adesso-live .al-device[data-state="disconnected"] .al-device__icon { opacity: .42; }
+.adesso-live .al-device[data-state="unknown"] .sub { font-style: italic; }
+.adesso-live .al-music { margin-top: 16px; padding-top: 12px; border-top: 1px dashed rgba(27, 25, 22, .28); }
+.adesso-live .al-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.adesso-live .al-section-head h3 { display: flex; align-items: center; gap: 6px; }
+.adesso-live .al-section-head h3 svg { width: 16px; height: 16px; }
+.adesso-live .al-playstate { color: var(--pz-matita); font: 400 12px/1.2 var(--pz-marker); text-align: right; }
+.adesso-live .al-music[data-state="playing"] .al-playstate { color: var(--pz-verde); }
+.adesso-live .al-track { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.adesso-live .al-record {
+  flex: 0 0 auto;
+  width: 72px;
+  height: 72px;
+  padding: 4px;
+  background: #fffefa;
+  box-shadow: 2px 3px 0 rgba(27, 25, 22, .35);
+  rotate: -2deg;
+}
+.adesso-live .al-record img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.adesso-live .al-track__lines { display: grid; min-width: 0; gap: 3px; }
+.adesso-live .al-track__lines b { min-width: 0; font: 400 clamp(20px, 3cqi, 26px)/1.05 var(--pz-fa); text-transform: lowercase; }
+.adesso-live .al-track__lines a { color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+.adesso-live .al-track__lines a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.adesso-live .al-artists { color: var(--pz-penna); font: 400 14px/1.2 var(--pz-marker); overflow-wrap: anywhere; }
+.adesso-live .al-album, .adesso-live .al-output { color: var(--pz-testo); font: 400 12px/1.2 var(--pz-mac); overflow-wrap: anywhere; }
+.adesso-live .al-timeline { margin-top: 12px; }
+.adesso-live .al-timeline__track { height: 5px; overflow: clip; background: rgba(27, 25, 22, .2); }
+.adesso-live .al-timeline__fill { height: 100%; background: var(--pz-rosso); transform-origin: left center; }
+.adesso-live .al-timeline small { display: block; margin-top: 5px; font: 400 11px/1.2 var(--pz-mac); font-variant-numeric: tabular-nums; }
+.adesso-live a:focus-visible { outline: 3px solid var(--pz-giallo); outline-offset: 3px; }
+
+/* Riserva per i browser senza container query; quella compatta resta impilata. */
+@media (min-width: 900px) {
+  .adesso-live:not(.is-compact) .al-main { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container adesso (min-width: 620px) {
+  .adesso-live .al-main { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container adesso (max-width: 480px) {
+  .adesso-live .al-statuses { flex-basis: 100%; flex-direction: row; flex-wrap: wrap; gap: 4px 12px; margin: 2px 0 0; }
+}
+
+/* Sotto Giugnoh il cartoncino perde il pannello Discord attorno, non la carta. */
+.adesso-live.is-compact { margin-top: 14px; padding: 0; border-radius: 0; background: none; }
+.adesso-live.is-compact .al-card { max-inline-size: none; min-block-size: 220px; padding: 26px 14px 20px; border-width: 4px; background-position: calc(50% + 3px) 5px; box-shadow: none; }
+.adesso-live.is-compact .al-head { gap: 10px 12px; }
+.adesso-live.is-compact .al-title { font-size: 38px; }
+.adesso-live.is-compact .al-statuses { flex-basis: 100%; flex-direction: row; flex-wrap: wrap; gap: 4px 12px; margin: 2px 0 0; }
+.adesso-live.is-compact .al-empty { margin: 30px 0 0 1px; font-size: 13px; }
+.adesso-live.is-compact .al-foot { gap: 8px; padding-top: 20px; font-size: 11px; }
+.adesso-live.is-compact .al-presence-devices { gap: 6px; }
+.adesso-live.is-compact .al-device-chip { min-block-size: 20px; padding: 1px 5px 1px 4px; font-size: 11px; }
+.adesso-live.is-compact .al-main { gap: 14px; margin-top: 14px; }
+.adesso-live.is-compact .al-app__logo { width: 48px; height: 48px; padding: 5px; }
+.adesso-live.is-compact .al-device-list { gap: 7px 9px; }
+.adesso-live.is-compact .al-device__icon { width: 28px; height: 28px; padding: 3px; }
+.adesso-live.is-compact .al-device__text b { font-size: 11px; }
+.adesso-live.is-compact .al-device__text .sub { font-size: 10px; }
+.adesso-live.is-compact .al-record { width: 56px; height: 56px; }
+.adesso-live.is-compact .al-track__lines b { font-size: 20px; }
+.adesso-live.is-compact .al-artists { font-size: 12px; }
+.adesso-live.is-compact .al-album, .adesso-live.is-compact .al-output { font-size: 11px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .adesso-live *, .adesso-live *::before, .adesso-live *::after { animation: none !important; transition: none !important; }
+}
+@media (forced-colors: active) {
+  .adesso-live .al-card { border-color: CanvasText; background: Canvas; box-shadow: none; }
+  .adesso-live .al-app__logo, .adesso-live .al-device__icon, .adesso-live .al-record, .adesso-live .al-device-chip { border: 1px solid CanvasText; }
+  .adesso-live .status-dot { forced-color-adjust: none; }
+}

@@ -13,7 +13,6 @@ import { ascolta as ascoltaVetrina, vetrina, immagine } from './vetrina.js'
 import * as chiSono from './chisono.js'
 import { creaAdesso } from './adesso.js'
 import { creaArte } from './adesso-arte.js'
-import { creaScheda } from './scheda-attivita.js'
 import { provare } from './provare.js'
 // (27.11) le miniature vive: ogni copertina .art[data-mini] la disegna miniature/<chiave>.js (motore in miniature/index.js)
 import { avvia as avviaMiniature } from './miniature/index.js'
@@ -452,22 +451,37 @@ const adesso = creaAdesso({
   vetrina: () => vetrina(),
   reduced,
 })
-// (26.11) il riquadro attività della scheda profilo ha un modulo suo (scheda-attivita.js): una cosa sola alla volta
-// (gioco, app in primo piano, brano, o lo stato), il foglietto col nastro, i cambi secondo l'uso. Si iscrive da sé alla vetrina.
-const attivita = creaScheda({
-  testi: () => ({ live: ui().live, by: ui().by, on: ui().on, elapsed: ui().elapsed, listening: ui().listening, act: ui().act, status: t().status, su: vtx().su }),
-  icone: { desktop: I.desktop, game: I.game, gameBig: I.game.replace('width="14" height="14"', 'width="34" height="34"'), spotify: brand('spotify', { light: '169c46' }) },
-  coloreStato: (st) => STATUS_COLOR[st] ?? STATUS_COLOR.offline,
-  immagine,
-  asset: assetUrl,
-  clock,
-  lingua: () => lang,
-  presenza: () => presence,
-  vetrina: () => vetrina(),
-  reduced,
-})
+// La stessa vista «adesso» in Attività e sotto Giugnoh: il feed tecnico resta quello
+// condiviso, mentre timbro e dispositivi Discord seguono la presenza Lanyard.
+function activityOptions(compact) {
+  return {
+    lang,
+    brand,
+    compact,
+    presence: () => presence,
+    onPresence: (fn) => { liveListeners.add(fn); return () => liveListeners.delete(fn) },
+    testi: () => ({ activeOn: ui().activeOn, devices: ui().devices, status: t().status, act: ui().act }),
+    icons: { desktop: I.desktop, web: I.web, mobile: I.mobile },
+  }
+}
+// La scheda laterale e la pagina Attività montano la stessa vista del nuovo
+// contratto. Il vecchio modulo non ascolta più una seconda fonte di dati.
+let cardActivityHost = null, cardActivityLang = '', stopCardActivity = null
 function renderCardActivity() {
-  attivita.card($('#card-activity'))
+  const root = $('#card-activity')
+  if (!root) return
+  if (cardActivityHost !== root || cardActivityLang !== lang) {
+    stopCardActivity?.()
+    stopCardActivity = null
+    cardActivityHost = root
+    cardActivityLang = lang
+    import('./adesso-live.js').then(({ monta }) => {
+      if (cardActivityHost === root) stopCardActivity = monta(root, activityOptions(true))
+    }).catch((error) => {
+      if (cardActivityHost === root) { root.textContent = ui().nothing; cardActivityHost = null }
+      console.error(error)
+    })
+  }
 }
 
 // ─── i progetti: copertine, filmati, ruoli ───────────────────────────────────
@@ -718,6 +732,7 @@ function showTab(k, { focus = false, url = true } = {}) {
   if (!TABS.includes(k)) return
   const changed = k !== activeTab
   const go = () => {
+    if (k !== 'activity') chiudiActivity()
     activeTab = k
     for (const b of $$('.tab')) { const on = b.dataset.tab === k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1 }
     moveInk()
@@ -832,17 +847,34 @@ function renderCollection() {
   if (!rows.length) return ''
   return `<div class="widget span2 rise" style="--i:2"><div class="widget__h"><span>${esc(u.collection)}</span></div><div class="grid2 col">${rows.map(([img, name, sub, cls]) => `<div class="col__row"><span class="col__img${cls}">${img}</span><span style="min-width:0"><b>${esc(name)}</b><span class="sub">${esc(sub)}</span></span></div>`).join('')}</div></div>`
 }
+let activityHost = null, activityLang = '', stopActivity = null
+function chiudiActivity() {
+  stopActivity?.()
+  stopActivity = null
+  activityHost = null
+}
 function renderActivity() {
+  const panel = $('#panel-activity')
+  if (!activityHost || activityLang !== lang) {
+    chiudiActivity()
+    panel.innerHTML = '<div class="adesso-live"></div><div class="activity-extra"></div>'
+    const host = activityHost = panel.firstElementChild
+    activityLang = lang
+    host.textContent = ui().now
+    import('./adesso-live.js').then(({ monta }) => {
+      if (host === activityHost) stopActivity = monta(host, activityOptions(false))
+    }).catch((error) => {
+      if (host === activityHost) { host.textContent = ui().nothing; activityHost = null }
+      console.error(error)
+    })
+  }
   const u = ui()
   const custom = presence?.activities?.find((x) => x.type === 4)
   const ago = presenceAt ? new Intl.RelativeTimeFormat(locale(), { numeric: 'auto' }).format(-Math.round((Date.now() - presenceAt) / 1000 / 60), 'minute') : ''
-  $('#panel-activity').innerHTML = `<div class="grid2">
-    <div class="widget span2 rise" id="now-widget-2"></div>
+  panel.lastElementChild.innerHTML = `<div class="grid2">
     ${custom && (custom.state || custom.emoji) ? `<div class="widget span2 rise" style="--i:1"><div class="widget__h"><span>${esc(u.customStatus)}</span></div><p class="quote">${emojiHtml(custom.emoji, 48)}${custom.emoji && custom.state ? ' ' : ''}${esc(custom.state ?? '')}</p></div>` : ''}
     ${renderCollection()}
   </div>${ago ? `<p class="fine">${esc(u.updatedAgo)} ${esc(ago)} · Lanyard</p>` : ''}`
-  const nw2 = $('#now-widget-2')
-  if (nw2) adesso.widget(nw2)
 }
 function renderSocial() {
   const u = ui()
@@ -1350,7 +1382,6 @@ function onPresence(d) {
   renderCard()
   adesso.aggiorna()
   chiSono.presenza(d.discord_status)
-  attivita.presenza(d.discord_status)
   if (activeTab === 'activity') renderActivity()
   for (const f of liveListeners) { try { f(d) } catch (e) { console.error(e) } }
 }

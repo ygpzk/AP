@@ -1,0 +1,123 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { CONTRACT, cleanSnapshot, deviceIds, snapshotIsFresh } from './contract.mjs'
+
+const instant = 1_800_000_000_000
+
+function baseSnapshot() {
+  return {
+    schema: CONTRACT,
+    revision: 3,
+    sections: {
+      pc: { updatedAt: instant, data: { online: true } },
+      location: { updatedAt: instant },
+      devices: {
+        updatedAt: instant,
+        data: { connected: ['iphone-16-pro', 'iphone-se-1', 'desktop', 'epson', 'lg', 'oppo', 'dvr'] },
+      },
+      app: {
+        updatedAt: instant,
+        data: { foreground: { id: 'editor', name: 'Editor', icon: 'vscode', windowTitle: 'private file.txt' } },
+      },
+      spotify: {
+        updatedAt: instant,
+        data: {
+          isPlaying: true,
+          title: 'Track',
+          artists: ['Artist'],
+          album: 'Album',
+          artworkUrl: 'https://i.scdn.co/image/example',
+          spotifyUrl: 'https://open.spotify.com/track/0123456789abcdef',
+          deviceName: 'Alberto’s phone',
+          progressMs: 1200,
+          durationMs: 5000,
+          observedAt: instant,
+          accessToken: 'must-not-leak',
+        },
+      },
+    },
+  }
+}
+
+test('rejects unknown contract versions', () => {
+  assert.throws(() => cleanSnapshot({ schema: 'old', sections: {} }, instant), /non valido/)
+})
+
+test('derives office only from the iPhone 16 Pro and whitelists public devices', () => {
+  const result = cleanSnapshot(baseSnapshot(), instant)
+  assert.equal(result.sections.location.data.value, 'ufficio')
+  assert.deepEqual(result.sections.devices.data.items.map((device) => device.id), deviceIds)
+  assert.equal(result.sections.devices.data.items.find((device) => device.id === 'iphone-se-1').connected, true)
+  assert.equal(result.sections.devices.data.items.some((device) => device.id === 'oppo'), false)
+  assert.equal(result.sections.devices.data.items.some((device) => device.id === 'dvr'), false)
+})
+
+test('the SE does not determine location when the 16 Pro is absent', () => {
+  const input = baseSnapshot()
+  input.sections.devices.data.connected = ['iphone-se-1', 'desktop']
+  assert.equal(cleanSnapshot(input, instant).sections.location.data.value, 'mondo')
+})
+
+test('projects only approved foreground-app and Spotify fields', () => {
+  const result = cleanSnapshot(baseSnapshot(), instant)
+  assert.deepEqual(result.sections.app.data, { id: 'editor', name: 'Editor', icon: 'vscode' })
+  assert.equal('windowTitle' in result.sections.app.data, false)
+  assert.equal('accessToken' in result.sections.spotify.data, false)
+  assert.equal(result.sections.spotify.data.spotifyUrl, 'https://open.spotify.com/track/0123456789abcdef')
+  assert.equal(result.sections.spotify.data.artworkUrl, 'https://i.scdn.co/image/example')
+})
+
+test('rejects non-Spotify artwork and links', () => {
+  const input = baseSnapshot()
+  input.sections.spotify.data.artworkUrl = 'https://example.com/image.jpg'
+  input.sections.spotify.data.spotifyUrl = 'https://example.com/track'
+  const result = cleanSnapshot(input, instant)
+  assert.equal(result.sections.spotify.data.artworkUrl, null)
+  assert.equal(result.sections.spotify.data.spotifyUrl, null)
+})
+
+test('expires sections independently', () => {
+  const result = cleanSnapshot(baseSnapshot(), instant + 15_000)
+  assert.equal(snapshotIsFresh(result, 'pc', instant + 15_000), true)
+  assert.equal(snapshotIsFresh(result, 'app', instant + 25_000), false)
+  assert.equal(snapshotIsFresh(result, 'spotify', instant + 15_000), false)
+})
+
+test('missing sections start stale instead of receiving a fabricated fresh timestamp', () => {
+  const result = cleanSnapshot({ schema: CONTRACT, sections: {} }, instant)
+  for (const key of ['pc', 'location', 'devices', 'app', 'spotify']) {
+    assert.equal(result.sections[key].fresh, false)
+    assert.equal(snapshotIsFresh(result, key, instant), false)
+  }
+  assert.equal(result.sections.location.data.value, null)
+  assert.equal(result.sections.devices.data.items.find((device) => device.id === 'iphone-16-pro').connected, null)
+})
+
+test('a sanitized snapshot can safely cross the public API boundary again', () => {
+  const first = cleanSnapshot(baseSnapshot(), instant)
+  const second = cleanSnapshot(first, instant + 1000)
+  assert.equal(second.sections.location.data.value, 'ufficio')
+  assert.equal(second.sections.app.data.name, 'Editor')
+  assert.equal(second.sections.spotify.data.title, 'Track')
+  assert.equal(second.sections.devices.data.items.find((device) => device.id === 'iphone-16-pro').connected, true)
+})
+
+test('a failed or missing router sample does not turn an unknown location into world', () => {
+  const input = {
+    schema: CONTRACT,
+    sections: {
+      devices: { updatedAt: instant, data: { connected: ['iphone-16-pro'] } },
+      location: { updatedAt: instant, data: { value: 'ufficio' } },
+    },
+  }
+  const prior = cleanSnapshot(input, instant)
+  const withoutNewSample = cleanSnapshot({
+    schema: CONTRACT,
+    sections: { location: prior.sections.location },
+  }, instant + 1000)
+  assert.equal(withoutNewSample.sections.location.data.value, 'ufficio')
+  assert.equal(withoutNewSample.sections.devices.data.items.find((device) => device.id === 'iphone-16-pro').connected, null)
+
+  const neverKnown = cleanSnapshot({ schema: CONTRACT, sections: {} }, instant)
+  assert.equal(neverKnown.sections.location.data.value, null)
+})

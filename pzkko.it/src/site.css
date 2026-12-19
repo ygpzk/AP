@@ -3,6 +3,7 @@
    del profilo (dal 26.11 #ffd21a → #d81e1e) calcolato come lo calcola Discord. */
 @import "tailwindcss" source(none);
 @import "./scheda-attivita.css";
+@import "../public/assets/adesso-live.css";
 @source "../public/index.html";
 @source "../public/404.html";
 @source "../public/assets/app.js";
