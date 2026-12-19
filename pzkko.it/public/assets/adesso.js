@@ -1,3 +1,5 @@
+import { spotifyPosition } from './spotify-time.js'
+
 // public/assets/adesso.js
 // (26.11) Il riquadro «ADESSO» della bacheca e della scheda attività, e l'attività
 // in primo piano nella scheda a sinistra. DeepSeek: UX, macchina a stati e agganci;
@@ -127,17 +129,22 @@ export function creaAdesso(opzioni) {
     track.appendChild(fill)
     const totale = el('span')
     bar.append(fatto, track, totale)
-    let inizio = null
+    let inizio = null, precedente = null
     return {
       el: bar, fatto, fill, totale,
-      aggiorna(start, end, now, testo) {
+      aggiorna(start, end, now, testo, sample = null) {
         const total = Math.max(0, end - start)
-        const done = Math.min(total, Math.max(0, now - start))
-        // (la barra punta a dove sarà fra un secondo: ci arriva con la transizione lineare del CSS, e intanto è già
-        // ora del battito dopo. Al primo giro e quando il brano ricomincia o cambia, ci va di colpo: data-salta)
-        const salta = inizio === null || Math.abs(start - inizio) > 1500
+        const done = sample ? spotifyPosition(sample, sample.observedAt, now) : Math.min(total, Math.max(0, now - start))
+        const key = sample ? `${sample.titolo}\n${sample.artista}` : ''
+        const expected = precedente ? precedente.done + (sample?.isPlaying ? now - precedente.now : 0) : done
+        // (la barra punta a dove sarà fra un secondo solo durante la riproduzione. Salta solo su un brano nuovo o un seek)
+        const salta = inizio === null || (sample
+          ? precedente?.key !== key || Math.abs(done - expected) > 1500
+          : Math.abs(start - inizio) > 1500)
         inizio = start
-        const pct = total ? Math.min(total, done + (salta ? 0 : 1000)) / total : 0
+        precedente = { done, now, key }
+        const avanti = sample ? sample.isPlaying : true
+        const pct = total ? Math.min(total, done + (salta || !avanti ? 0 : 1000)) / total : 0
         if (salta) bar.dataset.salta = ''
         bar.style.setProperty('--pct', pct.toFixed(4))
         bar.style.setProperty('--done', String(Math.round(done / 1000)))
@@ -210,7 +217,11 @@ export function creaAdesso(opzioni) {
         rec.ph.hidden = true; rec.imgEl.hidden = false
         if (rec.imgEl.dataset.id !== m.img) { rec.imgEl.dataset.id = m.img; rec.imgEl.src = o.immagine(m.img) }
       } else { rec.imgEl.hidden = true; rec.ph.hidden = false }
-      if (m.inizio && m.fine) { rec.bar.el.hidden = false; rec.barInfo = { start: m.inizio, end: m.fine } }
+      if (m.inizio && m.fine) {
+        rec.bar.el.hidden = false
+        const sample = Number.isSafeInteger(m.progressMs) && Number.isSafeInteger(m.durationMs) && Number.isSafeInteger(m.observedAt) ? m : null
+        rec.barInfo = { start: m.inizio, end: m.fine, sample }
+      }
       else { rec.bar.el.hidden = true; rec.barInfo = null }
     } else {
       const a = v.a, ts = a.timestamps || {}
@@ -472,7 +483,7 @@ export function creaAdesso(opzioni) {
   }
   function tickZona(z, now, sec) {
     for (const rec of z.voci.values()) {
-      if (rec.barInfo) rec.bar.aggiorna(rec.barInfo.start, rec.barInfo.end, now, sec)
+      if (rec.barInfo) rec.bar.aggiorna(rec.barInfo.start, rec.barInfo.end, now, sec, rec.barInfo.sample)
       if (rec.trascorsoInfo) {
         if (sec) rec.trascorso.textContent = `${o.clock(now - rec.trascorsoInfo.start)} ${z.T.elapsed}`
         rec.trascorso.hidden = false

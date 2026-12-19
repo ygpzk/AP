@@ -26,17 +26,21 @@ function project(snapshot) {
   const app = data('app')
   const spotify = data('spotify')
   const place = data('location')?.value
+  const observedAt = Number.isSafeInteger(spotify?.observedAt) ? spotify.observedAt : sections.spotify?.updatedAt || 0
+  const progressMs = spotify?.progressMs || 0
+  const durationMs = spotify?.durationMs || 0
+  const inizio = observedAt - progressMs
   const music = spotify?.title ? {
     titolo: spotify.title,
     artista: (spotify.artists || []).join(', '),
     album: spotify.album || '',
     img: spotify.artworkUrl || '',
-    inizio: Number.isSafeInteger(spotify.observedAt)
-      ? spotify.observedAt - (spotify.progressMs || 0)
-      : sections.spotify.updatedAt - (spotify.progressMs || 0),
-    fine: Number.isSafeInteger(spotify.observedAt)
-      ? spotify.observedAt - (spotify.progressMs || 0) + (spotify.durationMs || 0)
-      : sections.spotify.updatedAt - (spotify.progressMs || 0) + (spotify.durationMs || 0),
+    isPlaying: spotify.isPlaying === true,
+    progressMs,
+    durationMs,
+    observedAt,
+    inizio,
+    fine: inizio + durationMs,
   } : null
   return {
     ok: true,

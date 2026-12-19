@@ -69,3 +69,60 @@ test('il sensore non propaga titolo, percorso o campi extra', async () => {
   assert.deepEqual(result.data, { foreground: { id: 'chrome', name: 'Chrome', icon: 'chrome' } })
   assert.equal(JSON.stringify(result).includes('segreto'), false)
 })
+
+test('legge PC, app, Spotify e dispositivi in parallelo', async (t) => {
+  const f = await fixture(t)
+  let active = 0, maximum = 0
+  const source = async (value) => {
+    active++
+    maximum = Math.max(maximum, active)
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    active--
+    return value
+  }
+  await collectOnce({
+    mode: 'session', config: f.config, publish: f.publish, now: f.now,
+    readPc: () => source(f.pc()),
+    readApp: () => source(f.app()),
+    readSpotify: () => source(f.spotify()),
+    readDevices: () => source(f.devices()),
+  })
+  assert.ok(maximum > 1)
+})
+
+test('pubblica cambio brano e seek senza pubblicare ogni avanzamento del timer', async (t) => {
+  const f = await fixture(t)
+  const sample = { isPlaying: true, title: 'Primo', artists: ['Artista'], album: 'Album', durationMs: 180_000, progressMs: 0 }
+  const readSpotify = async () => ({
+    updatedAt: f.now(),
+    data: { ...sample, observedAt: f.now() },
+  })
+  const collect = () => collectOnce({
+    mode: 'session', config: f.config, readDevices: f.devices, readPc: f.pc,
+    readApp: f.app, readSpotify, publish: f.publish, now: f.now,
+  })
+
+  await collect()
+  assert.equal(f.published.length, 1)
+  f.advance(1000)
+  sample.progressMs = 1000
+  await collect()
+  assert.equal(f.published.length, 1)
+
+  f.advance(1000)
+  sample.title = 'Secondo'
+  sample.progressMs = 0
+  await collect()
+  assert.equal(f.published.length, 2)
+  assert.equal(f.published[1].sections.spotify.data.title, 'Secondo')
+
+  f.advance(1000)
+  sample.progressMs = 1000
+  await collect()
+  assert.equal(f.published.length, 2)
+  f.advance(1000)
+  sample.progressMs = 50_000
+  await collect()
+  assert.equal(f.published.length, 3)
+  assert.equal(f.published[2].sections.spotify.data.progressMs, 50_000)
+})
