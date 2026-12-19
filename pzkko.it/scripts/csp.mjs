@@ -18,6 +18,7 @@ const pubblico = join(radice, 'public')
 const IMMAGINI = [
   'https://cdn.discordapp.com',
   'https://media.discordapp.net',
+  'https://images.igdb.com',
   'https://i.scdn.co',
   'https://dcdn.dstn.to',
   'https://tile.openstreetmap.org',

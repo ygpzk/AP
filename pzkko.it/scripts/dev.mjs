@@ -1,5 +1,5 @@
 // pzkko.it in locale: i file di public/ e le funzioni di api/ come su Vercel.
-// Uso: npm run serve  (porta 5080; la banca è quella vera sul pc, se C:\pzkko-server è acceso)
+// Uso: npm run serve  (porta 5080; la banca è quella vera sul pc, se D:\pzkko-server è acceso)
 import { createServer } from 'node:http'
 import { readFile, stat } from 'node:fs/promises'
 import { readFileSync, existsSync } from 'node:fs'
@@ -10,11 +10,11 @@ const radice = join(dirname(fileURLToPath(import.meta.url)), '..')
 const pub = join(radice, 'public')
 const porta = +(process.argv[2] || 5080)
 // il segreto resta sul pc: si legge dal file del server, non si scrive da nessuna parte
-const conf = 'C:/pzkko-server/config/config.json'
+const conf = process.env.PZKKO_SERVER_CONFIG || 'D:/pzkko-server/config/config.json'
 if (!process.env.PZKKO_SERVER_SECRET && existsSync(conf)) {
   const c = JSON.parse(readFileSync(conf, 'utf8'))
   process.env.PZKKO_SERVER_SECRET = c.segreto
-  process.env.PZKKO_SERVER_URL ??= `http://127.0.0.1:${c.porta || 8787}`
+  process.env.PZKKO_SERVER_URL ??= `http://127.0.0.1:${process.env.PZKKO_SERVER_PORT || c.porta || 8787}`
 }
 const TIPI = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.mp4': 'video/mp4', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.zip': 'application/zip', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.ico': 'image/x-icon' }
 const funzioni = new Map()
@@ -68,8 +68,8 @@ createServer(async (req, res) => {
       return await funzioni.get(f)(req, res)
     } catch (e) { console.error(e); res.writeHead(e.statusCode || 500, SICUREZZA); return res.end('{"ok":false}') }
   }
-  // la vecchia pagina /community/ non esiste più: la scheda sta nella home, a #community
-  if (p === '/community' || p === '/community/') { res.writeHead(308, { ...SICUREZZA, Location: '/#community' }); return res.end() }
+  // Community è offline: i vecchi indirizzi tornano alla Batteria.
+  if (p === '/community' || p === '/community/') { res.writeHead(308, { ...SICUREZZA, Location: '/#bacheca' }); return res.end() }
   if (p === '/studio' || p === '/studio/') { res.writeHead(308, { ...SICUREZZA, Location: '/#studio' }); return res.end() }
   const radicePub = normalize(pub)
   let file = normalize(join(radicePub, p))

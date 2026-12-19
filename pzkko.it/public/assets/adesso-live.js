@@ -37,6 +37,17 @@ function clock(ms) {
     : `${minutes}:${String(rest).padStart(2, '0')}`
 }
 
+function rotazione(chiave) {
+  let hash = 2166136261
+  for (const character of String(chiave)) {
+    hash ^= character.codePointAt(0)
+    hash = Math.imul(hash, 16777619)
+  }
+  const gradi = ((hash >>> 0) % 2001) / 100 - 10
+  const ampiezza = Math.max(3, Math.abs(gradi))
+  return (gradi < 0 ? -ampiezza : ampiezza).toFixed(1)
+}
+
 export function monta(root, {
   lang = 'it',
   brand,
@@ -89,7 +100,7 @@ export function monta(root, {
         </div>
         <div class="al-devices">
           <h3 class="al-section-title">${devicesLabel}</h3>
-          <ul class="al-device-list">${DEVICES.map(([deviceId, name, kind]) => `<li class="al-device" data-device="${deviceId}"><span class="al-device__icon" aria-hidden="true">${deviceIcon(kind)}</span><span class="al-device__text"><b>${name}</b><span class="sub" data-value="${deviceId}"></span></span></li>`).join('')}</ul>
+          <ul class="al-device-list" role="list">${DEVICES.map(([deviceId, name, kind]) => `<li class="al-device" data-device="${deviceId}"><span class="al-device__icon" style="--r:${rotazione(deviceId)}deg" aria-hidden="true">${deviceIcon(kind)}</span><span class="al-device__text"><b>${name}</b><span class="sub" data-value="${deviceId}"></span></span></li>`).join('')}</ul>
         </div>
       </div>
       <div class="al-music">
@@ -200,9 +211,10 @@ export function monta(root, {
 
     const current = data('app')
     const appAvailable = Boolean(current)
-    const appDescription = appAvailable ? current.name : fresh('app') ? noApp : unknown
+    const appName = appAvailable ? String(current.name || '').replace(/-desktop$/i, '') : ''
+    const appDescription = appAvailable ? appName : fresh('app') ? noApp : unknown
     appLogo.setAttribute('aria-label', `${appLabel}: ${appDescription}`)
-    setText(values.get('app-name'), appAvailable ? current.name : '')
+    setText(values.get('app-name'), appName)
     setText(values.get('app'), appAvailable ? '' : appDescription)
     const logo = current && (ICONS[current.icon] ? current.icon : ICONS[current.id] ? current.id : null)
     const customIcon = current && !logo && /^[a-f0-9]{16}$/.test(current.icon) ? `/api/activity-icon?icon=${current.icon}` : null
@@ -213,11 +225,15 @@ export function monta(root, {
     if (nextLogoKey !== logoKey) {
       logoKey = nextLogoKey
       appLogo.replaceChildren()
+      appLogo.style.setProperty('--r', `${rotazione(current?.id || current?.icon || 'app')}deg`)
       appLogo.classList.toggle('is-generic', !current)
       if (logo) appLogo.innerHTML = brand?.(logo) || ''
       else if (customIcon) {
         const image = document.createElement('img')
+        image.className = 'pixel-icon'
         image.alt = ''
+        image.width = 40
+        image.height = 40
         image.decoding = 'async'
         image.src = customIcon
         image.addEventListener('error', () => {

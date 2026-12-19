@@ -1,0 +1,50 @@
+{
+  "note": "Foto reali ritagliate e ridimensionate a 32×32 pixel in PNG RGBA. Le opere derivative mantengono la licenza indicata.",
+  "images": [
+    {
+      "file": "public/art/dispositivi/iphone-16-pro.png",
+      "title": "IPhone 16 Pro - black",
+      "author": "Farragutful",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:IPhone_16_Pro_-_black.jpg",
+      "changes": "Rimozione dello sfondo, ritaglio e ridimensionamento a 32×32."
+    },
+    {
+      "file": "public/art/dispositivi/iphone-se.png",
+      "title": "IPhone SE 1ST Gen photo",
+      "author": "Unofficial Siri",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:IPhone_SE_1ST_Gen_photo.jpg",
+      "changes": "Rimozione dello sfondo, ritaglio e ridimensionamento a 32×32; iPhone SE di prima generazione argento."
+    },
+    {
+      "file": "public/art/dispositivi/pc.png",
+      "title": "HP Victus 15L Gaming Desktop PC TG02-0013w, Mica Silver",
+      "author": "HP Inc.; immagine prodotto distribuita da Walmart",
+      "license": "Diritti riservati HP Inc.",
+      "licenseUrl": "https://www.hp.com/us-en/shop/pdp/victus-by-hp-15l-gaming-desktop-tg02-0xxx",
+      "sourceUrl": "https://www.walmart.com/search?q=Victus+15L+TG02",
+      "changes": "Ritaglio del tower, rimozione dello sfondo bianco e ridimensionamento a 32×32; tastiera, mouse e badge AMD esclusi."
+    },
+    {
+      "file": "public/art/dispositivi/epson.png",
+      "title": "Epson EcoTank ET-2825",
+      "author": "Epson; immagine prodotto distribuita da Euronics",
+      "license": "Diritti riservati Epson",
+      "licenseUrl": "https://www.epson.it/it_IT/prodotti/stampanti/inkjet/consumer/ecotank-et-2825-stampante-multifunzione-a4-wi-fi-con-serbatoi-di-inchiostro%2C-fino-a-3-anni-di-inchiostro-%E2%80%ADinclusi%E2%80%AD/p/32299",
+      "sourceUrl": "https://www.euronics.it/informatica/stampanti-e-scanner/multifunzione-inkjet/epson---ecotank-et-2825-nero-opaco/212015087.html",
+      "changes": "Rimozione di sfondo e riflesso, ritaglio e ridimensionamento a 32×32."
+    },
+    {
+      "file": "public/art/dispositivi/lg.png",
+      "title": "LG OLED TV",
+      "author": "LG Electronics",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:LG_OLED_TV.jpg",
+      "changes": "Rimozione dello sfondo, ritaglio e ridimensionamento a 32×32."
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
 import { appIconMarkup, appIconUrl, deviceIcon } from '../public/assets/chat-icons.js'
@@ -20,12 +20,20 @@ function exists(url) {
   return existsSync(join(process.cwd(), 'public', url.replace(/^\/+/, '')))
 }
 
-test('i cinque dispositivi usano cinque asset pixel distinti di #chat', () => {
-  const urls = ['phone-pro', 'phone-se', 'desktop', 'printer', 'tv'].map((kind) => urlOf(deviceIcon(kind)))
+test('i cinque dispositivi usano cinque foto PNG RGBA distinte da 32×32, visualizzate a 40×40', () => {
+  const kinds = ['phone-pro', 'phone-se', 'desktop', 'printer', 'tv']
+  const markups = kinds.map((kind) => deviceIcon(kind))
+  const urls = markups.map(urlOf)
   assert.equal(new Set(urls).size, 5)
-  for (const url of urls) {
-    assert.match(url, /^\/art\/chat-/)
+  for (const [index, url] of urls.entries()) {
+    assert.match(url, /^\/art\/dispositivi\/[a-z0-9-]+\.png$/)
     assert.equal(exists(url), true, url)
+    const png = readFileSync(join(process.cwd(), 'public', url.replace(/^\/+/, '')))
+    assert.equal(png.readUInt32BE(16), 32, url)
+    assert.equal(png.readUInt32BE(20), 32, url)
+    assert.equal(png[25], 6, `${url}: serve il canale alpha RGBA`)
+    assert.match(markups[index], /width="40" height="40"/)
+    assert.match(markups[index], /class="pixel-icon device-photo"/)
   }
 })
 

@@ -4,7 +4,7 @@
 // cornice e l'effetto veri. La musica (il suo Spotify, non quello di Lanyard), le app
 // aperte sul pc e dove è arrivano dalla vetrina (vetrina.js). Niente librerie.
 
-import { CONFIG, COLLECTIBLES, NAME_FONTS, SOCIALS, PERSONAL_SOCIALS, PROJECTS, TOOLS, LANGS, PODCAST } from './config.js'
+import { CONFIG, COLLECTIBLES, GAMES, NAME_FONTS, SOCIALS, PERSONAL_SOCIALS, PROJECTS, TOOLS, LANGS } from './config.js'
 import { I18N, LINGUE, caricaLingua } from './i18n.js'
 import { ICONS } from './icons.js'
 import { MEDIA } from './media.js'
@@ -68,6 +68,7 @@ const hex2rgb = (h) => { const n = parseInt(String(h).replace('#', ''), 16); ret
 const rgb2hex = (c) => '#' + c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('')
 const mix = (a, b, t) => a.map((v, i) => v * (1 - t) + b[i] * t)
 const lum = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }); return 0.2126 * r + 0.7152 * g + 0.0722 * b }
+const contrasto = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05)
 function brandColors(hex, o = {}) {
   const c = hex2rgb(hex), l = lum(c)
   const light = o.light ? `#${o.light}` : l > 0.55 ? rgb2hex(mix(c, [0, 0, 0], 0.32)) : `#${hex}`
@@ -111,11 +112,8 @@ const projText = (key) => t().projects?.[key] || I18N.en.projects?.[key] || VUOT
 const locale = () => (LANGS.find((l) => l.code === lang) || LANGS[0]).locale
 const cap = (s) => (s && (s[lang] || s.en || s.it)) || ''
 const username = () => profile.username
-// la scheda Community non ha una voce nei nove file i18n: l'etichetta sta qui,
-// così il resto della scheda può restare italiano/inglese senza toccare i locale.
-const COMMUNITY_LABEL = { it: 'Community', en: 'Community', es: 'Comunidad', fr: 'Communauté', de: 'Community', pt: 'Comunidade', ru: 'Сообщество', ja: 'コミュニティ', zh: '社区' }
 const STUDIO_LABEL = { it: 'Studio', en: 'Studio', es: 'Estudio', fr: 'Studio', de: 'Studio', pt: 'Estúdio', ru: 'Студия', ja: 'スタジオ', zh: '工作室' }
-const tabLabel = (k) => ui().tabs[k] || (k === 'community' ? COMMUNITY_LABEL[lang] || 'Community' : k === 'studio' ? STUDIO_LABEL[lang] || 'Studio' : k)
+const tabLabel = (k) => ui().tabs[k] || (k === 'studio' ? STUDIO_LABEL[lang] || 'Studio' : k)
 
 // ─── il tema del profilo, calcolato come lo calcola Discord ──────────────────
 const rgb2hsl = ([r, g, b]) => {
@@ -160,7 +158,8 @@ function themeVars(p, a, dark) {
   const isMine = p.toLowerCase() === '#ccff00'
   const ph = rgb2hsl(P)
   const btn = isMine ? hex2rgb(dark ? '#5c7a52' : '#79966f') : hsl2rgb([ph[0], Math.min(ph[1], 0.24), dark ? 0.4 : 0.46])
-  return { ring: rgb2hex(ring), tint: rgb2hex(tint), modal: rgb2hex(modal), btn: rgb2hex(btn) }
+  const btnText = contrasto(btn, [255, 255, 255]) >= 4.5 ? '#ffffff' : '#000000'
+  return { ring: rgb2hex(ring), tint: rgb2hex(tint), modal: rgb2hex(modal), btn: rgb2hex(btn), btnText }
 }
 function applyTheme() {
   const root = document.documentElement
@@ -173,6 +172,7 @@ function applyTheme() {
   root.style.setProperty('--tint', v.tint)
   root.style.setProperty('--modal-bg', v.modal)
   root.style.setProperty('--btn', v.btn)
+  root.style.setProperty('--btn-text', v.btnText)
   $('meta[name=theme-color]')?.setAttribute('content', v.ring)
   const b = $('#theme-btn')
   b.innerHTML = theme === 'dark' ? I.sun : I.moon
@@ -224,6 +224,7 @@ const emojiHtml = (e, size = 32) => (e ? (e.id && /^\d+$/.test(e.id) ? `<img src
 
 // ─── la scheda a sinistra ────────────────────────────────────────────────────
 const shown = {}
+let badgesOpen = false, badgeSeq = 0, badgeAnimations = []
 function setImg(el, key, url) {
   if (shown[key] === url) return false
   shown[key] = url
@@ -356,28 +357,77 @@ function renderCard() {
   const g = u?.primary_guild?.identity_enabled ? { tag: u.primary_guild.tag, id: u.primary_guild.identity_guild_id, badge: u.primary_guild.badge } : (u ? null : p.guild)
   const gt = $('#gtag')
   if (g?.tag) { gt.innerHTML = `${g.badge && /^[a-z0-9_]+$/i.test(g.badge) && /^\d+$/.test(g.id) ? `<img src="${CDN}/clan-badges/${g.id}/${g.badge}.png?size=32" alt="">` : ''}${esc(g.tag)}`; gt.hidden = false } else gt.hidden = true
-  $('#badges').innerHTML = p.badges.filter((b) => /^[a-z0-9_]+$/i.test(b.icon || '')).map((b) => {
+  const badges = p.badges.filter((b) => /^[a-z0-9_]+$/i.test(b.icon || ''))
+  const badgeHtml = (b) => {
     const img = `<img src="${CDN}/badge-icons/${b.icon}.png" alt="${esc(b.description)}" width="22" height="22" draggable="false">`
-    return b.link && /^https:\/\//.test(b.link) ? `<a href="${esc(b.link)}" target="_blank" rel="noopener noreferrer" title="${esc(b.description)}">${img}</a>` : `<span title="${esc(b.description)}">${img}</span>`
-  }).join('')
-  $('#badges').hidden = !p.badges.length
+    return b.link && /^https:\/\//.test(b.link) ? `<a href="${esc(b.link)}" target="_blank" rel="noopener noreferrer" title="${esc(b.description)}">${img}</a>` : `<span tabindex="0" role="img" aria-label="${esc(b.description)}" title="${esc(b.description)}">${img}</span>`
+  }
+  const altriBadge = badges.slice(6), piuBadge = cap({ it: 'Mostra altri badge', en: 'Show more badges' }), menoBadge = cap({ it: 'Nascondi altri badge', en: 'Show fewer badges' })
+  if (!altriBadge.length) badgesOpen = false
+  const toggleTesto = `+${altriBadge.length}`, toggleTitolo = badgesOpen ? menoBadge : piuBadge
+  const istruzioniBadge = cap({ it: 'Altri badge. Premi Esc o clicca fuori per chiudere', en: 'More badges. Press Escape or click outside to close' })
+  $('#badges').innerHTML = badges.slice(0, 6).map(badgeHtml).join('') + (altriBadge.length ? `<button type="button" class="badges__more" data-badges-more data-more="${esc(piuBadge)}" data-less="${esc(menoBadge)}" aria-expanded="${badgesOpen}" aria-controls="badges-rest" title="${esc(toggleTitolo)}" ${badgesOpen ? 'hidden' : ''}>${toggleTesto}</button><span class="badges__rest" id="badges-rest" role="group" aria-label="${esc(istruzioniBadge)}" ${badgesOpen ? '' : 'hidden'}>${altriBadge.map(badgeHtml).join('')}</span>` : '')
+  $('#badges').hidden = !badges.length
   // sezioni
-  $('#bio').textContent = p.bio || ''
-  $('#bio-sec').hidden = !p.bio
   $('#since').textContent = new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', year: 'numeric' }).format(sinceDate())
   $('#conns').innerHTML = p.connections.map(connRow).join('')
   $('#social-icons').innerHTML = [...SOCIALS, ...PERSONAL_SOCIALS].filter((s) => s.key !== 'discord').map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer me" title="${esc(`${s.name} · ${s.handle}`)}" aria-label="${esc(`${s.name} ${s.handle}`)}">${brand(s.icon, s)}</a>`).join('')
   renderCardActivity()
-  fitBio()
 }
-function fitBio() {
-  const bio = $('#bio'), more = $('#bio-more')
-  if (more.dataset.open === '1') { bio.classList.remove('is-clamped'); more.hidden = false; more.textContent = ui().showLess; return }
-  bio.classList.add('is-clamped')
-  more.textContent = ui().showMore
-  more.hidden = !(bio.scrollHeight > bio.clientHeight + 2)
+function chiudiBadge(riportaFocus = false) {
+  if (!badgesOpen) return
+  const b = $('[data-badges-more]'), rest = $('#badges-rest')
+  if (!b || !rest) { badgesOpen = false; return }
+  const seq = ++badgeSeq
+  badgesOpen = false
+  badgeAnimations.forEach((a) => a.cancel())
+  badgeAnimations = []
+  b.setAttribute('aria-expanded', 'false')
+  b.title = b.dataset.more
+  const finito = () => {
+    if (seq !== badgeSeq || badgesOpen) return
+    badgeAnimations.forEach((a) => a.cancel())
+    badgeAnimations = []
+    rest.hidden = true
+    b.hidden = false
+    b.textContent = `+${rest.children.length}`
+    if (riportaFocus) b.focus({ preventScroll: true })
+  }
+  if (reduced || typeof rest.animate !== 'function') { finito(); return }
+  badgeAnimations = [...rest.children].map((el, i) => el.animate([
+    { opacity: 1, transform: 'translateY(0) scale(1)' },
+    { opacity: 0, transform: 'translateY(-4px) scale(.8)' },
+  ], { duration: 180, delay: i * 30, easing: 'cubic-bezier(.4,0,.8,.4)', fill: 'forwards' }))
+  Promise.allSettled(badgeAnimations.map((a) => a.finished)).then(finito)
 }
-$('#bio-more').addEventListener('click', (e) => { const b = e.currentTarget; b.dataset.open = b.dataset.open === '1' ? '' : '1'; fitBio() })
+$('#badges').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-badges-more]'), rest = $('#badges-rest')
+  if (!b || !rest || badgesOpen) return
+  const seq = ++badgeSeq
+  badgesOpen = true
+  badgeAnimations.forEach((a) => a.cancel())
+  badgeAnimations = []
+  b.setAttribute('aria-expanded', 'true')
+  b.title = b.dataset.less
+  b.hidden = true
+  rest.hidden = false
+  const items = [...rest.children]
+  if (!reduced && typeof rest.animate === 'function') {
+    badgeAnimations = items.map((el, i) => el.animate([
+      { opacity: 0, transform: 'translateY(-6px) scale(.72)' },
+      { opacity: 1, transform: 'translateY(0) scale(1)' },
+    ], { duration: 260, delay: i * 45, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }))
+  }
+  requestAnimationFrame(() => {
+    if (seq === badgeSeq && badgesOpen) rest.querySelector('a, [tabindex]')?.focus({ preventScroll: true })
+  })
+})
+document.addEventListener('pointerdown', (e) => {
+  if (badgesOpen && !e.target.closest('#badges')) chiudiBadge(false)
+})
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && badgesOpen) { e.preventDefault(); chiudiBadge(true) }
+})
 $('#bubble').addEventListener('click', (e) => e.currentTarget.classList.toggle('is-open'))
 
 let faviconSet = ''
@@ -395,7 +445,7 @@ function setFavicon(url) {
 // ─── attività dal vivo ───────────────────────────────────────────────────────
 // (26.11) la musica e i giochi ora vivono in adesso.js: qui sotto restano solo
 // le scritte della vetrina (VTX) e gli agganci. Niente innerHTML a ogni cambio.
-// le scritte della vetrina: non hanno una voce nei nove file i18n, come la Community
+// le scritte della vetrina: non hanno una voce nei nove file i18n
 const VTX = {
   it: { app: 'Aperte sul PC', su: 'in primo piano', luogo: { ufficio: 'in ufficio', giro: 'in giro per il mondo' } },
   en: { app: 'Open on my PC', su: 'in the foreground', luogo: { ufficio: 'at the office', giro: 'somewhere in the world' } },
@@ -687,36 +737,10 @@ function wireMedia(root) {
 const makeAutoIO = () => new IntersectionObserver((es) => { for (const e of es) e.isIntersecting && !modal ? playMedia(e.target) : stopMedia(e.target) }, { threshold: 0.7 })
 
 // ─── le schede a destra ──────────────────────────────────────────────────────
-const TABS = ['board', 'community', 'projects', 'chat', 'activity', 'social', 'studio']
-const SLUG = { board: 'bacheca', community: 'community', projects: 'progetti', chat: 'chat', activity: 'attivita', social: 'social', studio: 'studio' }
-// (27.11) pzkko come redattore di Giugnoh's Cast: la scheda del profilo negli stessi termini di
-// /media/cast/redattori.json, così podcast.js la disegna come quelle degli altri (coi valori fissi e quelli dal vivo)
-function mioRedattore() {
-  const u = presence?.discord_user, p = profile
-  const ok = (h) => typeof h === 'string' && /^[a-z0-9_]+$/i.test(h)
-  const av = u?.avatar ?? p.avatar
-  const deco = u && !fisso('decoration') ? u.avatar_decoration_data?.asset : p.decoration
-  const g = u?.primary_guild?.identity_enabled ? { tag: u.primary_guild.tag, id: u.primary_guild.identity_guild_id, badge: u.primary_guild.badge } : (u ? null : p.guild)
-  const soprannome = (PODCAST.cast || []).find((c) => c.id === ID || c.username?.toLowerCase() === String(p.username).toLowerCase())?.soprannome
-  return {
-    id: ID, tuo: true, username: p.username, nome: p.displayName, soprannome, pronomi: p.pronouns || '', bio: p.bio || '',
-    membroDa: sinceDate().toISOString(), tema: p.theme, coloreBanner: p.bannerColor,
-    stileNome: u?.display_name_styles ?? p.nameStyle,
-    gilda: g?.tag ? { tag: g.tag, stemma: ok(g.badge) && /^\d+$/.test(g.id) ? `${CDN}/clan-badges/${g.id}/${g.badge}.png?size=32` : '' } : null,
-    badge: p.badges.filter((b) => ok(b.icon)).map((b) => ({ id: b.id, testo: b.description, icona: `${CDN}/badge-icons/${b.icon}.png`, link: b.link })),
-    collegamenti: p.connections,
-    foto: {
-      avatar: (fisso('avatar') && p.avatarSrc) || (ok(av) ? `${CDN}/avatars/${ID}/${av}.webp?size=256` : '/me.png'),
-      banner: fisso('banner') && p.bannerSrc ? p.bannerSrc : ok(p.banner) ? `${CDN}/banners/${ID}/${p.banner}.webp?size=600` : '',
-      bannerAnim: !fisso('banner') && ok(p.banner) && p.banner.startsWith('a_') ? `${CDN}/banners/${ID}/${p.banner}.webp?size=600&animated=true` : '',
-      deco: ok(deco) ? `${CDN}/avatar-decoration-presets/${deco}.png?size=240&passthrough=false` : '',
-      decoAnim: ok(deco) && deco.startsWith('a_') ? `${CDN}/avatar-decoration-presets/${deco}.webp?size=240&animated=true` : '',
-    },
-    effetto: p.effectSku ? collectibles[p.effectSku] || null : null,
-    stato: presence?.discord_status || 'offline',
-  }
-}
+const TABS = ['board', 'projects', 'chat', 'activity', 'social', 'studio']
+const SLUG = { board: 'bacheca', projects: 'progetti', chat: 'chat', activity: 'attivita', social: 'social', studio: 'studio' }
 let activeTab = 'board', filter = 'all', toolFilter = null
+let discordWidgets = null
 function renderTabs() {
   $('#tabs').innerHTML = TABS.map((k) => `<button class="tab" role="tab" id="tab-${k}" aria-controls="panel-${k}" aria-selected="${k === activeTab}" tabindex="${k === activeTab ? 0 : -1}" data-tab="${k}">${esc(tabLabel(k))}${k === 'projects' ? `<span class="tab__n">${PROJECTS.length}</span>` : ''}</button>`).join('') + '<span class="tabs__ink" aria-hidden="true"></span>'
   moveInk()
@@ -743,7 +767,11 @@ function showTab(k, { focus = false, url = true } = {}) {
   if (changed) swap(go); else go()
   if (focus) $(`#tab-${k}`)?.focus({ preventScroll: true })
   // se la barra è agganciata in alto si riparte dall'inizio della scheda
-  if (changed && $('#bar').classList.contains('is-stuck')) $('#panel').scrollIntoView({ block: 'start', behavior: 'auto' })
+  if (changed && $('#bar').classList.contains('is-stuck')) {
+    const panel = $('#panel')
+    if (panel.scrollTop) panel.scrollTop = 0
+    else panel.scrollIntoView({ block: 'start', behavior: 'auto' })
+  }
   if (url) {
     const hash = `#${SLUG[k]}`
     if (location.hash !== hash && !(k === 'board' && !location.hash)) history.replaceState(null, '', hash)
@@ -763,9 +791,11 @@ function renderBoard() {
   const feat = PROJECTS.find((p) => p.featured && MEDIA[p.key]) || PROJECTS.find((p) => MEDIA[p.key]) || PROJECTS[0], tx = projText(feat.key)
   const others = PROJECTS.filter((p) => p !== feat)
   const root = $('#panel-board')
-  // (27.11) in cima il podcast, Giugnoh's Cast: il palco lo disegna podcast.js (col suo podcast.css)
+  discordWidgets?.distruggi()
+  discordWidgets = null
+  // In cima i widget pubblici di Discord, poi il resto della Bacheca.
   root.innerHTML = `<div class="grid2">
-    <section class="span2 rise" style="--i:0" id="cast-card" aria-label="Giugnoh's Cast"></section>
+    <section class="span2 rise" style="--i:0" id="discord-widgets" aria-label="Discord"></section>
     <article class="hero span2 rise">
       ${feat.key === 'zero' ? '<div class="hero__media hero__zero" data-zero-slot></div>' : `<button type="button" class="hero__media media" data-open="${feat.key}" data-auto="1" aria-label="${esc(`${u.details}: ${feat.title}`)}">${mediaHtml(feat, { eager: true })}</button>`}
       <div class="hero__body">
@@ -779,11 +809,6 @@ function renderBoard() {
     <section class="annunci span2 rise" style="--i:1" id="annunci" aria-label="${esc(spot().titolo)}"></section>
     <section class="span2 rise" style="--i:2" id="ig-card" aria-label="Instagram"></section>
     <section class="span2 rise" style="--i:3" id="tt-card" aria-label="TikTok"></section>
-    <section class="widget span2 rise lab-teaser" style="--i:3" aria-label="Studio">
-      <div class="widget__h"><span>Studio</span><button type="button" class="link" data-goto="studio">${esc(cap({ it: 'Apri lo studio', en: 'Open the studio' }))} →</button></div>
-      <p>${esc(cap({ it: 'Dieci cose nuove, tutte vere: la scheda Adesso in Picture-in-Picture, un quadro coi colori della copertina, il diario di bordo, una radio in 8 bit, la cartolina, la costellazione dei progetti, la stanza, il sole, il meteo e una clip da sei secondi.', en: 'Ten new things, all real: the Now card in Picture-in-Picture, a painting made from the cover colours, the ship’s log, an 8-bit radio, the postcard, the project constellation, the room, the sun, the weather and a six-second clip.' }))}</p>
-      <div class="lab-teaser__cose"><span>Picture-in-Picture</span><span>Canvas</span><span>Web Audio</span><span>IndexedDB</span><span>SVG</span><span>MediaRecorder</span></div>
-    </section>
     <div class="widget rise" style="--i:1" id="now-widget"></div>
     <section class="chi rise" style="--i:2" id="chi-sono" aria-label="${esc(u.aboutTitle)}"></section>
     <div class="widget span2 rise" style="--i:3">
@@ -794,9 +819,11 @@ function renderBoard() {
   </div>`
   $('[data-zero-slot]', root)?.append(zeroButton())
   wireMedia(root)
-  const cast = $('#cast-card', root)
-  if (cast) import('./podcast.js').then((m) => { if (cast.isConnected) m.monta(cast, { lang, locale: locale(), mio: mioRedattore, ascolta: (f) => { liveListeners.add(f); return () => liveListeners.delete(f) }, themeVars, statusSvg, connRow, copia: copy, stati: t().status, vai: (k) => showTab(k, { focus: true }), heavy, reduced, canHover, I }) })
-    .catch((e) => console.error(e))
+  const dw = $('#discord-widgets', root)
+  if (dw) import('./discord-widgets.js').then((m) => {
+    if (!dw.isConnected) return
+    discordWidgets = m.monta(dw, { widgets: () => profile.widgets, lang: () => lang, api: CONFIG.gamesApi, fallback: GAMES, store, esc })
+  }).catch((e) => console.error(e))
   // la zona «da provare» (comportamento in provare.js): le passiamo i pezzi che le servono
   provare.monta($('#annunci', root), { APPS, provate, provata, isNew, appDi, seme, flyerHtml, tesseraHtml, spot, esc, reduced, canHover, heavy, occupato, attivo: () => activeTab === 'board', I })
   const nw = $('#now-widget', root)
@@ -887,24 +914,6 @@ function renderSocial() {
   $('#panel-social').innerHTML = `<div class="sgrid sgrid--pzkko">${SOCIALS.map(row).join('')}</div>
     ${personale ? `<p class="sgrid__title">${esc(cap({ it: 'Personale', en: 'Personal' }))}</p><div class="sgrid sgrid--personale">${personale}</div>` : ''}`
 }
-// la community: il modulo si scarica solo quando si apre #community
-let communityMounted = false, communityLang = null
-function renderCommunity() {
-  if (communityMounted && communityLang === lang) return
-  communityMounted = true
-  communityLang = lang
-  const root = $('#panel-community')
-  root.innerHTML = `<div class="cm-tab"><div class="widget"><p class="cm-loading">${esc(cap({ it: 'Carico i numeri…', en: 'Loading the numbers…' }))}</p></div></div>`
-  import('./community-tab.js')
-    .then((m) => m.monta(root, { lang, vai: (k) => showTab(k) }))
-    .catch((e) => {
-      communityMounted = false
-      communityLang = null
-      console.error(e)
-      root.innerHTML = `<div class="widget"><p>${esc(cap({ it: 'Non riesco a caricare la community. Riprova.', en: 'I can’t load the community. Try again.' }))}</p></div>`
-    })
-}
-
 // la chat col bot pzk: il modulo (e il motore dei comandi) si scarica solo quando si apre la scheda
 let chatMounted = false
 function renderChat() {
@@ -957,7 +966,6 @@ function renderStudio() {
 }
 function renderPanel() {
   if (activeTab === 'board') renderBoard()
-  else if (activeTab === 'community') renderCommunity()
   else if (activeTab === 'projects') renderProjects()
   else if (activeTab === 'chat') renderChat()
   else if (activeTab === 'activity') renderActivity()
@@ -1360,17 +1368,13 @@ function applyLang() {
   $('#msg-label').textContent = u.message
   $('#copy-btn').innerHTML = I.copy; $('#copy-btn').setAttribute('aria-label', u.copyUser); $('#copy-btn').title = u.copyUser
   $('#more-btn').innerHTML = I.dots; $('#more-btn').setAttribute('aria-label', u.more); $('#more-btn').title = u.more
-  $('#h-profile').textContent = u.profile
   $('#h-since').textContent = u.memberSince
   $('#h-conns').textContent = u.connections
   $('#h-socials').textContent = u.otherSocials
-  const date = new Intl.DateTimeFormat(l.locale, { dateStyle: 'long' }).format(new Date(`${CONFIG.updated}T12:00:00`))
-  $('#foot').innerHTML = `<b>${esc(CONFIG.domain)}</b> — ${esc(u.footFun)} · ${esc(u.updated)} ${esc(date)} · <a href="#community">${esc(tabLabel('community'))}</a> · <a href="#studio">${esc(tabLabel('studio'))}</a> · <a href="/info/">info</a><span id="views"></span>`
   applyTheme()
   renderCard()
   renderTabs()
   renderPanel()
-  renderViews()
   if (modal) { const k = modal.key; closeProject({ instant: true, pop: false }); openProject(k, { push: false }) }
 }
 
@@ -1422,15 +1426,22 @@ async function loadProfile() {
     // (la bio e i collegamenti restano quelli di pzkko: il profilo dal vivo può
     // cambiare, ma non porta qui il nome o gli account personali)
     if (u.display_name_styles) profile.nameStyle = u.display_name_styles
+    if (!fisso('avatar') && typeof u.avatar === 'string') profile.avatar = u.avatar
+    if (u.primary_guild) profile.guild = u.primary_guild.identity_enabled ? { tag: u.primary_guild.tag, id: u.primary_guild.identity_guild_id, badge: u.primary_guild.badge } : null
     if (Array.isArray(d.badges)) profile.badges = d.badges.map((b) => ({ id: b.id, icon: b.icon, description: b.description, link: b.link }))
+    if (Array.isArray(d.widgets)) profile.widgets = d.widgets
     // gli oggetti da collezione: l'effetto, la cornice (tipo 3) e la decorazione
     const sku = (v) => (/^\d+$/.test(String(v ?? '')) ? String(v) : null)
     if ('profile_effect' in up && !fisso('effect')) profile.effectSku = sku(up.profile_effect?.sku_id)
     if (Array.isArray(up.collectibles)) profile.frameSku = sku(up.collectibles.find((c) => c.type === 3)?.sku_id)
-    if ('avatar_decoration_data' in u && !fisso('decoration')) profile.decorationSku = sku(u.avatar_decoration_data?.sku_id)
+    if ('avatar_decoration_data' in u && !fisso('decoration')) {
+      profile.decoration = u.avatar_decoration_data?.asset || null
+      profile.decorationSku = sku(u.avatar_decoration_data?.sku_id)
+    }
     applyTheme()
     renderCard()
     if (activeTab === 'social') renderSocial()
+    discordWidgets?.aggiorna()
     await loadCollectibles()
   } catch {}
 }
@@ -1478,7 +1489,7 @@ function mountFx() {
 }
 $('#avatar-box').addEventListener('click', () => effect?.replay())
 
-// ─── la scheda resta in vista mentre il pannello scorre ──────────────────────
+// ─── il pannello segnala quando la barra è agganciata in alto ───────────────
 function placeCard() {
   const card = $('#card'), shell = $('.shell')
   const top = parseFloat(getComputedStyle(shell).marginTop) || 0
@@ -1492,21 +1503,14 @@ function onScroll() {
   requestAnimationFrame(() => {
     ticking = false
     const bar = $('#bar'), panel = $('#panel')
-    bar.classList.toggle('is-stuck', panel.getBoundingClientRect().top < -1)
+    bar.classList.toggle('is-stuck', panel.scrollTop > 0 || panel.getBoundingClientRect().top < -1)
   })
 }
 addEventListener('scroll', onScroll, { passive: true })
-addEventListener('resize', () => { placeCard(); moveInk(); fitBio() })
+$('#panel').addEventListener('scroll', onScroll, { passive: true })
+addEventListener('resize', () => { placeCard(); moveInk() })
 new ResizeObserver(placeCard).observe($('#card'))
-document.fonts?.ready.then(() => { moveInk(); fitBio() })
-
-// ─── visite: nessun contatore di terze parti (nessuno script esterno, niente cookie) ───
-let views = null
-function renderViews() {
-  const box = $('#views')
-  if (!box || views == null) return
-  box.textContent = ` · ${views.toLocaleString(locale())} ${ui().views}`
-}
+document.fonts?.ready.then(() => { moveInk() })
 
 // ─── il conto (19.11): si entra con l'email e un codice, niente password (accesso/accesso.js). Nella scheda c'è il tasto:
 // verde «Entra» per chi non ha un conto, il nome e i $pzk per chi è dentro (col menu: novità, regalo di instagram, esci).
@@ -1572,8 +1576,9 @@ $('#msg').href = `https://discord.com/users/${ID}`
 $('#avatar').addEventListener('error', (e) => { if (!e.currentTarget.src.endsWith('/me.png')) { shown.avatar = '/me.png'; e.currentTarget.src = '/me.png' } })
 $('#banner').addEventListener('error', (e) => { e.currentTarget.hidden = true })
 $('#deco').addEventListener('error', (e) => { e.currentTarget.hidden = true })
+if (location.hash === '#community') history.replaceState(null, '', `${location.pathname}${location.search}#bacheca`)
 const first = parseHash()
-if (first.tab) activeTab = first.tab
+if (first.tab && TABS.includes(first.tab)) activeTab = first.tab
 for (const p of $$('.tabpanel')) p.hidden = p.id !== `panel-${activeTab}`
 applyLang()
 mountParallax($('#card'))
