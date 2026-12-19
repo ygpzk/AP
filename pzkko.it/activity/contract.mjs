@@ -1,0 +1,167 @@
+export const CONTRACT = 'pzkko.activity.v1'
+
+const DEVICE_ORDER = ['iphone-16-pro', 'iphone-se-1', 'desktop', 'epson', 'lg']
+const DEVICE_NAMES = {
+  'iphone-16-pro': 'iPhone 16 Pro',
+  'iphone-se-1': 'iPhone SE',
+  desktop: 'PC',
+  epson: 'Epson',
+  lg: 'LG',
+}
+const TTL = {
+  pc: 90_000,
+  location: 90_000,
+  devices: 90_000,
+  app: 20_000,
+  spotify: 12_000,
+}
+const now = () => Date.now()
+const clampText = (value, max = 80) =>
+  typeof value === 'string'
+    ? value.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max)
+    : ''
+
+function time(value, current) {
+  return Number.isSafeInteger(value) && value > current - 86_400_000 && value < current + 30_000
+    ? value
+    : null
+}
+
+function section(data, updatedAt, ttl, current) {
+  const at = time(updatedAt, current) ?? 0
+  return {
+    updatedAt: at,
+    expiresAt: at ? at + ttl : 0,
+    fresh: Boolean(at && current < at + ttl),
+    data,
+  }
+}
+
+function httpsUrl(value, host) {
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && url.hostname === host ? url.href : null
+  } catch {
+    return null
+  }
+}
+
+function spotifyUrl(value) {
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' &&
+      url.hostname === 'open.spotify.com' &&
+      /^\/(track|episode)\/[A-Za-z0-9]+\/?$/.test(url.pathname)
+      ? url.href
+      : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Validate and project the agent's complete snapshot onto the public contract.
+ * IP addresses, MAC addresses, window titles, tokens, and unknown devices are
+ * deliberately never copied to the returned object.
+ */
+export function cleanSnapshot(input, current = now()) {
+  if (!input || input.schema !== CONTRACT || !input.sections || typeof input.sections !== 'object') {
+    throw new TypeError('Contratto attività non valido')
+  }
+
+  const source = input.sections
+  const deviceSource = source.devices?.data
+  const rawConnected = Array.isArray(deviceSource?.connected)
+    ? deviceSource.connected
+    : Array.isArray(deviceSource?.items)
+      ? deviceSource.items.filter((device) => device?.connected === true).map((device) => device.id)
+      : []
+  const hasDeviceSample = Array.isArray(deviceSource?.connected) ||
+    (Array.isArray(deviceSource?.items) && deviceSource.items.some((device) => typeof device?.connected === 'boolean'))
+  const connected = new Set(
+    rawConnected.filter((id) => DEVICE_ORDER.includes(id)),
+  )
+  const devices = DEVICE_ORDER.map((id) => ({
+    id,
+    name: DEVICE_NAMES[id],
+    connected: hasDeviceSample ? connected.has(id) : null,
+  }))
+
+  const deviceTime = hasDeviceSample ? time(source.devices?.updatedAt, current) : null
+  const placeTime = deviceTime ?? time(source.location?.updatedAt, current)
+  const previousPlace = ['ufficio', 'mondo'].includes(source.location?.data?.value)
+    ? source.location.data.value
+    : null
+  const locationValue = deviceTime
+    ? (connected.has('iphone-16-pro') ? 'ufficio' : 'mondo')
+    : previousPlace
+
+  const pcData = source.pc?.data
+  const appData = source.app?.data?.foreground ?? source.app?.data
+  const spotifyData = source.spotify?.data
+  const artists = Array.isArray(spotifyData?.artists)
+    ? spotifyData.artists.map((artist) => clampText(artist, 60)).filter(Boolean).slice(0, 5)
+    : []
+  const artwork = httpsUrl(spotifyData?.artworkUrl, 'i.scdn.co')
+  const spotifyLink = spotifyUrl(spotifyData?.spotifyUrl)
+  const durationMs = Number.isSafeInteger(spotifyData?.durationMs)
+    ? Math.max(0, Math.min(86_400_000, spotifyData.durationMs))
+    : 0
+  const progressMs = Number.isSafeInteger(spotifyData?.progressMs)
+    ? Math.max(0, Math.min(durationMs, spotifyData.progressMs))
+    : 0
+
+  return {
+    schema: CONTRACT,
+    revision: Number.isSafeInteger(input.revision) && input.revision >= 0 ? input.revision : 0,
+    publishedAt: current,
+    sections: {
+      pc: section(
+        { online: pcData?.online === true },
+        source.pc?.updatedAt,
+        TTL.pc,
+        current,
+      ),
+      location: section({ value: locationValue }, placeTime, TTL.location, current),
+      devices: section({ items: devices }, deviceTime, TTL.devices, current),
+      app: section(
+        appData && typeof appData === 'object'
+          ? {
+              id: /^[a-z0-9-]{1,48}$/.test(appData.id || '') ? appData.id : 'unknown',
+              name: clampText(appData.name, 40),
+              icon: /^[a-z0-9-]{1,48}$/.test(appData.icon || '') ? appData.icon : 'app',
+            }
+          : null,
+        source.app?.updatedAt,
+        TTL.app,
+        current,
+      ),
+      spotify: section(
+        spotifyData && typeof spotifyData === 'object'
+          ? {
+              isPlaying: spotifyData.isPlaying === true,
+              title: clampText(spotifyData.title, 120),
+              artists,
+              album: clampText(spotifyData.album, 100),
+              artworkUrl: artwork,
+              spotifyUrl: spotifyLink,
+              deviceName: clampText(spotifyData.deviceName, 60),
+              progressMs,
+              durationMs,
+              observedAt: time(spotifyData.observedAt, current),
+            }
+          : null,
+        source.spotify?.updatedAt,
+        TTL.spotify,
+        current,
+      ),
+    },
+  }
+}
+
+export function snapshotIsFresh(snapshot, key, current = now()) {
+  const value = snapshot?.sections?.[key]
+  return Boolean(value && Number.isFinite(value.expiresAt) && current < value.expiresAt)
+}
+
+export const deviceIds = Object.freeze([...DEVICE_ORDER])

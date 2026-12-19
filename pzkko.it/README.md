@@ -14,8 +14,21 @@ altro sito personale.
 ## Da dove arrivano i dati
 
 - **Lanyard** (`api.lanyard.rest`, WebSocket): avatar, decorazione, stato,
-  dispositivi, stato personalizzato, Spotify, giochi, tag del server, stile del
+  dispositivi, stato personalizzato, giochi, tag del server, stile del
   nome (carattere ed effetto). Serve restare nel server <https://discord.gg/lanyard>.
+- **Attività** (`/api/activity/`, Supabase Realtime): un unico snapshot del
+  contratto `activity/contract.mjs` per la scheda Attività, la scheda laterale,
+  il riquadro principale e le dieci vignette dello Studio. Le sezioni PC, luogo,
+  dispositivi, app e Spotify hanno scadenze indipendenti. Timbro e dispositivi
+  Discord seguono Lanyard; le sezioni tecniche senza dati restano nascoste.
+- **Starlink locale** (`activity/sources/starlink.mjs`): lettura gRPC in sola
+  lettura dei client Wi-Fi, filtrata localmente ai cinque ID pubblici. IP, MAC,
+  DVR, OPPO e dispositivi non autorizzati non entrano nel payload.
+- **Spotify Web API** (`activity/sources/spotify*.mjs`): lettura in sola lettura
+  del proprio account Premium con OAuth PKCE e token protetto da DPAPI Windows;
+  Discord non è una fonte per la musica.
+- **Icone delle app** (`/api/activity-icon/`): PNG pubblici serviti per ID valido,
+  con controllo del formato e senza path traversal.
 - **Profilo pubblico** (`dcdn.dstn.to/profile/<id>`): banner, colori del tema,
   badge e gli SKU di effetto, cornice e decorazione; si ricarica ogni 10 minuti.
   Bio e collegamenti non vengono presi dal profilo dal vivo. Il campo dei pronomi
@@ -38,8 +51,8 @@ altro sito personale.
   restano dal vivo. Quando il profilo principale di Discord diventa questo, basta
   svuotare `fisso`.
 
-Non ci sono altri servizi esterni: caratteri, icone dei marchi e bandiere stanno
-nel sito.
+Per il profilo non ci sono altri servizi esterni: caratteri, icone dei marchi e
+bandiere stanno nel sito. Per Attività usa il feed condiviso e le fonti indicate sopra.
 
 ## Cosa c’è
 
@@ -51,6 +64,16 @@ nel sito.
 - `public/assets/app.js`: scheda, Bacheca / Progetti / Attività / Social, scheda
   del progetto con galleria e filmato, ricerca rapida (Ctrl K oppure `/`), menu,
   tema chiaro e scuro, Lanyard, profilo, indirizzi (`#progetti/zero` apre un progetto).
+- `public/assets/activity-feed.js`, `adesso-live.js` e `adesso-live.css`: feed
+  condiviso e cartoncino kraft «adesso», lo stesso in `#attivita` e nella scheda
+  sotto `Giugnoh`.
+- `activity/`: contratto, collector e sorgenti Starlink/Spotify; `activity/windows/`
+  contiene il collector, il sensore della sessione e l’host del servizio Windows.
+  Il task `pzkko-activity-session` esegue `avvia-activity.ps1` al login; configurazione
+  e stato restano in `%LOCALAPPDATA%\pzkko\activity\`, fuori dal repository.
+- `api/activity.mjs` e `api/activity-icon.mjs`: lettura dello snapshot pubblico e
+  dei loghi delle app. Con `ACTIVITY_STATE_FILE` e `ACTIVITY_ICON_DIR` usano anche
+  file locali atomici e la stessa cartella icone, senza Supabase.
 - `public/assets/fx.js`: la cornice e l’effetto del profilo.
 - `public/assets/icons.js`: le icone dei marchi in linea (simpleicons, CC0; devicon, MIT).
 - `public/assets/media.js`: l’elenco delle catture, **generato** da `npm run media`.
@@ -284,12 +307,13 @@ non è mai una pagina a sé.
 
 Il lato dati e la UX sono di DeepSeek (OpenCode); la grafica è di Claude Code.
 Lo Studio non manda niente a nessuno: la presenza arriva da Lanyard, la musica e
-le app dalla vetrina, il meteo dal ponte `/api/meteo/`; il diario e la clip
+le app dal feed Attività tramite l’adattatore `vetrina.js`, il meteo dal ponte
+`/api/meteo/`; il diario e la clip
 restano nel browser.
 
 Per il PiP e la condivisione, `vercel.json` apre
 `Permissions-Policy: picture-in-picture=(self)` e `web-share=(self)`. Lo Studio
-non aggiunge origini alla CSP: nessun servizio esterno.
+usa le origini già dichiarate nella CSP; il feed Attività usa `wss://*.supabase.co`.
 
 ### Il regime standard
 

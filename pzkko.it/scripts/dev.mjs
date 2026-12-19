@@ -18,6 +18,30 @@ if (!process.env.PZKKO_SERVER_SECRET && existsSync(conf)) {
 }
 const TIPI = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.mp4': 'video/mp4', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.zip': 'application/zip', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.ico': 'image/x-icon' }
 const funzioni = new Map()
+const MAX_BODY = 4 * 1024 * 1024
+async function leggiCorpo(req) {
+  const chunks = []
+  let total = 0
+  for await (const chunk of req) {
+    total += chunk.length
+    if (total > MAX_BODY) {
+      const error = new Error('Corpo della richiesta troppo grande')
+      error.statusCode = 413
+      throw error
+    }
+    chunks.push(chunk)
+  }
+  const body = Buffer.concat(chunks)
+  if (!body.length) return undefined
+  if ((req.headers['content-type'] || '').split(';')[0].trim() === 'application/json') {
+    try { return JSON.parse(body.toString('utf8')) } catch {
+      const error = new Error('JSON non valido')
+      error.statusCode = 400
+      throw error
+    }
+  }
+  return body
+}
 const SICUREZZA = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'SAMEORIGIN',
@@ -33,15 +57,16 @@ createServer(async (req, res) => {
   let p
   try { p = decodeURIComponent(u.pathname) } catch { res.writeHead(400, SICUREZZA); return res.end() }
   if (p.includes('\0')) { res.writeHead(400, SICUREZZA); return res.end() }
-  const api = /^\/api\/([a-z]+)\/?$/.exec(p)
+  const api = /^\/api\/([a-z-]+)\/?$/.exec(p)
   if (api) {
     const f = join(radice, 'api', `${api[1]}.mjs`)
     if (!existsSync(f)) { res.writeHead(404, SICUREZZA); return res.end('{}') }
     try {
+      if (req.method !== 'GET' && req.method !== 'HEAD') req.body = await leggiCorpo(req)
       if (!funzioni.has(f)) funzioni.set(f, (await import(pathToFileURL(f))).default)
       req.query = Object.fromEntries(u.searchParams)
       return await funzioni.get(f)(req, res)
-    } catch (e) { console.error(e); res.writeHead(500, SICUREZZA); return res.end('{"ok":false}') }
+    } catch (e) { console.error(e); res.writeHead(e.statusCode || 500, SICUREZZA); return res.end('{"ok":false}') }
   }
   // la vecchia pagina /community/ non esiste più: la scheda sta nella home, a #community
   if (p === '/community' || p === '/community/') { res.writeHead(308, { ...SICUREZZA, Location: '/#community' }); return res.end() }
