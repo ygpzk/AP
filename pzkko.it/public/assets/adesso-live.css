@@ -19,7 +19,7 @@
   min-block-size: 220px;
   padding: 30px 24px 23px;
   overflow: hidden;
-  border: 5px solid #0e0802;
+  border: 0;
   border-radius: 2px;
   background-color: #c69a67;
   background-image: url("/art/carta/kraft.webp");
@@ -61,23 +61,135 @@
 .adesso-live .al-live[data-state="idle"] { color: #9a5a00; }
 .adesso-live .al-live[data-state="dnd"] { color: var(--pz-rosso); }
 .adesso-live .al-live[data-state="offline"] { color: var(--pz-matita); }
+/* Le stesse due scritte in Attività e sotto Giugnoh: il PC è un cartellino
+   giallo con nastro e Anton; il luogo è un timbro a pennarello. I testi e il
+   comportamento arrivano dal markup condiviso, qui cambia solo il disegno. */
 .adesso-live .al-statuses {
+  --al-pc-size: 20px;
+  --al-place-size: 14px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  align-items: flex-end;
+  gap: 10px;
   margin: 0 0 0 auto;
-  padding: 0;
-  font-size: clamp(11px, 1.6cqi, 13px);
+  padding: 5px 3px 0;
+  font-size: 12px;
 }
-.adesso-live .al-statuses > div { display: flex; align-items: center; gap: 6px; min-width: 0; margin: 0; }
+.adesso-live .al-statuses > div {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 7px 10px 6px;
+  line-height: 1;
+  white-space: normal;
+}
 .adesso-live .al-statuses dt, .adesso-live .al-statuses dd { display: inline; margin: 0; }
-.adesso-live .al-statuses dd { color: var(--pz-testo); overflow-wrap: anywhere; }
-.adesso-live .status-dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--pz-matita); }
-.adesso-live .status-line[data-state="on"] .status-dot,
-.adesso-live .status-line[data-status="location"][data-state="ufficio"] .status-dot { background: var(--pz-verde); }
-.adesso-live .status-line[data-status="location"][data-state="mondo"] .status-dot { background: var(--pz-penna); }
-.adesso-live .status-line[data-state="off"] .status-dot { background: var(--pz-rosso); }
-.adesso-live .status-line[data-state="unknown"] .status-dot { background: var(--pz-matita); opacity: .55; }
+.adesso-live .al-statuses dt {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+  color: var(--pz-matita);
+  font: 400 10px/1 var(--pz-mac);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.adesso-live .al-statuses dd { min-width: 0; color: var(--pz-ink); overflow-wrap: anywhere; }
+.adesso-live .al-statuses .status-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border: 1px solid rgba(27, 25, 22, .42);
+  border-radius: 50% 45% 55% 48%;
+  background: var(--pz-matita);
+}
+.adesso-live .status-line[data-status="pc"] {
+  color: var(--pz-ink);
+  background: linear-gradient(172deg, rgba(255, 255, 255, .42), rgba(255, 255, 255, 0) 48%), var(--pz-giallo);
+  box-shadow: 2px 3px 0 rgba(27, 25, 22, .2);
+  rotate: -2deg;
+}
+.adesso-live .status-line[data-status="pc"]::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -7px;
+  width: 38px;
+  height: 12px;
+  margin-left: -19px;
+  background: var(--pz-nastro-carta);
+  clip-path: var(--pz-code);
+  rotate: 4deg;
+  pointer-events: none;
+}
+.adesso-live .status-line[data-status="pc"] dt { color: rgba(27, 25, 22, .72); }
+.adesso-live .status-line[data-status="pc"] dd {
+  padding-inline: 2px;
+  color: var(--pz-ink);
+  font: 400 var(--al-pc-size)/.95 var(--pz-fa);
+  letter-spacing: .02em;
+  text-transform: lowercase;
+}
+.adesso-live .status-line[data-status="pc"][data-state="on"] .status-dot { background: var(--pz-verde); }
+.adesso-live .status-line[data-status="pc"][data-state="off"] {
+  color: #5a1010;
+  background: linear-gradient(172deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, 0) 48%), #ffd1c9;
+  box-shadow: 2px 3px 0 rgba(90, 16, 16, .18);
+  rotate: 2deg;
+}
+.adesso-live .status-line[data-status="pc"][data-state="off"] :is(dt, dd) { color: #5a1010; }
+.adesso-live .status-line[data-status="pc"][data-state="off"] .status-dot { background: var(--pz-rosso); }
+.adesso-live .status-line[data-status="pc"][data-state="unknown"] {
+  color: var(--pz-matita);
+  background: #ece6d6;
+  box-shadow: none;
+  rotate: 0deg;
+}
+.adesso-live .status-line[data-status="pc"][data-state="unknown"] :is(dt, dd) { color: var(--pz-matita); }
+.adesso-live .status-line[data-status="pc"][data-state="unknown"]::before { opacity: .55; }
+.adesso-live .status-line[data-status="pc"][data-state="unknown"] .status-dot { opacity: .55; }
+.adesso-live .status-line[data-status="location"] {
+  color: var(--pz-penna);
+  padding: 5px 8px 4px;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+  background: rgba(255, 253, 246, .94);
+  box-shadow: 1px 2px 0 rgba(27, 25, 22, .12);
+  rotate: 2deg;
+}
+.adesso-live .status-line[data-status="location"]::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border: 1px dashed currentColor;
+  border-radius: 1px;
+  opacity: .25;
+  pointer-events: none;
+}
+.adesso-live .status-line[data-status="location"] dt { color: currentColor; opacity: .78; }
+.adesso-live .status-line[data-status="location"] dd {
+  color: currentColor;
+  font: 400 var(--al-place-size)/1.15 var(--pz-marker);
+  text-transform: lowercase;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.adesso-live .status-line[data-status="location"] .status-dot { border-color: currentColor; background: currentColor; }
+.adesso-live .status-line[data-status="location"][data-state="mondo"] { color: #6b2a94; rotate: -2deg; }
+.adesso-live .status-line[data-status="location"][data-state="unknown"] {
+  color: var(--pz-matita);
+  border-style: dashed;
+  box-shadow: none;
+  rotate: 0deg;
+}
+.adesso-live .status-line[data-status="location"][data-state="unknown"]::after { display: none; }
+.adesso-live .status-line[data-status="location"][data-state="unknown"] .status-dot { opacity: .55; }
 .adesso-live .al-empty {
   max-width: 100%;
   margin: 34px 0 0 1px;
@@ -179,9 +291,9 @@
   flex: 0 0 auto;
   width: 72px;
   height: 72px;
-  padding: 4px;
-  background: #fffefa;
-  box-shadow: 2px 3px 0 rgba(27, 25, 22, .35);
+  padding: 0;
+  background: none;
+  box-shadow: none;
   rotate: -2deg;
 }
 .adesso-live .al-record img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -205,15 +317,41 @@
   .adesso-live .al-main { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container adesso (max-width: 480px) {
-  .adesso-live .al-statuses { flex-basis: 100%; flex-direction: row; flex-wrap: wrap; gap: 4px 12px; margin: 2px 0 0; }
+  .adesso-live .al-statuses {
+    --al-pc-size: 18px;
+    --al-place-size: 12px;
+    flex-basis: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 10px 12px;
+    margin: 4px 0 0;
+    padding-top: 9px;
+  }
+  .adesso-live .al-statuses > div { padding: 6px 8px 5px; }
+  .adesso-live .status-line[data-status="location"] { padding: 5px 7px 4px; }
 }
 
 /* Sotto Giugnoh il cartoncino perde il pannello Discord attorno, non la carta. */
 .adesso-live.is-compact { margin-top: 14px; padding: 0; border-radius: 0; background: none; }
-.adesso-live.is-compact .al-card { max-inline-size: none; min-block-size: 220px; padding: 26px 14px 20px; border-width: 4px; background-position: calc(50% + 3px) 5px; box-shadow: none; }
+.adesso-live.is-compact .al-card { max-inline-size: none; min-block-size: 220px; padding: 26px 14px 20px; border: 0; background-position: calc(50% + 3px) 5px; box-shadow: none; }
 .adesso-live.is-compact .al-head { gap: 10px 12px; }
 .adesso-live.is-compact .al-title { font-size: 38px; }
-.adesso-live.is-compact .al-statuses { flex-basis: 100%; flex-direction: row; flex-wrap: wrap; gap: 4px 12px; margin: 2px 0 0; }
+.adesso-live.is-compact .al-statuses {
+  --al-pc-size: 18px;
+  --al-place-size: 12px;
+  flex-basis: 100%;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 10px 12px;
+  margin: 4px 0 0;
+  padding-top: 9px;
+}
+.adesso-live.is-compact .al-statuses > div { padding: 6px 8px 5px; }
+.adesso-live.is-compact .status-line[data-status="location"] { padding: 5px 7px 4px; }
 .adesso-live.is-compact .al-empty { margin: 30px 0 0 1px; font-size: 13px; }
 .adesso-live.is-compact .al-foot { gap: 8px; padding-top: 20px; font-size: 11px; }
 .adesso-live.is-compact .al-presence-devices { gap: 6px; }
@@ -233,7 +371,18 @@
   .adesso-live *, .adesso-live *::before, .adesso-live *::after { animation: none !important; transition: none !important; }
 }
 @media (forced-colors: active) {
-  .adesso-live .al-card { border-color: CanvasText; background: Canvas; box-shadow: none; }
+  .adesso-live .al-card { border: 1px solid CanvasText; background: Canvas; box-shadow: none; }
   .adesso-live .al-app__logo, .adesso-live .al-device__icon, .adesso-live .al-record, .adesso-live .al-device-chip { border: 1px solid CanvasText; }
   .adesso-live .status-dot { forced-color-adjust: none; }
+  .adesso-live .al-statuses > div {
+    border: 1px solid CanvasText !important;
+    background: Canvas !important;
+    box-shadow: none !important;
+    color: CanvasText !important;
+    rotate: none !important;
+  }
+  .adesso-live .al-statuses > div::before,
+  .adesso-live .al-statuses > div::after { display: none !important; }
+  .adesso-live .al-statuses > div :is(dt, dd) { color: CanvasText !important; opacity: 1 !important; }
+  .adesso-live .al-statuses .status-dot { border-color: CanvasText !important; background: CanvasText !important; opacity: 1 !important; }
 }
