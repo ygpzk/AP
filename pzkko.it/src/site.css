@@ -1,13 +1,12 @@
 /* pzkko.it: il profilo di Discord di pzkko, con i suoi caratteri (gg sans, gg mono,
-   ABC Ginto Nord e quelli dei nomi), la sua cornice e il suo effetto veri, e il tema
-   del profilo (dal 26.11 #ffd21a → #d81e1e) calcolato come lo calcola Discord. */
+   ABC Ginto Nord e quelli dei nomi), la cornice e l'effetto veri, e il tema live
+   del profilo calcolato come lo calcola Discord. */
 @import "tailwindcss" source(none);
 @import "./scheda-attivita.css";
 @import "../public/assets/adesso-live.css";
 @source "../public/index.html";
 @source "../public/404.html";
 @source "../public/assets/app.js";
-@source "../public/assets/community-tab.js";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
@@ -43,12 +42,13 @@
 
 :root {
   /* il tema del profilo: lo riscrive app.js coi colori veri */
-  --p: #ffd21a;
-  --a: #d81e1e;
-  --tint: #4d3d00;
-  --modal-bg: #eddbc9;
-  --ring: #fff6d1;
-  --btn: #918659;
+  --p: #0eef0e;
+  --a: #0eef0e;
+  --tint: #004d00;
+  --modal-bg: #c9edc9;
+  --ring: #cffccf;
+  --btn: #599159;
+  --btn-text: #000000;
   /* la cornice del profilo: larghezza interna e sbordi del disegno originale */
   --finner: 1200;
   --fot: 304;
@@ -71,7 +71,7 @@
   --btn-h: color-mix(in srgb, var(--btn) 90%, #fff);
   --btn-a: color-mix(in srgb, var(--btn) 80%, #fff);
   --menu: #fdfcff;
-  --page: #efe9f4;
+  --page: #c9edc9;
   --scrim: rgba(18, 10, 26, .58);
   --shadow: 0 30px 70px -26px color-mix(in srgb, var(--a) 55%, #000), 0 2px 10px rgba(30, 0, 50, .08);
   --shadow-sm: 0 10px 26px -14px rgba(30, 0, 50, .4);
@@ -80,6 +80,11 @@
 }
 [data-theme=dark] {
   --ov: rgba(0, 0, 0, .6);
+  --tint: #e5ffe5;
+  --modal-bg: #0d260d;
+  --ring: #066006;
+  --btn: #4e7e4e;
+  --btn-text: #ffffff;
   --text-base: #f4f5f7;
   --muted-base: #c9ccd3;
   --text: color-mix(in oklab, var(--text-base) 88%, var(--tint));
@@ -93,7 +98,7 @@
   --btn-h: color-mix(in srgb, var(--btn) 90%, #000);
   --btn-a: color-mix(in srgb, var(--btn) 80%, #000);
   --menu: #17151b;
-  --page: #0b090e;
+  --page: #0d260d;
   --scrim: rgba(0, 0, 0, .72);
   --shadow: 0 30px 70px -26px #000, 0 2px 10px rgba(0, 0, 0, .4);
   --shadow-sm: 0 10px 26px -14px #000;
@@ -149,7 +154,15 @@ button { font: inherit; color: inherit; }
 
 /* ── la scheda a sinistra ───────────────────────────────────────────────── */
 .card { position: relative; z-index: 1; width: var(--card-w); min-width: 0; }
-@media (min-width: 900px) { .card { position: sticky; top: var(--card-top, calc(var(--fot-px) + 30px)); } }
+/* Sul desktop il profilo e la dashboard hanno il proprio scorrimento: la rotella
+   del mouse agisce solo sulla zona sotto il puntatore, senza trascinare l'altra. */
+@media (min-width: 900px) {
+  html, body { height: 100%; overflow-y: hidden; }
+  .shell { height: calc(100dvh - var(--fot-px) - 58px); grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  .card { position: relative; top: auto; height: 100%; min-height: 0; }
+  .card__in { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-gutter: stable; }
+  .panel { height: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-gutter: stable; }
+}
 @media (max-width: 899px) { .card { margin-inline: auto; } }
 .card__in { position: relative; border-radius: 18px; box-shadow: var(--shadow);
   background: linear-gradient(var(--ov), var(--ov)), linear-gradient(var(--p), var(--p) var(--banner-h), var(--a)); }
@@ -210,11 +223,15 @@ button { font: inherit; color: inherit; }
 .badges a, .badges span { display: inline-flex; padding: 2px; border-radius: 6px; transition: background .12s, transform .12s; }
 .badges a:hover, .badges span:hover { background: var(--box-2); transform: translateY(-1px); }
 .badges img { width: 22px; height: 22px; }
+.badges__more { min-width: 26px; min-height: 26px; padding: 2px 5px; border: 0; border-radius: 6px; background: var(--box-2); color: var(--text); font: 600 11px/1 var(--font-sans); cursor: pointer; }
+.badges__more:hover { background: var(--box-3); }
+.badges .badges__rest { display: contents; padding: 0; }
+.badges .badges__rest:hover { background: none; transform: none; }
 
 .actions { display: flex; gap: 8px; margin-top: 14px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 8px; font-weight: 500; font-size: 14px; line-height: 1; cursor: pointer; text-decoration: none; white-space: nowrap; transition: background .15s, transform .1s, box-shadow .15s; border: 0; }
 .btn:active { transform: translateY(1px); }
-.btn--msg { background: var(--btn); color: #fff; }
+.btn--msg { background: var(--btn); color: var(--btn-text); }
 .btn--msg:hover { background: var(--btn-h); }
 .btn--msg:active { background: var(--btn-a); }
 .btn--icon { width: 36px; padding: 0; background: var(--box-2); color: var(--text); }
@@ -227,8 +244,6 @@ button { font: inherit; color: inherit; }
 .sec + .sec { margin-top: 14px; }
 .sec__h { margin: 0 0 4px; font-size: 12px; font-weight: 600; line-height: 1.33; color: var(--text); }
 .sec__p { margin: 0; font-size: 14px; line-height: 1.43; color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
-.bio.is-clamped { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.bio-more { display: none; margin-top: 4px; padding: 0; border: 0; background: none; font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 .conns { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .conn { display: flex; align-items: center; gap: 10px; margin: 0 -6px; padding: 6px; border-radius: 8px; color: var(--text); text-decoration: none; font-size: 14px; font-weight: 500; transition: background .15s; }
 a.conn:hover { background: var(--box-2); }
@@ -242,9 +257,7 @@ a.conn:hover { background: var(--box-2); }
 .icons svg { width: 18px; height: 18px; }
 @media (max-width: 899px) {
   .only-wide { display: none; }
-  .bio-more { display: inline-block; }
 }
-@media (min-width: 900px) { .bio.is-clamped { display: block; -webkit-line-clamp: unset; overflow: visible; } }
 
 /* ── il pannello a destra ───────────────────────────────────────────────── */
 .panel { position: relative; min-width: 0; border-radius: 18px; box-shadow: var(--shadow);
@@ -629,6 +642,20 @@ a.conn:hover { background: var(--box-2); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
 ::view-transition-group(pv-media) { animation-duration: .34s; animation-timing-function: cubic-bezier(.3, .8, .2, 1); }
 
+/* micro-interazioni: risposta breve e coerente, senza movimento persistente */
+@media (prefers-reduced-motion: no-preference) {
+  .ctrl, .btn, .filter, .badges__more, .icons a, .conn, .tab, .srow, .mini, .link { transform-origin: center; transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s, background-color .15s, color .15s; }
+  .badges a, .badges span { transition: transform .18s cubic-bezier(.2,.8,.2,1), background-color .12s, box-shadow .18s; }
+  .widget, .hero { transition: box-shadow .24s; }
+  .ctrl:active, .btn:active, .filter:active, .badges__more:active, .icons a:active, .srow:active, .mini:active, .link:active { transform: translateY(1px) scale(.97); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ctrl:hover, .btn:hover, .filter:hover, .badges__more:hover, .icons a:hover, .conn:hover, .srow:hover, .mini:hover, .link:hover { transform: translateY(-2px); }
+  .tab:hover { color: var(--text); transform: translateY(-1px); }
+  .badges a:hover, .badges span:hover { transform: translateY(-2px) scale(1.08); }
+  .widget:hover, .hero:hover { box-shadow: var(--shadow-sm); }
+}
+
 /* la pagina 404 */
 .lost { max-width: 460px; margin: 16vh auto 24px; width: calc(100% - 32px); padding: 26px 22px 24px; border-radius: 18px; text-align: center; box-shadow: var(--shadow);
   background: linear-gradient(var(--ov), var(--ov)), linear-gradient(var(--p), var(--a)); }
@@ -910,9 +937,7 @@ dialog.tel.pieno .t-nav button { font: 600 15px/1 var(--font-sans); letter-spaci
 .acc__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
 .acc__pzk { margin-left: auto; padding-left: 8px; color: var(--muted); }
 
-/* ══ community (28.11): la scheda #community sta tutta in public/assets/community-tab.js col suo foglio community.css.
-   Qui resta solo l'attesa che app.js mostra mentre il modulo arriva. ══ */
-.cm-tab { display: grid; gap: 12px; min-width: 0; }
+/* attesa dei moduli caricati su richiesta */
 .cm-loading { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
 .cm-loading::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--p); animation: livepulse 2s infinite; flex: 0 0 auto; }
 
@@ -1302,25 +1327,6 @@ span.igc__srv { cursor: default; }
 .pcapp__i.is-su::before { content: ""; position: absolute; right: -3px; bottom: -3px; width: 12px; height: 12px; border-radius: 50%; background: var(--ok); border: 3px solid var(--ring); }
 .pcapp__i:hover::after, .pcapp__i:focus::after { content: attr(data-n); position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50% 0; z-index: 5; padding: 4px 8px; border-radius: 6px; background: #111214; color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; pointer-events: none; }
 .pcapp__i:focus-visible { box-shadow: 0 0 0 2px var(--tint); }
-
-/* il richiamo in bacheca */
-/* il richiamo dello Studio (26.11, stile pzk come lo Studio e tutte le app: /games/pzk-stile.css): un foglio col nastro
-   sul muro, il nome in Anton, il tasto nero storto, le tecnologie come cartellini. La carta resta carta col tema scuro. */
-.lab-teaser { --nastro: 80px; --fuori: 26px; position: relative; isolation: isolate; display: grid; gap: 9px; margin: 22px 20px 18px; padding: 14px 18px 16px; border-radius: 0; background: none; color: var(--pz-ink); color-scheme: light; rotate: -.4deg; }
-.lab-teaser::before { content: ""; position: absolute; inset: calc(var(--fuori) * -1); z-index: -1; pointer-events: none; border: 0 solid transparent;
-  border-image: url(/art/roulette/carta.webp) 300 fill / var(--nastro) stretch; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3)) drop-shadow(0 14px 16px rgba(0, 0, 0, .26)); }
-.lab-teaser .widget__h { flex-wrap: wrap; gap: 8px 14px; margin: 0; color: var(--pz-ink); }
-.lab-teaser .widget__h > span { font: 400 34px/1 var(--pz-fa); letter-spacing: .005em; text-transform: lowercase; color: var(--pz-ink); }
-.lab-teaser .widget__h .link { padding: .12em .5em .16em; background: var(--pz-ink); color: #fff; font: 400 19px/1.05 var(--pz-fa); text-transform: lowercase; transform: rotate(-2deg); box-shadow: 3px 3px 0 rgba(0, 0, 0, .18); transition: transform .18s cubic-bezier(.22, 1, .36, 1); }
-@media (hover: hover) { .lab-teaser .widget__h .link:hover { transform: rotate(-2deg) translateY(-2px); } }
-.lab-teaser .widget__h .link:focus-visible { outline: 3px solid var(--pz-giallo); outline-offset: 3px; }
-.lab-teaser p { margin: 0; color: var(--pz-testo); font: 400 13px/1.45 var(--pz-mac); }
-.lab-teaser .lab-teaser__cose { display: flex; flex-wrap: wrap; gap: 6px 7px; padding-top: 2px; }
-.lab-teaser .lab-teaser__cose span { padding: 3px 7px 2px; border: 1px solid rgba(22, 22, 22, .6); border-radius: 2px; background: #fffdf6; color: var(--pz-ink); box-shadow: 1px 1px 0 rgba(0, 0, 0, .14); font: 400 11px/1.15 var(--pz-mac); rotate: -1deg; }
-.lab-teaser .lab-teaser__cose span:nth-child(2n) { rotate: 1.2deg; }
-.lab-teaser .lab-teaser__cose span:nth-child(3n) { rotate: -.4deg; }
-@media (max-width: 760px) { .lab-teaser { margin: 20px 14px 16px; --nastro: 64px; --fuori: 22px; } .lab-teaser .widget__h > span { font-size: 30px; } }
-@media (prefers-reduced-motion: reduce) { .lab-teaser .widget__h .link { transition: none; } }
 
 /* adesso: struttura (DeepSeek) ─────────────────────────────────────────────
    Solo perché lo scheletro del riquadro «ADESSO» (adesso.js) stia in piedi.

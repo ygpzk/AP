@@ -103,7 +103,7 @@ const LIBERI = ['#141414', '#f6f4ee', '#1ec8ff', '#35e35c', '#ff4fb8', '#8a5cff'
 
 function colori() {
   const leggi = (k, d) => hex(root.style.getPropertyValue(k) || getComputedStyle(root).getPropertyValue(k)) || hex(d)
-  const P = leggi('--p', '#ffd21a'), A = leggi('--a', '#d81e1e')
+  const P = leggi('--p', '#0eef0e'), A = leggi('--a', '#0eef0e')
   // le sfumature del tema: i due colori, le loro medie, più chiari e più scuri
   const tema = [P, A, mix(P, A, 0.5), mix(P, A, 0.25), mix(P, A, 0.75), mix(P, [255, 255, 255], 0.45), mix(A, [255, 255, 255], 0.35),
     mix(P, [30, 12, 0], 0.5), mix(A, [25, 0, 0], 0.5), mix(A, [12, 0, 0], 0.78)]

@@ -3,14 +3,8 @@ node_modules/
 # generato da `npm run build` (Tailwind)
 public/assets/site.css
 
-.vercel
-
 # cache di Python degli script
 __pycache__/
 
-# i ritagli che immagini.py lascia accanto ai fogli a pixel: pixel.py legge solo i .png
-scripts/sorgenti/*.webp
-scripts/sorgenti/*.webp.json
-
-# il setup di Diretta OS sta sul pc: 55 MB, non va nel repository
-public/direttaos/DirettaOS-Setup.exe
+.vercel
+.env*
