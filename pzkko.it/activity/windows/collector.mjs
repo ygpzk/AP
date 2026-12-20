@@ -234,6 +234,8 @@ export function createSessionAppReader({
   } else if (config.supabaseUrl && config.supabaseSecretKey) {
     targets.push({ supabaseUrl: config.supabaseUrl, secretKey: config.supabaseSecretKey })
   }
+  let since = 0
+  let foregroundKey = ''
   return async function readSessionApps() {
     const section = await readApp({ iconDirectory: config.iconDirectory })
     if (!section?.data) return section
@@ -257,8 +259,15 @@ export function createSessionAppReader({
     }
     if (entries.length) {
       const first = entries[0]
+      // Il tempo trascorso riparte solo quando cambia l'app in primo piano.
+      const key = `${first.id || ''}|${first.name || ''}|${first.icon || ''}`
+      if (key !== foregroundKey) {
+        foregroundKey = key
+        since = now()
+      }
       section.data = {
         foreground: { id: first.id, name: first.name, icon: first.icon },
+        since,
         apps: entries.map((entry, index) => ({
           id: entry.id,
           name: entry.name,
@@ -266,6 +275,9 @@ export function createSessionAppReader({
           foreground: index === 0,
         })),
       }
+    } else {
+      foregroundKey = ''
+      since = 0
     }
     return section
   }

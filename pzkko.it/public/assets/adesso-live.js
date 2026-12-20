@@ -11,15 +11,15 @@ const pixel = (name, className = '') => `<img class="al-pixel${className ? ` ${c
 // Segnaposto neutro per un'app senza logo vero né marchio conosciuto.
 const GENERIC_APP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 9.5h17" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="6.5" cy="7.3" r=".8" fill="currentColor"/><circle cx="9" cy="7.3" r=".8" fill="currentColor"/></svg>'
 const COPY = {
-  it: ['adesso', 'In diretta', '', 'Acceso', 'Spento', 'Luogo', 'In ufficio', 'In giro per il mondo', 'App', 'Nessuna app', 'Dispositivi', 'Connesso', 'Non connesso', 'In riproduzione', 'In pausa', 'Nessun ascolto', 'Dispositivo', 'Nessuna attività in corso.'],
-  en: ['right now', 'Live', '', 'On', 'Off', 'Place', 'At the office', 'Out in the world', 'App', 'No app', 'Devices', 'Connected', 'Disconnected', 'Playing', 'Paused', 'Nothing playing', 'Device', 'No activity right now.'],
-  es: ['ahora', 'En directo', '', 'On', 'Off', 'Lugar', 'En la oficina', 'Fuera de casa', 'App', 'Sin app', 'Dispositivos', 'Conectado', 'Desconectado', 'Reproduciendo', 'En pausa', 'Nada sonando', 'Dispositivo', 'Ninguna actividad en curso.'],
-  fr: ['maintenant', 'En direct', '', 'On', 'Off', 'Lieu', 'Au bureau', 'Ailleurs', 'App', 'Aucune app', 'Appareils', 'Connecté', 'Déconnecté', 'En lecture', 'En pause', 'Rien en écoute', 'Appareil', 'Aucune activité en cours.'],
-  de: ['jetzt', 'Live', '', 'An', 'Aus', 'Ort', 'Im Büro', 'Unterwegs', 'App', 'Keine App', 'Geräte', 'Verbunden', 'Getrennt', 'Wiedergabe', 'Pause', 'Nichts gehört', 'Gerät', 'Derzeit keine Aktivität.'],
-  pt: ['agora', 'Ao vivo', '', 'Ligado', 'Desligado', 'Local', 'No escritório', 'Fora de casa', 'App', 'Sem app', 'Dispositivos', 'Conectado', 'Desconectado', 'Tocando', 'Pausado', 'Nada ouvindo', 'Dispositivo', 'Nenhuma atividade em curso.'],
-  ru: ['сейчас', 'В эфире', '', 'Включен', 'Выключен', 'Место', 'В офисе', 'Вне дома', 'Приложение', 'Нет приложения', 'Устройства', 'Подключено', 'Отключено', 'Воспроизведение', 'Пауза', 'Ничего не слушаю', 'Устройство', 'Сейчас нет активности.'],
-  ja: ['いま', 'ライブ', '', 'オン', 'オフ', '場所', 'オフィス', '外出中', 'アプリ', 'アプリなし', 'デバイス', '接続済み', '未接続', '再生中', '一時停止', '再生なし', 'デバイス', '現在アクティビティはありません。'],
-  zh: ['此刻', '实况', '', '开', '关', '地点', '在办公室', '外出中', '应用', '无应用', '设备', '已连接', '未连接', '播放中', '已暂停', '无播放', '设备', '当前没有活动。'],
+  it: ['adesso', 'Dal vivo', '', 'Acceso', 'Spento', 'Luogo', 'In ufficio', 'In giro per il mondo', 'App', 'Nessuna app', 'Dispositivi', 'Connesso', 'Non connesso', 'In riproduzione', 'In pausa', 'Nessun ascolto', 'Dispositivo', 'Nessuna attività in corso.', 'In diretta dal mio PC', 'PC spento', 'Aperte sul PC'],
+  en: ['right now', 'Live', '', 'On', 'Off', 'Place', 'At the office', 'Out in the world', 'App', 'No app', 'Devices', 'Connected', 'Disconnected', 'Playing', 'Paused', 'Nothing playing', 'Device', 'No activity right now.', 'Live from my PC', 'PC off', 'Open on PC'],
+  es: ['ahora', 'En vivo', '', 'On', 'Off', 'Lugar', 'En la oficina', 'Fuera de casa', 'App', 'Sin app', 'Dispositivos', 'Conectado', 'Desconectado', 'Reproduciendo', 'En pausa', 'Nada sonando', 'Dispositivo', 'Ninguna actividad en curso.', 'En directo desde mi PC', 'PC apagado', 'Abiertas en el PC'],
+  fr: ['maintenant', 'En direct', '', 'On', 'Off', 'Lieu', 'Au bureau', 'Ailleurs', 'App', 'Aucune app', 'Appareils', 'Connecté', 'Déconnecté', 'En lecture', 'En pause', 'Rien en écoute', 'Appareil', 'Aucune activité en cours.', 'En direct depuis mon PC', 'PC éteint', 'Ouvertes sur le PC'],
+  de: ['jetzt', 'Live', '', 'An', 'Aus', 'Ort', 'Im Büro', 'Unterwegs', 'App', 'Keine App', 'Geräte', 'Verbunden', 'Getrennt', 'Wiedergabe', 'Pause', 'Nichts gehört', 'Gerät', 'Derzeit keine Aktivität.', 'Live von meinem PC', 'PC aus', 'Auf dem PC offen'],
+  pt: ['agora', 'Ao vivo', '', 'Ligado', 'Desligado', 'Local', 'No escritório', 'Fora de casa', 'App', 'Sem app', 'Dispositivos', 'Conectado', 'Desconectado', 'Tocando', 'Pausado', 'Nada ouvindo', 'Dispositivo', 'Nenhuma atividade em curso.', 'Ao vivo do meu PC', 'PC desligado', 'Abertas no PC'],
+  ru: ['сейчас', 'В эфире', '', 'Включен', 'Выключен', 'Место', 'В офисе', 'Вне дома', 'Приложение', 'Нет приложения', 'Устройства', 'Подключено', 'Отключено', 'Воспроизведение', 'Пауза', 'Ничего не слушаю', 'Устройство', 'Сейчас нет активности.', 'В эфире с моего ПК', 'ПК выключен', 'Открыто на ПК'],
+  ja: ['いま', 'ライブ', '', 'オン', 'オフ', '場所', 'オフィス', '外出中', 'アプリ', 'アプリなし', 'デバイス', '接続済み', '未接続', '再生中', '一時停止', '再生なし', 'デバイス', '現在アクティビティはありません。', 'PCからライブ', 'PCオフ', 'PCで開いているアプリ'],
+  zh: ['此刻', '直播', '', '开', '关', '地点', '在办公室', '外出中', '应用', '无应用', '设备', '已连接', '未连接', '播放中', '已暂停', '无播放', '设备', '当前没有活动。', '来自我的 PC 直播', 'PC 已关闭', 'PC 上打开的'],
 }
 
 const DEVICES = [
@@ -62,8 +62,9 @@ export function monta(root, {
   testi = () => ({}),
   icons = {},
 } = {}) {
-  const [title, , unknown, on, off, place, office, world, appLabel, noApp, devicesLabel,
-    connected, disconnected, playing, paused, idle, deviceLabel, nothing] = COPY[lang] || COPY.en
+  const [title, liveNow, unknown, , , place, office, world, , , devicesLabel,
+    connected, disconnected, playing, paused, idle, deviceLabel, nothing,
+    directOn, directOff, openOnPc] = COPY[lang] || COPY.en
   const custom = testi() || {}
   const statusLabels = { online: 'online', idle: 'idle', dnd: 'dnd', offline: 'offline', ...(custom.status || {}) }
   const activityLabels = { 0: 'Playing a game', 1: 'Streaming', 3: 'Watching', 5: 'Competing', ...(custom.act || {}) }
@@ -83,24 +84,32 @@ export function monta(root, {
       <header class="al-head">
         <div class="al-heading">
           <h2 class="al-title" id="${id}-title">${title}</h2>
-          <span class="al-live al-presence" data-state="offline" role="status" aria-live="polite" aria-atomic="true"><span data-value="presence"></span></span>
+          <p class="al-direct" data-state="unknown" hidden><span class="al-direct__dot" aria-hidden="true"></span><span data-value="pc"></span></p>
+          <div class="al-stamps">
+            <span class="al-live al-presence" data-state="offline" role="status" aria-live="polite" aria-atomic="true"><span data-value="presence"></span></span>
+            <div class="status-line" data-status="location">
+              <dt><span class="status-dot" aria-hidden="true"></span><span class="al-sr-only">${place}</span></dt>
+              <dd data-value="location"></dd>
+            </div>
+          </div>
         </div>
-        <dl class="al-statuses">
-          <div class="status-line" data-status="pc"><dt><span class="status-dot" aria-hidden="true"></span>PC</dt><dd data-value="pc"></dd></div>
-          <div class="status-line" data-status="location"><dt><span class="status-dot" aria-hidden="true"></span>${place}:</dt><dd data-value="location"></dd></div>
-        </dl>
+        <span class="al-onair" aria-hidden="true" hidden><span class="al-onair__dot"></span>${liveNow}</span>
       </header>
       <span class="al-symbols" aria-hidden="true"></span>
       <p class="al-empty" hidden>${nothing}</p>
       <section class="al-discord" aria-label="Discord" hidden><div class="al-games"></div></section>
       <div class="al-main">
         <div class="al-app">
-          <h3 class="al-section-title al-app__head"><span>${appLabel}</span>${pixel('03-sessione-lavoro', 'al-app__session')}</h3>
-          <div class="al-app__row">
+          <h3 class="al-section-title al-app__head">
+            <span class="al-app__title">${pixel('03-sessione-lavoro', 'al-app__session')}<span>${openOnPc}</span></span>
+            <span class="al-app__leader" aria-hidden="true"></span>
+            <span class="al-app__count" data-value="app-count">0</span>
+          </h3>
+          <div class="al-app__banner">
             <span class="al-app__logo" role="img"></span>
-            <span class="al-app__text"><b data-value="app-name"></b><span data-value="app"></span></span>
-            <ul class="al-open-apps" role="list" hidden></ul>
+            <span class="al-app__text"><b data-value="app-name"></b><span class="al-app__time" data-value="app-time" hidden></span></span>
           </div>
+          <ul class="al-open-apps" role="list" hidden></ul>
         </div>
         <div class="al-devices">
           <h3 class="al-section-title">${devicesLabel}</h3>
@@ -128,9 +137,10 @@ export function monta(root, {
   }
   const stamp = find('.al-live'), empty = find('.al-empty')
   const discordSection = find('.al-discord'), gamesBox = find('.al-games')
-  const statuses = find('.al-statuses'), main = find('.al-main')
+  const stamps = find('.al-stamps'), direct = find('.al-direct'), onair = find('.al-onair')
+  const locationLine = find('[data-status="location"]'), main = find('.al-main')
   const foot = find('.al-foot'), presenceDevices = find('.al-presence-devices')
-  const appSection = find('.al-app'), appLogo = find('.al-app__logo'), appSession = find('.al-app__session'), openApps = find('.al-open-apps')
+  const appSection = find('.al-app'), appBanner = find('.al-app__banner'), appLogo = find('.al-app__logo'), appCount = find('.al-app__count'), openApps = find('.al-open-apps')
   const music = find('.al-music'), playstate = find('.al-playstate')
   const trackLink = find('.al-track__lines a'), artists = find('.al-artists'), album = find('.al-album')
   const output = find('.al-output'), outputIcon = find('.al-output__icon'), outputText = find('.al-output__text')
@@ -139,6 +149,8 @@ export function monta(root, {
   let track = null, anchor = 0, frame = 0, logoKey = null, devicesKey = '', discordKey = '', appKey = '', lastAppId = null
   let openAppsKey = null
   let trackKey = null, liveKey = null, flashSeq = 0
+  let appCountValue = null, lastLocationState = null, currentForeground = null
+  let timerAppId = '', timerSince = 0, timerLocalSince = 0
   const seenApps = new Set()
   let lastSnapshot = null
 
@@ -188,17 +200,47 @@ export function monta(root, {
     placeholder()
   }
 
+  function elapsedLabel(ms) {
+    const total = Math.max(0, Math.floor(ms / 1000))
+    if (total < 60) return `${total}s`
+    const minutes = Math.floor(total / 60)
+    if (minutes < 60) return `${minutes}m ${String(total % 60).padStart(2, '0')}s`
+    return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, '0')}m`
+  }
+
+  function refreshAppTime() {
+    const element = values.get('app-time')
+    if (!element || document.hidden) return
+    const since = timerSince || timerLocalSince
+    if (!currentForeground || !since) {
+      element.hidden = true
+      setText(element, '')
+      return
+    }
+    element.hidden = false
+    const label = elapsedLabel(Date.now() - since)
+    if (element.textContent !== label) {
+      element.textContent = label
+      if (label) {
+        element.classList.remove('is-tick')
+        void element.offsetWidth
+        element.classList.add('is-tick')
+      }
+    }
+  }
+
   function renderOpenApps(list) {
     const key = list.map((app) => `${appIconKey(app)}|${app.id || ''}|${app.name || ''}`).join('~')
     if (key === openAppsKey) return
     openAppsKey = key
     openApps.replaceChildren()
     openApps.hidden = !list.length
-    for (const app of list) {
+    list.forEach((app, index) => {
       const item = document.createElement('li')
-      item.className = 'al-open-app'
+      item.className = 'al-open-app is-new'
+      item.style.setProperty('--i', String(index))
       item.dataset.app = app.id || ''
-      const label = String(app.name || app.id || '').replace(/-desktop$/i, '')
+      const label = String(app.name || app.id || '')
       if (label) item.title = label
       const icon = document.createElement('span')
       icon.className = 'al-open-app__icon'
@@ -209,7 +251,7 @@ export function monta(root, {
       name.textContent = label
       item.append(icon, name)
       openApps.append(item)
-    }
+    })
   }
 
   function draw() {
@@ -292,9 +334,17 @@ export function monta(root, {
     }
 
     const online = data('pc')?.online
-    setState('pc', online == null ? 'unknown' : online ? 'on' : 'off', online == null ? unknown : online ? on : off)
+    direct.dataset.state = online == null ? 'unknown' : online ? 'on' : 'off'
+    setText(values.get('pc'), online == null ? '' : online ? directOn : directOff)
     const where = data('location')?.value
     setState('location', where || 'unknown', where === 'ufficio' ? office : where === 'mondo' ? world : unknown)
+    const nextLocationState = where || 'unknown'
+    if (lastLocationState && nextLocationState !== lastLocationState) {
+      locationLine.classList.remove('is-stamped')
+      void locationLine.offsetWidth
+      locationLine.classList.add('is-stamped')
+    }
+    lastLocationState = nextLocationState
 
     const current = data('app')
     // Tutte le app aperte arrivano dal contratto; la prima è quella in primo
@@ -315,12 +365,10 @@ export function monta(root, {
     const foreground = appList[0] || null
     const openList = appList.slice(1)
     const appAvailable = Boolean(foreground)
-    appSession.hidden = !appAvailable
-    const appName = appAvailable ? String(foreground.name || '').replace(/-desktop$/i, '') : ''
-    const appDescription = appAvailable ? appName : fresh('app') ? noApp : unknown
-    appLogo.setAttribute('aria-label', `${appLabel}: ${appDescription}`)
+    currentForeground = foreground
+    const appName = appAvailable ? String(foreground.name || foreground.id || '') : ''
+    appLogo.setAttribute('aria-label', appAvailable ? appName : '')
     setText(values.get('app-name'), appName)
-    setText(values.get('app'), appAvailable ? '' : appDescription)
     const nextLogoKey = foreground ? appIconKey(foreground) : 'empty'
     if (nextLogoKey !== logoKey) {
       logoKey = nextLogoKey
@@ -330,9 +378,36 @@ export function monta(root, {
       appLogo.classList.toggle('is-pixel', Boolean(foreground) && !realIcon)
       if (foreground) fillAppIcon(appLogo, foreground, { pixelFallback: true })
     }
+    // Il tempo sotto il nome riparte quando cambia l'app in primo piano.
+    const appId = foreground ? String(foreground.id || foreground.icon || foreground.name || '') : ''
+    const since = Number.isSafeInteger(current?.since) ? current.since : 0
+    if (foreground) {
+      if (appId !== timerAppId) {
+        timerAppId = appId
+        timerSince = since
+        timerLocalSince = since ? 0 : Date.now()
+      } else if (since && since !== timerSince) {
+        timerSince = since
+        timerLocalSince = 0
+      }
+    } else {
+      timerAppId = ''
+      timerSince = 0
+      timerLocalSince = 0
+    }
+    const nextCount = appAvailable ? appList.length : 0
+    if (nextCount !== appCountValue) {
+      setText(values.get('app-count'), String(nextCount))
+      if (appCountValue != null && appCount) {
+        appCount.classList.remove('is-changed')
+        void appCount.offsetWidth
+        appCount.classList.add('is-changed')
+      }
+      appCountValue = nextCount
+    }
+    refreshAppTime()
     renderOpenApps(openList)
     // 01 e 02/12: la finestra attiva sostituisce l'icona generica; il cambio e il ritorno durano poco.
-    const appId = foreground ? String(foreground.id || foreground.icon || foreground.name || '') : ''
     const nextAppKey = appAvailable ? `app:${appId}` : fresh('app') ? 'empty-app' : 'unknown'
     if (nextAppKey !== appKey) {
       const previous = appKey
@@ -342,6 +417,12 @@ export function monta(root, {
         const flash = ++flashSeq
         symbols.innerHTML = pixel(returning ? '12-ritorno-app' : '02-cambio-app', 'al-symbols__flash')
         setTimeout(() => { if (flashSeq === flash) symbols.replaceChildren() }, 1600)
+        if (appBanner) {
+          appBanner.classList.remove('is-changed')
+          void appBanner.offsetWidth
+          appBanner.classList.add('is-changed')
+          setTimeout(() => appBanner.classList.remove('is-changed'), 900)
+        }
       }
       if (appAvailable) seenApps.add(appId)
       lastAppId = appId || lastAppId
@@ -384,7 +465,9 @@ export function monta(root, {
     const noActivity = !discord.length && !current && !hasTrack && (!hasSignal || (fresh('app') && fresh('spotify')))
     root.dataset.empty = String(noActivity)
     empty.hidden = !noActivity
-    statuses.hidden = noActivity || !hasSignal
+    stamps.hidden = noActivity || !hasSignal
+    direct.hidden = noActivity || !hasSignal || online == null
+    onair.hidden = noActivity || online !== true
     main.hidden = noActivity || !hasSignal
     appSection.hidden = noActivity || !hasSignal
     music.hidden = noActivity || !hasTrack
@@ -463,13 +546,15 @@ export function monta(root, {
     if (showStack && !stack.hasChildNodes()) stack.innerHTML = pixel('09-coda-ascolto', 'al-record__stack-pixel')
     cover.parentElement.hidden = !showStack
   })
-  const visibility = () => syncTick()
+  const visibility = () => { syncTick(); refreshAppTime() }
   document.addEventListener('visibilitychange', visibility)
   render(null)
+  const appClock = setInterval(refreshAppTime, 1000)
   const unsubscribe = ascoltaAttivita(render)
   const unsubscribePresence = onPresence?.(() => render(lastSnapshot))
   return () => {
     stopTick()
+    clearInterval(appClock)
     document.removeEventListener('visibilitychange', visibility)
     unsubscribe()
     unsubscribePresence?.()
