@@ -53,6 +53,87 @@ function rotazione(chiave) {
   return (gradi < 0 ? -ampiezza : ampiezza).toFixed(1)
 }
 
+function hash32(text) {
+  let hash = 2166136261
+  for (const character of String(text)) {
+    hash ^= character.codePointAt(0)
+    hash = Math.imul(hash, 16777619)
+  }
+  return hash >>> 0
+}
+
+// PRNG deterministico: lo stesso brano dà sempre le stesse macchie e le stesse
+// particelle, un brano diverso le cambia tutte.
+function mulberry32(seed) {
+  let a = seed >>> 0
+  return () => {
+    a = (a + 0x6D2B79F5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+const colorDistance = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2])
+const rgb = (color) => `rgb(${color[0]} ${color[1]} ${color[2]})`
+
+// Palette dalla copertina: tre colori distinti campionati su una miniatura.
+// Le copertine sono servite con CORS aperto (mzstatic e scdn), quindi il
+// canvas non si sporca; se qualcosa va storto vale il fallback dal seed.
+const paletteCache = new Map()
+function paletteFromCover(url) {
+  if (paletteCache.has(url)) return paletteCache.get(url)
+  const promise = new Promise((resolve) => {
+    const image = new Image()
+    image.crossOrigin = 'anonymous'
+    image.onload = () => {
+      try {
+        const canvas = document.createElement('canvas')
+        canvas.width = 24
+        canvas.height = 24
+        const context = canvas.getContext('2d', { willReadFrequently: true })
+        context.drawImage(image, 0, 0, 24, 24)
+        const { data } = context.getImageData(0, 0, 24, 24)
+        const buckets = new Map()
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3] < 128) continue
+          const key = `${data[i] >> 4}/${data[i + 1] >> 4}/${data[i + 2] >> 4}`
+          const bucket = buckets.get(key) || { r: 0, g: 0, b: 0, n: 0 }
+          bucket.r += data[i]
+          bucket.g += data[i + 1]
+          bucket.b += data[i + 2]
+          bucket.n++
+          buckets.set(key, bucket)
+        }
+        const colors = []
+        for (const bucket of [...buckets.values()].sort((a, b) => b.n - a.n)) {
+          const color = [bucket.r / bucket.n, bucket.g / bucket.n, bucket.b / bucket.n].map(Math.round)
+          if (colors.every((other) => colorDistance(color, other) > 48)) colors.push(color)
+          if (colors.length === 3) break
+        }
+        resolve(colors.length ? colors.map(rgb) : null)
+      } catch {
+        resolve(null)
+      }
+    }
+    image.onerror = () => resolve(null)
+    image.src = url
+  })
+  paletteCache.set(url, promise)
+  return promise
+}
+
+// Senza copertina (o canvas non leggibile) i colori nascono dal seed del brano.
+function fallbackPalette(seed) {
+  const rng = mulberry32(seed)
+  const hue = Math.floor(rng() * 360)
+  return [
+    `hsl(${hue} 42% 52%)`,
+    `hsl(${(hue + 42) % 360} 48% 42%)`,
+    `hsl(${(hue + 205) % 360} 38% 58%)`,
+  ]
+}
+
 export function monta(root, {
   lang = 'it',
   brand,
@@ -122,6 +203,7 @@ export function monta(root, {
           <div class="al-record"><img alt="" width="112" height="112" decoding="async" loading="lazy" hidden><span class="al-record__stack" aria-hidden="true"></span></div>
           <div class="al-track__lines"><b><a target="_blank" rel="noopener noreferrer"></a></b><span class="al-artists"></span><span class="al-album"></span><span class="al-output"><span class="al-output__icon" aria-hidden="true"></span><span class="al-output__text"></span></span></div>
         </div>
+        <div class="al-groove" aria-hidden="true"></div>
         <div class="al-timeline" hidden><div class="al-timeline__track"><div class="al-timeline__fill"></div></div><small>${pixel('11-tempo-trascorso', 'al-timeline__pixel')}<span class="al-timeline__clock"></span></small></div>
       </div>
       <footer class="al-foot" hidden><span data-value="active-on"></span><div class="al-presence-devices"></div></footer>
@@ -145,6 +227,7 @@ export function monta(root, {
   const trackLink = find('.al-track__lines a'), artists = find('.al-artists'), album = find('.al-album')
   const output = find('.al-output'), outputIcon = find('.al-output__icon'), outputText = find('.al-output__text')
   const cover = find('.al-record img'), stack = find('.al-record__stack'), timeline = find('.al-timeline'), bar = find('.al-timeline__fill'), times = find('.al-timeline__clock')
+  const groove = find('.al-groove')
   const symbols = find('.al-symbols')
   let track = null, anchor = 0, frame = 0, logoKey = null, devicesKey = '', discordKey = '', appKey = '', lastAppId = null
   let openAppsKey = null
@@ -153,6 +236,11 @@ export function monta(root, {
   // secondo, il tempo dell'animazione dalla vecchia alla nuova.
   const SONG_MEMORY_MS = 5000
   let lastSongKey = '', lastSong = null, previousSong = null, previousSongAt = 0, switchTimer = 0
+  // Cartone colorato sotto la canzone: macchie e particelle calcolate dal
+  // brano, colori presi dalla copertina. Una copertina rotta si riprova dopo
+  // mezzo minuto invece di essere ritentata a ogni giro.
+  let grooveKey = '', grooveSeed = 0, grooveArtwork = ''
+  let brokenArtwork = '', brokenAt = 0
   let appCountValue = null, lastLocationState = null, currentForeground = null
   let timerAppId = '', timerSince = 0, timerLocalSince = 0
   const seenApps = new Set()
@@ -288,6 +376,45 @@ export function monta(root, {
   // Cambio brano: la copertina uscente scivola via mentre quella nuova entra.
   // L'animazione dura poco; la memoria del brano precedente resta per
   // SONG_MEMORY_MS e poi si svuota da sola.
+  // Il cartone colorato sotto la canzone: macchie e particelle calcolate dal
+// seed del brano, colori presi dalla copertina (o dal seed se manca).
+  function seedGroove(key, artworkUrl) {
+    grooveKey = key
+    grooveSeed = hash32(key)
+    grooveArtwork = artworkUrl || ''
+    const rng = mulberry32(grooveSeed)
+    groove.style.setProperty('--m1x', `${10 + rng() * 35}%`)
+    groove.style.setProperty('--m1y', `${10 + rng() * 80}%`)
+    groove.style.setProperty('--m2x', `${55 + rng() * 40}%`)
+    groove.style.setProperty('--m2y', `${10 + rng() * 80}%`)
+    groove.replaceChildren()
+    const count = 5 + Math.floor(rng() * 3)
+    for (let i = 0; i < count; i++) {
+      const particle = document.createElement('span')
+      particle.className = 'al-groove__particle'
+      particle.style.setProperty('--x', `${(rng() * 100).toFixed(1)}%`)
+      particle.style.setProperty('--s', `${3 + Math.floor(rng() * 4)}px`)
+      particle.style.setProperty('--d', `${(4 + rng() * 5).toFixed(1)}s`)
+      particle.style.setProperty('--delay', `${(rng() * 6).toFixed(1)}s`)
+      particle.style.setProperty('--drift', `${((rng() - 0.5) * 40).toFixed(0)}px`)
+      groove.append(particle)
+    }
+    groove.classList.remove('is-new')
+    void groove.offsetWidth
+    groove.classList.add('is-new')
+    applyPalette(key, grooveArtwork, grooveSeed)
+  }
+
+  async function applyPalette(key, artworkUrl, seed) {
+    const colors = artworkUrl ? await paletteFromCover(artworkUrl) : null
+    if (grooveKey !== key) return // nel frattempo è cambiato il brano
+    const palette = colors?.length ? colors : fallbackPalette(seed)
+    groove.style.setProperty('--g1', palette[0])
+    groove.style.setProperty('--g2', palette[1] || palette[0])
+    groove.style.setProperty('--g3', palette[2] || palette[1] || palette[0])
+    groove.style.setProperty('--gp', palette[1] || palette[0])
+  }
+
   function animateSongSwitch(from) {
     const record = cover.parentElement
     clearTimeout(switchTimer)
@@ -303,6 +430,7 @@ export function monta(root, {
       outgoing.height = 112
       outgoing.decoding = 'async'
       outgoing.setAttribute('aria-hidden', 'true')
+      outgoing.addEventListener('error', () => outgoing.remove())
       record.append(outgoing)
     }
     music.classList.add('is-switch')
@@ -503,6 +631,9 @@ export function monta(root, {
         animateSongSwitch(previousSong)
       }
       lastSongKey = songKey
+      // Il cartone si ri-semina a ogni brano; senza musica si svuota.
+      if (songKey) seedGroove(songKey, track?.artworkUrl || '')
+      else { grooveKey = ''; grooveArtwork = ''; groove.replaceChildren() }
     }
     lastSong = hasTrack ? track : null
     if (previousSong && Date.now() - previousSongAt > SONG_MEMORY_MS) previousSong = null
@@ -541,17 +672,27 @@ export function monta(root, {
       outputIcon.innerHTML = deviceLine ? pixel('06-uscita-audio', 'al-output__pixel') : ''
     }
     output.hidden = !deviceLine
+    // Una copertina che non carica non resta rotta: si nasconde, compare la pila
+    // di dischi e si riprova dopo mezzo minuto invece di ritentare a ogni giro.
     const artwork = track?.artworkUrl || ''
-    if (artwork !== cover.getAttribute('src')) {
-      if (artwork) cover.src = artwork
+    const broken = Boolean(artwork && artwork === brokenArtwork && Date.now() - brokenAt < 30_000)
+    const shown = artwork && !broken ? artwork : ''
+    if (shown !== (cover.getAttribute('src') || '')) {
+      if (shown) cover.src = shown
       else cover.removeAttribute('src')
-      cover.hidden = !artwork
+    }
+    cover.hidden = !shown
+    // La copertina è arrivata in ritardo rispetto al brano: il cartone prende
+    // i suoi colori appena è disponibile.
+    if (shown && shown !== grooveArtwork) {
+      grooveArtwork = shown
+      applyPalette(grooveKey, shown, grooveSeed)
     }
     // 09: senza copertina vera, la pila di dischi prende il suo posto.
-    const showStack = hasTrack && !artwork
+    const showStack = hasTrack && !shown
     stack.hidden = !showStack
     if (showStack && !stack.hasChildNodes()) stack.innerHTML = pixel('09-coda-ascolto', 'al-record__stack-pixel')
-    cover.parentElement.hidden = !artwork
+    cover.parentElement.hidden = !shown
     timeline.hidden = !track?.durationMs
     anchor = track?.observedAt || sections.spotify?.updatedAt || 0
     syncTick()
@@ -582,13 +723,9 @@ export function monta(root, {
   }
 
   cover.addEventListener('error', () => {
-    cover.hidden = true
-    cover.removeAttribute('src')
-    // Se la copertina non arriva, la pila dei dischi resta al suo posto.
-    const showStack = Boolean(track?.title)
-    stack.hidden = !showStack
-    if (showStack && !stack.hasChildNodes()) stack.innerHTML = pixel('09-coda-ascolto', 'al-record__stack-pixel')
-    cover.parentElement.hidden = !showStack
+    // Viene ricordato l'URL rotto: il render lo nasconde e lo riprova tra 30 s.
+    brokenArtwork = cover.getAttribute('src') || ''
+    brokenAt = Date.now()
   })
   const visibility = () => { syncTick(); refreshAppTime() }
   document.addEventListener('visibilitychange', visibility)

@@ -8,6 +8,7 @@ import { readStarlinkDevices } from '../sources/starlink.mjs'
 import { createSpotifyReader } from '../sources/spotify-oauth.mjs'
 import { readForegroundApp } from './foreground.mjs'
 import { createLocalSpotifyReader } from './spotify-local.mjs'
+import { createCoverResolver } from './spotify-cover.mjs'
 import { createConfiguredPublisher } from './publisher.mjs'
 import { uploadActivityIcon } from './icons.mjs'
 
@@ -353,7 +354,9 @@ export async function runCollector({
   // La fonte web ha un quota giornaliero e passa dal gate; quella locale legge
   // il PC a ogni giro, come gli altri sensori della sessione.
   const web = config.spotifySource === 'web'
-  const reader = readSpotify ?? (web ? createSpotifyReader() : createLocalSpotifyReader())
+  const reader = readSpotify ?? (web ? createSpotifyReader() : createLocalSpotifyReader({
+    resolveCover: createCoverResolver({ cacheFile: path.join(config.stateDir, 'spotify-covers.json') }),
+  }))
   const spotify = mode === 'session'
     ? (web ? createSpotifyGate({ readSpotify: reader, config, now }) : reader)
     : readSpotify

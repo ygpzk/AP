@@ -71,14 +71,16 @@ function section(data, updatedAt, ttl, current) {
   }
 }
 
-// Copertine: Spotify (i.scdn.co) o Apple (is*.mzstatic.com), da cui il
-// collector risolve l'immagine quando la fonte è il titolo della finestra.
+// Copertine: Spotify (i.scdn.co), Apple (is*.mzstatic.com) o Deezer
+// (cdn-images.dzcdn.net), da cui il collector risolve l'immagine quando la
+// fonte è il titolo della finestra.
 const ARTWORK_HOST = /^is\d{1,2}(-ssl)?\.mzstatic\.com$/
+const DEEZER_ARTWORK_HOST = /^([a-z]-)?cdns?-images\.dzcdn\.net$/
 function artworkUrl(value) {
   try {
     const url = new URL(value)
     if (url.protocol !== 'https:') return null
-    return url.hostname === 'i.scdn.co' || ARTWORK_HOST.test(url.hostname) ? url.href : null
+    return url.hostname === 'i.scdn.co' || ARTWORK_HOST.test(url.hostname) || DEEZER_ARTWORK_HOST.test(url.hostname) ? url.href : null
   } catch {
     return null
   }

@@ -31,9 +31,10 @@ personale.
   di default il collector legge il brano dal PC, dal titolo della finestra di
   Spotify («Artista - Brano» quando suona, «Spotify» in pausa o fermo): nessun
   token, nessun quota, e viene letta solo quella finestra. La copertina la
-  risolve la ricerca iTunes (`activity/windows/spotify-cover.mjs`, host
-  mzstatic ammessi dal contratto e dalla CSP) al cambio di brano, con cache e
-  retry. Con `spotifySource: "web"` usa invece la Web API in sola lettura del
+  risolve la ricerca iTunes, con Deezer di riserva per i brani che iTunes non
+  ha (`activity/windows/spotify-cover.mjs`, host mzstatic e dzcdn ammessi dal
+  contratto e dalla CSP): cache in memoria e su disco, retry se la rete
+  fallisce, seconda query più corta se la prima non trova il brano. Con `spotifySource: "web"` usa invece la Web API in sola lettura del
   proprio account Premium con OAuth PKCE e token protetto da DPAPI Windows, a
   intervalli propri (`spotifyPollMs`, 10 s con un brano caricato;
   `spotifyIdlePollMs`, 60 s senza musica) perché in development mode il quota
@@ -84,6 +85,10 @@ bandiere stanno nel sito. Per Attività usa il feed condiviso e le fonti indicat
   loghi delle altre app aperte un poco meno opachi. Al cambio di brano il
   cartoncino ricorda la canzone precedente per alcuni secondi e anima il
   passaggio: la copertina uscente scivola via mentre entra quella nuova.
+  Sotto la canzone c'è un cartone colorato (`.al-groove`): le macchie prendono
+  i colori dalla copertina (palette estratta via canvas, con fallback dal seed
+  del brano) e le particelle sono calcolate in modo deterministico dal brano,
+  così lo stesso brano ha sempre le stesse particelle.
 - `activity/`: contratto, collector e sorgenti Starlink/Spotify; `activity/windows/`
   contiene il collector, il sensore della sessione (app in primo piano, app aperte
   e relativi loghi) e l’host del servizio Windows.

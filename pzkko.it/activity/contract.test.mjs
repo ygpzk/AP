@@ -143,6 +143,11 @@ test('accetta le copertine Apple mzstatic e rifiuta host simili', () => {
   assert.equal(cleanSnapshot(input, instant).sections.spotify.data.artworkUrl, null)
   input.sections.spotify.data.artworkUrl = 'https://mzstatic.com/x.jpg'
   assert.equal(cleanSnapshot(input, instant).sections.spotify.data.artworkUrl, null)
+  input.sections.spotify.data.artworkUrl = 'https://cdn-images.dzcdn.net/images/cover/abc/500x500-000000-80-0-0.jpg'
+  assert.equal(cleanSnapshot(input, instant).sections.spotify.data.artworkUrl,
+    'https://cdn-images.dzcdn.net/images/cover/abc/500x500-000000-80-0-0.jpg')
+  input.sections.spotify.data.artworkUrl = 'https://cdn-images.dzcdn.net.evil.example/x.jpg'
+  assert.equal(cleanSnapshot(input, instant).sections.spotify.data.artworkUrl, null)
 })
 
 test('expires sections independently', () => {
