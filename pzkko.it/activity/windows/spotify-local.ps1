@@ -11,11 +11,24 @@ $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 
 try {
-  $process = Get-Process -Name $ProcessName -ErrorAction SilentlyContinue | Select-Object -First 1
-  if (-not $process) { [Console]::WriteLine('null'); exit 0 }
-  $title = [SpotifyWindowNative]::FindTitle($process.Id)
+  # Spotify tiene attivi più processi (helper, crash handler, …): quello con la
+  # finestra del brano non è necessariamente il primo. Si guardano tutti e si
+  # preferisce un titolo di brano a uno che è solo il nome dell'app.
+  $appTitle = $null
+  $trackTitle = $null
+  foreach ($process in @(Get-Process -Name $ProcessName -ErrorAction SilentlyContinue)) {
+    $candidate = [SpotifyWindowNative]::FindTitle($process.Id)
+    if ([string]::IsNullOrWhiteSpace($candidate)) { continue }
+    $candidate = $candidate.Trim()
+    if ($candidate -like 'Spotify*') {
+      if (-not $appTitle) { $appTitle = $candidate }
+    } else {
+      $trackTitle = $candidate
+      break
+    }
+  }
+  $title = if ($trackTitle) { $trackTitle } else { $appTitle }
   if ([string]::IsNullOrWhiteSpace($title)) { [Console]::WriteLine('null'); exit 0 }
-  $title = $title.Trim()
   # In pausa o fermo il titolo torna a essere solo il nome dell'app.
   if ($title -like 'Spotify*') { [Console]::WriteLine('null'); exit 0 }
   $parts = $title -split ' - ', 2
