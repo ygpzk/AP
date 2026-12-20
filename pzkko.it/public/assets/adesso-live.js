@@ -1,6 +1,6 @@
 import { ascoltaAttivita } from './activity-feed.js'
 import { spotifyPosition } from './spotify-time.js'
-import { appIconMarkup, appIconUrl, deviceIcon } from './chat-icons.js'
+import { deviceIcon } from './chat-icons.js'
 import { ICONS } from './icons.js'
 
 // Il cartoncino «adesso» usa la carta e i caratteri del muro pzkko.
@@ -8,6 +8,8 @@ import { ICONS } from './icons.js'
 // I simbolini pixel (art/adesso-pixel) raccontano lo stato senza sostituire i loghi veri.
 const PIXEL = (name) => `/art/adesso-pixel/${name}.png`
 const pixel = (name, className = '') => `<img class="al-pixel${className ? ` ${className}` : ''}" src="${PIXEL(name)}" alt="" aria-hidden="true" width="18" height="18" decoding="async">`
+// Segnaposto neutro per un'app senza logo vero né marchio conosciuto.
+const GENERIC_APP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 9.5h17" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="6.5" cy="7.3" r=".8" fill="currentColor"/><circle cx="9" cy="7.3" r=".8" fill="currentColor"/></svg>'
 const COPY = {
   it: ['adesso', 'In diretta', '', 'Acceso', 'Spento', 'Luogo', 'In ufficio', 'In giro per il mondo', 'App', 'Nessuna app', 'Dispositivi', 'Connesso', 'Non connesso', 'In riproduzione', 'In pausa', 'Nessun ascolto', 'Dispositivo', 'Nessuna attività in corso.'],
   en: ['right now', 'Live', '', 'On', 'Off', 'Place', 'At the office', 'Out in the world', 'App', 'No app', 'Devices', 'Connected', 'Disconnected', 'Playing', 'Paused', 'Nothing playing', 'Device', 'No activity right now.'],
@@ -97,6 +99,7 @@ export function monta(root, {
           <div class="al-app__row">
             <span class="al-app__logo" role="img"></span>
             <span class="al-app__text"><b data-value="app-name"></b><span data-value="app"></span></span>
+            <ul class="al-open-apps" role="list" hidden></ul>
           </div>
         </div>
         <div class="al-devices">
@@ -127,16 +130,87 @@ export function monta(root, {
   const discordSection = find('.al-discord'), gamesBox = find('.al-games')
   const statuses = find('.al-statuses'), main = find('.al-main')
   const foot = find('.al-foot'), presenceDevices = find('.al-presence-devices')
-  const appSection = find('.al-app'), appLogo = find('.al-app__logo'), appSession = find('.al-app__session')
+  const appSection = find('.al-app'), appLogo = find('.al-app__logo'), appSession = find('.al-app__session'), openApps = find('.al-open-apps')
   const music = find('.al-music'), playstate = find('.al-playstate')
   const trackLink = find('.al-track__lines a'), artists = find('.al-artists'), album = find('.al-album')
   const output = find('.al-output'), outputIcon = find('.al-output__icon'), outputText = find('.al-output__text')
   const cover = find('.al-record img'), stack = find('.al-record__stack'), timeline = find('.al-timeline'), bar = find('.al-timeline__fill'), times = find('.al-timeline__clock')
   const symbols = find('.al-symbols')
   let track = null, anchor = 0, frame = 0, logoKey = null, devicesKey = '', discordKey = '', appKey = '', lastAppId = null
+  let openAppsKey = null
   let trackKey = null, liveKey = null, flashSeq = 0
   const seenApps = new Set()
   let lastSnapshot = null
+
+  function appBrand(app) {
+    if (!app) return null
+    return ICONS[app.icon] ? app.icon : ICONS[app.id] ? app.id : null
+  }
+
+  function appCustomIcon(app) {
+    return app && !appBrand(app) && /^[a-f0-9]{16}$/.test(app.icon) ? `/api/activity-icon?icon=${app.icon}` : null
+  }
+
+  function appIconKey(app) {
+    const mark = appBrand(app)
+    if (mark) return `brand:${mark}`
+    if (appCustomIcon(app)) return `file:${app.icon}`
+    return `generic:${app?.id || app?.icon || 'app'}`
+  }
+
+  // Logo vero: marchio SVG se conosciuto, altrimenti la PNG estratta dal
+  // sistema. Il segnaposto compare solo quando manca davvero il logo.
+  function fillAppIcon(host, app, { pixelFallback = false } = {}) {
+    host.replaceChildren()
+    host.style.setProperty('--r', `${rotazione(app?.id || app?.icon || 'app')}deg`)
+    const logo = appBrand(app)
+    if (logo) { host.innerHTML = brand?.(logo) || ''; return }
+    const custom = appCustomIcon(app)
+    const placeholder = () => {
+      host.replaceChildren()
+      host.innerHTML = pixelFallback ? pixel('01-finestra-attiva', 'al-app__fallback') : GENERIC_APP
+    }
+    if (custom) {
+      const image = document.createElement('img')
+      image.className = 'pixel-icon'
+      image.alt = ''
+      image.width = 40
+      image.height = 40
+      image.decoding = 'async'
+      image.src = custom
+      image.addEventListener('error', () => {
+        if (image.parentNode !== host) return
+        placeholder()
+      }, { once: true })
+      host.append(image)
+      return
+    }
+    placeholder()
+  }
+
+  function renderOpenApps(list) {
+    const key = list.map((app) => `${appIconKey(app)}|${app.id || ''}|${app.name || ''}`).join('~')
+    if (key === openAppsKey) return
+    openAppsKey = key
+    openApps.replaceChildren()
+    openApps.hidden = !list.length
+    for (const app of list) {
+      const item = document.createElement('li')
+      item.className = 'al-open-app'
+      item.dataset.app = app.id || ''
+      const label = String(app.name || app.id || '').replace(/-desktop$/i, '')
+      if (label) item.title = label
+      const icon = document.createElement('span')
+      icon.className = 'al-open-app__icon'
+      icon.setAttribute('aria-hidden', 'true')
+      fillAppIcon(icon, app)
+      const name = document.createElement('span')
+      name.className = 'al-open-app__name'
+      name.textContent = label
+      item.append(icon, name)
+      openApps.append(item)
+    }
+  }
 
   function draw() {
     if (!track?.durationMs) return
@@ -223,47 +297,46 @@ export function monta(root, {
     setState('location', where || 'unknown', where === 'ufficio' ? office : where === 'mondo' ? world : unknown)
 
     const current = data('app')
-    const appAvailable = Boolean(current)
+    // Tutte le app aperte arrivano dal contratto; la prima è quella in primo
+    // piano. Gli snapshot vecchi hanno solo l'app attiva.
+    const appList = []
+    if (current) {
+      const seen = new Set()
+      const add = (entry) => {
+        if (!entry || typeof entry !== 'object' || appList.length >= 10) return
+        const key = String(entry.id || entry.icon || entry.name || '')
+        if (!key || seen.has(key)) return
+        seen.add(key)
+        appList.push(entry)
+      }
+      add(current)
+      if (Array.isArray(current.apps)) for (const entry of current.apps) add(entry)
+    }
+    const foreground = appList[0] || null
+    const openList = appList.slice(1)
+    const appAvailable = Boolean(foreground)
     appSession.hidden = !appAvailable
-    const appName = appAvailable ? String(current.name || '').replace(/-desktop$/i, '') : ''
+    const appName = appAvailable ? String(foreground.name || '').replace(/-desktop$/i, '') : ''
     const appDescription = appAvailable ? appName : fresh('app') ? noApp : unknown
     appLogo.setAttribute('aria-label', `${appLabel}: ${appDescription}`)
     setText(values.get('app-name'), appName)
     setText(values.get('app'), appAvailable ? '' : appDescription)
-    const logo = current && (ICONS[current.icon] ? current.icon : ICONS[current.id] ? current.id : null)
-    const customIcon = current && !logo && /^[a-f0-9]{16}$/.test(current.icon) ? `/api/activity-icon?icon=${current.icon}` : null
-    const fallback = current && !logo && !customIcon ? appIconUrl(current.id || current.icon || 'app') : null
-    const nextLogoKey = current
-      ? (logo ? `brand:${logo}` : customIcon ? `file:${current.icon}` : `fallback:${fallback}`)
-      : 'empty'
+    const nextLogoKey = foreground ? appIconKey(foreground) : 'empty'
     if (nextLogoKey !== logoKey) {
       logoKey = nextLogoKey
+      const realIcon = Boolean(foreground && (appBrand(foreground) || appCustomIcon(foreground)))
       appLogo.replaceChildren()
-      appLogo.style.setProperty('--r', `${rotazione(current?.id || current?.icon || 'app')}deg`)
-      appLogo.classList.toggle('is-generic', !current)
-      if (logo) appLogo.innerHTML = brand?.(logo) || ''
-      else if (customIcon) {
-        const image = document.createElement('img')
-        image.className = 'pixel-icon'
-        image.alt = ''
-        image.width = 40
-        image.height = 40
-        image.decoding = 'async'
-        image.src = customIcon
-        image.addEventListener('error', () => {
-          appLogo.innerHTML = appIconMarkup(current?.id || current?.icon || 'app')
-        }, { once: true })
-        appLogo.append(image)
-      } else if (fallback) appLogo.innerHTML = appIconMarkup(current.id || current.icon || 'app')
+      appLogo.classList.toggle('is-generic', !foreground)
+      appLogo.classList.toggle('is-pixel', Boolean(foreground) && !realIcon)
+      if (foreground) fillAppIcon(appLogo, foreground, { pixelFallback: true })
     }
+    renderOpenApps(openList)
     // 01 e 02/12: la finestra attiva sostituisce l'icona generica; il cambio e il ritorno durano poco.
-    const appId = current ? String(current.id || current.icon || current.name || '') : ''
+    const appId = foreground ? String(foreground.id || foreground.icon || foreground.name || '') : ''
     const nextAppKey = appAvailable ? `app:${appId}` : fresh('app') ? 'empty-app' : 'unknown'
     if (nextAppKey !== appKey) {
       const previous = appKey
       appKey = nextAppKey
-      appLogo.classList.toggle('is-pixel', appAvailable && !logo && !customIcon)
-      if (appAvailable && !logo && !customIcon) appLogo.innerHTML = pixel('01-finestra-attiva', 'al-app__fallback')
       if (appAvailable && previous.startsWith('app:')) {
         const returning = seenApps.has(appId) && lastAppId !== appId
         const flash = ++flashSeq

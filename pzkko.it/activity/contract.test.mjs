@@ -17,7 +17,15 @@ function baseSnapshot() {
       },
       app: {
         updatedAt: instant,
-        data: { foreground: { id: 'editor', name: 'Editor', icon: 'vscode', windowTitle: 'private file.txt' } },
+        data: {
+          foreground: { id: 'editor', name: 'Editor', icon: 'vscode', windowTitle: 'private file.txt' },
+          apps: [
+            { id: 'editor', name: 'Editor', icon: 'vscode', foreground: true, path: 'C:\\private\\editor.exe' },
+            { id: 'chrome', name: 'chrome', icon: '0123456789abcdef', windowTitle: 'segreto' },
+            { id: 'editor', name: 'Doppione', icon: 'app' },
+            { id: 'bad id', name: 'Non valida', icon: 'app' },
+          ],
+        },
       },
       spotify: {
         updatedAt: instant,
@@ -60,11 +68,48 @@ test('the SE does not determine location when the 16 Pro is absent', () => {
 
 test('projects only approved foreground-app and Spotify fields', () => {
   const result = cleanSnapshot(baseSnapshot(), instant)
-  assert.deepEqual(result.sections.app.data, { id: 'editor', name: 'Editor', icon: 'vscode' })
+  assert.deepEqual(result.sections.app.data, {
+    id: 'editor',
+    name: 'Editor',
+    icon: 'vscode',
+    apps: [
+      { id: 'editor', name: 'Editor', icon: 'vscode', foreground: true },
+      { id: 'chrome', name: 'chrome', icon: '0123456789abcdef', foreground: false },
+    ],
+  })
   assert.equal('windowTitle' in result.sections.app.data, false)
+  assert.equal(JSON.stringify(result).includes('segreto'), false)
+  assert.equal(JSON.stringify(result).includes('private'), false)
   assert.equal('accessToken' in result.sections.spotify.data, false)
   assert.equal(result.sections.spotify.data.spotifyUrl, 'https://open.spotify.com/track/0123456789abcdef')
   assert.equal(result.sections.spotify.data.artworkUrl, 'https://i.scdn.co/image/example')
+})
+
+test('legacy snapshots with only the foreground app list that single app', () => {
+  const input = baseSnapshot()
+  delete input.sections.app.data.apps
+  const result = cleanSnapshot(input, instant)
+  assert.deepEqual(result.sections.app.data, {
+    id: 'editor',
+    name: 'Editor',
+    icon: 'vscode',
+    apps: [{ id: 'editor', name: 'Editor', icon: 'vscode', foreground: true }],
+  })
+})
+
+test('caps the open-app list and always puts the foreground app first', () => {
+  const input = baseSnapshot()
+  input.sections.app.data.apps = Array.from({ length: 20 }, (_, index) => ({
+    id: `app-${index}`,
+    name: `App ${index}`,
+    icon: '0123456789abcdef',
+  }))
+  const apps = cleanSnapshot(input, instant).sections.app.data.apps
+  assert.equal(apps.length, 10)
+  assert.equal(apps[0].id, 'editor')
+  assert.equal(apps[0].foreground, true)
+  assert.equal(apps.filter((app) => app.foreground).length, 1)
+  assert.equal(apps[1].id, 'app-0')
 })
 
 test('rejects non-Spotify artwork and links', () => {

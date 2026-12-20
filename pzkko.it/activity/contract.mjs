@@ -15,11 +15,40 @@ const TTL = {
   app: 20_000,
   spotify: 30_000,
 }
+const MAX_OPEN_APPS = 10
 const now = () => Date.now()
 const clampText = (value, max = 80) =>
   typeof value === 'string'
     ? value.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max)
     : ''
+
+function cleanApp(value, fallbackId = null) {
+  if (!value || typeof value !== 'object') return null
+  const id = /^[a-z0-9-]{1,48}$/.test(value.id || '') ? value.id : fallbackId
+  if (!id) return null
+  return {
+    id,
+    name: clampText(value.name, 40),
+    icon: /^[a-z0-9-]{1,48}$/.test(value.icon || '') ? value.icon : 'app',
+  }
+}
+
+function cleanOpenApps(source, foreground) {
+  if (!foreground) return []
+  const apps = []
+  const seen = new Set()
+  const add = (entry, isForeground) => {
+    if (apps.length >= MAX_OPEN_APPS) return
+    const app = cleanApp(entry)
+    if (!app || seen.has(app.id)) return
+    seen.add(app.id)
+    apps.push({ ...app, foreground: isForeground })
+  }
+  add(foreground, true)
+  const list = Array.isArray(source?.apps) ? source.apps : []
+  for (const entry of list) add(entry, false)
+  return apps
+}
 
 function time(value, current) {
   return Number.isSafeInteger(value) && value > current - 86_400_000 && value < current + 30_000
@@ -97,7 +126,9 @@ export function cleanSnapshot(input, current = now()) {
     : previousPlace
 
   const pcData = source.pc?.data
-  const appData = source.app?.data?.foreground ?? source.app?.data
+  const appSource = source.app?.data
+  const appData = appSource?.foreground ?? appSource
+  const foreground = cleanApp(appData, 'unknown')
   const spotifyData = source.spotify?.data
   const artists = Array.isArray(spotifyData?.artists)
     ? spotifyData.artists.map((artist) => clampText(artist, 60)).filter(Boolean).slice(0, 5)
@@ -125,12 +156,8 @@ export function cleanSnapshot(input, current = now()) {
       location: section({ value: locationValue }, placeTime, TTL.location, current),
       devices: section({ items: devices }, deviceTime, TTL.devices, current),
       app: section(
-        appData && typeof appData === 'object'
-          ? {
-              id: /^[a-z0-9-]{1,48}$/.test(appData.id || '') ? appData.id : 'unknown',
-              name: clampText(appData.name, 40),
-              icon: /^[a-z0-9-]{1,48}$/.test(appData.icon || '') ? appData.icon : 'app',
-            }
+        foreground
+          ? { ...foreground, apps: cleanOpenApps(appSource, foreground) }
           : null,
         source.app?.updatedAt,
         TTL.app,

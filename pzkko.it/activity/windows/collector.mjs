@@ -48,7 +48,7 @@ export async function loadConfig(env = process.env) {
   let file = {}
   if (env.ACTIVITY_CONFIG) file = JSON.parse(await readFile(env.ACTIVITY_CONFIG, 'utf8'))
   const config = { ...file }
-  for (const key of ['routerHost', 'clientNames', 'publishUrl', 'remotePublishUrl', 'iconPublishUrl', 'writeToken', 'remoteWriteToken', 'stateDir', 'iconDirectory', 'supabaseUrl', 'supabasePublishableKey', 'supabaseSecretKey']) {
+  for (const key of ['routerHost', 'clientNames', 'publishUrl', 'remotePublishUrl', 'iconPublishUrl', 'remoteIconPublishUrl', 'writeToken', 'remoteWriteToken', 'stateDir', 'iconDirectory', 'supabaseUrl', 'supabasePublishableKey', 'supabaseSecretKey']) {
     const envKey = `ACTIVITY_${key.replace(/[A-Z]/g, (letter) => `_${letter}`).toUpperCase()}`
     if (env[envKey] !== undefined) config[key] = env[envKey]
   }
@@ -61,6 +61,7 @@ export async function loadConfig(env = process.env) {
   if (typeof config.writeToken !== 'string' || !config.writeToken) throw new Error('ACTIVITY_WRITE_TOKEN mancante')
   if (config.remotePublishUrl && (typeof config.remoteWriteToken !== 'string' || !config.remoteWriteToken)) throw new Error('ACTIVITY_REMOTE_WRITE_TOKEN mancante')
   config.iconPublishUrl ||= iconRelayUrl(config.publishUrl)
+  if (config.remotePublishUrl) config.remoteIconPublishUrl ||= iconRelayUrl(config.remotePublishUrl)
   config.routerHost = config.routerHost.trim()
   config.stateDir = path.resolve(config.stateDir || defaultStateDirectory())
   config.iconDirectory = path.resolve(config.iconDirectory || path.join(config.stateDir, 'icons'))
@@ -211,6 +212,65 @@ export async function collectOnce({
   } finally { await release() }
 }
 
+/**
+ * Legge la finestra attiva e le app aperte, caricando i loghi reali di tutte le
+ * app. In locale l'API legge la stessa cartella icone; verso Supabase o un relay
+ * remoto i loghi vengono caricati una volta sola e ritentati dopo un errore.
+ */
+export function createSessionAppReader({
+  config,
+  uploaded = new Set(),
+  iconRetryAt = new Map(),
+  now = Date.now,
+  readApp = readForegroundApp,
+  uploadIcon = uploadActivityIcon,
+} = {}) {
+  // In locale l'API legge la stessa cartella icone; per il sito online i loghi
+  // vanno nel relay remoto o direttamente in Supabase, una volta sola.
+  const targets = []
+  if (config.localIcons !== true) targets.push({ endpoint: config.iconPublishUrl, token: config.writeToken })
+  if (config.remotePublishUrl && config.remoteIconPublishUrl && config.remoteWriteToken) {
+    targets.push({ endpoint: config.remoteIconPublishUrl, token: config.remoteWriteToken })
+  } else if (config.supabaseUrl && config.supabaseSecretKey) {
+    targets.push({ supabaseUrl: config.supabaseUrl, secretKey: config.supabaseSecretKey })
+  }
+  return async function readSessionApps() {
+    const section = await readApp({ iconDirectory: config.iconDirectory })
+    if (!section?.data) return section
+    const entries = Array.isArray(section.data.apps) && section.data.apps.length
+      ? section.data.apps.map((app) => ({ ...app }))
+      : section.data.foreground ? [{ ...section.data.foreground }] : []
+    for (const entry of entries) {
+      const icon = entry.icon
+      if (!/^[a-f0-9]{16}$/.test(icon || '') || uploaded.has(icon) || !targets.length) continue
+      if ((iconRetryAt.get(icon) || 0) > now()) continue
+      let complete = true
+      for (const target of targets) {
+        try {
+          if (!(await uploadIcon({ id: icon, directory: config.iconDirectory, ...target }))) complete = false
+        } catch { complete = false }
+      }
+      if (complete) {
+        uploaded.add(icon)
+        iconRetryAt.delete(icon)
+      } else iconRetryAt.set(icon, now() + 30_000)
+    }
+    if (entries.length) {
+      const first = entries[0]
+      section.data = {
+        foreground: { id: first.id, name: first.name, icon: first.icon },
+        apps: entries.map((entry, index) => ({
+          id: entry.id,
+          name: entry.name,
+          icon: entry.icon,
+          foreground: index === 0,
+        })),
+      }
+    }
+    return section
+  }
+}
+
 /** Loop dello stesso executable: --mode service oppure --mode session. */
 export async function runCollector({
   mode = 'session',
@@ -224,39 +284,8 @@ export async function runCollector({
 } = {}) {
   if (!config) throw new TypeError('Configurazione collector richiesta')
   const spotify = mode === 'session' && !readSpotify ? createSpotifyReader() : readSpotify
-  const uploaded = new Set(), iconRetryAt = new Map()
-  const localIcons = config.localIcons === true
   const app = mode === 'session' && !readApp
-    ? async () => {
-        const section = await readForegroundApp({ iconDirectory: config.iconDirectory })
-        const icon = section.data?.foreground?.icon
-        const retryAt = iconRetryAt.get(icon) || 0
-        if (icon && icon !== 'app' && !uploaded.has(icon)) {
-          // In modalità locale l'API legge la stessa cartella: nessun relay da chiamare.
-          if (localIcons) { uploaded.add(icon); return section }
-          if (retryAt > now()) section.data.foreground.icon = 'app'
-          else {
-            try {
-              if (await uploadActivityIcon({
-                id: icon,
-                directory: config.iconDirectory,
-                endpoint: config.iconPublishUrl,
-                token: config.writeToken,
-                supabaseUrl: config.supabaseUrl,
-                secretKey: config.supabaseSecretKey,
-              })) {
-                uploaded.add(icon)
-                iconRetryAt.delete(icon)
-              } else section.data.foreground.icon = 'app'
-            } catch {
-              section.data.foreground.icon = 'app'
-              iconRetryAt.set(icon, now() + 30_000)
-            }
-            if (section.data.foreground.icon === 'app') iconRetryAt.set(icon, now() + 30_000)
-          }
-        }
-        return section
-      }
+    ? createSessionAppReader({ config, now })
     : readApp
   const publisher = publish || createConfiguredPublisher(config)
   let failures = 0
