@@ -7,46 +7,53 @@ export const CONFIG = {
   // (vetrina.js), cioè dal suo Spotify.
   discordId: '459791358899519498',
 
-  // Il profilo pubblico (banner, tema, badge, collegamenti, effetto e cornice)
+  // Il profilo pubblico (banner, tema, badge, widget, effetto e cornice)
   // arriva da dcdn.dstn.to; se non risponde si usano i valori qui sotto.
   profileApi: 'https://dcdn.dstn.to/profile/',
   profile: {
     username: 'pzkko',
     displayName: 'Giugnoh',
-    // (26.11) Il profilo «segnaletica»: cartello con la lumaca, banner «lavori in corso», tema
-    // giallo → rosso, decorazione «Questionable», effetto «Boost Relic». Su Discord sta nel profilo
-    // di un server, e Lanyard e dcdn danno solo il profilo principale, che non ha questi cosmetici:
-    // perciò le voci elencate in `fisso` non si prendono dal vivo ma da qui (foto e banner sono file
-    // del sito, in /media/profilo/). Quando il profilo principale di Discord diventa questo, basta
-    // svuotare `fisso` e il sito torna a seguirlo da solo.
-    fisso: ['avatar', 'banner', 'theme', 'decoration', 'effect'],
+    // Voci eventualmente tenute ferme: con la lista vuota il sito segue il profilo principale live.
+    // avatarSrc e bannerSrc restano le immagini locali usate dal primo disegno e come riserva.
+    fisso: [],
     avatarSrc: '/media/profilo/avatar.webp',
     bannerSrc: '/media/profilo/banner.webp',
     // i pronomi: solo questo valore scritto a mano; il campo di Discord non viene mai letto
     pronouns: '★★★★★',
-    avatar: 'd4c872e1182f1e7ed9ef6d54cf17666b',
-    banner: 'a_ec2559d3be64aa2b509c96f456b28d19',
-    bannerColor: '#ffd21a',
-    theme: ['#ffd21a', '#d81e1e'],
-    bio: 'geometra prestato ai siti web. studio costruzioni e gestione del territorio tra italia e san marino. codice scritto a mano, cantieri sempre aperti.\n🚧 🚧 🚧',
-    decoration: 'a_68257352645ca6367a8594a91dd2f790',
+    avatar: 'a_b71a9576b9e96316215fe9de5f6044f9',
+    banner: 'a_e7983c08c630fd5daac7cf631b42b350',
+    bannerColor: '#110f10',
+    theme: ['#0eef0e', '#0eef0e'],
+    decoration: 'a_10b9f886b513b77ccdd67c8784f1a496',
     // lo stile del nome: carattere 4 (Jellybean), effetto 1 (tinta unita)
     nameStyle: { font_id: 4, effect_id: 1, colors: [] },
     // gli oggetti da collezione (SKU di Discord): effetto del profilo, cornice, decorazione
-    effectSku: '1139323098370424932',
+    effectSku: '1341506443978735616',
     frameSku: '1509183144786657413',
-    decorationSku: '1357589632623317114',
-    guild: null,
+    decorationSku: '1144059132517826601',
+    guild: { tag: 'SOLL', id: '703694620617343077', badge: 'cf24b58d644515f3f6b60c04eb705462' },
     badges: [
       { id: 'account_age', icon: '2f766b95be1f0bfcc69404ab898cf71a', description: 'Account Age' },
-      { id: 'premium', icon: '7294f50817c5fe9fd98631d230ac2e5d', description: 'Subscriber since 11/11/26', link: 'https://discord.com/settings/premium' },
+      { id: 'premium_tenure_1_month_v2', icon: '4f33c4a9c64ce221936bd256c356f91f', description: 'Earned 11/11/26. 1 month: Bronze', link: 'https://discord.com/settings/premium' },
       { id: 'guild_booster_lvl1', icon: '51040c70d4f20a921ad6674ff86fc95c', description: 'Server boosting since 11/11/26', link: 'https://discord.com/settings/guild-boosting' },
-      { id: 'game_variety', icon: 'f2e95dea497883ba979fbb7262df4fb1', description: 'Game Variety' },
+      { id: 'game_variety', icon: '1043a575492403efe4ec42efa451050c', description: 'Game Variety' },
       { id: 'quest_completed', icon: '7d9ae358c8c5e118768335dbe68b4fb8', description: 'Completed a Quest', link: 'https://discord.com/discovery/quests' },
       { id: 'legacy_username', icon: '6de6d34650760ba5551a79732e98ed60', description: 'Originally known as Pzkko#1631' },
       { id: 'game_time', icon: '7f60a090de6cfe230bbc32c482fbaf2c', description: 'Game Time' },
       { id: 'hypesquad_house_3', icon: '3aa41de486fa12454c3761e8e223442e', description: 'HypeSquad Balance' },
-      { id: 'streaming', icon: '046ddc05551d3b91d269460956d81188', description: 'Streaming' },
+      { id: 'streaming', icon: 'dac8be3f227ad66655e402814c366f64', description: 'Streaming' },
+    ],
+    // Widget pubblici di riserva. La wishlist non è inclusa: i suoi oggetti non sono nei dati anonimi.
+    widgets: [
+      { id: '1576697216691867858', data: { type: 'want_to_play_games', games: [{ game_id: '1445160676522856458', comment: null, tags: [] }] } },
+      { id: '1576697216691867859', data: { type: 'favorite_games', games: [{ game_id: '363413743335374859', comment: null, tags: [] }] } },
+      { id: '1576697216691867860', data: { type: 'current_games', games: [
+        { game_id: '905961880789590076', comment: null, tags: [] },
+        { game_id: '359509759642042378', comment: null, tags: [] },
+        { game_id: '1402418703554842694', comment: null, tags: [] },
+        { game_id: '1402418491272986635', comment: null, tags: [] },
+        { game_id: '1158877933042143272', comment: null, tags: [] },
+      ] } },
     ],
     connections: [
       { type: 'domain', name: 'pzkko.it', id: 'pzkko.it', verified: true },
@@ -58,28 +65,18 @@ export const CONFIG = {
 
   // Dove Discord dà nome, immagini e misure di effetto, cornice e decorazione.
   collectiblesApi: 'https://discord.com/api/v9/collectibles-products/',
+  // Nome e copertine native dei giochi, lette dal nostro endpoint con cache.
+  gamesApi: '/api/copertina?id=',
 
   domain: 'pzkko.it',
 
-  updated: '2026-12-05',
+  updated: '2026-12-19',
 }
 
-// Gli oggetti da collezione come li dà Discord, di riserva se la sua API non risponde
-// (presi il 18.11.2026; i due del profilo «segnaletica» il 26.11). La cornice ha due livelli,
-// dietro e davanti alla scheda.
+// Gli oggetti da collezione come li dà Discord, di riserva se la sua API non risponde.
+// La cornice ha due livelli, dietro e davanti alla scheda.
 const CDN = 'https://cdn.discordapp.com'
 export const COLLECTIBLES = {
-  '1139323098370424932': {
-    name: 'Boost Relic', type: 1,
-    thumb: `${CDN}/assets/content/5699f6cc98b986d671478ca70c5942b8d7fa22f41d366f7d60cccea92ef91b4f`,
-    still: `${CDN}/assets/content/82d5a5f80689b49b2358860a2d96b9176acb4dd206886f4420d24d97a476e9b9`,
-    width: 450, height: 880,
-    layers: [
-      { src: `${CDN}/assets/content/8bd2234206e32420299b813c5a7d174970226c600f71334021463cf56cfac278`, loop: false, duration: 2880, start: 0, loopDelay: 0 },
-      { src: `${CDN}/assets/content/9d52596d0562415b21f32b1d3845f97942700ae72604a7e7c942646894885789`, loop: true, duration: 2880, start: 5760, loopDelay: 5760 },
-    ],
-  },
-  '1357589632623317114': { name: 'Questionable', type: 0 },
   '1341506443978735616': {
     name: 'Dreamy (Green)', type: 1,
     thumb: `${CDN}/assets/content/ca21f227ee69461169d762514ab0a6406d03274e4c01e970b8de7a491f19e9f1`,
@@ -94,7 +91,18 @@ export const COLLECTIBLES = {
     name: 'Crystals (Peridot)', type: 3, inner: 1200, top: 304, bottom: 0, side: 56,
     layers: [{ id: '1514423455905349705', order: 'front' }, { id: '1514423458833109165', order: 'back' }],
   },
-  '1466993897333985337': { name: 'Neon Glow (Amethyst)', type: 0 },
+  '1144059132517826601': { name: 'Smoke', type: 0 },
+}
+
+// Nome e hash delle copertine dei giochi, di riserva se l'endpoint Discord non risponde.
+export const GAMES = {
+  '1445160676522856458': { name: 'Grand Theft Auto VI', icon: '251322eb2a778edc62ecce8d791e3701', cover: '0788ab1237f5801d9f72af6d34665327', url: 'https://media.discordapp.net/external/tDhPrIObgmZ8MDdKKV95uxOdLLskiOtSvv4KPTVFmDE/https/images.igdb.com/igdb/image/upload/t_cover_big/cocv1v.jpg?size=1024&keep_aspect_ratio=true&format=webp', original: 'https://images.igdb.com/igdb/image/upload/t_original/cocv1v.jpg' },
+  '363413743335374859': { name: 'BeamNG.drive', icon: '7cdf03d0914abf557c372f81182b4039', cover: 'e544f466071449f4f7e2647378be8a3e', url: 'https://media.discordapp.net/external/2aYHuecDgIdnoUITKzMPVcFQ_J6831ns68gNkrH85d8/https/images.igdb.com/igdb/image/upload/t_cover_big/co1sym.jpg?size=1024&keep_aspect_ratio=true&format=webp', original: 'https://images.igdb.com/igdb/image/upload/t_original/co1sym.jpg' },
+  '905961880789590076': { name: 'Forza Horizon 5', icon: '24b4df1622ea714f28adc2f31d7f28ff', cover: '2ba4307e20ff351996815f29b99e6b88', url: 'https://media.discordapp.net/external/olO3qKmkpgJUlGv3EnbIzI-v32TU71spN9MhYFkQqIc/https/images.igdb.com/igdb/image/upload/t_cover_big/co3ofx.jpg?size=1024&keep_aspect_ratio=true&format=webp', original: 'https://images.igdb.com/igdb/image/upload/t_original/co3ofx.jpg' },
+  '359509759642042378': { name: 'Fallout 4', icon: '6c903026d4fc97559ba48ecf9cc4dc04', cover: 'ae9ed3bb6c8f4920930b1742cc9bc643', url: 'https://media.discordapp.net/external/hedvZk5L_k057eAeQ7cS-Zzp8RlE29vuJpmOxwC0qXc/https/images.igdb.com/igdb/image/upload/t_cover_big/co1yc6.jpg?size=1024&keep_aspect_ratio=true&format=webp', original: 'https://images.igdb.com/igdb/image/upload/t_original/co1yc6.jpg' },
+  '1402418703554842694': { name: 'Fortnite', icon: 'c1864b38910c209afd5bf6423b672022', cover: 'c1864b38910c209afd5bf6423b672022', splash: 'b82e4ce1bb3835f5adfd9a1e766844ae', url: 'https://media.discordapp.net/external/lvG6CK-2FCpbfFcuct63Tbc-mJfN-2hdmhg5YqSjQQU/https/images.igdb.com/igdb/image/upload/t_cover_big/codvcy.jpg?size=1024&keep_aspect_ratio=true&format=webp', original: 'https://images.igdb.com/igdb/image/upload/t_original/codvcy.jpg' },
+  '1402418491272986635': { name: 'Minecraft', icon: '166fbad351ecdd02d11a3b464748f66b', cover: '2975c144dc7e00ecf57018a4af98b1eb', url: 'https://media.discordapp.net/external/mrpD5JiPe6e4srxEZS1oDCHRzZ6WalHyJNUnTt31_aI/https/images.igdb.com/igdb/image/upload/t_cover_big/coa77e.jpg?size=1024&keep_aspect_ratio=true&format=webp', original: 'https://images.igdb.com/igdb/image/upload/t_original/coa77e.jpg' },
+  '1158877933042143272': { name: 'Counter-Strike 2', icon: '558f5a26ecb3b17c3dea3d15c1df537a', cover: '694f0b895f21566723671fa6219c1001', url: 'https://media.discordapp.net/external/CvzUuPN49J7XokISbZZ-ImMQz_LyPAg0OsD7471QGHM/https/images.igdb.com/igdb/image/upload/t_cover_big/coaczd.jpg?size=1024&keep_aspect_ratio=true&format=webp', original: 'https://images.igdb.com/igdb/image/upload/t_original/coaczd.jpg' },
 }
 
 // I caratteri dei nomi di Discord (display name styles): id → famiglia, peso, spaziatura.
@@ -157,7 +165,7 @@ export const SOCIALS = [
 export const PERSONAL_SOCIALS = [
   { key: 'instagram-personale', name: 'Instagram', handle: 'albertoxpecchini', url: 'https://www.instagram.com/albertoxpecchini/', icon: 'instagram' },
   { key: 'tiktok', name: 'TikTok', handle: 'albertoxpecchini', url: 'https://www.tiktok.com/@albertoxpecchini', icon: 'tiktok', dark: 'ffffff' },
-  { key: 'youtube', name: 'YouTube', handle: 'alberto-h7y3h', url: 'https://www.youtube.com/@alberto-h7y3h', icon: 'youtube' },
+  { key: 'youtube', name: 'YouTube', handle: 'Giugnoh', url: 'https://www.youtube.com/@Giugnoh', icon: 'youtube' },
   { key: 'pinterest', name: 'Pinterest', handle: 'albertoxpecchini', url: 'https://www.pinterest.com/albertoxpecchini/', icon: 'pinterest' },
   { key: 'soundcloud', name: 'SoundCloud', handle: 'albertoxpecchini', url: 'https://soundcloud.com/albertoxpecchini', icon: 'soundcloud' },
   { key: 'telegram', name: 'Telegram', handle: 'albertopecchini', url: 'https://t.me/albertopecchini', icon: 'telegram' },

@@ -4,19 +4,20 @@ import { esiste, src } from '../chat/icone.js'
 
 const asset = (name) => esiste(name) ? src(name) : ''
 const imageUrl = (url) => `<img class="pixel-icon" src="${url}" alt="" aria-hidden="true" draggable="false">`
-const imageName = (name) => imageUrl(asset(name))
 
-// I dispositivi usano asset diversi fra loro e da quelli delle app.
+// Foto reali dei prodotti, PNG RGBA 32×32 con sfondo trasparente.
+// Autori, licenze e URL originali: activity/device-image-sources.json.
 const DEVICE = Object.freeze({
-  'phone-pro': 'iphone-duo',
-  'phone-se': 'telefono',
-  desktop: 'app-miniera',
-  printer: 'stampante',
-  tv: 'pager',
+  'phone-pro': '/art/dispositivi/iphone-16-pro.png',
+  'phone-se': '/art/dispositivi/iphone-se.png',
+  desktop: '/art/dispositivi/pc.png',
+  printer: '/art/dispositivi/epson.png',
+  tv: '/art/dispositivi/lg.png',
 })
+const deviceImageUrl = (url) => `<img class="pixel-icon device-photo" src="${url}" alt="" aria-hidden="true" draggable="false" width="40" height="40">`
 
 export function deviceIcon(kind) {
-  return imageName(DEVICE[kind] || 'app-home')
+  return deviceImageUrl(DEVICE[kind] || DEVICE.desktop)
 }
 
 // Chiavi dei progetti del sito e dei loro equivalenti nel cercapersone.
