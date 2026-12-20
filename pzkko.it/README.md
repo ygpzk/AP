@@ -29,7 +29,10 @@ personale.
   DVR, OPPO e dispositivi non autorizzati non entrano nel payload.
 - **Spotify Web API** (`activity/sources/spotify*.mjs`): lettura in sola lettura
   del proprio account Premium con OAuth PKCE e token protetto da DPAPI Windows;
-  Discord non è una fonte per la musica.
+  Discord non è una fonte per la musica. Il collector la interroga a intervalli
+  propri (`spotifyPollMs`, 10 s con un brano caricato; `spotifyIdlePollMs`, 60 s
+  senza musica) perché in development mode il quota giornaliero è condiviso tra
+  le app dello stesso account, e un 429 allunga l'attesa del retry-after.
 - **Icone delle app** (`/api/activity-icon/`): PNG pubblici serviti per ID valido,
   con controllo del formato e senza path traversal. Il sensore Windows estrae il
   logo vero di ogni app aperta dall’icona di sistema; in locale l’API legge la

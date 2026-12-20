@@ -8,7 +8,7 @@ const DEVICE_NAMES = {
   epson: 'Epson',
   lg: 'LG',
 }
-const TTL = {
+export const TTL = {
   pc: 90_000,
   location: 90_000,
   devices: 90_000,

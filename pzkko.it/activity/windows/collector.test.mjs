@@ -177,6 +177,85 @@ test('legge PC, app, Spotify e dispositivi in parallelo', async (t) => {
   assert.ok(maximum > 1)
 })
 
+test('una lettura Spotify saltata conserva la sezione precedente', async (t) => {
+  const f = await fixture(t)
+  await collectOnce({ mode: 'session', config: f.config, readDevices: f.devices, readPc: f.pc, readApp: f.app, readSpotify: f.spotify, publish: f.publish, now: f.now })
+  f.advance(1000)
+  const result = await collectOnce({
+    mode: 'session', config: f.config, readDevices: f.devices, readPc: f.pc, readApp: f.app,
+    readSpotify: async () => { throw new Error('Lettura Spotify non ancora dovuta') },
+    publish: f.publish, now: f.now,
+  })
+  assert.equal(result.snapshot.sections.spotify.data.title, 'Test')
+})
+
+test('il gate Spotify distanzia le letture, rallenta senza musica e rispetta il retry-after', async () => {
+  const { createSpotifyGate } = await import('./collector.mjs')
+  let clock = 1_000_000
+  const calls = []
+  const errors = []
+  let sample = { updatedAt: clock, data: { isPlaying: true, title: 'Brano', artists: ['Artista'], album: 'Album', durationMs: 1000, progressMs: 0, observedAt: clock } }
+  let nextError = null
+  const gate = createSpotifyGate({
+    config: { spotifyPollMs: 10_000, spotifyIdlePollMs: 60_000 },
+    now: () => clock,
+    log: (message) => errors.push(message),
+    readSpotify: async () => {
+      calls.push(clock)
+      if (nextError) { const error = nextError; nextError = null; throw error }
+      return sample
+    },
+  })
+
+  // Prima lettura subito, poi salta quelle non ancora dovute.
+  await gate()
+  assert.equal(calls.length, 1)
+  await assert.rejects(gate(), /non ancora dovuta/)
+  clock += 9_000
+  await assert.rejects(gate(), /non ancora dovuta/)
+  assert.equal(calls.length, 1)
+  clock += 1_000
+  await gate()
+  assert.equal(calls.length, 2)
+
+  // Senza brano caricato passa all'intervallo lento.
+  sample = { updatedAt: clock, data: { isPlaying: false, title: '', artists: [], album: '', durationMs: 0, progressMs: 0, observedAt: clock } }
+  clock += 10_000
+  await gate()
+  assert.equal(calls.length, 3)
+  clock += 10_000
+  await assert.rejects(gate(), /non ancora dovuta/)
+  assert.equal(calls.length, 3)
+  clock += 50_000
+  await gate()
+  assert.equal(calls.length, 4)
+
+  // Un 429 allunga l'attesa del retry-after e viene loggato una volta sola.
+  const limited = new Error('Spotify ha limitato le richieste')
+  limited.status = 429
+  limited.retryAfterMs = 120_000
+  nextError = limited
+  clock += 60_000
+  await assert.rejects(gate(), /limitato/)
+  assert.equal(calls.length, 5)
+  assert.deepEqual(errors, ['[spotify] Spotify ha limitato le richieste'])
+  clock += 60_000
+  await assert.rejects(gate(), /non ancora dovuta/)
+  assert.equal(calls.length, 5)
+  clock += 60_000
+  await gate()
+  assert.equal(calls.length, 6)
+
+  // Tornando un brano caricato si torna all'intervallo veloce.
+  sample = { updatedAt: clock, data: { isPlaying: true, title: 'Altro brano', artists: [], album: '', durationMs: 1000, progressMs: 0, observedAt: clock } }
+  clock += 60_000
+  await gate()
+  assert.equal(calls.length, 7)
+  clock += 10_000
+  await gate()
+  assert.equal(calls.length, 8)
+})
+
 test('pubblica cambio brano e seek senza pubblicare ogni avanzamento del timer', async (t) => {
   const f = await fixture(t)
   const sample = { isPlaying: true, title: 'Primo', artists: ['Artista'], album: 'Album', durationMs: 180_000, progressMs: 0 }

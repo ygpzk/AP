@@ -3,6 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { collectActivitySnapshot } from '../collector.mjs'
+import { TTL } from '../contract.mjs'
 import { readStarlinkDevices } from '../sources/starlink.mjs'
 import { createSpotifyReader } from '../sources/spotify-oauth.mjs'
 import { readForegroundApp } from './foreground.mjs'
@@ -21,6 +22,11 @@ const delay = (ms, signal) => new Promise((resolve) => {
   function done() { clearTimeout(timer); signal?.removeEventListener('abort', done); resolve() }
   signal?.addEventListener('abort', done, { once: true })
 })
+
+const interval = (value, fallback, min, max) => {
+  const number = Number(value)
+  return value != null && Number.isFinite(number) ? Math.max(min, Math.min(max, number)) : fallback
+}
 
 function defaultStateDirectory() {
   if (process.platform === 'win32') return path.join(process.env.ProgramData || 'C:\\ProgramData', 'pzkko', 'activity')
@@ -48,7 +54,7 @@ export async function loadConfig(env = process.env) {
   let file = {}
   if (env.ACTIVITY_CONFIG) file = JSON.parse(await readFile(env.ACTIVITY_CONFIG, 'utf8'))
   const config = { ...file }
-  for (const key of ['routerHost', 'clientNames', 'publishUrl', 'remotePublishUrl', 'iconPublishUrl', 'remoteIconPublishUrl', 'writeToken', 'remoteWriteToken', 'stateDir', 'iconDirectory', 'supabaseUrl', 'supabasePublishableKey', 'supabaseSecretKey']) {
+  for (const key of ['routerHost', 'clientNames', 'publishUrl', 'remotePublishUrl', 'iconPublishUrl', 'remoteIconPublishUrl', 'writeToken', 'remoteWriteToken', 'stateDir', 'iconDirectory', 'supabaseUrl', 'supabasePublishableKey', 'supabaseSecretKey', 'spotifyPollMs', 'spotifyIdlePollMs']) {
     const envKey = `ACTIVITY_${key.replace(/[A-Z]/g, (letter) => `_${letter}`).toUpperCase()}`
     if (env[envKey] !== undefined) config[key] = env[envKey]
   }
@@ -67,6 +73,12 @@ export async function loadConfig(env = process.env) {
   config.iconDirectory = path.resolve(config.iconDirectory || path.join(config.stateDir, 'icons'))
   config.pollMs = Number.isFinite(config.pollMs) ? Math.max(1000, Math.min(15_000, config.pollMs)) : DEFAULT_POLL_MS
   config.heartbeatMs = Number.isFinite(config.heartbeatMs) ? Math.max(10_000, Math.min(120_000, config.heartbeatMs)) : DEFAULT_HEARTBEAT_MS
+  // Spotify in development mode ha un quota giornaliero condiviso tra le app
+  // dello stesso account: interrogarlo a ogni giro (1/s) lo esaurisce in poche
+  // ore e poi risponde 429 per ore. Si legge a intervalli propri: sotto il TTL
+  // della sezione finché c'è un brano caricato, più di rado senza musica.
+  config.spotifyPollMs = interval(config.spotifyPollMs, 10_000, 5_000, TTL.spotify - 5_000)
+  config.spotifyIdlePollMs = interval(config.spotifyIdlePollMs, 60_000, 30_000, 300_000)
   return config
 }
 
@@ -283,6 +295,45 @@ export function createSessionAppReader({
   }
 }
 
+/**
+ * Spotify in development mode conta un quota giornaliero condiviso tra tutte
+ * le app dello stesso account: leggerlo a ogni giro del collector (1/s) lo
+ * esaurisce in poche ore e Spotify risponde 429 per ore. Il gate distanzia le
+ * letture: sotto il TTL della sezione finché c'è un brano caricato, così il
+ * sito lo mostra continuo, e più rado quando non suona nulla. Le letture
+ * saltate rifiutano: collectOnce conserva la sezione precedente, che scade da
+ * sé. Un 429 allunga l'attesa del retry-after richiesto e ogni errore diverso
+ * viene loggato una volta, così resta traccia nel log del collector.
+ */
+export function createSpotifyGate({ readSpotify, config, now = Date.now, log = console.error }) {
+  const playing = config.spotifyPollMs ?? 10_000
+  const idle = config.spotifyIdlePollMs ?? 60_000
+  let dueAt = 0
+  let every = playing
+  let lastError = ''
+  return async function readSpotifyGated() {
+    const at = now()
+    if (at < dueAt) throw new Error('Lettura Spotify non ancora dovuta')
+    dueAt = at + every
+    try {
+      const section = await readSpotify(config)
+      every = section?.data?.title ? playing : idle
+      dueAt = at + every
+      lastError = ''
+      return section
+    } catch (error) {
+      if (error?.status === 429 && Number.isFinite(error.retryAfterMs)) {
+        dueAt = Math.max(dueAt, at + error.retryAfterMs)
+      }
+      if (error?.message && error.message !== lastError) {
+        lastError = error.message
+        log(`[spotify] ${error.message}`)
+      }
+      throw error
+    }
+  }
+}
+
 /** Loop dello stesso executable: --mode service oppure --mode session. */
 export async function runCollector({
   mode = 'session',
@@ -295,7 +346,9 @@ export async function runCollector({
   now = Date.now,
 } = {}) {
   if (!config) throw new TypeError('Configurazione collector richiesta')
-  const spotify = mode === 'session' && !readSpotify ? createSpotifyReader() : readSpotify
+  const spotify = mode === 'session'
+    ? createSpotifyGate({ readSpotify: readSpotify ?? createSpotifyReader(), config, now })
+    : readSpotify
   const app = mode === 'session' && !readApp
     ? createSessionAppReader({ config, now })
     : readApp
