@@ -5,7 +5,7 @@
 //
 // Un riquadro solo, come quelli di Discord, che fa tutto e che aprono il profilo, la chat, il cercapersone e i tavoli:
 // - invito(): l'invito, come quelli dei server di Discord (chi invita, quanti membri, la banca accesa o no, cosa c'è dentro);
-// - accedi(): l'email → il codice di sei cifre arrivato per posta (dieci minuti) → il nome, solo se il conto è nuovo. Accedere
+// - accedi(): l'email → il codice casuale di quattro cifre arrivato per posta (dieci minuti) → il nome, solo se il conto è nuovo. Accedere
 //   e registrarsi sono la stessa strada, e la password da recuperare non c'è: ogni volta arriva un codice;
 // - novita(): le novità, come il «Novità» di Discord (una volta per versione, dopo l'accesso o all'arrivo di chi è già dentro);
 // - premio(): il regalo per chi mi segue su Instagram: si scrive il proprio nome, la banca avvisa
@@ -42,14 +42,13 @@ const IT = {
     app: 'provale subito, anche da ospite:',
     accetta: 'Accetta l’invito', ospite: 'Continua come ospite', nota: 'Da ospite si gioca lo stesso, ma non si salva niente.' },
   email: { t: 'Entra in pzkko.it', s: 'Scrivi la tua email: ti mando un codice. Serve per salvare i $pzk, lo zaino, i livelli e la chat su ogni dispositivo. Che tu abbia già un conto o no, la strada è questa.', campo: 'Email', vai: 'Mandami il codice', nota: 'Niente password: il codice vale 10 minuti e una volta sola. L’email resta sul server di pzkko e non va a nessun altro.', sicuro: 'Come funziona e perché è sicuro', sbagliata: 'Questa email non mi torna: controllala.' },
-  prova: { link: 'Apri la lettera di prova', nota: 'Fase sperimentale: la lettera non arriva nella posta, si apre qui in una casella usa e getta. Appena c’è l’indirizzo @pzkko.it si torna alla posta normale.' },
-  cod: { t: 'Controlla la posta', s: (e) => `Ho mandato un codice di sei cifre a <b>${e}</b>.`, campo: 'Codice di sei cifre', vale: (t) => `Vale ancora ${t}`, scaduto: 'Il codice è scaduto: chiedine uno nuovo.', entra: 'Entra', ancora: 'Non arriva? Mandalo di nuovo', fra: (s) => `Mandalo di nuovo fra ${s} s`, mandato: 'Rimandato: guarda anche nello spam.', cambia: 'Cambia email' },
+  cod: { t: 'Controlla la posta', s: (e) => `Ho mandato un codice di quattro cifre a <b>${e}</b>.`, campo: 'Codice di quattro cifre', incompleto: 'Inserisci tutte e quattro le cifre', vale: (t) => `Vale ancora ${t}`, scaduto: 'Il codice è scaduto: chiedine uno nuovo.', entra: 'Entra', ancora: 'Non arriva? Mandalo di nuovo', fra: (s) => `Mandalo di nuovo fra ${s} s`, mandato: 'Rimandato: guarda anche nello spam.', cambia: 'Cambia email' },
   nome: { t: 'Come ti chiami?', s: 'È il nome che gli altri vedono in classifica. Da 2 a 20 lettere.', campo: 'Nome', vai: 'Crea il conto', corto: 'Almeno 2 lettere.' },
   ben: { t: (n) => `Benvenuto, ${n}!`, s: (i, p) => `Sul tuo conto ci sono <b>${p} $pzk</b>. Il tuo indirizzo è <code>${i}</code>: serve per farti mandare $pzk dagli amici.`, punti: ['Soldi, zaino e livelli si salvano da soli, nella banca.', 'La prossima volta scrivi l’email e ti arriva un codice nuovo.'] },
   nov: { t: 'Novità', quando: '25 novembre 2026',
     // una voce è il testo, oppure [testo, cosa apre, scritta del tasto]
     sez: [['verde', 'Giochi e app nuovi', [['<b>pzkmaps.</b> Sei su una strada, da qualche parte nel mondo: indovina dove.', 'qui:pzkmaps', 'gioca'], ['<b>Angoli.</b> Un minuto per indovinare quanto è largo l’angolo, in gradi centesimali.', 'qui:angoli', 'gioca'], ['<b>Calcolatrice.</b> Quella scientifica del geometra: gon, triangoli, coordinate.', 'qui:calcolatrice', 'apri'], ['<b>Le app del cercapersone, da sole.</b> Miniera, Borsa $pzk, Cucina del Mincio, Codice C, Rapina.', 'qui:app:miniera', 'prova']]],
-      ['blu', 'Sul sito', ['<b>Tutto in stile pzk.</b> Accesso, ricerca, schede e menu sono fogli del muro, come i tavoli.', '<b>Community e Instagram in bacheca.</b> I numeri dei due server e le storie in evidenza, senza account.']],
+      ['blu', 'Sul sito', ['<b>Tutto in stile pzk.</b> Accesso, ricerca, schede e menu sono fogli del muro, come i tavoli.', '<b>Instagram in bacheca.</b> Le storie in evidenza, senza account.']],
       ['rosa', 'Regali', [`<b>${'{P}'} $pzk</b> se mi segui su Instagram.`]]] },
   reg: { t: (p) => `${p} $pzk in regalo`, s: 'Seguimi su Instagram, poi scrivi qui il tuo nome. Guardo io fra i follower: se ci sei, ti arrivano.', campo: 'Il tuo Instagram', vai: 'Chiedi il regalo', poi: 'Più tardi', vuoto: 'Scrivi il tuo nome di Instagram.',
     attesa: (g) => `Richiesta mandata come <b>@${g}</b>. Appena controllo ti arrivano i $pzk, e ti scrivo per email.`, tAttesa: 'Richiesta mandata', cambia: 'Ho sbagliato nome',
@@ -67,13 +66,12 @@ const EN = {
     app: 'try them now, even as a guest:',
     accetta: 'Accept invite', ospite: 'Continue as guest', nota: 'Guests can play too, but nothing is saved.' },
   email: { t: 'Join pzkko.it', s: 'Type your email: I’ll send you a code. It saves your $pzk, backpack, levels and chat on every device. New or returning, it’s the same road.', campo: 'Email', vai: 'Send me the code', nota: 'No password: the code lasts 10 minutes and works once. Your email stays on pzkko’s server and goes nowhere else.', sicuro: 'How it works and why it’s safe', sbagliata: 'That email doesn’t look right.' },
-  prova: { link: 'Open the test letter', nota: 'Experimental phase: the letter is not delivered, it opens here in a disposable inbox. Once the @pzkko.it address is ready, we go back to normal email.' },
-  cod: { t: 'Check your inbox', s: (e) => `I sent a six-digit code to <b>${e}</b>.`, campo: 'Six-digit code', vale: (t) => `Valid for ${t}`, scaduto: 'The code expired: ask for a new one.', entra: 'Log in', ancora: 'Didn’t get it? Send again', fra: (s) => `Send again in ${s}s`, mandato: 'Sent again: check spam too.', cambia: 'Change email' },
+  cod: { t: 'Check your inbox', s: (e) => `I sent a four-digit code to <b>${e}</b>.`, campo: 'Four-digit code', incompleto: 'Enter all four digits', vale: (t) => `Valid for ${t}`, scaduto: 'The code expired: ask for a new one.', entra: 'Log in', ancora: 'Didn’t get it? Send again', fra: (s) => `Send again in ${s}s`, mandato: 'Sent again: check spam too.', cambia: 'Change email' },
   nome: { t: 'What’s your name?', s: 'It’s the name others see on the leaderboard. 2 to 20 letters.', campo: 'Name', vai: 'Create account', corto: 'At least 2 letters.' },
   ben: { t: (n) => `Welcome, ${n}!`, s: (i, p) => `You have <b>${p} $pzk</b>. Your address is <code>${i}</code>: friends use it to send you $pzk.`, punti: ['Money, backpack and levels save themselves, in the bank.', 'Next time just type your email and a new code arrives.'] },
   nov: { t: 'What’s new', quando: 'November 25, 2026',
     sez: [['verde', 'New games and apps', [['<b>pzkmaps.</b> You’re on a road somewhere in the world: guess where.', 'qui:pzkmaps', 'play'], ['<b>Angoli.</b> One minute to guess how wide the angle is, in gradians.', 'qui:angoli', 'play'], ['<b>Calculator.</b> The surveyor’s scientific one: gon, triangles, coordinates.', 'qui:calcolatrice', 'open'], ['<b>The pager apps, on their own.</b> Mine, $pzk Exchange, Mincio Kitchen, C Code, Heist.', 'qui:app:miniera', 'try']]],
-      ['blu', 'On the site', ['<b>Everything in pzk style.</b> Login, search, project cards and menus are sheets from the wall, like the tables.', '<b>Community and Instagram on the board.</b> The two servers’ numbers and the story highlights, no account needed.']],
+      ['blu', 'On the site', ['<b>Everything in pzk style.</b> Login, search, project cards and menus are sheets from the wall, like the tables.', '<b>Instagram on the board.</b> The story highlights, no account needed.']],
       ['rosa', 'Gifts', [`<b>${'{P}'} $pzk</b> if you follow me on Instagram.`]]] },
   reg: { t: (p) => `${p} $pzk gift`, s: 'Follow me on Instagram, then type your name here. I check my followers by hand: if you’re there, they’re yours.', campo: 'Your Instagram', vai: 'Ask for the gift', poi: 'Later', vuoto: 'Type your Instagram name.',
     attesa: (g) => `Request sent as <b>@${g}</b>. As soon as I check you get the $pzk, and an email.`, tAttesa: 'Request sent', cambia: 'Wrong name',
@@ -129,8 +127,22 @@ function apriApp(app, chiave = String(app).replace(/^qui:(app:)?/, '')) {
   }, 160)
 }
 const maiuscola = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) + (/[.!?…]$/.test(t) ? '' : '.') : '')
-const errore = (b, t) => { const e = b.querySelector('.ax-err'); if (!e) return; e.textContent = maiuscola(t ?? ''); e.hidden = !t; b.querySelector('.ax-campo')?.classList.toggle('ko', !!t) }
-const occupa = (b, si) => { const t = b.querySelector('.ax-b'); if (t) { t.disabled = si; t.classList.toggle('gira', si) } }
+let erroreSeq = 0
+const errore = (b, t) => {
+  const e = b.querySelector('.ax-err'), campo = b.querySelector('input')
+  if (!e) return
+  if (!e.id) e.id = `ax-err-${++erroreSeq}`
+  e.textContent = maiuscola(t ?? '')
+  e.hidden = !t
+  b.querySelector('.ax-campo')?.classList.toggle('ko', !!t)
+  if (campo) {
+    campo.setAttribute('aria-invalid', t ? 'true' : 'false')
+    const descritti = new Set((campo.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean))
+    if (t) descritti.add(e.id); else descritti.delete(e.id)
+    if (descritti.size) campo.setAttribute('aria-describedby', [...descritti].join(' ')); else campo.removeAttribute('aria-describedby')
+  }
+}
+const occupa = (b, si) => { const t = b.querySelector('.ax-b'); if (t) { t.disabled = si; t.classList.toggle('gira', si); t.setAttribute('aria-busy', String(si)) } }
 
 // ── l'invito ──
 const IG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg>'
@@ -194,7 +206,7 @@ function passoEmail(messaggio = '') {
   const t = T().email
   const b = passo(`<form novalidate>
       <h2>${esc(t.t)}</h2><p class="ax-s">${esc(t.s)}</p>
-      <label class="ax-campo"><span>${esc(t.campo)}</span><input name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" value="${esc(S.email || dep.get(K_EMAIL) || '')}" autofocus required></label>
+      <label class="ax-campo" for="ax-email"><span>${esc(t.campo)}</span><input id="ax-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="254" value="${esc(S.email || dep.get(K_EMAIL) || '')}" autofocus required></label>
       <p class="ax-err" role="alert" hidden></p>
       <button type="submit" class="ax-b">${esc(t.vai)}</button>
       <p class="ax-nota">${esc(t.nota)}</p>
@@ -214,24 +226,21 @@ function passoEmail(messaggio = '') {
     if (!d?.ok) return errore(b, d?.errore ?? T().rete)
     S.email = email; S.fino = d.fino ?? Date.now() + 600_000
     dep.set(K_EMAIL, email)
-    passoCodice('', d.prova)
+    passoCodice()
   })
 }
 const minuti = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` }
-function passoCodice(nota = '', prova = '') {
-  const t = T().cod, pv = T().prova
-  const b = passo(`<form novalidate>
-      <h2>${esc(t.t)}</h2><p class="ax-s">${t.s(esc(S.email))}</p>
-      <label class="ax-campo"><span>${esc(t.campo)}</span><input class="ax-cifre" name="codice" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" placeholder="••••••" autofocus required></label>
+function passoCodice(nota = '') {
+  const t = T().cod
+  const b = passo(`<form novalidate aria-labelledby="ax-codice-titolo">
+      <h2 id="ax-codice-titolo">${esc(t.t)}</h2><p class="ax-s">${t.s(esc(S.email))}</p>
+      <label class="ax-campo" for="ax-codice"><span>${esc(t.campo)}</span><input id="ax-codice" class="ax-cifre" name="codice" type="text" inputmode="numeric" autocomplete="one-time-code" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" pattern="[0-9]{4}" maxlength="4" placeholder="••••" aria-describedby="ax-tempo-codice" autofocus required></label>
       <p class="ax-err" role="alert" hidden></p>
-      <p class="ax-tempo" data-tempo></p>
+      <p class="ax-tempo" id="ax-tempo-codice" data-tempo role="status" aria-live="polite"></p>
       <button type="submit" class="ax-b">${esc(t.entra)}</button>
       <p class="ax-riga"><button type="button" class="ax-link" data-ancora disabled></button><button type="button" class="ax-link" data-cambia>${esc(t.cambia)}</button></p>
-      <p class="ax-prova" data-prova hidden><a href="" target="_blank" rel="noopener noreferrer">${esc(pv.link)}</a><span>${esc(pv.nota)}</span></p>
     </form>`)
-  const f = b.querySelector('form'), ancora = b.querySelector('[data-ancora]'), tempo = b.querySelector('[data-tempo]'), provaEl = b.querySelector('[data-prova]')
-  const mostraProva = (url) => { if (!url || !provaEl) return; provaEl.querySelector('a').href = url; provaEl.hidden = false }
-  if (prova) mostraProva(prova)
+  const f = b.querySelector('form'), ancora = b.querySelector('[data-ancora]'), tempo = b.querySelector('[data-tempo]')
   let dopo = Date.now() + 30_000, inCorso = false
   if (nota) { tempo.textContent = nota; tempo.classList.add('ok') }
   const batti = () => {
@@ -242,7 +251,8 @@ function passoCodice(nota = '', prova = '') {
   batti(); orologio = setInterval(batti, 500)
   const manda = async () => {
     const codice = f.codice.value.replace(/\D/g, '')
-    if (codice.length !== 6 || inCorso) return
+    if (inCorso) return
+    if (codice.length !== 4) { errore(b, t.incompleto); f.codice.focus(); return }
     inCorso = true; errore(b, ''); occupa(b, true)
     const d = await pzk.accedi(S.email, codice).catch(() => null)
     if (scatola !== b) return
@@ -252,7 +262,11 @@ function passoCodice(nota = '', prova = '') {
     if (d?.scaduto) S.fino = 0
     errore(b, d?.errore ?? T().rete); f.codice.select()
   }
-  f.codice.addEventListener('input', () => { f.codice.value = f.codice.value.replace(/\D/g, '').slice(0, 6); nota = ''; if (f.codice.value.length === 6) manda() })
+  f.codice.addEventListener('input', () => {
+    f.codice.value = f.codice.value.replace(/\D/g, '').slice(0, 4)
+    nota = ''; errore(b, '')
+    if (f.codice.value.length === 4) manda()
+  })
   f.addEventListener('submit', (e) => { e.preventDefault(); manda() })
   b.querySelector('[data-cambia]').addEventListener('click', () => passoEmail())
   ancora.addEventListener('click', async () => {
@@ -260,14 +274,16 @@ function passoCodice(nota = '', prova = '') {
     const d = await pzk.codice(S.email).catch(() => null)
     if (scatola !== b) return
     if (!d?.ok) return errore(b, d?.errore ?? T().rete)
-    S.fino = d.fino ?? S.fino; errore(b, ''); nota = t.mandato; tempo.textContent = nota; tempo.classList.add('ok'); mostraProva(d.prova); f.codice.focus()
+    S.fino = d.fino ?? S.fino
+    f.codice.value = ''
+    errore(b, ''); nota = t.mandato; tempo.textContent = nota; tempo.classList.add('ok'); f.codice.focus()
   })
 }
 function passoNome(codice) {
   const t = T().nome
   const b = passo(`<form novalidate>
       <h2>${esc(t.t)}</h2><p class="ax-s">${esc(t.s)}</p>
-      <label class="ax-campo"><span>${esc(t.campo)}</span><input name="nome" type="text" maxlength="20" autocomplete="nickname" autocapitalize="off" spellcheck="false" autofocus required></label>
+      <label class="ax-campo" for="ax-nome"><span>${esc(t.campo)}</span><input id="ax-nome" name="nome" type="text" maxlength="20" autocomplete="nickname" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" autofocus required></label>
       <p class="ax-err" role="alert" hidden></p>
       <button type="submit" class="ax-b">${esc(t.vai)}</button>
     </form>`)
@@ -341,7 +357,7 @@ function passoRegalo(messaggio = '', forza = false) {
       <div class="ax-dono" aria-hidden="true">+${esc(P)}</div>
       <h2>${esc(t.t(P))}</h2><p class="ax-s">${esc(t.s)}</p>
       <p class="ax-profili">${PROFILI.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${IG}<span>@${n}</span><i aria-hidden="true">↗</i></a>`).join('')}</p>
-      <label class="ax-campo"><span>${esc(t.campo)}</span><span class="ax-chiocciola"><i>@</i><input name="ig" type="text" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(s?.stato === 'no' || forza ? s?.ig ?? '' : '')}" required></span></label>
+      <label class="ax-campo" for="ax-ig"><span>${esc(t.campo)}</span><span class="ax-chiocciola"><i>@</i><input id="ax-ig" name="ig" type="text" maxlength="60" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" value="${esc(s?.stato === 'no' || forza ? s?.ig ?? '' : '')}" required></span></label>
       <p class="ax-err" role="alert" hidden></p>
       <button type="submit" class="ax-b">${esc(t.vai)}</button>
       <button type="button" class="ax-link" data-chiudi>${esc(t.poi)}</button>

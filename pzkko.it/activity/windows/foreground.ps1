@@ -4,14 +4,7 @@ param([string]$IconDirectory)
 # della finestra, il percorso completo o altri dati del documento aperto.
 Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName System.Windows.Forms
-Add-Type -TypeDefinition @'
-using System;
-using System.Runtime.InteropServices;
-public static class ForegroundNative {
-  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
-  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
-}
-'@
+Add-Type -Path (Join-Path $PSScriptRoot 'ForegroundNative.cs')
 
 $ErrorActionPreference = 'Stop'
 try {
@@ -20,11 +13,33 @@ try {
   $processId = [uint32]0
   [ForegroundNative]::GetWindowThreadProcessId($hwnd, [ref]$processId) | Out-Null
   if ($processId -eq 0) { [Console]::WriteLine('null'); exit 0 }
-  $process = Get-Process -Id $processId -ErrorAction Stop
+  $process = Get-Process -Id ([int]$processId) -ErrorAction Stop
+  $hosted = $false
+  if ($process.ProcessName -eq 'ApplicationFrameHost') {
+    $hostProcessId = $processId
+    $hostedProcessId = [uint32]0
+    # Subito dopo il cambio app il CoreWindow può non essere ancora collegato.
+    for ($attempt = 0; $attempt -lt 8 -and $hostedProcessId -eq 0; $attempt++) {
+      $hostedProcessId = [ForegroundNative]::FindHostedProcessId($hwnd, $hostProcessId)
+      if ($hostedProcessId -eq 0 -and $attempt -lt 7) { Start-Sleep -Milliseconds 100 }
+    }
+    # Errore transitorio: il collector conserva l'ultima app invece di pubblicare l'host.
+    if ($hostedProcessId -eq 0) { exit 3 }
+    $processId = $hostedProcessId
+    $process = Get-Process -Id ([int]$processId) -ErrorAction Stop
+    $hosted = $true
+  }
   $path = $null
   try { $path = $process.MainModule.FileName } catch {}
   if (-not $path) { try { $path = $process.Path } catch {} }
   $identity = if ($path) { $path } else { $process.ProcessName }
+  $name = $process.ProcessName
+  if ($hosted -and $path) {
+    try {
+      $description = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($path).FileDescription
+      if (-not [string]::IsNullOrWhiteSpace($description)) { $name = $description.Trim() }
+    } catch {}
+  }
   $slug = ($process.ProcessName -replace '[^a-zA-Z0-9-]', '-').ToLowerInvariant().Trim('-')
   if (-not $slug) { $slug = 'app' }
   $slug = $slug.Substring(0, [Math]::Min(48, $slug.Length))
@@ -46,7 +61,7 @@ try {
       }
     } catch { $icon = 'app' }
   }
-  [Console]::WriteLine((ConvertTo-Json -Compress @{ id = $slug; name = $process.ProcessName; icon = $icon }))
+  [Console]::WriteLine((ConvertTo-Json -Compress @{ id = $slug; name = $name; icon = $icon }))
 } catch {
   # Non stampare l'errore: potrebbe contenere il percorso dell'eseguibile.
   [Console]::WriteLine('null')

@@ -1,0 +1,17 @@
+/* Simboli della scheda «adesso»: segno a penna, niente badge lucidi da libreria. */
+.card-activity [data-adesso-icona] {
+  display: inline-grid;
+  place-items: center;
+  color: var(--pz-ink);
+}
+.card-activity [data-adesso-icona] svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.card-activity [data-adesso-icona="spotify"] { color: var(--pz-verde); }
+.card-activity [data-adesso-icona="attivo"] { color: var(--pz-verde); }
+.card-activity [data-adesso-icona="attenzione"] { color: var(--pz-arancio, #c96a00); }
+.card-activity [data-adesso-icona="progresso"] { color: var(--pz-rosso); }
+.card-activity [data-adesso-icona="ritorno"] { color: var(--pz-penna); }

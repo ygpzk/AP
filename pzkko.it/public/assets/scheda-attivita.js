@@ -415,7 +415,7 @@ ${m.artista}`
   function cambia(c) {
     const da = scena
     let tr = 'ritorno'
-    if (c.tipo === 'riposo') tr = 'piano'
+      if (c.tipo === 'riposo') tr = 'piano'
     else if (!viste.has(c.chiave) && novita < NOVITA && !(c.tipo === 'app' && usoDi(c.app.n).ritorni >= 3)) { tr = 'nuova'; novita++ }
     mostra(c, tr)
     ricorda()

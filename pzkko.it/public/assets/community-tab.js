@@ -32,7 +32,6 @@ document.head.append(stile)
 
 const REFRESH = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0 .6 4"/><path d="M20 4v7h-7"/></svg>'
 const EXT = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>'
-const FRECCIA = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 // il luccichio dei diamanti: una stella a quattro punte
 const LUCE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.9 7.2 4.8 11.1 12 12-7.2.9-11.1 4.8-12 12-.9-7.2-4.8-11.1-12-12 7.2-.9 11.1-4.8 12-12Z"/></svg>'
 
@@ -79,15 +78,12 @@ const TESTI = {
     kind: 'Tipo',
     community: 'Community',
     days: (n) => (n === 1 ? 'da 1 giorno' : `da ${n} giorni`),
-    castTitle: 'Sul palco',
-    castText: 'Il podcast si fa in diretta sul palco @OLLARE PODCAST. Puntate, redattori e conto alla rovescia sono in bacheca.',
-    castCta: 'Vai al podcast',
     methodSection: 'Metodo',
     methodOpen: 'Da dove arrivano i numeri',
     method: [
       { title: 'Fonte pubblica', text: 'Leggo l’endpoint pubblico degli inviti di Discord, con cache di cinque minuti. I numeri sono quelli che Discord dà a chiunque apra l’invito, e sono approssimativi: non misurano il traffico interno né le ore vocali.' },
       { title: 'Niente persone', text: 'Non leggo nomi, messaggi, canali vocali o attività individuali. Non c’è un bot dentro OLLARE e non c’è uno storico di chi entra o esce.' },
-      { title: 'Vocali e clip: solo con un bot', text: 'Per ore vocali aggregate, zona clip ed eventi del podcast serve un bot autorizzato dagli admin del server. Qui non lo simulo e non lo faccio di nascosto.' },
+      { title: 'Vocali e clip: solo con un bot', text: 'Per ore vocali aggregate, zona clip ed eventi del server serve un bot autorizzato dagli admin. Qui non lo simulo e non lo faccio di nascosto.' },
     ],
     privacy: { label: 'Privacy', text: 'Questa scheda non usa cookie e non conserva dati personali: la funzione serverless tiene in memoria solo i conteggi aggregati per cinque minuti e un’impronta dell’IP per il limite di richieste.' },
     brand: { label: 'Marchi', text: 'OLLARE, il suo logo e le sue immagini appartengono ai suoi proprietari. Questa scheda non è affiliata a Discord Inc.' },
@@ -132,15 +128,12 @@ const TESTI = {
     kind: 'Type',
     community: 'Community',
     days: (n) => (n === 1 ? '1 day ago' : `${n} days ago`),
-    castTitle: 'On stage',
-    castText: 'The podcast goes out live on the @OLLARE PODCAST stage. Episodes, hosts and the countdown are on the board.',
-    castCta: 'Go to the podcast',
     methodSection: 'Method',
     methodOpen: 'Where the numbers come from',
     method: [
       { title: 'Public source', text: 'I read Discord’s public invite endpoint, cached for five minutes. These are the numbers Discord gives anyone opening the invite, and they are approximate: they don’t measure internal traffic or voice hours.' },
       { title: 'No people', text: 'I don’t read names, messages, voice channels or individual activity. There is no bot inside OLLARE and no history of who joins or leaves.' },
-      { title: 'Voice and clips: only with a bot', text: 'Aggregate voice hours, a clips zone and podcast events need a bot authorised by the server admins. I don’t simulate it and I don’t do it secretly.' },
+      { title: 'Voice and clips: only with a bot', text: 'Aggregate voice hours, a clips zone and server events need a bot authorised by the admins. I don’t simulate it and I don’t do it secretly.' },
     ],
     privacy: { label: 'Privacy', text: 'This tab uses no cookies and stores no personal data: the serverless function only keeps aggregate counts in memory for five minutes and a hash of the IP for rate limiting.' },
     brand: { label: 'Trademarks', text: 'OLLARE, its logo and its images belong to their owners. This tab is not affiliated with Discord Inc.' },
@@ -312,12 +305,6 @@ function markup(t) {
       <div><dt>${esc(t.kind)}</dt><dd>${esc(t.community)}</dd></div>
     </dl>
 
-    <button type="button" class="ol-palco" data-ol-podcast>
-      <span class="ol-palco__sx"><span class="ol-palco__k">${esc(t.castTitle)}</span><span class="ol-palco__nome">Giugnoh’s Cast</span></span>
-      <span class="ol-palco__testo">${esc(t.castText)}</span>
-      <span class="ol-palco__vai">${esc(t.castCta)} ${FRECCIA}</span>
-    </button>
-
     <details class="ol-metodo">
       <summary><span class="ol-canale"><span aria-hidden="true">➥${esc(mini(t.methodSection))}</span><span class="sr">${esc(t.methodSection)}</span></span><span>${esc(t.methodOpen)}</span></summary>
       <ol>${t.method.map((m) => `<li><b>${esc(m.title)}</b><p>${esc(m.text)}</p></li>`).join('')}</ol>
@@ -423,7 +410,7 @@ async function carica(root, t, { zitto = false } = {}) {
 
 let smonta = null
 
-export function monta(root, { lang = 'it', vai } = {}) {
+export function monta(root, { lang = 'it' } = {}) {
   smonta?.()
   const t = TESTI[lang] || TESTI.en
   const fine = new AbortController()
@@ -455,14 +442,6 @@ export function monta(root, { lang = 'it', vai } = {}) {
     btn.disabled = false
   }, opt)
 
-  // dalla community al podcast in bacheca
-  root.querySelector('[data-ol-podcast]')?.addEventListener('click', () => {
-    if (typeof vai === 'function') vai('board')
-    else location.hash = '#bacheca'
-    // (il cambio di scheda passa da una transizione: si scorre quando la bacheca c'è)
-    setTimeout(() => document.getElementById('cast-card')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 420)
-  }, opt)
-
   // la foto e le luci seguono appena il mouse (--px e --py da -1 a 1, li legge community.css)
   const hero = root.querySelector('.ol-hero')
   if (hero && puntatore.matches && !ridotto.matches) {
@@ -485,7 +464,7 @@ export function monta(root, { lang = 'it', vai } = {}) {
   const vista = new IntersectionObserver((voci) => {
     for (const v of voci) if (v.isIntersecting) { v.target.classList.add('is-vista'); vista.unobserve(v.target) }
   }, { threshold: 0.15 })
-  for (const el of root.querySelectorAll('.ol-riquadro, .ol-cubi, .ol-targhe, .ol-palco')) vista.observe(el)
+  for (const el of root.querySelectorAll('.ol-riquadro, .ol-cubi, .ol-targhe')) vista.observe(el)
 
   // con la scheda aperta e in vista i numeri si rileggono da soli
   const giro = setInterval(() => {

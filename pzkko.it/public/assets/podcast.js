@@ -437,7 +437,7 @@ function markup(cal, t, ctx, red, voto, aggregato) {
     <section class="gc-archivio" aria-label="${esc(t.puntate)}">
       <h3 class="gc-et">${esc(t.puntate)}</h3>
       <ol>${[...cal.tutte].sort((a, b) => b.n - a.n).map((x) => puntataHtml(x, cal, t, loc)).join('')}</ol>
-      <button type="button" class="gc-numeri" data-gc-vai="community">${esc(t.numeri)} →</button>
+
     </section>
   </div>
 
@@ -783,7 +783,7 @@ function apriScheda(lista, i, t, ctx, da) {
     for (const b of dlg.querySelectorAll('[data-vai]')) b.setAttribute('aria-current', +b.dataset.vai === idx)
     // il banner e la decorazione animati, dopo il fermo immagine (come nella scheda del profilo)
     if (ctx.heavy) for (const img of card.querySelectorAll('img[data-anim]')) { const pre = new Image(); pre.onload = () => { if (img.isConnected) img.src = img.dataset.anim }; pre.src = img.dataset.anim }
-    // l'effetto del profilo (solo chi ce l'ha: per ora pzkko, «Boost Relic»)
+    // l'effetto del profilo (solo chi ce l'ha: per pzkko arriva dal profilo live)
     if (r.effetto?.type === 1) effetto = mountEffect(card.querySelector('[data-fx]'), r.effetto, { intro: true, heavy: ctx.heavy })
     inclina(card, ctx)
   }

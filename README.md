@@ -2,7 +2,7 @@
 
 # AP
 
-**Due siti e cinque programmi, in un repository solo.**
+**Due siti in un repository solo.**
 
 [![Build](https://github.com/ygpzk/AP/actions/workflows/build.yml/badge.svg)](https://github.com/ygpzk/AP/actions/workflows/build.yml)
 [![Catture dei siti](https://github.com/ygpzk/AP/actions/workflows/catture.yml/badge.svg)](https://github.com/ygpzk/AP/actions/workflows/catture.yml)
@@ -13,7 +13,6 @@
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Vercel-2%20progetti-000000?logo=vercel&logoColor=white)
-![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
 
 [albertopecchini.it](https://www.albertopecchini.it) · [pzkko.it](https://pzkko.it)
 
@@ -38,20 +37,7 @@
 | Progetto | Cos'è | Tecnologia | Online | Guida |
 |---|---|---|---|---|
 | **albertopecchini.it** | Il portfolio: sito statico senza framework, generato da dati e template | Vite 8, JavaScript, CSS | [www.albertopecchini.it](https://www.albertopecchini.it) | [README](albertopecchini.it/README.md) |
-| **pzkko.it** | Il profilo Discord dal vivo: bacheca, progetti, attività, social, community, giochi, Studio e Frontiera | JavaScript, Tailwind CSS 4, funzioni `api/` | [pzkko.it](https://pzkko.it) | [README](pzkko.it/README.md) |
-
-### Programmi per Windows
-
-| Programma | Cosa fa | Tecnologia | Guida |
-|---|---|---|---|
-| **Diretta OS** | La regia delle sovrimpressioni per le dirette: livelli web 1920 × 1080 accesi da un pannello sul pc | Node.js, C#, PowerShell | [README](DirettaOS/README.md) |
-| **Lezioni OS** | Registra la lezione, la trascrive mentre va, pulisce la lavagna e la mette in galleria | Node.js, Python | [README](LezioniOS/README.md) |
-| **Posta OS** | Da appunti disordinati a un'email HTML autosufficiente, dal terminale | C# | [LEGGIMI](PostaOS/LEGGIMI.txt) |
-| **Pulizia OS** | Esamina la cartella di un progetto e riferisce cosa si può togliere, senza toccare niente | C# | [LEGGIMI](PuliziaOS/LEGGIMI.txt) |
-| **Matrici OS** | Terminale didattico sulle matrici: lezioni ed esercizi in un solo `.exe` | C# | [LEGGIMI](MatriciOS/LEGGIMI.txt) |
-
-> [!NOTE]
-> Ogni cartella ha la sua guida completa. Questo README dice solo dove sono le cose e come si avviano.
+| **pzkko.it** | Il profilo Discord dal vivo: bacheca, progetti, attività, social, giochi, Studio e Frontiera | JavaScript, Tailwind CSS 4, funzioni `api/` | [pzkko.it](https://pzkko.it) | [README](pzkko.it/README.md) |
 
 ## Mappa
 
@@ -62,17 +48,12 @@ AP/
 │  ├─ public/            immagini, tavole, catture
 │  ├─ plugins/           plugin Vite: pagine e immagini adattive
 │  ├─ api/               funzioni: contatti, email
-│  └─ tools/             catture, generatore di email, immagini di anteprima
+│  └─ tools/             catture, generatore di email, controllo di riservatezza
 ├─ pzkko.it/             profilo dal vivo
 │  ├─ public/            pagine, giochi, app, media, caratteri
-│  ├─ api/               funzioni: stato, community, voti, portafoglio, meteo
-│  ├─ scripts/           controllo di sicurezza, CSP, catture
+│  ├─ api/               funzioni: stato, copertine, voti, portafoglio, meteo
+│  ├─ scripts/           sviluppo, anteprima, controllo di sicurezza, CSP, media
 │  └─ src/               Tailwind CSS
-├─ DirettaOS/            regia della diretta, scene, installer
-├─ LezioniOS/            regia delle lezioni e motore di trascrizione
-├─ PostaOS/              generatore di email da terminale
-├─ PuliziaOS/            pulizia dei progetti
-├─ MatriciOS/            lezioni ed esercizi sulle matrici
 ├─ .github/workflows/    build.yml, catture.yml
 ├─ AGENTS.md             regole per gli agenti
 └─ package.json          scorciatoie per i comandi dalla radice
@@ -107,26 +88,6 @@ cd pzkko.it
 npm install
 npm run serve
 ```
-
-</details>
-
-<details>
-<summary><b>Diretta OS e Lezioni OS</b></summary>
-
-Da dentro la cartella del programma:
-
-```bat
-avvia.cmd
-```
-
-Apre la regia nel browser e accende il server se è spento. Lezioni OS risponde su `http://localhost:2380`.
-
-</details>
-
-<details>
-<summary><b>Posta OS, Pulizia OS, Matrici OS</b></summary>
-
-Doppio clic sul file `.exe` nella cartella: non c'è niente da installare. `build.bat` ricompila il programma dai sorgenti in `src/`.
 
 </details>
 
@@ -188,10 +149,11 @@ Il funzionamento delle catture è in [albertopecchini.it/tools/catture](albertop
 
 ## Regole del repository
 
-- Qui stanno solo i sorgenti dei siti e dei programmi elencati sopra.
+- Qui stanno solo i sorgenti dei siti elencati sopra.
 - Documenti, foto, dati personali e file di prova restano fuori.
 - Un solo autore: [@ygpzk](https://github.com/ygpzk).
 - Le regole per gli agenti sono in [AGENTS.md](AGENTS.md).
+- Gli stili grafici dei siti e dei documenti sono descritti nell'archivio locale.
 
 > [!CAUTION]
 > Il repository è pubblico: tutto quello che entra in un commit, in un ramo o in una pull request è visibile a chiunque.

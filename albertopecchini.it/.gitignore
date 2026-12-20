@@ -18,29 +18,8 @@ tools/email-generator/emails/out/
 tools/email-generator/emails/logs/
 tools/email-generator/config/email-theme.json
 
-# Tavole: i file intermedi della conversione (DWG, DXF, SVG grezzi) non si tengono;
-# nel repository vanno solo i file finali in public/media/tavole/.
-tools/tavole/lavoro/
-tools/tavole/__pycache__/
-
-# Immagini di gpt-image-2: i fogli e le candidate non si tengono; nel repository
-# vanno solo i file scelti in public/media/ (copertine, figurine, carta).
-tools/copertine/lavoro/
-tools/figurine/lavoro/
-tools/mascotte/lavoro/
-tools/cartina/lavoro/
-tools/aragosta/lavoro/
-
 # Catture dei siti: l'ultima impronta di ogni sito. In CI sta nella cache delle Actions.
 tools/catture/stato.json
-
-# Wrapped: gli export della chat, gli alias con i nomi veri e i dati calcolati
-# restano fuori dal repository; si tengono solo lo script e l'esempio.
-tools/wrapped/lavoro/
-
-# Lezioni: le lezioni registrate stanno in Documenti\Lezioni e il Python in
-# %LOCALAPPDATA%\Lezioni, fuori dal repository; qui solo lo strumento.
-tools/lezioni/__pycache__/
 
 # Editor directories and files
 .vscode/*
@@ -52,8 +31,3 @@ tools/lezioni/__pycache__/
 *.njsproj
 *.sln
 *.sw?
-
-# la macchina del tempo: le versioni ricostruite, una alla volta
-tools/tempo/lavoro/
-
-

@@ -23,6 +23,8 @@ Il README descrive **com'è il repository adesso**: sempre al presente, senza st
 
 L'archivio personale non sta nel repository. La mappa e le regole di salvataggio sono in un file locale (`*.local.md`, ignorato da git): **leggilo prima di cercare o salvare qualcosa**; se manca, chiedi all'utente invece di indovinare.
 
+Gli stili grafici (palette, caratteri, impaginazione, voce) sono nell'archivio locale: leggi il `00 LEGGIMI.md` generale e quello dello stile scelto prima di creare grafica o documenti. Per i documenti della famiglia e della società si usa lo stile Allianz B&W; per i preventivi della società, lo stile Cascina Fontana.
+
 ### Prima di salvare
 
 1. Leggi il file che stai per salvare: non esportare alla cieca.
@@ -34,6 +36,6 @@ L'archivio personale non sta nel repository. La mappa e le regole di salvataggio
 
 1. Verifica che il file esista nel percorso giusto.
 2. Apri Esplora risorse con il file selezionato: `explorer.exe /select,"<percorso completo>"`.
-3. Nel messaggio finale dai un link cliccabile: `[Apri il file](file:///<percorso>)`, con gli spazi come `%20`.
+3. Nel messaggio finale indica il percorso del file, con gli spazi come `%20`.
 
 Non copiare file dall'archivio nel repository.
