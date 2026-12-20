@@ -14,6 +14,7 @@ import * as chiSono from './chisono.js'
 import { creaAdesso } from './adesso.js'
 import { creaArte } from './adesso-arte.js'
 import { provare } from './provare.js'
+import { avviaFesta } from './festa.js'
 // (27.11) le miniature vive: ogni copertina .art[data-mini] la disegna miniature/<chiave>.js (motore in miniature/index.js)
 import { avvia as avviaMiniature } from './miniature/index.js'
 avviaMiniature()
@@ -501,6 +502,9 @@ const adesso = creaAdesso({
   vetrina: () => vetrina(),
   reduced,
 })
+// Quando Spotify suona, la festa pzk si monta dentro le schede «adesso».
+avviaFesta({ reduced, testi: () => ({ live: ui().live }) })
+
 // La stessa vista «adesso» in Attività e sotto Giugnoh: il feed tecnico resta quello
 // condiviso, mentre timbro e dispositivi Discord seguono la presenza Lanyard.
 function activityOptions(compact) {
