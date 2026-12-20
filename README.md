@@ -37,7 +37,7 @@
 | Progetto | Cos'è | Tecnologia | Online | Guida |
 |---|---|---|---|---|
 | **albertopecchini.it** | Il portfolio: sito statico senza framework, generato da dati e template | Vite 8, JavaScript, CSS | [www.albertopecchini.it](https://www.albertopecchini.it) | [README](albertopecchini.it/README.md) |
-| **pzkko.it** | Il profilo Discord dal vivo: bacheca, progetti, attività, social, community, giochi, Studio e Frontiera | JavaScript, Tailwind CSS 4, funzioni `api/` | [pzkko.it](https://pzkko.it) | [README](pzkko.it/README.md) |
+| **pzkko.it** | Il profilo Discord dal vivo: bacheca, progetti, attività, social, giochi, Studio e Frontiera | JavaScript, Tailwind CSS 4, funzioni `api/` | [pzkko.it](https://pzkko.it) | [README](pzkko.it/README.md) |
 
 ## Mappa
 
@@ -51,7 +51,7 @@ AP/
 │  └─ tools/             catture, generatore di email, controllo di riservatezza
 ├─ pzkko.it/             profilo dal vivo
 │  ├─ public/            pagine, giochi, app, media, caratteri
-│  ├─ api/               funzioni: stato, community, voti, portafoglio, meteo
+│  ├─ api/               funzioni: stato, copertine, voti, portafoglio, meteo
 │  ├─ scripts/           sviluppo, anteprima, controllo di sicurezza, CSP, media
 │  └─ src/               Tailwind CSS
 ├─ .github/workflows/    build.yml, catture.yml
@@ -153,6 +153,7 @@ Il funzionamento delle catture è in [albertopecchini.it/tools/catture](albertop
 - Documenti, foto, dati personali e file di prova restano fuori.
 - Un solo autore: [@ygpzk](https://github.com/ygpzk).
 - Le regole per gli agenti sono in [AGENTS.md](AGENTS.md).
+- Gli stili grafici dei siti e dei documenti sono descritti nell'archivio locale.
 
 > [!CAUTION]
 > Il repository è pubblico: tutto quello che entra in un commit, in un ramo o in una pull request è visibile a chiunque.

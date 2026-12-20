@@ -197,19 +197,6 @@
 .ol-targhe dd { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 5px; margin: 7px 0 0; color: #fff; font-size: 14px; font-weight: 700; line-height: 1.2; }
 .ol-targhe dd small { color: var(--ol-smorto); font-size: 11px; font-weight: 500; }
 
-/* il ponte verso il podcast: qui i colori sono quelli di Giugnoh's Cast (lime e viola), col suo carattere */
-.ol-palco { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: center; width: 100%; padding: 14px 16px; border: 0; border-radius: 16px; background: linear-gradient(105deg, #1d0c2e, #0b090e 70%); box-shadow: inset 0 0 0 1px rgba(204, 255, 0, .38), 0 14px 34px -22px rgba(204, 255, 0, .55); color: var(--ol-testo); font: inherit; text-align: left; cursor: pointer; transition: transform .3s var(--ol-salto), box-shadow .3s ease-out, opacity .5s ease-out; }
-.ol-palco::before { content: ""; position: absolute; z-index: -1; right: -8%; top: -90%; width: 46%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(157, 0, 255, .6), rgba(157, 0, 255, 0)); }
-.ol-palco:not(.is-vista) { opacity: 0; transform: translateY(12px); }
-.ol-palco:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1.5px rgba(204, 255, 0, .7), 0 18px 40px -20px rgba(204, 255, 0, .7); }
-.ol-palco__sx { display: flex; flex-direction: column; gap: 6px; }
-.ol-palco__k { color: var(--ol-lilla); font: 700 9.5px/1 var(--font-mono); letter-spacing: .13em; text-transform: uppercase; }
-.ol-palco__nome { color: var(--ol-lime); font: 700 31px/.9 "Pricedown", var(--font-headline); letter-spacing: .01em; white-space: nowrap; text-shadow: 1.5px 0 0 #0b090e, -1.5px 0 0 #0b090e, 0 1.5px 0 #0b090e, 0 -1.5px 0 #0b090e, 0 4px 0 #0b090e, 0 0 20px rgba(204, 255, 0, .35); }
-.ol-palco__testo { color: var(--ol-smorto); font-size: 12px; line-height: 1.5; }
-.ol-palco__vai { display: inline-flex; align-items: center; justify-self: start; gap: 7px; padding: 9px 13px; border-radius: 10px; background: var(--ol-lime); color: #101400; font-size: 13px; font-weight: 800; line-height: 1; white-space: nowrap; }
-.ol-palco__vai svg { transition: transform .3s var(--ol-salto); }
-.ol-palco:hover .ol-palco__vai svg { transform: translateX(4px); }
-
 /* il metodo si apre; privacy e marchi restano scritti */
 .ol-metodo { border-radius: 14px; background: rgba(189, 149, 255, .06); box-shadow: inset 0 0 0 1px rgba(189, 149, 255, .18); }
 .ol-metodo summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; padding: 12px 14px; list-style: none; cursor: pointer; border-radius: 14px; }
@@ -228,8 +215,6 @@
 /* ── più largo: tutto in riga ── */
 @container ol (min-width: 520px) {
   .ol-cubi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .ol-palco { grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; padding: 16px 18px; }
-  .ol-palco__vai { justify-self: end; }
 }
 @container ol (min-width: 640px) {
   .ol-banco { grid-template-columns: repeat(2, minmax(0, 1fr)); }

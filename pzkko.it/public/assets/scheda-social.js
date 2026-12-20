@@ -121,8 +121,9 @@ function andamento(history, lang, t) {
 const righe = (pezzi) => pezzi.map((x) => `<span>${esc(x)}</span>`).join('')
 
 const SEG_MAX = 48
-const STATO = new WeakMap()
-const SFONDI = new WeakMap()
+  const STATO = new WeakMap()
+  const SFONDI = new WeakMap()
+const COLORI_MEDIA = new WeakMap()
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 // un visualizzatore alla volta, qualunque sia la scheda che lo apre
 let vista = null
@@ -289,6 +290,14 @@ export function crea(P) {
       root.innerHTML = `<div class="igc__in">${railHtml(accounts, acc, lang)}<div class="igc__main" id="${idPan}" data-ig-lang="${esc(lang)}">${dentro}</div></div>`
     }
     const pan = root.querySelector(`#${idPan}`)
+    const deck = pan.querySelector('.igc__deck')
+    const copertina = () => {
+      const tiles = [...(deck?.children || [])]
+      const tile = tiles.find(el => el.offsetLeft + el.offsetWidth / 2 >= tiles[0].offsetLeft + deck.scrollLeft) || tiles.at(-1)
+      illumina(root, tile?.querySelector('img') || pan.querySelector('.igc__ava img'))
+    }
+    deck?.addEventListener('scroll', copertina, { passive: true })
+    copertina()
     if (accounts.length > 1) {
       pan.setAttribute('role', 'tabpanel')
       pan.setAttribute('aria-labelledby', `${P.id}-tab-${acc.username}`)
@@ -328,6 +337,76 @@ export function crea(P) {
       .catch(() => { root._igSfondo = null })
   }
 
+  // Prima le tinte sature, evitando che trentadue sfumature quasi uguali
+  // dello stesso pixel occupino tutti i posti.
+  function palette(img) {
+    const cache = COLORI_MEDIA.get(img)
+    if (cache) return cache
+    try {
+      const c = document.createElement('canvas')
+      c.width = c.height = 48
+      const ctx = c.getContext('2d')
+      ctx.imageSmoothingQuality = 'high'
+      ctx.drawImage(img, 0, 0, 48, 48)
+      const data = ctx.getImageData(0, 0, 48, 48).data
+      const distinti = new Map()
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] < 128) continue
+        const [r, g, b] = [data[i], data[i + 1], data[i + 2]]
+        const max = Math.max(r, g, b)
+        const croma = max - Math.min(r, g, b)
+        const peso = croma / (max || 1) * Math.sqrt(max / 255)
+        const rgb = (r << 16) | (g << 8) | b
+        distinti.set(rgb, { rgb, peso })
+      }
+      const ordinati = [...distinti.values()].sort((a, b) => b.peso - a.peso)
+      const gruppi = new Set(), scelti = new Set()
+      for (const { rgb } of ordinati) {
+        const gruppo = rgb & 0xe0e0e0
+        if (!gruppi.has(gruppo)) { gruppi.add(gruppo); scelti.add(rgb) }
+        if (scelti.size === 32) break
+      }
+      for (const { rgb } of ordinati) {
+        if (scelti.size === 32) break
+        scelti.add(rgb)
+      }
+      if (!scelti.size) return null
+      const out = [...scelti].map(rgb => `#${rgb.toString(16).padStart(6, '0')}`)
+      COLORI_MEDIA.set(img, out)
+      return out
+    } catch { return null }
+  }
+
+  function illumina(root, img) {
+    root._igLuce = img
+    const applica = () => {
+      if (!img || root._igLuce !== img || !root.isConnected) return
+      const colori = palette(img)
+      const pannello = root.querySelector('.igc__in, .igv__panel')
+      if (!colori || !pannello) return
+      let campo = pannello.querySelector('.ig-luci')
+      if (!campo) {
+        campo = document.createElement('div')
+        campo.className = 'ig-luci'
+        campo.setAttribute('aria-hidden', 'true')
+        for (let i = 0; i < 32; i++) {
+          const luce = document.createElement('i')
+          luce.style.left = `${(i % 8 + .5) * 12.5}%`
+          luce.style.top = `${(Math.floor(i / 8) + .5) * 25}%`
+          luce.style.animationDuration = `${3 + i * 7 % 17 / 5}s`
+          luce.style.animationDelay = `${-i * .71}s`
+          luce.style.animationDirection = i % 2 ? 'reverse' : 'normal'
+          campo.appendChild(luce)
+        }
+        pannello.prepend(campo)
+      }
+      campo.style.backgroundColor = colori[0]
+      Array.from(campo.children).forEach((luce, i) => { luce.style.color = colori[i % colori.length] })
+    }
+    if (img instanceof HTMLImageElement && !img.complete) img.addEventListener('load', applica, { once: true })
+    else applica()
+  }
+
   // ── sfogliare una tessera ─────────────────────────────────────────────────
   // Il puntatore che attraversa la tessera scorre gli elementi del mazzo: la
   // barra si accende subito, la foto arriva dopo un attimo di sosta (così
@@ -344,13 +423,18 @@ export function crea(P) {
     const acceso = Math.floor((k * segs.length) / m.items.length)
     segs.forEach((s, i) => s.classList.toggle('on', i <= acceso))
     const it = m.items[k]
+    illumina(root, tile.querySelector('.igc__rest'))
     const meta = tile.querySelector('[data-ig-meta]')
     if (meta) meta.innerHTML = righe([`${k + 1}/${m.items.length}`, it.chi || quando(it.at, lang)].filter(Boolean))
-    clearTimeout(tile._igT)
-    tile._igT = setTimeout(() => {
+    {
       const scrub = tile.querySelector('.igc__scrub')
       if (!scrub || tile._igK !== k) return
-      const metti = (el) => { if (tile._igK === k && tile.isConnected) scrub.replaceChildren(el) }
+      const metti = (el) => {
+        if (tile._igK !== k || !tile.isConnected) return false
+        scrub.replaceChildren(el)
+        illumina(root, el)
+        return true
+      }
       if (it.type === 'video') {
         const v = document.createElement('video')
         v.muted = true
@@ -359,7 +443,7 @@ export function crea(P) {
         v.setAttribute('playsinline', '')
         v.preload = reduced() ? 'metadata' : 'auto'
         v.src = media(it.src)
-        v.addEventListener('loadeddata', () => { metti(v); if (!reduced()) v.play().catch(() => {}) }, { once: true })
+        v.addEventListener('loadeddata', () => { if (metti(v) && !reduced()) v.play().catch(() => {}) }, { once: true })
       } else {
         const img = new Image()
         img.alt = ''
@@ -368,14 +452,14 @@ export function crea(P) {
         img.src = media(it.src)
         img.decode().then(() => metti(img)).catch(() => {})
       }
-    }, 90)
+    }
   }
 
   function riposa(root, tile) {
     if (tile._igK == null || tile._igK < 0) return
-    clearTimeout(tile._igT)
     tile._igK = -1
     tile.classList.remove('is-sfoglia')
+    illumina(root, tile.querySelector('.igc__rest'))
     tile.querySelector('.igc__scrub')?.replaceChildren()
     for (const s of tile.querySelectorAll('.igc__segs i.on')) s.classList.remove('on')
     const meta = tile.querySelector('[data-ig-meta]')
@@ -399,7 +483,9 @@ export function crea(P) {
       if (tile) {
         const s = STATO.get(root)
         const m = s?.lista?.[Number(tile.dataset.igTile)]
-        if (m?.items?.length) apri(s.acc, m.items, m.voce, lingua(), tile._igK > 0 ? tile._igK : 0, m.titolo)
+        if (m?.items?.length) {
+          apri(s.acc, m.items, m.voce, lingua(), tile._igK > 0 ? tile._igK : 0, m.titolo)
+        }
       }
     })
 
@@ -515,6 +601,7 @@ export function crea(P) {
       media_.innerHTML = ''
       barre.forEach((b, k) => { b.style.transform = k < n ? 'scaleX(1)' : 'scaleX(0)' })
       const it = items[n]
+      root._igLuce = null
       conta.textContent = t.conta(n + 1, items.length) + (it.nota ? ` · ${it.nota}` : '')
       const q = quando(it.at, lang)
       data.textContent = q
@@ -538,6 +625,9 @@ export function crea(P) {
         video.setAttribute('playsinline', '')
         video.setAttribute('aria-label', titolo)
         media_.appendChild(video)
+        video.addEventListener('loadeddata', e => {
+          if (media_.contains(e.target)) illumina(root, e.target)
+        }, { once: true })
         audioBtn.hidden = false
         audioBtn.innerHTML = mutoIco(18)
         audioBtn.setAttribute('aria-label', t.attivaAudio)
@@ -563,6 +653,7 @@ export function crea(P) {
           setTimeout(() => { if (!chiuso && i === n) avanti(1) }, 1800)
         }, { once: true })
         media_.appendChild(img)
+        illumina(root, img)
       }
       pausa = false
       fermoDa = 0

@@ -3,6 +3,7 @@
    del profilo calcolato come lo calcola Discord. */
 @import "tailwindcss" source(none);
 @import "./scheda-attivita.css";
+@import "../public/assets/adesso-icone.css";
 @import "../public/assets/adesso-live.css";
 @import "../public/assets/festa.css";
 @source "../public/index.html";
@@ -256,6 +257,9 @@ a.conn:hover { background: var(--box-2); }
 .icons a { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--box-2); transition: background .15s, transform .15s; }
 .icons a:hover { background: var(--box-3); transform: translateY(-2px); }
 .icons svg { width: 18px; height: 18px; }
+.social-pixel { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.icons a:has(.social-pixel) { width: 40px; height: 40px; border-radius: 0; background: none; }
+.icons a:has(.social-pixel):hover { background: none; }
 @media (max-width: 899px) {
   .only-wide { display: none; }
 }
@@ -360,6 +364,7 @@ a.conn:hover { background: var(--box-2); }
 .srow:hover { background: var(--box-2); transform: translateY(-1px); }
 .srow__ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--c, var(--muted)) 16%, var(--box-3)); flex: 0 0 auto; }
 .srow__ico svg { width: 20px; height: 20px; }
+.srow__ico--pixel { width: 48px; height: 48px; border-radius: 0; background: none; }
 .srow__txt { min-width: 0; flex: 1; }
 .srow__name { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 15px; line-height: 1.25; }
 .srow__handle { display: block; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -369,6 +374,7 @@ a.conn:hover { background: var(--box-2); }
   .sgrid { gap: 8px; }
   .srow { gap: 10px; padding: 9px 10px; }
   .srow__ico { width: 34px; height: 34px; border-radius: 10px; }
+  .srow__ico--pixel { width: 40px; height: 40px; border-radius: 0; }
   .srow__ico svg { width: 18px; height: 18px; }
   .srow__go { display: none; }
   .srow__name { font-size: 14px; }
@@ -621,6 +627,8 @@ a.conn:hover { background: var(--box-2); }
 .qs__item[aria-selected=true], [data-theme=light] .qs__item[aria-selected=true] { background: var(--pz-evidenzia); }
 .qs__item .ico { flex: 0 0 auto; display: grid; place-items: center; width: 38px; height: 26px; border-radius: 0; overflow: hidden; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .35); color: var(--pz-ink); }
 .qs__item .ico img { width: 100%; height: 100%; object-fit: cover; }
+.qs__item .ico:has(> .social-pixel) { background: none; box-shadow: none; }
+.qs__item .ico .social-pixel { object-fit: contain; image-rendering: pixelated; }
 .qs__item .ico svg { width: 15px; height: 15px; }
 .qs__item .sub { margin-left: auto; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--pz-matita); }
 .qs__item .sub--play { font: 400 14px/1.2 var(--pz-marker); color: var(--pz-rosso); }
@@ -942,55 +950,71 @@ dialog.tel.pieno .t-nav button { font: 600 15px/1 var(--font-sans); letter-spaci
 .cm-loading { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
 .cm-loading::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--p); animation: livepulse 2s infinite; flex: 0 0 auto; }
 
-/* ── Instagram in bacheca (24.11) ──────────────────────────────────────────
-   Il profilo è nativo: HTML e CSS del sito, non un iframe o uno screenshot.
-   I dati arrivano da /media/ig/index.json, scritto dal raccoglitore sul pc.
-   La scheda è un palco a sé (nero col tema scuro, carta chiara col tema chiaro:
-   le due tavolozze stanno in --ig-c e --ig-b): i profili stanno
-   in una colonna come i server di Discord, i follower sono in Ginto Nord col
-   gradiente di Instagram, le evidenze sono tessere 9:16 che si sfogliano. */
-.igc { container-type: inline-size; min-width: 0; padding: 0; border-radius: 16px; }
-.igc__in {
-  /* due tavolozze: --ig-c è l'inchiostro (scuro di giorno, bianco di notte), --ig-b il fondo */
-  --ig-c: 23, 18, 31;
-  --ig-b: 248, 245, 252;
+/* ── Instagram in bacheca: il social diventa un foglio del muro ────────────
+   La struttura resta quella nativa e condivisa con TikTok; cambiano solo le
+   superfici, la tipografia e i segni, seguendo la scheda Pzkko. */
+.igc { container-type: inline-size; min-width: 0; padding: 0; border-radius: 0; }
+.igc__in { 
+  --ig-c: 54, 49, 43;
+  --ig-b: 246, 241, 228;
   --ig-ink: rgb(var(--ig-b));
-  --ig-t: rgb(var(--ig-c));
-  --ig-m: rgba(var(--ig-c), .74);
-  --ig-f: rgba(var(--ig-c), .58);
-  --ig-l: rgba(var(--ig-c), .1);
+  --ig-t: #1b1916;
+  --ig-m: #5a544c;
+  --ig-f: #71695e;
+  --ig-l: rgba(27, 25, 22, .18);
   --ig-g: linear-gradient(135deg, #f9ce34, #ee2a7b 52%, #6228d7);
-  --ig-gt: linear-gradient(96deg, #f08a00 2%, #ee2a7b 52%, #6228d7 98%);
-  --ig-a1: .13;
-  --ig-a2: .15;
-  --ig-su: #14874a;
-  --ig-giu: #d32f45;
-  --ig-nota: #a35f00;
-  --ig-rosa: #ff6aa2;
-  --ig-punto: color-mix(in srgb, var(--p) 58%, #1d3800);
+  --ig-gt: linear-gradient(96deg, #b3121f, #8f151d 60%, #5a1117);
+  --ig-a1: .07;
+  --ig-a2: .06;
+  --ig-su: #1f7a45;
+  --ig-giu: #b3121f;
+  --ig-nota: #8a4b00;
+  --ig-rosa: #b3121f;
+  --ig-punto: #1f7a45;
   --ig-rail: 60px;
-  position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "rail main"; min-height: 392px; border-radius: 16px; color: var(--ig-t); color-scheme: light; outline: 1px solid rgba(var(--ig-c), .09); outline-offset: -1px;
-  background: radial-gradient(60% 70% at 4% 104%, rgba(238, 42, 123, var(--ig-a1)), transparent 70%), radial-gradient(70% 80% at 30% 120%, rgba(98, 40, 215, var(--ig-a2)), transparent 72%), var(--ig-ink);
+  position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "rail main"; min-height: 392px; border-radius: 3px 7px 4px 8px; color: var(--ig-t); color-scheme: light; outline: 1px solid rgba(var(--ig-c), .12); outline-offset: -1px;
+  background: var(--ig-ink);
+  box-shadow: 0 1px 2px rgba(40, 30, 10, .12), 0 12px 22px -16px rgba(40, 30, 10, .45);
 }
-/* lo sfondo vivo dell'ora (ig-sfondi.js): tela piccola ingrandita a pixel netti, con un velo sopra perché il testo resti leggibile */
-.igc__bg { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; transition: opacity .26s; }
-.igc__in::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(var(--ig-b), .8), rgba(var(--ig-b), .56) 46%, rgba(var(--ig-b), .2)); pointer-events: none; }
-[data-theme=dark] .igc__in { --ig-c: 255, 255, 255; --ig-b: 11, 9, 14; --ig-m: rgba(var(--ig-c), .7); --ig-f: rgba(var(--ig-c), .48); --ig-gt: linear-gradient(96deg, #ffd23f 2%, #ff4d8d 52%, #a066ff 98%); --ig-a1: .22; --ig-a2: .3; --ig-su: #3ddc84; --ig-giu: #ff6b7a; --ig-nota: #ffb84d; --ig-rosa: #d6246e; --ig-punto: var(--p); color-scheme: dark; }
+/* lo sfondo vivo (stelle, neve, coriandoli…): sta sopra le luci, che restano
+   il fondale colorato, e non cattura i clic */
+.igc__bg { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; image-rendering: pixelated; opacity: .62; pointer-events: none; transition: opacity .26s; }
+/* Le luci si sovrappongono dentro la finestra, senza muovere foto o testo. */
+.ig-luci { position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none;
+  filter: saturate(1.65) brightness(1.24); }
+.ig-luci i { position: absolute; width: 43%; height: 72%; margin: -0px;
+  background: radial-gradient(ellipse, currentColor 5%, transparent 70%);
+  transform: translate(-50%, -50%); animation: ig-corrente 5s ease-in-out infinite; }
+.igv__panel { isolation: isolate; }
+@keyframes ig-corrente {
+  0%, 100% { transform: translate(-78%, -55%) rotate(-18deg); }
+  33% { transform: translate(-24%, -76%) rotate(16deg) scale(1.24); }
+  67% { transform: translate(-38%, -20%) rotate(32deg) scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ig-luci i { animation: none; }
+}
+[data-theme=dark] .igc__in { --ig-c: 246, 241, 228; --ig-b: 246, 241, 228; --ig-t: #f6f1e4; --ig-m: rgba(246, 241, 228, .76); --ig-f: rgba(246, 241, 228, .58); --ig-l: rgba(246, 241, 228, .2); --ig-gt: linear-gradient(96deg, #ff777d, #f6f1e4 80%); --ig-ink: #1b1916; --ig-su: #65c58b; --ig-giu: #ff777d; --ig-nota: #ffd078; color-scheme: dark; }
 .igc__in :focus-visible { outline: 2px solid var(--ig-t); outline-offset: 2px; }
+/* Il testo vive direttamente sulle luci: solo un alone del colore della carta,
+   nessuna superficie. */
+.igc__main :is(.igc__kick, .igc__id, .igc__bio, .igc__stats, .igc__hl-head, .igc__hint, .igc__foot) {
+  text-shadow: 0 1px 2px color-mix(in srgb, var(--ig-ink) 82%, transparent), 0 0 16px color-mix(in srgb, var(--ig-ink) 55%, transparent);
+}
 
 /* la colonna dei profili: il marchio dove Discord mette la casa, poi i «server» */
 /* rail e main hanno una cella fissa: se la colonna non viene disegnata (estensione, errore), il profilo non finisce nella cella da 60px */
-.igc__rail { grid-area: rail; width: var(--ig-rail); position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 0; background: linear-gradient(rgba(var(--ig-c), .045), rgba(var(--ig-c), .045)), rgba(var(--ig-b), .78); box-shadow: inset -1px 0 0 var(--ig-l); }
-.igc__home { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; background: var(--ig-g); color: #fff; }
+.igc__rail { grid-area: rail; width: var(--ig-rail); position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 0; background: none; }
+.igc__home { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 3px; display: grid; place-items: center; background: var(--ig-g); color: #fff; }
 .igc__sep { flex: 0 0 auto; width: 28px; height: 2px; border-radius: 2px; background: rgba(var(--ig-c), .14); }
 .igc__srvs { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 .igc__srv { position: relative; display: grid; place-items: center; width: 100%; height: 40px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 span.igc__srv { cursor: default; }
 .igc__srv::before { content: ""; position: absolute; left: 0; top: 50%; width: 4px; height: 36px; margin-top: -18px; border-radius: 0 4px 4px 0; background: var(--ig-t); transform: scale(0, .2); transform-origin: left center; transition: transform .2s cubic-bezier(.2, .8, .2, 1); }
 .igc__srv:hover::before, .igc__srv:focus-visible::before { transform: scale(1, .5); }
-.igc__srv.is-on::before { transform: none; }
-.igc__srv-in { display: block; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: rgba(var(--ig-c), .1); transition: border-radius .2s; }
-.igc__srv:hover .igc__srv-in, .igc__srv.is-on .igc__srv-in { border-radius: 14px; }
+.igc__srv.is-on::before { transform: none; background: var(--pz-rosso); }
+.igc__srv-in { display: block; width: 40px; height: 40px; border-radius: 2px; overflow: hidden; background: rgba(var(--ig-c), .1); transition: border-radius .2s; }
+.igc__srv:hover .igc__srv-in, .igc__srv.is-on .igc__srv-in { border-radius: 2px; }
 .igc__srv-in img, .igc__srv-in .igc__fallback { display: block; width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
 .igc__srv:focus-visible { outline: none; }
 .igc__srv:focus-visible .igc__srv-in { outline: 2px solid var(--ig-t); outline-offset: 2px; }
@@ -1002,14 +1026,14 @@ span.igc__srv { cursor: default; }
 .igc__dado::after { left: calc(100% + 18px); }
 .igc__srv:hover::after, .igc__srv:focus-visible::after, .igc__dado:hover::after, .igc__dado:focus-visible::after { opacity: 1; transform: translate(0, -50%); }
 
-.igc__main { grid-area: main; position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr auto; grid-template-areas: "kick kick" "me hl" "foot foot"; gap: 16px 24px; min-width: 0; padding: 15px 18px 13px 20px; }
+.igc__main { grid-area: main; position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr auto; grid-template-areas: "kick kick" "me hl" "foot foot"; gap: 16px 24px; min-width: 0; padding: 20px 20px 14px; }
 .igc__main--solo { display: flex; align-items: center; }
 .igc__main > * { animation: igin .26s cubic-bezier(.2, .8, .2, 1) backwards; }
 @keyframes igin { from { opacity: 0; translate: 0 6px; } }
-.igc__kick { grid-area: kick; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; font: 700 10px/1 var(--font-mono); letter-spacing: .13em; text-transform: uppercase; }
+.igc__kick { grid-area: kick; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; font: 400 11px/1.3 var(--pz-mac); letter-spacing: .06em; text-transform: uppercase; }
 .igc__kick-a { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
-.igc__kick-a i { flex: 0 0 auto; width: 6px; height: 6px; border-radius: 50%; background: var(--ig-punto); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ig-punto) 22%, transparent); }
-.igc__priv { display: inline-flex; align-items: center; gap: 5px; margin-left: 2px; padding: 4px 7px; border-radius: 6px; background: rgba(var(--ig-c), .1); color: var(--ig-m); letter-spacing: .08em; white-space: nowrap; }
+.igc__kick-a i { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--ig-punto); }
+.igc__priv { display: inline-flex; align-items: center; gap: 5px; margin-left: 2px; padding: 0; border: 0; background: none; color: var(--ig-m); letter-spacing: .04em; white-space: nowrap; }
 .igc__kick-b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ig-f); }
 
 .igc__me { grid-area: me; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
@@ -1019,47 +1043,47 @@ span.igc__srv { cursor: default; }
 .igc__ava.has-story { padding: 5px; cursor: pointer; }
 .igc__ava.has-story::before, .igc__tile--live::before { content: ""; position: absolute; inset: 0; padding: 2.5px; border-radius: inherit; background: var(--ig-g); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
 .igc__idt { min-width: 0; display: grid; gap: 2px; }
-.igc__name { font-size: 19px; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
-.igc__user { width: fit-content; max-width: 100%; overflow: hidden; text-overflow: ellipsis; color: var(--ig-m); font-size: 13px; text-decoration: none; }
+.igc__name { font: 400 25px/1.05 var(--pz-fa); text-transform: lowercase; overflow-wrap: anywhere; }
+.igc__user { width: fit-content; max-width: 100%; overflow: hidden; text-overflow: ellipsis; color: var(--pz-penna); font: 400 14px/1.2 var(--pz-marker); text-decoration: none; border-bottom: 1px solid currentColor; }
 .igc__user:hover { color: var(--ig-t); text-decoration: underline; }
 /* senza un nome (o col nome uguale all'account) il titolo è @account, nella misura del nome */
-.igc__user--solo { color: var(--ig-t); font-size: 19px; font-weight: 800; line-height: 1.15; }
+.igc__user--solo { color: var(--pz-penna); font-size: 19px; font-weight: 400; line-height: 1.15; }
 @container (max-width: 380px) { .igc__user--solo { font-size: 16px; letter-spacing: -.01em; } }
 .igc__bio { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; margin-top: 11px; color: var(--ig-m); font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
 .igc__big { margin-top: auto; padding-top: 18px; max-width: 100%; }
-.igc__num { width: fit-content; max-width: 100%; padding: 3px .06em 0 0; font: 800 clamp(46px, 11.4cqw, 88px)/.9 var(--font-headline); letter-spacing: -.045em; font-variant-numeric: tabular-nums; white-space: nowrap; background: var(--ig-gt); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.igc__num { width: fit-content; max-width: 100%; padding: 3px .06em 0 0; font: 400 clamp(46px, 11.4cqw, 88px)/.9 var(--pz-fa); letter-spacing: .005em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--pz-rosso); }
 .igc__num[data-len="6"], .igc__num[data-len="7"] { font-size: clamp(38px, 8.4cqw, 64px); }
 .igc__num[data-len="8"], .igc__num[data-len="9"] { font-size: clamp(30px, 6.2cqw, 48px); }
-.igc__numl { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 12px; margin-top: 9px; font: 700 11px/1 var(--font-mono); letter-spacing: .13em; text-transform: uppercase; }
-.igc__trend { display: inline-flex; align-items: center; gap: 6px; color: var(--ig-m); font: 500 11.5px/1 var(--font-sans); letter-spacing: 0; text-transform: none; }
+.igc__numl { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 12px; margin-top: 9px; font: 400 12px/1.15 var(--pz-mac); letter-spacing: .05em; text-transform: uppercase; }
+.igc__trend { display: inline-flex; align-items: center; gap: 6px; color: var(--ig-m); font: 400 12px/1.2 var(--pz-mac); letter-spacing: 0; text-transform: none; }
 .igc__trend svg { display: block; overflow: visible; }
 .igc__trend b { font-weight: 700; font-variant-numeric: tabular-nums; }
 .igc__trend.is-up b, .igc__trend.is-up svg { color: var(--ig-su); }
 .igc__trend.is-down b, .igc__trend.is-down svg { color: var(--ig-giu); }
-.igc__stats { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 11px; color: var(--ig-m); font-size: 13px; line-height: 1.2; }
+.igc__stats { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 11px; color: var(--ig-m); font: 400 12px/1.3 var(--pz-mac); }
 .igc__stats b { color: var(--ig-t); font-weight: 700; font-variant-numeric: tabular-nums; }
-.igc__go { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; margin-top: 16px; padding: 0 13px; border-radius: 8px; background: var(--ig-t); color: var(--ig-ink); font-size: 13.5px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background .15s, transform .1s; }
-.igc__go:hover { background: color-mix(in srgb, var(--ig-t) 86%, var(--ig-ink)); }
-.igc__go:active { transform: translateY(1px); }
+.igc__go { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; margin-top: 16px; padding: 3px 13px; border: 0; border-radius: 0; background: var(--pz-ink); color: #fff; font: 400 20px/1.05 var(--pz-fa); text-transform: lowercase; text-decoration: none; white-space: nowrap; rotate: -2deg; box-shadow: 3px 3px 0 rgba(0, 0, 0, .2); transition: background .15s, translate .1s; }
+.igc__go:hover { background: var(--pz-rosso); }
+.igc__go:active { translate: 0 2px; }
 .igc__go svg:first-child { color: var(--ig-rosa); }
 
 /* le evidenze: tessere 9:16 con una barra per ogni storia */
 .igc__hl { grid-area: hl; display: flex; flex-direction: column; min-width: 0; max-width: calc(clamp(124px, 19.5cqw, 150px) * 2 + 54px); }
-.igc__hl-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--ig-f); font: 700 10px/1 var(--font-mono); letter-spacing: .13em; text-transform: uppercase; }
+.igc__hl-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--ig-f); font: 400 11px/1.2 var(--pz-mac); letter-spacing: .06em; text-transform: uppercase; }
 .igc__hl-head span:last-child { color: var(--ig-t); }
 .igc__deck { display: flex; align-items: flex-start; gap: 12px; margin: 0 -10px; padding: 14px 10px 12px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
 .igc__deck::-webkit-scrollbar { display: none; }
-.igc__tile { position: relative; flex: 0 0 clamp(124px, 19.5cqw, 150px); aspect-ratio: 9 / 16; padding: 0; border: 0; border-radius: 14px; background: none; color: #fff; text-align: left; cursor: pointer; rotate: var(--r, 0deg); scroll-snap-align: start; -webkit-tap-highlight-color: transparent; transition: rotate .22s cubic-bezier(.2, .8, .2, 1), translate .22s cubic-bezier(.2, .8, .2, 1), scale .22s cubic-bezier(.2, .8, .2, 1); animation: igtile .34s cubic-bezier(.2, .8, .2, 1) backwards; }
-.igc__tile:nth-child(odd) { --r: -2deg; }
-.igc__tile:nth-child(even) { --r: 1.6deg; margin-top: 8px; animation-delay: 60ms; }
+.igc__tile { position: relative; flex: 0 0 clamp(124px, 19.5cqw, 150px); aspect-ratio: 9 / 16; padding: 0; border: 3px solid #fffdf6; border-radius: 2px; background: #fffdf6; color: #fff; text-align: left; cursor: pointer; rotate: var(--r, 0deg); scroll-snap-align: start; -webkit-tap-highlight-color: transparent; box-shadow: 0 2px 3px rgba(27, 25, 22, .2), 0 9px 13px -10px rgba(27, 25, 22, .55); transition: rotate .22s cubic-bezier(.2, .8, .4, 1), translate .22s cubic-bezier(.2, .8, .4, 1), scale .22s cubic-bezier(.2, .8, .4, 1); animation: igtile .34s cubic-bezier(.2, .8, .4, 1) backwards; }
+.igc__tile:nth-child(odd) { --r: -1.2deg; }
+.igc__tile:nth-child(even) { --r: 1deg; margin-top: 8px; animation-delay: 60ms; }
 .igc__tile:nth-child(n+3) { animation-delay: 110ms; }
 @keyframes igtile { from { opacity: 0; translate: 0 12px; rotate: 0deg; } }
-.igc__tile.is-sfoglia, .igc__tile:focus-visible { rotate: 0deg; translate: 0 -4px; scale: 1.025; z-index: 2; }
+.igc__tile.is-sfoglia, .igc__tile:focus-visible { rotate: 0deg; translate: 0 -4px; scale: 1.025; z-index: 2; box-shadow: 0 3px 7px rgba(27, 25, 22, .25), 0 15px 20px -12px rgba(27, 25, 22, .65); }
 .igc__tile:focus-visible { outline-offset: 3px; }
 /* la tessera delle storie di oggi sta dritta: l'anello ruotato uscirebbe dalla riga */
 .igc__tile.igc__tile--live { --r: 0deg; margin: 5px; }
 .igc__tile--live::before { inset: -5px; border-radius: 19px; }
-.igc__face { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: #17141d; box-shadow: 0 14px 26px -16px #000; }
+.igc__face { position: absolute; inset: 0; overflow: hidden; border-radius: 0; background: #17141d; box-shadow: none; }
 .igc__face::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, rgba(0, 0, 0, .52), transparent 24%), linear-gradient(0deg, rgba(0, 0, 0, .84), transparent 46%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13); pointer-events: none; }
 .igc__scrub { position: absolute; inset: 0; }
 .igc__rest, .igc__scrub > * { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -1069,8 +1093,8 @@ span.igc__srv { cursor: default; }
 .igc__segs i { flex: 1 1 0; height: 2.5px; border-radius: 2px; background: rgba(255, 255, 255, .4); }
 .igc__segs i.on { background: #fff; }
 .igc__cap { position: absolute; z-index: 2; left: 11px; right: 11px; bottom: 11px; display: grid; gap: 5px; }
-.igc__cap b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 15px/1.15 var(--font-headline); letter-spacing: -.015em; }
-.igc__cap > span { display: flex; flex-wrap: wrap; gap: 3px 8px; color: #fff; font: 700 9.5px/1.2 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.igc__cap b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 16px/1.1 var(--pz-fa); text-transform: lowercase; letter-spacing: .01em; }
+.igc__cap > span { display: flex; flex-wrap: wrap; gap: 3px 8px; color: #fff; font: 400 10px/1.2 var(--pz-mac); letter-spacing: .04em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
 .igc__cap > span > span { white-space: nowrap; }
 .igc__cap > span > span + span { color: rgba(255, 255, 255, .62); }
 .igc__hint { margin: 0; color: var(--ig-f); font-size: 11px; line-height: 1.3; }
@@ -1078,7 +1102,7 @@ span.igc__srv { cursor: default; }
 .igc__niente { margin: 14px 0 0; color: var(--ig-m); font-size: 13px; }
 .igc__vuoto { margin: 0; color: var(--ig-m); font-size: 14px; }
 
-.igc__foot { grid-area: foot; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 14px; padding-top: 11px; border-top: 1px solid var(--ig-l); color: var(--ig-f); font-size: 11px; line-height: 1.4; }
+.igc__foot { grid-area: foot; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 14px; padding-top: 11px; color: var(--ig-f); font: 400 11px/1.4 var(--pz-mac); }
 .igc__meta { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0 6px; font-variant-numeric: tabular-nums; }
 .igc__meta i { flex: 0 0 auto; width: 6px; height: 6px; border-radius: 50%; background: var(--ig-su); }
 .igc__stale { color: var(--ig-nota); }
@@ -1109,8 +1133,7 @@ span.igc__srv { cursor: default; }
   .igc__in { --ig-rail: 52px; grid-template-columns: auto minmax(0, 1fr); min-height: 0; }
   .igc__home, .igc__srv-in, .igc__osso--srv, .igc__dado { width: 36px; height: 36px; }
   .igc__dado::after { left: calc(100% + 16px); }
-  .igc__in::after { background: rgba(var(--ig-b), .6); }
-  .igc__home, .igc__srv:hover .igc__srv-in, .igc__srv.is-on .igc__srv-in { border-radius: 12px; }
+  .igc__home, .igc__srv:hover .igc__srv-in, .igc__srv.is-on .igc__srv-in { border-radius: 2px; }
   .igc__srv { height: 36px; }
   .igc__srv::before { height: 32px; margin-top: -16px; }
   .igc__main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "kick" "me" "hl" "foot"; gap: 16px; padding: 14px 14px 12px; }
@@ -1194,22 +1217,28 @@ span.igc__srv { cursor: default; }
    dell'app: nero, col marchio sdoppiato ciano e rosso. Le luci in basso a
    sinistra sono rosso e ciano invece di rosa e viola. */
 .igc--tt .igc__in {
-  --ig-c: 14, 19, 22;
-  --ig-b: 243, 247, 247;
+  --ig-c: 54, 49, 43;
+  --ig-b: 246, 241, 228;
   --ig-g: linear-gradient(135deg, #25f4ee, #fe2c55);
-  --ig-gt: linear-gradient(96deg, #00a3ab 2%, #0e1316 50%, #e5214c 98%);
+  --ig-gt: linear-gradient(96deg, #b3121f, #8f151d 60%, #5a1117);
   --ig-rosa: #e5214c;
   --ig-a1: .12;
   --ig-a2: .13;
-  background: radial-gradient(60% 70% at 4% 104%, rgba(254, 44, 85, var(--ig-a1)), transparent 70%), radial-gradient(70% 80% at 30% 120%, rgba(37, 244, 238, var(--ig-a2)), transparent 72%), var(--ig-ink);
+  background: var(--ig-ink);
 }
 [data-theme=dark] .igc--tt .igc__in {
-  --ig-c: 255, 255, 255;
-  --ig-b: 8, 9, 11;
-  --ig-gt: linear-gradient(96deg, #25f4ee 2%, #ffffff 50%, #fe2c55 98%);
+  --ig-c: 246, 241, 228;
+  --ig-b: 246, 241, 228;
+  --ig-t: #f6f1e4;
+  --ig-m: rgba(246, 241, 228, .76);
+  --ig-f: rgba(246, 241, 228, .58);
+  --ig-l: rgba(246, 241, 228, .2);
+  --ig-ink: #1b1916;
+  --ig-gt: linear-gradient(96deg, #ff777d, #f6f1e4 80%);
   --ig-rosa: #fe2c55;
-  --ig-a1: .2;
-  --ig-a2: .2;
+  --ig-su: #65c58b;
+  --ig-giu: #ff777d;
+  --ig-nota: #ffd078;
 }
 /* gli sfondi di TikTok sono linee morbide a metà risoluzione, non pixel */
 .igc--tt .igc__bg { image-rendering: auto; }

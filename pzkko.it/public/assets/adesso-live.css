@@ -33,6 +33,22 @@
 }
 .adesso-live .al-head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 20px; }
 .adesso-live .al-heading { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; }
+/* I simbolini pixel di art/adesso-pixel: adesivi, non loghi; sempre pixel netti. */
+.adesso-live .al-pixel {
+  display: block;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.adesso-live .al-symbols { display: inline-flex; align-items: center; min-block-size: 0; }
+.adesso-live .al-symbols:not(:empty) { margin-top: 8px; }
+.adesso-live .al-symbols__flash { width: 22px; height: 22px; rotate: -6deg; animation: al-flash 1.6s cubic-bezier(.2, 1.3, .3, 1) both; }
+@keyframes al-flash {
+  0% { opacity: 0; scale: .7; translate: 0 4px; }
+  14%, 72% { opacity: 1; scale: 1; translate: 0 0; }
+  100% { opacity: 0; scale: .96; translate: 0 -3px; }
+}
 .adesso-live .al-title {
   margin: 0;
   font: 400 40px/.85 var(--pz-fa);
@@ -57,6 +73,8 @@
   rotate: -4deg;
 }
 .adesso-live .al-live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.adesso-live .al-live .al-live__pixel { width: 16px; height: 16px; margin: -2px 0 -2px -2px; }
+.adesso-live .al-live:has(.al-live__pixel)::before { display: none; }
 .adesso-live .al-live[data-state="online"] { color: #087f3e; }
 .adesso-live .al-live[data-state="idle"] { color: #9a5a00; }
 .adesso-live .al-live[data-state="dnd"] { color: var(--pz-rosso); }
@@ -244,6 +262,9 @@
   text-transform: uppercase;
 }
 .adesso-live .al-app, .adesso-live .al-devices { min-width: 0; }
+.adesso-live .al-app__head { display: flex; align-items: center; gap: 6px; }
+.adesso-live .al-app__session { width: 17px; height: 17px; margin-top: -2px; rotate: -5deg; }
+.adesso-live .al-app__session[hidden] { display: none; }
 .adesso-live .al-app__row { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .adesso-live .al-app__logo, .adesso-live .al-device__icon {
   display: grid;
@@ -265,7 +286,6 @@
   height: auto;
   aspect-ratio: 1;
   object-fit: contain;
-  image-rendering: pixelated;
   rotate: var(--r, 0deg);
   transform-origin: center;
 }
@@ -278,7 +298,6 @@
   rotate: var(--r, 0deg);
   transform-origin: center;
 }
-.adesso-live .pixel-icon { image-rendering: pixelated; }
 .adesso-live .al-app__text { display: grid; min-width: 0; gap: 3px; }
 .adesso-live .al-app__text b { font: 400 clamp(20px, 3cqi, 28px)/1.05 var(--pz-fa); text-transform: lowercase; overflow-wrap: anywhere; }
 .adesso-live .al-app__text span { color: var(--pz-testo); font-size: 13px; overflow-wrap: anywhere; }
@@ -292,8 +311,12 @@
 .adesso-live .al-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .adesso-live .al-section-head h3 { display: flex; align-items: center; gap: 6px; }
 .adesso-live .al-section-head h3 svg { width: 16px; height: 16px; }
-.adesso-live .al-playstate { color: var(--pz-matita); font: 400 12px/1.2 var(--pz-marker); text-align: right; }
+.adesso-live .al-playstate { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px 2px 6px; border: 1.5px solid currentColor; border-radius: 2px; background: #fffefa; color: var(--pz-matita); font: 400 12px/1.2 var(--pz-marker); text-align: right; rotate: 3deg; }
+.adesso-live .al-playstate:not(:has(.al-pixel)) { padding: 3px 0; border: 0; background: none; rotate: none; }
+.adesso-live .al-playstate__pixel { width: 22px; height: 22px; rotate: -5deg; }
 .adesso-live .al-music[data-state="playing"] .al-playstate { color: var(--pz-verde); }
+.adesso-live .al-device__state { pointer-events: none; }
+.adesso-live.is-compact .al-playstate__pixel { width: 20px; height: 20px; }
 .adesso-live .al-track { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .adesso-live .al-record {
   flex: 0 0 auto;
@@ -311,10 +334,21 @@
 .adesso-live .al-track__lines a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
 .adesso-live .al-artists { color: var(--pz-penna); font: 400 14px/1.2 var(--pz-marker); overflow-wrap: anywhere; }
 .adesso-live .al-album, .adesso-live .al-output { color: var(--pz-testo); font: 400 12px/1.2 var(--pz-mac); overflow-wrap: anywhere; }
+.adesso-live .al-output { display: inline-flex; align-items: center; gap: 5px; }
+.adesso-live .al-output__pixel { flex: 0 0 auto; width: 16px; height: 16px; }
+.adesso-live .al-output[hidden] { display: none; }
+.adesso-live .al-record { position: relative; }
+.adesso-live .al-record__stack { position: absolute; inset: 4px; display: grid; place-items: center; }
+.adesso-live .al-record__stack[hidden] { display: none; }
+.adesso-live .al-record__stack-pixel { width: 54px; height: 54px; rotate: -5deg; }
+.adesso-live .al-device__icon { position: relative; overflow: visible; }
+.adesso-live .al-device__state { position: absolute; right: -2px; bottom: -2px; width: 14px; height: 14px; }
+.adesso-live .al-device[data-state="disconnected"] .al-device__state { opacity: .82; }
 .adesso-live .al-timeline { margin-top: 12px; }
 .adesso-live .al-timeline__track { height: 5px; overflow: clip; background: rgba(27, 25, 22, .2); }
 .adesso-live .al-timeline__fill { height: 100%; background: var(--pz-rosso); transform-origin: left center; }
-.adesso-live .al-timeline small { display: block; margin-top: 5px; font: 400 11px/1.2 var(--pz-mac); font-variant-numeric: tabular-nums; }
+.adesso-live .al-timeline small { display: flex; align-items: center; gap: 5px; width: fit-content; margin-top: 5px; font: 400 11px/1.2 var(--pz-mac); font-variant-numeric: tabular-nums; }
+.adesso-live .al-timeline__pixel { width: 15px; height: 15px; rotate: -4deg; }
 .adesso-live a:focus-visible { outline: 3px solid var(--pz-giallo); outline-offset: 3px; }
 
 /* Riserva per i browser senza container query; quella compatta resta impilata. */

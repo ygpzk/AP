@@ -98,6 +98,7 @@ a.ca__titolo:focus-visible, .ca__nastro:focus-visible { outline: 3px solid var(-
 .ca__bollo-in { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; background: #fffefa; box-shadow: 0 1px 1px rgba(0, 0, 0, .35), 0 8px 12px -4px rgba(0, 0, 0, .42); animation: ca-respiro 3.6s ease-in-out infinite alternate; }
 .ca__bollo-in img { width: 38px; height: 38px; object-fit: contain; }
 .ca__bollo-in b { font: 400 30px/1 var(--pz-fa); text-transform: uppercase; color: var(--pz-ink); }
+.ca__bollo-in img[data-adesso-icona] { width: 38px; height: 38px; object-fit: contain; }
 @keyframes ca-respiro { from { transform: rotate(-2deg); } to { transform: rotate(4deg) scale(1.03); } }
 .ca__giro { position: absolute; inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px); overflow: visible; }
 .ca__giro path { fill: none; stroke: var(--pz-rosso); stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: var(--giro, 0) 100; transition: stroke-dasharray 1s linear; }

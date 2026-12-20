@@ -2,14 +2,15 @@
 
 Il profilo per svago di pzkko, fatto come il suo profilo di Discord e
 con i pezzi veri di Discord: i caratteri (gg sans, gg mono, ABC Ginto Nord e
-Pricedown per il nome), la cornice «Crystals (Peridot)», l’effetto «Boost Relic»,
-il tema `#ffd21a → #d81e1e` calcolato come lo calcola il client (velo bianco
-all’80 % col tema chiaro, nero al 60 % con quello scuro, tinta del testo, sfondo
-del pannello), banner, avatar con la decorazione, stato, stato personalizzato,
-tag NODE, badge e collezione, tutto dal vivo. La bio e i collegamenti restano
-quelli di pzkko: il profilo dal vivo non porta qui il nome o gli account
-personali. pzkko.it è autosufficiente: non rimanda e non si collega a nessun
-altro sito personale.
+Jellybean per il nome), la cornice «Crystals (Peridot)», l’effetto
+«Dreamy (Green)», la decorazione «Smoke», il tema `#0eef0e → #0eef0e`
+calcolato come lo calcola il client (velo bianco all’80 % col tema chiaro,
+nero al 60 % con quello scuro, tinta del testo, sfondo del pannello), banner,
+avatar, stato, stato personalizzato, tag SOLL, badge, collezione e widget dei
+giochi, tutto dal vivo. I collegamenti restano quelli scritti in `config.js`:
+il profilo dal vivo non porta qui il nome o gli account personali.
+pzkko.it è autosufficiente: non rimanda e non si collega a nessun altro sito
+personale.
 
 ## Da dove arrivano i dati
 
@@ -29,27 +30,25 @@ altro sito personale.
   Discord non è una fonte per la musica.
 - **Icone delle app** (`/api/activity-icon/`): PNG pubblici serviti per ID valido,
   con controllo del formato e senza path traversal.
-- **Profilo pubblico** (`dcdn.dstn.to/profile/<id>`): banner, colori del tema,
-  badge e gli SKU di effetto, cornice e decorazione; si ricarica ogni 10 minuti.
-  Bio e collegamenti non vengono presi dal profilo dal vivo. Il campo dei pronomi
-  di Discord non viene mai letto: accanto al nome utente compare solo il valore
-  scritto a mano in `config.js` (`profile.pronouns`).
+- **Profilo pubblico** (`dcdn.dstn.to/profile/<id>`): banner, avatar di riserva,
+  colori del tema, badge, widget e gli SKU di effetto, cornice e decorazione;
+  si ricarica ogni 10 minuti. I collegamenti non vengono presi dal profilo
+  dal vivo. Il campo dei pronomi di Discord non viene mai letto: accanto al nome
+  utente compare solo il valore scritto a mano in `config.js` (`profile.pronouns`).
 - **Discord** (`discord.com/api/v9/collectibles-products/<sku>`, senza accesso):
-  nome, immagini e misure di effetto e cornice; in memoria nel browser per un
-  giorno. Le immagini arrivano da `cdn.discordapp.com`. Se cambi cornice, effetto,
-  carattere del nome o tema su Discord, il sito li segue da solo.
-- Se un servizio non risponde valgono i valori di riserva in `config.js`.
-- **Il profilo «segnaletica».** Foto col cartello della lumaca, banner «lavori in
-  corso», tema giallo → rosso, decorazione «Questionable», effetto «Boost Relic»,
-  i suoi pronomi e la sua bio. Su Discord questo profilo sta nel profilo di un
-  server, e Lanyard e `dcdn.dstn.to` danno solo il profilo principale: per questo
-  le voci elencate in `profile.fisso` di `config.js` (`avatar`, `banner`, `theme`,
-  `decoration`, `effect`) non si prendono dal vivo ma da `config.js`, e foto e
-  banner sono file del sito (`public/media/profilo/`; il banner è la versione
-  2040 × 768 fatta per la scheda, col titolo a sinistra perché a destra ci sono i
-  tasti). Stato, stato personalizzato, tag, badge, cornice e stile del nome
-  restano dal vivo. Quando il profilo principale di Discord diventa questo, basta
-  svuotare `fisso`.
+  nome, immagini e misure di effetto, cornice e decorazione; in memoria nel
+  browser per un giorno. Le immagini arrivano da `cdn.discordapp.com`.
+- **Copertine dei giochi** (`/api/copertina`, che legge application RPC e le
+  pagine pubbliche `discord.com/game`): nome e URL delle copertine native
+  264 × 352, con cache di 24 ore sul server e nel browser. Le immagini arrivano
+  da `media.discordapp.net`, `cdn.discordapp.com` e `images.igdb.com`. Se cambi cornice, effetto,
+  decorazione, carattere del nome, tema o widget su Discord, il sito li segue
+  da solo.
+- Se un servizio non risponde valgono i valori di riserva in `config.js` e in
+  `GAMES`. `profile.fisso` è vuoto: il profilo principale è seguito dal vivo.
+  Le immagini del primo disegno stanno in `public/media/profilo/`.
+- La wishlist non viene letta: i dati anonimi contengono il suo identificativo,
+  non gli oggetti. Non serve alcun token Discord.
 
 Per il profilo non ci sono altri servizi esterni: caratteri, icone dei marchi e
 bandiere stanno nel sito. Per Attività usa il feed condiviso e le fonti indicate sopra.
@@ -58,8 +57,8 @@ bandiere stanno nel sito. Per Attività usa il feed condiviso e le fonti indicat
 
 - `public/index.html`: la cornice della pagina (scheda a sinistra, pannello a destra).
 - `public/assets/config.js`: **il file da toccare**. ID Discord, profilo di
-  riserva, oggetti da collezione di riserva, social, progetti, strumenti, lingue,
-  contatore delle visite.
+  riserva, oggetti da collezione e giochi di riserva, social, progetti, strumenti,
+  lingue.
 - `public/assets/i18n.js`: i testi in nove lingue (it, en, es, fr, de, pt, ru, ja, zh).
 - `public/assets/app.js`: scheda, Bacheca / Progetti / Attività / Social, scheda
   del progetto con galleria e filmato, ricerca rapida (Ctrl K oppure `/`), menu,
@@ -74,8 +73,14 @@ bandiere stanno nel sito. Per Attività usa il feed condiviso e le fonti indicat
 - `api/activity.mjs` e `api/activity-icon.mjs`: lettura dello snapshot pubblico e
   dei loghi delle app. Con `ACTIVITY_STATE_FILE` e `ACTIVITY_ICON_DIR` usano anche
   file locali atomici e la stessa cartella icone, senza Supabase.
+- `public/assets/discord-widgets.js` e `discord-widgets.css`: i widget pubblici
+  dei giochi in cima alla Bacheca, con copertine, cache e «Mostra tutto / Mostra meno».
+- `api/copertina.mjs`: legge le pagine pubbliche dei giochi e restituisce nome e
+  URL della copertina native, con cache e limite delle richieste.
 - `public/assets/fx.js`: la cornice e l’effetto del profilo.
 - `public/assets/icons.js`: le icone dei marchi in linea (simpleicons, CC0; devicon, MIT).
+- `public/art/social-pixel/`: gli adesivi pixel 48×48 dei profili social (`discord.png`, `instagram.png`, …, `telegram.png`), usati in «Altri social», nella scheda Social e nella ricerca rapida; i marchi non sociali restano SVG in linea.
+- `public/art/adesso-pixel/`: tredici adesivi pixel 48×48 della scheda «adesso» (finestra attiva, cambio e ritorno app, sessione di lavoro, dispositivi connessi o scollegati, uscita audio, ascolto e pausa, pila dei dischi, dal vivo, tempo trascorso, utilizzo), usati da `adesso-live.js` accanto a loghi e foto veri.
 - `public/assets/media.js`: l’elenco delle catture, **generato** da `npm run media`.
 - `public/media/p/<progetto>/`: le catture vere dei progetti in funzione, tutte
   16:9: `cover.webp` (1280 × 720, la miniatura viva), `film.mp4` con `film.webp`
@@ -95,59 +100,57 @@ bandiere stanno nel sito. Per Attività usa il feed condiviso e le fonti indicat
 - `src/site.css`: Tailwind v4 e i componenti.
 - `scripts/media.mjs`: scrive `media.js` dalle cartelle di `public/media/p/`.
 
+## Foto dei dispositivi
+
+Le immagini in `public/art/dispositivi/` sono foto reali in PNG RGBA da 32×32,
+ritagliate con sfondo trasparente; le opere derivative mantengono le licenze
+d’origine. Sono visualizzate a 40×40 su una sola riga a tutta larghezza, senza
+nomi visibili né cornici, con una rotazione stabile compresa tra −10° e +10°;
+nome e stato restano disponibili per le tecnologie assistive. Attribuzioni e modifiche:
+
+- **iPhone 16 Pro**: Farragutful, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), [foto originale](https://commons.wikimedia.org/wiki/File:IPhone_16_Pro_-_black.jpg).
+- **iPhone SE prima generazione argento**: Unofficial Siri, [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.en), [foto originale](https://commons.wikimedia.org/wiki/File:IPhone_SE_1ST_Gen_photo.jpg).
+- **HP Victus 15L TG02**: immagine prodotto HP Inc. distribuita da [Walmart](https://www.walmart.com/search?q=Victus+15L+TG02), diritti riservati HP Inc.; ritaglio del solo tower.
+- **Epson EcoTank ET-2825**: immagine prodotto Epson distribuita da [Euronics](https://www.euronics.it/informatica/stampanti-e-scanner/multifunzione-inkjet/epson---ecotank-et-2825-nero-opaco/212015087.html), diritti riservati Epson; rimozione di sfondo e riflesso.
+- **LG OLED TV**: LG Electronics, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), [foto originale](https://commons.wikimedia.org/wiki/File:LG_OLED_TV.jpg).
+
+Il dettaglio leggibile dalle macchine è in `activity/device-image-sources.json`.
+
+## I widget Discord
+
+Nella **Bacheca** c’è **«I tuoi widget»**, in sola lettura: «Giochi che
+voglio giocare» e «Giochi che mi piacciono» usano una griglia di copertine,
+«Gioco preferito» e «Giochi in rotazione» usano righe con copertina, nome,
+commento e tag quando sono presenti. Le griglie mostrano otto giochi, la
+rotazione ne mostra due; i pulsanti «Mostra tutto / Mostra meno» rivelano gli altri.
+
+I dettagli arrivano da `/api/copertina` solo per gli ID nuovi o scaduti, al
+massimo quattro richieste contemporanee, e restano in cache per 24 ore. I valori
+di riserva stanno in `profile.widgets` e `GAMES` in `config.js`. I testi dei
+widget sono in `discord-widgets.js` nelle nove lingue del sito. La wishlist resta
+fuori perché gli oggetti non sono disponibili nei dati pubblici anonimi.
+
+Le copertine native usano `size=1024` e `object-fit: contain` dentro una cornice
+3:4: sono intere, verticali e senza bande o fondi aggiunti. Il `srcset` usa la
+copertina Discord per gli schermi standard e l’originale IGDB ad alta risoluzione
+per gli schermi retina. Se per un gioco nuovo manca la pagina nativa, il fallback
+quadrato usa un contenitore quadrato, così non viene ritagliato nemmeno in quel caso.
+
+## Micro-animazioni
+
+Tasti, tab, badge, card e copertine hanno reazioni brevi su hover, pressione e
+focus, limitate a `transform`, `opacity` e ombre. I badge oltre il sesto si aprono
+a scaglioni: il +3 sparisce e gli altri prendono il suo posto, senza il simbolo
+meno. **Esc** oppure un clic fuori dalla barra richiude il gruppo e fa tornare il
++3; da tastiera il focus torna sul pulsante. Anche «Mostra tutto / Mostra meno»
+usa entrature e uscite a scaglioni. Con `prefers-reduced-motion: reduce` i
+movimenti spaziali sono disattivati e resta soltanto il cambio di stato.
+
 ## Community
 
-La scheda **`#community`** sta dentro la home, mai una pagina a sé: il podcast in
-Bacheca e la voce nel piè di pagina portano lì con l'hash. Mette in fila i numeri
-pubblici di OLLARE, il server dove si fa il podcast: membri, presenze e boost.
-Non c'è un bot dentro il server: `api/community.mjs` legge solo l'invito
-pubblico (`with_counts=true`), tiene i conteggi in cache cinque minuti e non
-restituisce nomi, messaggi, canali vocali o presenze individuali. Il modulo
-`public/assets/community-tab.js` si carica solo quando la scheda si apre e porta
-il suo foglio, `public/assets/community.css` (fuori da `src/site.css`).
-
-La scheda ha la faccia del server: in alto la sua immagine d'invito vera
-(la galassia viola col bicchiere doppio, in `public/media/ollare/` insieme a icona
-e stemma del tag LEAN), l'icona animata di Discord sopra a quella ferma, la scritta
-tempestata in Headbang, i titoli scritti come i canali (`➥ɴᴜᴍᴇʀɪ`). I numeri sono
-quattro cubetti di ghiaccio; il bicchiere si riempie con la presenza (online ÷
-membri) e i grillz hanno un dente per ognuno dei 14 boost del Tier 3. Nome del
-server e descrizione non arrivano liberi da Discord: la descrizione è scritta nel
-modulo, il nome si aggiorna solo se comincia per OLLARE. `/community` e
-`/community/` rimandano a `/#community` in `vercel.json` (e nel server di prova).
-
-## Giugnoh's Cast in bacheca
-
-In cima alla Bacheca c'è il palco del podcast, scuro e al neon lime e viola:
-l'insegna ON AIR, un banner tutto SVG con la cup di lean che si
-rovescia, il titolo della puntata (mai argomenti estratti) e il massimo di
-spettatori in simultanea di ieri; sotto la puntata in onda o rimandata col conto
-alla rovescia e «Unisciti» (l'invito di OLLARE, più il link diretto al palco
-@OLLARE PODCAST), il voto del podcast ogni sei ore senza account, i redattori
-coi soprannomi Giugnoh, Maggioh e Aprileh, l'archivio delle puntate e il nastro
-che scorre. Motore e disegno sono in `public/assets/podcast.js` e
-`podcast.css` (lo carica il modulo, non sta in `src/site.css`); in `app.js` ci
-sono solo l'aggancio in `renderBoard` e `mioRedattore()`.
-
-- **Le puntate** si scrivono a mano in `PODCAST` di `config.js`, con l'ora
-  italiana, il fuso e un `titolo`; con `stato: 'rimandata'` non hanno data e
-  restano «a data da destinarsi». Il palco passa da sé da «in arrivo» a «in
-  onda» e ad «andata in onda».
-- **I numeri di ieri** (`spettatoriIeri`) e il titolo della puntata sono scritti
-  a mano; il banner non estrae mai argomenti.
-- **I redattori** sono pzkko (il profilo del sito, dal vivo) e quelli in
-  `public/media/cast/redattori.json`: profilo, tema, badge, tag e foto vere,
-  scaricate dalla CDN di Discord in `public/media/cast/`. Si rinfrescano con
-  lo strumento esterno `cast-profili.py`, archiviato fuori dal repository.
-  I soprannomi e l'ordine stanno in `PODCAST.cast`; al
-  clic su un redattore si apre la sua scheda: le stesse classi della scheda del
-  profilo, coi suoi colori calcolati come li calcola Discord.
-- **Il voto** va da mezza a cinque stelle, senza account: il browser tiene il
-  proprio voto e l'attesa di sei ore (`PODCAST.voto.ogniOre`), mentre i conteggi
-  veri stanno sul server dei dati in `pzkko/voti.json` (`api/voti.mjs`): per ogni
-  mezzo punto quanti voti, la media e il totale, uguali per tutti. Il server non
-  sa chi ha votato; la media e il numero di voti compaiono sotto la domanda. Se
-  il pc è spento il voto resta in attesa nel browser e parte alla visita dopo.
+Community è offline: non compare nella barra delle schede e non carica dati da
+Discord. `/community` e `/community/` rimandano alla home, mentre
+`/api/community` risponde `410 Gone` con `offline: true`.
 
 ## Instagram in bacheca
 
@@ -302,7 +305,7 @@ vanno fusi.
 - **Clip viva**: sei secondi di canvas registrati con MediaRecorder, pronti da
   scaricare o condividere.
 
-`/studio` e `/studio/` rimandano a `/#studio` (come `/community`); la scheda
+`/studio` e `/studio/` rimandano a `/#studio`; la scheda
 non è mai una pagina a sé.
 
 Il lato dati e la UX sono di DeepSeek (OpenCode); la grafica è di Claude Code.
@@ -537,11 +540,11 @@ Il muro, il cercapersone e i tavoli sono quelli veri, ai loro indirizzi:
 
 ## L’accesso con l’email
 
-Niente password e niente PIN: si entra con l’email e un codice di sei cifre che
-arriva per posta. Il codice vale dieci minuti e in quei dieci minuti è di chi
-l’ha chiesto (richiederlo rimanda lo stesso, e ci si entra anche da un altro
-dispositivo); poi ne esce uno nuovo. Accedere e registrarsi sono la stessa
-strada: se l’email non ha un conto, dopo il codice si chiede solo il nome.
+Niente password e niente PIN: si entra con l’email e un codice casuale di
+quattro cifre che arriva per posta. Il codice vale dieci minuti, si può richiedere
+di nuovo dopo trenta secondi e viene eliminato dopo l’accesso. Accedere e
+registrarsi sono la stessa strada: se l’email non ha un conto, dopo il codice si
+chiede solo il nome. Dopo sei errori il codice viene invalidato.
 
 Il riquadro è uno solo, fatto come quelli di Discord, e lo aprono il profilo, la
 chat, il cercapersone e i tavoli: `public/accesso/accesso.js` (con
@@ -562,10 +565,14 @@ chat, il cercapersone e i tavoli: `public/accesso/accesso.js` (con
   numero rosso («Regali da decidere»), e all’arrivo nel sito la richiesta
   nuova si apre da sola (`premi`).
 
-I codici, le lettere e le email stanno sulla banca, sul pc di pzkko
-(`C:\pzkko-server\banca\posta.mjs`, in SMTP): se il pc è spento non si entra.
-L’email non torna mai intera al browser. Le scritte dell’accesso sono in
-italiano e in inglese; le altre lingue del profilo vedono l’inglese.
+I codici stanno sulla banca, sul pc di pzkko:
+sono generati con `crypto.randomInt`, conservati come hash HMAC e validi dieci
+minuti. Le email partono con l’API transazionale Brevo; chiave API e mittente si
+leggono da `BREVO_API_KEY`, `BREVO_SENDER_EMAIL` e `BREVO_SENDER_NAME`, mai dal
+browser. L’indirizzo non viene salvato in chiaro: nel database resta una chiave
+HMAC. `/accesso/` ha una pagina propria (`index.html`, `pagina.css`, `pagina.js`)
+che apre lo stesso flusso del popup e mostra lo stato del servizio. Le scritte
+dell’accesso sono in italiano e in inglese; le altre lingue vedono l’inglese.
 
 Nella scheda del profilo c’è il tasto del conto: verde «Entra» per chi è fuori,
 il nome e i $pzk per chi è dentro (col menu: novità, regalo, esci). In chat:

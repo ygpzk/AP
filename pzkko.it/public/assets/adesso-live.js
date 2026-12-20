@@ -5,6 +5,9 @@ import { ICONS } from './icons.js'
 
 // Il cartoncino «adesso» usa la carta e i caratteri del muro pzkko.
 // Il timbro compare solo con dati freschi; le sezioni senza dati restano nascoste.
+// I simbolini pixel (art/adesso-pixel) raccontano lo stato senza sostituire i loghi veri.
+const PIXEL = (name) => `/art/adesso-pixel/${name}.png`
+const pixel = (name, className = '') => `<img class="al-pixel${className ? ` ${className}` : ''}" src="${PIXEL(name)}" alt="" aria-hidden="true" width="18" height="18" decoding="async">`
 const COPY = {
   it: ['adesso', 'In diretta', '', 'Acceso', 'Spento', 'Luogo', 'In ufficio', 'In giro per il mondo', 'App', 'Nessuna app', 'Dispositivi', 'Connesso', 'Non connesso', 'In riproduzione', 'In pausa', 'Nessun ascolto', 'Dispositivo', 'Nessuna attività in corso.'],
   en: ['right now', 'Live', '', 'On', 'Off', 'Place', 'At the office', 'Out in the world', 'App', 'No app', 'Devices', 'Connected', 'Disconnected', 'Playing', 'Paused', 'Nothing playing', 'Device', 'No activity right now.'],
@@ -64,9 +67,6 @@ export function monta(root, {
   const activityLabels = { 0: 'Playing a game', 1: 'Streaming', 3: 'Watching', 5: 'Competing', ...(custom.act || {}) }
   const deviceLabels = { desktop: 'desktop', web: 'browser', mobile: 'phone', ...(custom.devices || {}) }
   const deviceIcons = {
-    desktop: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/></svg>',
-    web: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c3 3.2 3 15.8 0 19M12 2.5c-3 3.2-3 15.8 0 19"/></svg>',
-    mobile: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm5 17a1 1 0 1 0 0 2 1 1 0 0 0 0-2zM7 4v13h10V4z"/></svg>',
     ...icons,
   }
   const id = `adesso-${++nextId}`
@@ -88,11 +88,12 @@ export function monta(root, {
           <div class="status-line" data-status="location"><dt><span class="status-dot" aria-hidden="true"></span>${place}:</dt><dd data-value="location"></dd></div>
         </dl>
       </header>
+      <span class="al-symbols" aria-hidden="true"></span>
       <p class="al-empty" hidden>${nothing}</p>
       <section class="al-discord" aria-label="Discord" hidden><div class="al-games"></div></section>
       <div class="al-main">
         <div class="al-app">
-          <h3 class="al-section-title">${appLabel}</h3>
+          <h3 class="al-section-title al-app__head"><span>${appLabel}</span>${pixel('03-sessione-lavoro', 'al-app__session')}</h3>
           <div class="al-app__row">
             <span class="al-app__logo" role="img"></span>
             <span class="al-app__text"><b data-value="app-name"></b><span data-value="app"></span></span>
@@ -104,12 +105,12 @@ export function monta(root, {
         </div>
       </div>
       <div class="al-music">
-        <div class="al-section-head"><h3 class="al-section-title"><span aria-hidden="true">${brand?.('spotify') || ''}</span>Spotify</h3><span class="al-playstate"></span></div>
+        <div class="al-section-head"><h3 class="al-section-title"><span aria-hidden="true">${brand?.('spotify') || ''}</span>Spotify</h3><span class="al-playstate"><span></span></span></div>
         <div class="al-track">
-          <div class="al-record"><img alt="" width="112" height="112" decoding="async" loading="lazy" hidden></div>
-          <div class="al-track__lines"><b><a target="_blank" rel="noopener noreferrer"></a></b><span class="al-artists"></span><span class="al-album"></span><span class="al-output"></span></div>
+          <div class="al-record"><img alt="" width="112" height="112" decoding="async" loading="lazy" hidden><span class="al-record__stack" aria-hidden="true"></span></div>
+          <div class="al-track__lines"><b><a target="_blank" rel="noopener noreferrer"></a></b><span class="al-artists"></span><span class="al-album"></span><span class="al-output"><span class="al-output__icon" aria-hidden="true"></span><span class="al-output__text"></span></span></div>
         </div>
-        <div class="al-timeline" hidden><div class="al-timeline__track"><div class="al-timeline__fill"></div></div><small></small></div>
+        <div class="al-timeline" hidden><div class="al-timeline__track"><div class="al-timeline__fill"></div></div><small>${pixel('11-tempo-trascorso', 'al-timeline__pixel')}<span class="al-timeline__clock"></span></small></div>
       </div>
       <footer class="al-foot" hidden><span data-value="active-on"></span><div class="al-presence-devices"></div></footer>
     </article>`
@@ -126,11 +127,15 @@ export function monta(root, {
   const discordSection = find('.al-discord'), gamesBox = find('.al-games')
   const statuses = find('.al-statuses'), main = find('.al-main')
   const foot = find('.al-foot'), presenceDevices = find('.al-presence-devices')
-  const appSection = find('.al-app'), appLogo = find('.al-app__logo')
+  const appSection = find('.al-app'), appLogo = find('.al-app__logo'), appSession = find('.al-app__session')
   const music = find('.al-music'), playstate = find('.al-playstate')
-  const trackLink = find('.al-track__lines a'), artists = find('.al-artists'), album = find('.al-album'), output = find('.al-output')
-  const cover = find('.al-record img'), timeline = find('.al-timeline'), bar = find('.al-timeline__fill'), times = find('.al-timeline small')
-  let track = null, anchor = 0, frame = 0, logoKey = null, devicesKey = '', discordKey = ''
+  const trackLink = find('.al-track__lines a'), artists = find('.al-artists'), album = find('.al-album')
+  const output = find('.al-output'), outputIcon = find('.al-output__icon'), outputText = find('.al-output__text')
+  const cover = find('.al-record img'), stack = find('.al-record__stack'), timeline = find('.al-timeline'), bar = find('.al-timeline__fill'), times = find('.al-timeline__clock')
+  const symbols = find('.al-symbols')
+  let track = null, anchor = 0, frame = 0, logoKey = null, devicesKey = '', discordKey = '', appKey = '', lastAppId = null
+  let trackKey = null, liveKey = null, flashSeq = 0
+  const seenApps = new Set()
   let lastSnapshot = null
 
   function draw() {
@@ -203,6 +208,14 @@ export function monta(root, {
     setText(values.get('presence'), statusLabels[discordStatus] || discordStatus)
     const discord = (profile?.activities || []).filter((activity) => [0, 1, 3, 5].includes(activity.type))
     renderDiscord(discord)
+    // 10: il timbro «dal vivo» cambia segno quando arrivano dati freschi; la presenza Discord resta a parte.
+    if (String(hasSignal) !== liveKey) {
+      liveKey = String(hasSignal)
+      const mark = stamp.querySelector('.al-live__pixel')
+      if (hasSignal) {
+        if (!mark) stamp.insertAdjacentHTML('afterbegin', pixel('10-dal-vivo', 'al-live__pixel'))
+      } else mark?.remove()
+    }
 
     const online = data('pc')?.online
     setState('pc', online == null ? 'unknown' : online ? 'on' : 'off', online == null ? unknown : online ? on : off)
@@ -211,6 +224,7 @@ export function monta(root, {
 
     const current = data('app')
     const appAvailable = Boolean(current)
+    appSession.hidden = !appAvailable
     const appName = appAvailable ? String(current.name || '').replace(/-desktop$/i, '') : ''
     const appDescription = appAvailable ? appName : fresh('app') ? noApp : unknown
     appLogo.setAttribute('aria-label', `${appLabel}: ${appDescription}`)
@@ -242,6 +256,23 @@ export function monta(root, {
         appLogo.append(image)
       } else if (fallback) appLogo.innerHTML = appIconMarkup(current.id || current.icon || 'app')
     }
+    // 01 e 02/12: la finestra attiva sostituisce l'icona generica; il cambio e il ritorno durano poco.
+    const appId = current ? String(current.id || current.icon || current.name || '') : ''
+    const nextAppKey = appAvailable ? `app:${appId}` : fresh('app') ? 'empty-app' : 'unknown'
+    if (nextAppKey !== appKey) {
+      const previous = appKey
+      appKey = nextAppKey
+      appLogo.classList.toggle('is-pixel', appAvailable && !logo && !customIcon)
+      if (appAvailable && !logo && !customIcon) appLogo.innerHTML = pixel('01-finestra-attiva', 'al-app__fallback')
+      if (appAvailable && previous.startsWith('app:')) {
+        const returning = seenApps.has(appId) && lastAppId !== appId
+        const flash = ++flashSeq
+        symbols.innerHTML = pixel(returning ? '12-ritorno-app' : '02-cambio-app', 'al-symbols__flash')
+        setTimeout(() => { if (flashSeq === flash) symbols.replaceChildren() }, 1600)
+      }
+      if (appAvailable) seenApps.add(appId)
+      lastAppId = appId || lastAppId
+    }
 
     for (const [deviceId, name] of DEVICES) {
       const item = data('devices')?.items?.find((entry) => entry.id === deviceId)
@@ -250,6 +281,28 @@ export function monta(root, {
       const label = connectedValue == null ? unknown : connectedValue ? connected : disconnected
       const row = find(`[data-device="${deviceId}"]`)
       row.dataset.state = state
+      const icon = row.querySelector('.al-device__icon')
+      if (icon) {
+        icon.dataset.state = state
+        const mark = icon.querySelector('.al-device__state')
+        const wanted = connectedValue == null ? '' : connectedValue ? '04-connesso' : '05-scollegato'
+        if ((mark?.getAttribute('src') || '').endsWith(wanted ? `${wanted}.png` : '') === false) {
+          if (wanted) {
+            if (!mark) {
+              const image = document.createElement('img')
+              image.className = 'al-device__state'
+              image.alt = ''
+              image.setAttribute('aria-hidden', 'true')
+              image.width = 14
+              image.height = 14
+              image.decoding = 'async'
+              icon.append(image)
+            }
+            const image = icon.querySelector('.al-device__state')
+            image.src = PIXEL(wanted)
+          } else mark?.remove()
+        }
+      }
       setText(values.get(deviceId), label)
     }
 
@@ -264,20 +317,40 @@ export function monta(root, {
     music.hidden = noActivity || !hasTrack
     const musicState = !track ? 'unknown' : !hasTrack ? 'idle' : track.isPlaying ? 'playing' : 'paused'
     music.dataset.state = musicState
-    setText(playstate, !track ? unknown : !hasTrack ? idle : track.isPlaying ? playing : paused)
+    // 07 e 08: lo stato dell'ascolto, in forma e colore, accanto alla scritta.
+    const nextTrackKey = hasTrack ? `${musicState}:${track?.title || ''}` : musicState
+    if (nextTrackKey !== trackKey) {
+      trackKey = nextTrackKey
+      playstate.replaceChildren()
+      if (hasTrack) playstate.insertAdjacentHTML('afterbegin', pixel(track.isPlaying ? '07-in-ascolto' : '08-in-pausa', 'al-playstate__pixel'))
+      const label = document.createElement('span')
+      playstate.append(label)
+    }
+    setText(playstate.lastElementChild, !track ? unknown : !hasTrack ? idle : track.isPlaying ? playing : paused)
     setText(trackLink, track?.title || '')
     trackLink.hidden = !hasTrack
     if (hasTrack && track.spotifyUrl) trackLink.href = track.spotifyUrl
     else trackLink.removeAttribute('href')
     setText(artists, track?.artists?.join(', ') || '')
     setText(album, track?.album || '')
-    setText(output, track?.deviceName ? `${deviceLabel}: ${track.deviceName}` : '')
+    // 06: il nome dell'uscita audio, preceduto dalla cassa. Senza uscita non compare nulla.
+    const deviceLine = track?.deviceName ? `${deviceLabel}: ${track.deviceName}` : ''
+    setText(outputText, deviceLine)
+    if (deviceLine !== output.dataset.line) {
+      output.dataset.line = deviceLine
+      outputIcon.innerHTML = deviceLine ? pixel('06-uscita-audio', 'al-output__pixel') : ''
+    }
+    output.hidden = !deviceLine
     const artwork = track?.artworkUrl || ''
     if (artwork !== cover.getAttribute('src')) {
       if (artwork) cover.src = artwork
       else cover.removeAttribute('src')
       cover.hidden = !artwork
     }
+    // 09: senza copertina vera, la pila di dischi prende il suo posto.
+    const showStack = hasTrack && !artwork
+    stack.hidden = !showStack
+    if (showStack && !stack.hasChildNodes()) stack.innerHTML = pixel('09-coda-ascolto', 'al-record__stack-pixel')
     cover.parentElement.hidden = !artwork
     timeline.hidden = !track?.durationMs
     anchor = track?.observedAt || sections.spotify?.updatedAt || 0
@@ -299,7 +372,7 @@ export function monta(root, {
         const icon = document.createElement('span')
         icon.className = 'al-device-chip__icon'
         icon.setAttribute('aria-hidden', 'true')
-        icon.innerHTML = deviceIcons[deviceId] || ''
+        icon.innerHTML = icons[deviceId] || deviceIcons[deviceId] || ''
         chip.append(icon, document.createTextNode(deviceLabels[deviceId] || deviceId))
         presenceDevices.append(chip)
       }
@@ -310,8 +383,12 @@ export function monta(root, {
 
   cover.addEventListener('error', () => {
     cover.hidden = true
-    cover.parentElement.hidden = true
     cover.removeAttribute('src')
+    // Se la copertina non arriva, la pila dei dischi resta al suo posto.
+    const showStack = Boolean(track?.title)
+    stack.hidden = !showStack
+    if (showStack && !stack.hasChildNodes()) stack.innerHTML = pixel('09-coda-ascolto', 'al-record__stack-pixel')
+    cover.parentElement.hidden = !showStack
   })
   const visibility = () => syncTick()
   document.addEventListener('visibilitychange', visibility)

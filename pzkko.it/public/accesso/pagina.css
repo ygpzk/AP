@@ -1,0 +1,90 @@
+/* Pagina /accesso/: gli stessi token, carta, nastro e tasti del popup. */
+:root {
+  --inchiostro: #1b1916; --testo: #36312b; --matita: #5a544c; --rosso: #b3121f; --penna: #1446a0; --verde: #1f7a45; --giallo: #ffd400;
+  --fa: "Anton", Impact, "Arial Narrow", sans-serif; --marker: "Permanent Marker", "Comic Sans MS", cursive; --mac: "Special Elite", "Courier New", monospace;
+  --nastro: 96px; --fuori: 36px;
+}
+* { box-sizing: border-box; }
+html { background: #0b090e; scroll-behavior: smooth; scroll-padding-top: 24px; }
+body.pagina {
+  margin: 0; min-height: 100svh; color: var(--testo); font: 400 17px/1.5 var(--mac);
+  background:
+    radial-gradient(70% 55% at 8% 0%, rgba(14, 239, 14, .16), transparent 65%),
+    radial-gradient(55% 55% at 96% 90%, rgba(157, 0, 255, .14), transparent 65%),
+    linear-gradient(180deg, #0b090e, #10150e 55%, #0b090e);
+  background-attachment: fixed;
+}
+.pagina-top, .pagina-main, .pagina-foot { width: min(100% - 40px, 1080px); margin-inline: auto; }
+.pagina-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 26px; }
+.pagina-brand { color: #ccff00; font: 400 24px/1 var(--fa); text-decoration: none; text-transform: lowercase; }
+.pagina-brand span { color: #fff; }
+.pagina-back { padding-bottom: 3px; border-bottom: 1px solid #ffffff4d; color: #ffffffbd; font-size: 12px; letter-spacing: .08em; text-decoration: none; text-transform: uppercase; }
+.pagina-back:hover { border-color: #ccff00; color: #ccff00; }
+.pagina-main { padding-block: 34px 56px; }
+.pagina-griglia { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(340px, .92fr); align-items: center; gap: 64px; }
+.pagina-hero { min-width: 0; color: #fff; }
+.pagina-kicker { display: flex; align-items: center; gap: 9px; margin: 0 0 14px; color: #ff9a9f; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+.pagina-kicker i { width: 9px; height: 9px; border-radius: 50%; background: #ccff00; box-shadow: 0 0 0 4px #ccff0026; }
+.pagina-hero h1 { max-width: 12ch; margin: 0; color: #fff; font: 400 clamp(52px, 7vw, 88px)/.94 var(--fa); letter-spacing: .005em; text-transform: lowercase; text-wrap: balance; }
+.pagina-voce { margin: 16px 0 0; color: #ff9a9f; font: 400 24px/1.2 var(--marker); rotate: -1.2deg; }
+.pagina-lead { max-width: 52ch; margin: 22px 0 0; color: #e8e5dc; font-size: 18px; text-wrap: pretty; }
+.pagina-lead b { color: #ccff00; font-weight: 400; }
+.pagina-azioni { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 28px; }
+.pagina-hero .ax-b { margin: 0; }
+.pagina-hero .ax-link, .pagina-info .ax-link { color: #ccff00; }
+.pagina-stato { display: inline-flex; align-items: center; gap: 8px; margin: 22px 0 0; padding: 7px 11px; border: 1px solid #ffffff2b; border-radius: 999px; color: #ffffffa8; font-size: 12px; }
+.pagina-stato::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #f0b232; }
+.pagina-stato.ok { color: #b8f6c5; border-color: #70d48a55; }
+.pagina-stato.ok::before { background: #70d48a; }
+.pagina-stato.test { color: #ffe49a; border-color: #ffd40055; }
+.pagina-stato.test::before { background: #ffd400; }
+.pagina-stato.off { color: #ffb3b8; border-color: #ff7b8255; }
+.pagina-stato.off::before { background: #ff7b82; }
+.pagina-card { width: 100%; max-width: 460px; justify-self: end; color: var(--testo); }
+.pagina-card .ax-passo, .pagina-info .ax-passo { overflow: visible; }
+.pagina-card h2 { font-size: 40px; text-align: left; }
+.pagina-steps { display: grid; gap: 10px; margin: 20px 0; padding: 0; list-style: none; counter-reset: accesso; }
+.pagina-steps li { position: relative; min-height: 54px; padding: 10px 12px 10px 52px; border: 2px dashed #1b191640; background: #ffffff59; counter-increment: accesso; }
+.pagina-steps li::before { content: counter(accesso); position: absolute; left: 12px; top: 10px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--inchiostro); color: #fff; font: 400 18px/1 var(--fa); }
+.pagina-steps b, .pagina-steps span { display: block; }
+.pagina-steps b { color: var(--inchiostro); font-weight: 400; }
+.pagina-steps span { margin-top: 2px; color: var(--matita); font-size: 13px; }
+.pagina-sicura { display: grid; gap: 9px; margin: 18px 0 0; padding: 0; list-style: none; }
+.pagina-sicura li { position: relative; padding-left: 28px; }
+.pagina-sicura li::before { content: "✓"; position: absolute; left: 2px; top: -3px; color: var(--verde); font: 400 20px/1 var(--marker); }
+.pagina-sicura b { color: var(--inchiostro); font-weight: 400; background: linear-gradient(transparent 52%, #ffd4009e 52% 90%, transparent 90%); }
+.pagina-main .pagina-info { width: 100%; max-width: none; align-self: stretch; margin-top: 72px; scroll-margin-top: 24px; }
+.pagina-info h2 { text-align: left; }
+.pagina-info-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
+.pagina-info-grid article { padding: 16px; border: 2px dashed #1b191638; background: #ffffff45; }
+.pagina-info-grid h3, .pagina-sottotitolo { margin: 0 0 8px; color: var(--inchiostro); font: 400 21px/1.1 var(--fa); text-transform: lowercase; }
+.pagina-info-grid p { margin: 0; font-size: 14px; }
+.pagina-sottotitolo { margin-top: 28px; font-size: 26px; }
+.pagina-info .pagina-azioni { margin-top: 26px; }
+.pagina-info .ax-b { margin: 0; }
+.pagina-noscript { padding: 16px; background: #ffd400; color: var(--inchiostro); text-align: center; }
+.pagina-foot { padding-block: 0 30px; color: #ffffff80; font-size: 11px; letter-spacing: .06em; text-align: center; text-transform: uppercase; }
+.pagina-foot a { color: #ffffffb3; }
+.pagina a:focus-visible, .pagina button:focus-visible { outline: 3px solid var(--giallo); outline-offset: 4px; }
+
+@media (max-width: 900px) {
+  .pagina-griglia { grid-template-columns: minmax(0, 1fr); gap: 42px; }
+  .pagina-card { max-width: 560px; justify-self: start; }
+  .pagina-hero h1 { max-width: 14ch; }
+  .pagina-info-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .pagina-top, .pagina-main, .pagina-foot { width: min(100% - 28px, 1080px); }
+  .pagina-top { padding-block: 20px; }
+  .pagina-main { padding-block: 24px 40px; }
+  .pagina-hero h1 { font-size: clamp(46px, 15vw, 68px); }
+  .pagina-voce { font-size: 20px; }
+  .pagina-lead { font-size: 16px; }
+  .pagina-card { --nastro: 64px; --fuori: 24px; }
+  .pagina-card .ax-passo, .pagina-info .ax-passo { padding: 28px 20px 22px; }
+  .pagina-info { --nastro: 64px; --fuori: 24px; margin-top: 52px; }
+  .pagina-azioni { align-items: stretch; flex-direction: column; }
+  .pagina-azioni .ax-b { width: 100%; }
+  .pagina-azioni .ax-link { align-self: center; min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .pagina * { animation: none !important; transition: none !important; } }

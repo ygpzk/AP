@@ -227,7 +227,7 @@ export function dalCanale(s) {
 export const fai = (cosa, args = {}) => chiama({ a: 'fai', cosa, args })
 
 // SI ENTRA CON L'EMAIL (19.11, pzkko: «no password, solo codici di verifica via email»; il riquadro è accesso/accesso.js).
-/** Chiede alla banca di mandare a quell'email il codice di sei cifre (vale dieci minuti). → { ok, email (mascherata), fino } */
+/** Chiede alla banca di mandare a quell'email il codice casuale di quattro cifre (vale dieci minuti). → { ok, email (mascherata), fino } */
 export const codice = (email) => chiama({ a: 'codice', email })
 /** Entra col codice. Se l'email non ha un conto risponde { ok, nuovo } senza far entrare: si richiama col `nome`, e il conto nasce. */
 export async function accedi(email, cod, nome) {

@@ -48,10 +48,10 @@ dialog.ax [hidden] { display: none !important; }
 .ax-campo > span:first-child { display: block; margin-bottom: 6px; font: 400 12px/1 var(--mac); letter-spacing: .12em; text-transform: uppercase; color: var(--matita); }
 .ax-campo.ko > span:first-child { color: var(--rosso); }
 .ax-campo input { display: block; width: 100%; height: 48px; padding: 0 12px; border: 2px solid var(--inchiostro); border-radius: 3px 6px 4px 7px; background: rgba(255, 255, 255, .62); color: var(--inchiostro); font: 400 17px/1 var(--mac); outline: 0; transition: box-shadow .15s, border-color .15s; }
-.ax-campo input:focus { box-shadow: 4px 4px 0 var(--giallo); }
+.ax-campo input:focus-visible { outline: 3px solid var(--penna); outline-offset: 2px; box-shadow: 4px 4px 0 var(--giallo); }
 .ax-campo.ko input, .ax-campo.ko .ax-chiocciola { border-color: var(--rosso); }
 .ax-campo input::placeholder { color: rgba(27, 25, 22, .32); }
-.ax-campo input.ax-cifre { height: 64px; padding: 0 0 0 .5em; text-align: center; font: 400 38px/1 var(--fa); letter-spacing: .5em; }
+.ax-campo input.ax-cifre { height: 68px; padding: 0 0 0 .35em; text-align: center; font: 400 40px/1 var(--fa); letter-spacing: .35em; }
 .ax-chiocciola { display: flex; align-items: center; border: 2px solid var(--inchiostro); border-radius: 3px 6px 4px 7px; background: rgba(255, 255, 255, .62); transition: box-shadow .15s; }
 .ax-chiocciola:focus-within { box-shadow: 4px 4px 0 var(--giallo); }
 .ax-chiocciola i { padding-left: 12px; font: 400 18px/1 var(--fa); font-style: normal; color: var(--matita); }
@@ -60,12 +60,6 @@ dialog.ax [hidden] { display: none !important; }
 .ax-tempo { margin: 0 0 4px; font-size: 13px; color: var(--matita); font-variant-numeric: tabular-nums; text-align: left; }
 .ax-tempo.ok { color: var(--verde); }
 .ax-nota { margin: 14px 0 0; font-size: 12px; line-height: 1.4; color: var(--matita); text-align: center; text-wrap: pretty; }
-/* (25.11) la posta di prova: la lettera non arriva, si apre da qui */
-.ax-prova { margin: 16px 0 0; padding: 10px 12px; border: 2px dashed rgba(27, 25, 22, .3); background: rgba(255, 212, 0, .12); text-align: left; }
-.ax-prova a { display: inline-block; margin-bottom: 4px; border-bottom: 2px solid currentColor; color: var(--penna); font: 400 17px/1.2 var(--marker); text-decoration: none; }
-.ax-prova a:hover { color: var(--rosso); }
-.ax-prova span { display: block; font-size: 12px; line-height: 1.4; color: var(--matita); }
-
 /* i tasti: quello nero storto dei tavoli, e il collegamento a pennarello */
 .ax-b { position: relative; display: block; width: fit-content; min-width: 62%; max-width: 100%; margin: 18px auto 0; padding: .14em .7em .18em; border: 0; background: var(--inchiostro); color: #fff; font: 400 28px/1.05 var(--fa); text-transform: lowercase; text-align: center; cursor: pointer; transform: rotate(-1.6deg); box-shadow: 3px 3px 0 rgba(0, 0, 0, .2); transition: transform .18s cubic-bezier(.22, 1, .36, 1), opacity .15s; }
 .ax-b:hover:not(:disabled) { transform: rotate(-1.6deg) translateY(-2px); }
@@ -170,5 +164,6 @@ dialog.ax [hidden] { display: none !important; }
   .ax-app b { font-size: 12px; }
   .ax-b { font-size: 26px; }
 }
+@media (pointer: coarse) { .ax-campo input, .ax-chiocciola input { min-height: 52px; } .ax-link { min-height: 44px; } }
 @media (max-height: 560px) { dialog.ax { padding-block: 30px; } }
 @media (prefers-reduced-motion: reduce) { .ax-box, .ax-passo, dialog.ax::backdrop, .ax-foto-av b, dialog.ax.via .ax-box { animation: none; } .ax-b, .ax-x, .ax-app button, .ax-profili a, .ax-gioca { transition: none; } }

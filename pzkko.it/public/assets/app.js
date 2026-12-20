@@ -83,6 +83,13 @@ function brand(key, o = {}) {
   const inner = ic[1] ? `<path d="${ic[1]}"/>` : ic[3]
   return `<svg class="bi" style="--icl:${l};--icd:${d}" viewBox="${ic[1] ? '0 0 24 24' : ic[2]}" fill="currentColor" aria-hidden="true">${inner}</svg>`
 }
+// gli adesivi pixel dei profili social (48×48, bordo trasparente); i marchi restano SVG altrove
+const SOCIAL_PIXEL = new Set(['discord', 'instagram', 'x', 'threads', 'twitch', 'kick', 'steam', 'spotify', 'reddit', 'snapchat', 'github', 'tiktok', 'youtube', 'pinterest', 'soundcloud', 'telegram'])
+function socialIcon(s) {
+  return SOCIAL_PIXEL.has(s.icon)
+    ? `<img class="social-pixel" src="/art/social-pixel/${esc(s.icon)}.png" width="48" height="48" alt="" draggable="false">`
+    : brand(s.icon, s)
+}
 
 // ─── stato ───────────────────────────────────────────────────────────────────
 const LANG_KEY = 'pzkko-lang', THEME_KEY = 'pzkko-theme'
@@ -372,7 +379,8 @@ function renderCard() {
   // sezioni
   $('#since').textContent = new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', year: 'numeric' }).format(sinceDate())
   $('#conns').innerHTML = p.connections.map(connRow).join('')
-  $('#social-icons').innerHTML = [...SOCIALS, ...PERSONAL_SOCIALS].filter((s) => s.key !== 'discord').map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer me" title="${esc(`${s.name} · ${s.handle}`)}" aria-label="${esc(`${s.name} ${s.handle}`)}">${brand(s.icon, s)}</a>`).join('')
+  // gli adesivi pixel dei profili social
+  $('#social-icons').innerHTML = [...SOCIALS, ...PERSONAL_SOCIALS].filter((s) => s.key !== 'discord').map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer me" title="${esc(`${s.name} · ${s.handle}`)}" aria-label="${esc(`${s.name} ${s.handle}`)}">${socialIcon(s)}</a>`).join('')
   renderCardActivity()
 }
 function chiudiBadge(riportaFocus = false) {
@@ -502,9 +510,20 @@ const adesso = creaAdesso({
   vetrina: () => vetrina(),
   reduced,
 })
-// Quando Spotify suona, la festa pzk si monta dentro le schede «adesso».
+// (26.11) quando Spotify suona la pagina diventa il club: la copertina tinge il
+// muro, in cima passa la striscia del brano e a ogni cambio scende il palco.
+// Senza musica non monta niente: la pagina resta quella di sempre, a costo zero.
 avviaFesta({ reduced, testi: () => ({ live: ui().live }) })
 
+function iconaLive(nome) {
+  const percorsi = {
+    desktop: '<rect x="5" y="7" width="38" height="25" rx="2"/><path d="M19 39h10m-5-7v7M9 27h30"/>',
+    web: '<circle cx="24" cy="24" r="19"/><path d="M5 24h38M24 5c6 6 8 12 8 19s-2 13-8 19c-6-6-8-12-8-19s2-13 8-19Z"/>',
+    mobile: '<rect x="13" y="4" width="22" height="40" rx="4"/><path d="M20 9h8m-7 29h6"/>',
+  }
+  const d = percorsi[nome]
+  return d ? `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>` : ''
+}
 // La stessa vista «adesso» in Attività e sotto Giugnoh: il feed tecnico resta quello
 // condiviso, mentre timbro e dispositivi Discord seguono la presenza Lanyard.
 function activityOptions(compact) {
@@ -515,7 +534,7 @@ function activityOptions(compact) {
     presence: () => presence,
     onPresence: (fn) => { liveListeners.add(fn); return () => liveListeners.delete(fn) },
     testi: () => ({ activeOn: ui().activeOn, devices: ui().devices, status: t().status, act: ui().act }),
-    icons: { desktop: I.desktop, web: I.web, mobile: I.mobile },
+    icons: { desktop: iconaLive('desktop'), web: iconaLive('web'), mobile: iconaLive('mobile') },
   }
 }
 // La scheda laterale e la pagina Attività montano la stessa vista del nuovo
@@ -912,7 +931,7 @@ function renderSocial() {
   const verified = new Set(profile.connections.filter((c) => c.verified).map((c) => `${(CONN[c.type]?.(c).icon) || c.type}:${String(c.name).toLowerCase()}`))
   const row = (s, i) => {
     const ok = s.key === 'discord' || verified.has(`${s.icon}:${s.handle.toLowerCase()}`)
-    return `<a class="srow rise" style="--i:${Math.min(i + 1, 10)};--c:#${ICONS[s.icon]?.[0] || '888'}" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer me"><span class="srow__ico">${brand(s.icon, s)}</span><span class="srow__txt"><span class="srow__name">${esc(s.name)}${ok ? `<span class="conn__ok" title="${esc(u.verified)}">${I.ok}<span class="sr">${esc(u.verified)}</span></span>` : ''}</span><span class="srow__handle">${esc(s.handle)}</span></span><span class="srow__go">${I.ext}</span></a>`
+    return `<a class="srow rise" style="--i:${Math.min(i + 1, 10)};--c:#${ICONS[s.icon]?.[0] || '888'}" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer me"><span class="srow__ico${SOCIAL_PIXEL.has(s.icon) ? ' srow__ico--pixel' : ''}">${socialIcon(s)}</span><span class="srow__txt"><span class="srow__name">${esc(s.name)}${ok ? `<span class="conn__ok" title="${esc(u.verified)}">${I.ok}<span class="sr">${esc(u.verified)}</span></span>` : ''}</span><span class="srow__handle">${esc(s.handle)}</span></span><span class="srow__go">${I.ext}</span></a>`
   }
   const personale = PERSONAL_SOCIALS.map(row).join('')
   $('#panel-social').innerHTML = `<div class="sgrid sgrid--pzkko">${SOCIALS.map(row).join('')}</div>
@@ -1285,7 +1304,7 @@ function searchItems() {
     ...gioca,
     ...TABS.map((k) => ({ group: u.pages, label: tabLabel(k), ico: k === 'chat' ? I.chat.replace('width="18" height="18"', 'width="15" height="15"') : I.search, run: () => showTab(k) })),
     ...PROJECTS.map((p) => ({ group: u.tabs.projects, label: p.title, sub: u.kind[p.kind], words: `${p.tags.map((x) => x[0]).join(' ')} ${projText(p.key).card}`, ico: MEDIA[p.key] ? `<img src="${esc(MEDIA[p.key].cover)}" alt="">` : I[p.kind], run: () => { showTab('projects'); openProject(p.key) } })),
-    ...[...SOCIALS, ...PERSONAL_SOCIALS].map((s) => ({ group: u.tabs.social, label: s.name, sub: s.handle, ico: brand(s.icon, s), run: () => window.open(s.url, '_blank', 'noopener,noreferrer') })),
+    ...[...SOCIALS, ...PERSONAL_SOCIALS].map((s) => ({ group: u.tabs.social, label: s.name, sub: s.handle, ico: socialIcon(s), run: () => window.open(s.url, '_blank', 'noopener,noreferrer') })),
     { group: u.actions, label: theme === 'dark' ? u.theme.light : u.theme.dark, ico: theme === 'dark' ? I.sun : I.moon, run: toggleTheme },
     { group: u.actions, label: u.copyUser, sub: username(), ico: I.copy, run: () => copy(username()) },
     ...(account() ? [] : [{ group: u.actions, label: acc().join, sub: acc().sub, ico: I_ACC, run: () => access('accedi') }]),

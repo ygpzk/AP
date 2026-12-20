@@ -4,7 +4,7 @@ const listeners = new Set()
 let snapshot = null, expiryTimer, pollTimer, heartbeat, joinTimer
 let generation = 0, request, socket, pending = false
 let nextConnection = 0
-const FALLBACK_POLL_MS = ['localhost', '127.0.0.1'].includes(globalThis.location?.hostname) ? 1000 : 2000
+const FALLBACK_POLL_MS = ['localhost', '127.0.0.1'].includes(globalThis.location?.hostname) ? 500 : 1000
 
 function visible() {
   return listeners.size > 0 && !document.hidden
@@ -99,7 +99,7 @@ async function connect(run) {
         if (msg.payload?.status !== 'ok') { ws.close(); return }
         clearTimeout(joinTimer)
         refresh()
-      } else if (msg.event === 'postgres_changes') schedule(30)
+      } else if (msg.event === 'postgres_changes') schedule(0)
       else if (['phx_error', 'phx_close'].includes(msg.event)) ws.close()
     }
     ws.onclose = () => {
