@@ -71,10 +71,14 @@ function section(data, updatedAt, ttl, current) {
   }
 }
 
-function httpsUrl(value, host) {
+// Copertine: Spotify (i.scdn.co) o Apple (is*.mzstatic.com), da cui il
+// collector risolve l'immagine quando la fonte è il titolo della finestra.
+const ARTWORK_HOST = /^is\d{1,2}(-ssl)?\.mzstatic\.com$/
+function artworkUrl(value) {
   try {
     const url = new URL(value)
-    return url.protocol === 'https:' && url.hostname === host ? url.href : null
+    if (url.protocol !== 'https:') return null
+    return url.hostname === 'i.scdn.co' || ARTWORK_HOST.test(url.hostname) ? url.href : null
   } catch {
     return null
   }
@@ -139,7 +143,7 @@ export function cleanSnapshot(input, current = now()) {
   const artists = Array.isArray(spotifyData?.artists)
     ? spotifyData.artists.map((artist) => clampText(artist, 60)).filter(Boolean).slice(0, 5)
     : []
-  const artwork = httpsUrl(spotifyData?.artworkUrl, 'i.scdn.co')
+  const artwork = artworkUrl(spotifyData?.artworkUrl)
   const spotifyLink = spotifyUrl(spotifyData?.spotifyUrl)
   const durationMs = Number.isSafeInteger(spotifyData?.durationMs)
     ? Math.max(0, Math.min(86_400_000, spotifyData.durationMs))

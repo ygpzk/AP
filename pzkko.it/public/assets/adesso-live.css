@@ -446,6 +446,31 @@
 .adesso-live .al-record__stack { position: absolute; inset: 4px; display: grid; place-items: center; }
 .adesso-live .al-record__stack[hidden] { display: none; }
 .adesso-live .al-record__stack-pixel { width: 54px; height: 54px; rotate: -5deg; }
+/* Cambio brano: la copertina precedente scivola via, la nuova entra. */
+.adesso-live .al-record__outgoing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  animation: al-cover-out .9s cubic-bezier(.4, 0, .6, 1) forwards;
+}
+.adesso-live .al-music.is-switch .al-record > img:not(.al-record__outgoing) { animation: al-cover-in .9s cubic-bezier(.2, 1.3, .3, 1); }
+.adesso-live .al-music.is-switch .al-track__lines { animation: al-lines-in .7s ease-out; }
+@keyframes al-cover-out {
+  0% { opacity: 1; translate: 0 0; rotate: 0deg; scale: 1; }
+  100% { opacity: 0; translate: 0 45%; rotate: 12deg; scale: .75; }
+}
+@keyframes al-cover-in {
+  0% { opacity: 0; translate: 0 -45%; rotate: -12deg; scale: .75; }
+  55% { opacity: 1; }
+  100% { opacity: 1; translate: 0 0; rotate: 0deg; scale: 1; }
+}
+@keyframes al-lines-in {
+  0% { opacity: 0; translate: 0 10px; }
+  100% { opacity: 1; translate: 0 0; }
+}
 .adesso-live .al-device__icon { position: relative; overflow: visible; }
 .adesso-live .al-device__state { position: absolute; right: -2px; bottom: -2px; width: 14px; height: 14px; }
 .adesso-live .al-device[data-state="disconnected"] .al-device__state { opacity: .82; }

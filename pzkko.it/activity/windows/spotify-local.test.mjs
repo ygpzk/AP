@@ -75,3 +75,76 @@ test('un errore del reader locale rifiuta e non fabrika uno stato', async () => 
   })
   await assert.rejects(reader(), /non riuscita/)
 })
+
+test('la copertina arriva in background al cambio di brano e si azzera senza musica', async () => {
+  let now = 1_000_000
+  const clock = () => now
+  let current = { artist: 'Fulminacci', title: 'Mitomani' }
+  const requested = []
+  const reader = createLocalSpotifyReader({
+    clock,
+    run: async () => current,
+    resolveCover: async (artist, title) => {
+      requested.push(`${artist}|${title}`)
+      return 'https://is1-ssl.mzstatic.com/image/thumb/Music/600x600bb.jpg'
+    },
+  })
+  // Primo giro: il brano c'è, la copertina è ancora in arrivo.
+  const first = await reader()
+  assert.equal(first.data.artworkUrl, '')
+  // La risoluzione in background completa: ai giri successivi la copertina c'è.
+  await new Promise((resolve) => setImmediate(resolve))
+  now += 1000
+  const second = await reader()
+  assert.equal(second.data.artworkUrl, 'https://is1-ssl.mzstatic.com/image/thumb/Music/600x600bb.jpg')
+  assert.deepEqual(requested, ['Fulminacci|Mitomani'], 'una sola ricerca per brano')
+  now += 1000
+  assert.equal((await reader()).data.artworkUrl, second.data.artworkUrl, 'nessuna nuova ricerca')
+
+  // Cambio brano: la copertina riparte da vuoto e si risolve per il nuovo.
+  current = { artist: 'Tutti Fenomeni', title: 'Mao' }
+  now += 1000
+  assert.equal((await reader()).data.artworkUrl, '')
+  await new Promise((resolve) => setImmediate(resolve))
+  now += 1000
+  assert.equal((await reader()).data.artworkUrl, 'https://is1-ssl.mzstatic.com/image/thumb/Music/600x600bb.jpg')
+  assert.deepEqual(requested, ['Fulminacci|Mitomani', 'Tutti Fenomeni|Mao'])
+
+  // Senza musica la copertina si azzera.
+  current = null
+  now += 1000
+  const empty = await reader()
+  assert.equal(empty.data.artworkUrl, '')
+  assert.equal(empty.data.title, '')
+})
+
+test('se la copertina fallisce il reader riprova finché il brano resta lo stesso', async () => {
+  let now = 1_000_000
+  const clock = () => now
+  let attempts = 0
+  const reader = createLocalSpotifyReader({
+    clock,
+    coverRetryMs: 45_000,
+    run: async () => ({ artist: 'Fulminacci', title: 'Mitomani' }),
+    resolveCover: async () => {
+      attempts++
+      return attempts >= 2 ? 'https://is1-ssl.mzstatic.com/image/thumb/Music/600x600bb.jpg' : ''
+    },
+  })
+  assert.equal((await reader()).data.artworkUrl, '')
+  await new Promise((resolve) => setImmediate(resolve))
+  now += 1000
+  assert.equal((await reader()).data.artworkUrl, '', 'primo tentativo vuoto')
+  assert.equal(attempts, 1)
+  // Prima del retry non si cerca di nuovo.
+  now += 30_000
+  await reader()
+  assert.equal(attempts, 1)
+  // Dopo il retry la copertina arriva.
+  now += 20_000
+  await reader()
+  await new Promise((resolve) => setImmediate(resolve))
+  now += 1000
+  assert.equal((await reader()).data.artworkUrl, 'https://is1-ssl.mzstatic.com/image/thumb/Music/600x600bb.jpg')
+  assert.equal(attempts, 2)
+})

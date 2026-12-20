@@ -30,13 +30,15 @@ personale.
 - **Spotify** (`activity/windows/spotify-local.*` e `activity/sources/spotify*.mjs`):
   di default il collector legge il brano dal PC, dal titolo della finestra di
   Spotify («Artista - Brano» quando suona, «Spotify» in pausa o fermo): nessun
-  token, nessun quota, e viene letta solo quella finestra. Con `spotifySource:
-  "web"` usa invece la Web API in sola lettura del proprio account Premium con
-  OAuth PKCE e token protetto da DPAPI Windows, a intervalli propri
-  (`spotifyPollMs`, 10 s con un brano caricato; `spotifyIdlePollMs`, 60 s senza
-  musica) perché in development mode il quota giornaliero è condiviso tra le
-  app dello stesso account, e un 429 allunga l'attesa del retry-after. Discord
-  non è una fonte per la musica.
+  token, nessun quota, e viene letta solo quella finestra. La copertina la
+  risolve la ricerca iTunes (`activity/windows/spotify-cover.mjs`, host
+  mzstatic ammessi dal contratto e dalla CSP) al cambio di brano, con cache e
+  retry. Con `spotifySource: "web"` usa invece la Web API in sola lettura del
+  proprio account Premium con OAuth PKCE e token protetto da DPAPI Windows, a
+  intervalli propri (`spotifyPollMs`, 10 s con un brano caricato;
+  `spotifyIdlePollMs`, 60 s senza musica) perché in development mode il quota
+  giornaliero è condiviso tra le app dello stesso account, e un 429 allunga
+  l'attesa del retry-after. Discord non è una fonte per la musica.
 - **Icone delle app** (`/api/activity-icon/`): PNG pubblici serviti per ID valido,
   con controllo del formato e senza path traversal. Il sensore Windows estrae il
   logo vero di ogni app aperta dall’icona di sistema; in locale l’API legge la
@@ -79,7 +81,9 @@ bandiere stanno nel sito. Per Attività usa il feed condiviso e le fonti indicat
   condiviso e cartoncino kraft «adesso», lo stesso in `#attivita` e nella scheda
   sotto `Giugnoh`. La riga APERTE SUL PC mostra il conteggio, il nastro con il
   logo, il nome intero e il tempo trascorso dell'app in primo piano e, sotto, i
-  loghi delle altre app aperte un poco meno opachi.
+  loghi delle altre app aperte un poco meno opachi. Al cambio di brano il
+  cartoncino ricorda la canzone precedente per alcuni secondi e anima il
+  passaggio: la copertina uscente scivola via mentre entra quella nuova.
 - `activity/`: contratto, collector e sorgenti Starlink/Spotify; `activity/windows/`
   contiene il collector, il sensore della sessione (app in primo piano, app aperte
   e relativi loghi) e l’host del servizio Windows.

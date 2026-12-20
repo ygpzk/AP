@@ -134,6 +134,17 @@ test('rejects non-Spotify artwork and links', () => {
   assert.equal(result.sections.spotify.data.spotifyUrl, null)
 })
 
+test('accetta le copertine Apple mzstatic e rifiuta host simili', () => {
+  const input = baseSnapshot()
+  input.sections.spotify.data.artworkUrl = 'https://is1-ssl.mzstatic.com/image/thumb/Music/600x600bb.jpg'
+  assert.equal(cleanSnapshot(input, instant).sections.spotify.data.artworkUrl,
+    'https://is1-ssl.mzstatic.com/image/thumb/Music/600x600bb.jpg')
+  input.sections.spotify.data.artworkUrl = 'https://is1-ssl.mzstatic.com.evil.example/x.jpg'
+  assert.equal(cleanSnapshot(input, instant).sections.spotify.data.artworkUrl, null)
+  input.sections.spotify.data.artworkUrl = 'https://mzstatic.com/x.jpg'
+  assert.equal(cleanSnapshot(input, instant).sections.spotify.data.artworkUrl, null)
+})
+
 test('expires sections independently', () => {
   const result = cleanSnapshot(baseSnapshot(), instant + 15_000)
   assert.equal(snapshotIsFresh(result, 'pc', instant + 15_000), true)

@@ -149,6 +149,10 @@ export function monta(root, {
   let track = null, anchor = 0, frame = 0, logoKey = null, devicesKey = '', discordKey = '', appKey = '', lastAppId = null
   let openAppsKey = null
   let trackKey = null, liveKey = null, flashSeq = 0
+  // Memoria del cambio brano: la canzone precedente resta qui per qualche
+  // secondo, il tempo dell'animazione dalla vecchia alla nuova.
+  const SONG_MEMORY_MS = 5000
+  let lastSongKey = '', lastSong = null, previousSong = null, previousSongAt = 0, switchTimer = 0
   let appCountValue = null, lastLocationState = null, currentForeground = null
   let timerAppId = '', timerSince = 0, timerLocalSince = 0
   const seenApps = new Set()
@@ -279,6 +283,33 @@ export function monta(root, {
     if (active && !frame) frame = requestAnimationFrame(tick)
     else if (!active) stopTick()
     draw()
+  }
+
+  // Cambio brano: la copertina uscente scivola via mentre quella nuova entra.
+  // L'animazione dura poco; la memoria del brano precedente resta per
+  // SONG_MEMORY_MS e poi si svuota da sola.
+  function animateSongSwitch(from) {
+    const record = cover.parentElement
+    clearTimeout(switchTimer)
+    music.classList.remove('is-switch')
+    record.querySelector('.al-record__outgoing')?.remove()
+    void music.offsetWidth // riavvia l'animazione anche su cambi ravvicinati
+    if (from?.artworkUrl) {
+      const outgoing = document.createElement('img')
+      outgoing.className = 'al-record__outgoing'
+      outgoing.src = from.artworkUrl
+      outgoing.alt = ''
+      outgoing.width = 112
+      outgoing.height = 112
+      outgoing.decoding = 'async'
+      outgoing.setAttribute('aria-hidden', 'true')
+      record.append(outgoing)
+    }
+    music.classList.add('is-switch')
+    switchTimer = setTimeout(() => {
+      music.classList.remove('is-switch')
+      record.querySelector('.al-record__outgoing')?.remove()
+    }, 1400)
   }
 
   function renderDiscord(list) {
@@ -462,6 +493,19 @@ export function monta(root, {
 
     track = data('spotify')
     const hasTrack = Boolean(track?.title)
+    // Cambio brano: se prima c'era un'altra canzone la ricordiamo per qualche
+    // secondo e animiamo il passaggio dalla precedente alla successiva.
+    const songKey = hasTrack ? `${track.title}|${(track.artists || []).join(',')}` : ''
+    if (songKey !== lastSongKey) {
+      if (lastSongKey && songKey && lastSong) {
+        previousSong = { title: lastSong.title, artists: lastSong.artists, artworkUrl: lastSong.artworkUrl }
+        previousSongAt = Date.now()
+        animateSongSwitch(previousSong)
+      }
+      lastSongKey = songKey
+    }
+    lastSong = hasTrack ? track : null
+    if (previousSong && Date.now() - previousSongAt > SONG_MEMORY_MS) previousSong = null
     const noActivity = !discord.length && !current && !hasTrack && (!hasSignal || (fresh('app') && fresh('spotify')))
     root.dataset.empty = String(noActivity)
     empty.hidden = !noActivity
