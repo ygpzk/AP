@@ -65,9 +65,85 @@ test('router non raggiungibile non pubblica e non cancella lo stato precedente',
 })
 
 test('il sensore non propaga titolo, percorso o campi extra', async () => {
-  const result = await readForegroundApp({ run: async () => ({ id: 'chrome', name: 'Chrome', icon: 'chrome', title: 'segreto', path: 'C:\\segreto\\chrome.exe' }) })
-  assert.deepEqual(result.data, { foreground: { id: 'chrome', name: 'Chrome', icon: 'chrome' } })
+  const result = await readForegroundApp({
+    run: async () => ({
+      id: 'chrome',
+      name: 'Chrome',
+      icon: 'chrome',
+      title: 'segreto',
+      path: 'C:\\segreto\\chrome.exe',
+      apps: [
+        { id: 'chrome', name: 'Chrome', icon: 'chrome', title: 'segreto' },
+        { id: 'editor', name: 'Editor', icon: '0123456789abcdef', path: 'C:\\segreto\\editor.exe', windowTitle: 'segreto' },
+        { id: 'editor', name: 'Doppione', icon: 'app' },
+        { id: 'bad id', name: 'Non valida', icon: 'app' },
+      ],
+    }),
+  })
+  assert.deepEqual(result.data, {
+    foreground: { id: 'chrome', name: 'Chrome', icon: 'chrome' },
+    apps: [
+      { id: 'chrome', name: 'Chrome', icon: 'chrome', foreground: true },
+      { id: 'editor', name: 'Editor', icon: '0123456789abcdef', foreground: false },
+    ],
+  })
   assert.equal(JSON.stringify(result).includes('segreto'), false)
+})
+
+test('il lettore delle app carica i loghi di tutte le app aperte una volta sola', async () => {
+  const { createSessionAppReader } = await import('./collector.mjs')
+  const directory = await mkdtemp(path.join(root, 'activity-apps-'))
+  try {
+    const uploaded = []
+    let failing = true
+    const readApp = async () => ({
+      updatedAt: 1,
+      data: {
+        foreground: { id: 'chrome', name: 'chrome', icon: '0123456789abcdef' },
+        apps: [
+          { id: 'chrome', name: 'chrome', icon: '0123456789abcdef', foreground: true },
+          { id: 'editor', name: 'Editor', icon: 'fedcba9876543210', foreground: false },
+          { id: 'altro', name: 'Altro', icon: 'app', foreground: false },
+        ],
+      },
+    })
+    let clock = 1000
+    const reader = createSessionAppReader({
+      config: {
+        iconDirectory: directory,
+        localIcons: true,
+        supabaseUrl: 'https://example.supabase.co',
+        supabaseSecretKey: 'secret',
+      },
+      readApp,
+      now: () => clock,
+      uploadIcon: async ({ id, supabaseUrl, secretKey, endpoint }) => {
+        uploaded.push({ id, supabaseUrl, secretKey, endpoint })
+        if (id === 'fedcba9876543210' && failing) return false
+        return true
+      },
+    })
+    const first = await reader()
+    assert.deepEqual(uploaded.map((item) => item.id), ['0123456789abcdef', 'fedcba9876543210'])
+    assert.equal(uploaded[0].supabaseUrl, 'https://example.supabase.co')
+    assert.equal(uploaded[0].endpoint, undefined)
+    // Un caricamento fallito conserva l'icona locale e viene ritentato dopo 30 secondi.
+    assert.equal(first.data.foreground.icon, '0123456789abcdef')
+    assert.equal(first.data.apps[1].icon, 'fedcba9876543210')
+    uploaded.length = 0
+    await reader()
+    assert.deepEqual(uploaded.map((item) => item.id), [])
+    failing = false
+    clock += 30_000
+    await reader()
+    assert.deepEqual(uploaded.map((item) => item.id), ['fedcba9876543210'])
+    uploaded.length = 0
+    await reader()
+    assert.deepEqual(uploaded.map((item) => item.id), [])
+  } finally {
+    const { rm } = await import('node:fs/promises')
+    await rm(directory, { recursive: true, force: true })
+  }
 })
 
 test('legge PC, app, Spotify e dispositivi in parallelo', async (t) => {

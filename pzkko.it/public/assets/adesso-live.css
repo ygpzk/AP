@@ -298,9 +298,27 @@
   rotate: var(--r, 0deg);
   transform-origin: center;
 }
-.adesso-live .al-app__text { display: grid; min-width: 0; gap: 3px; }
+.adesso-live .al-app__text { display: grid; flex: 1 1 auto; min-width: 0; gap: 3px; }
 .adesso-live .al-app__text b { font: 400 clamp(20px, 3cqi, 28px)/1.05 var(--pz-fa); text-transform: lowercase; overflow-wrap: anywhere; }
 .adesso-live .al-app__text span { color: var(--pz-testo); font-size: 13px; overflow-wrap: anywhere; }
+/* Le altre app aperte restano a destra, un poco meno opache di quella in primo piano. */
+.adesso-live .al-open-apps {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px 8px;
+  max-inline-size: 48%;
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.adesso-live .al-open-apps[hidden] { display: none; }
+.adesso-live .al-open-app { display: grid; flex: 0 0 auto; place-items: center; inline-size: 30px; block-size: 30px; }
+.adesso-live .al-open-app__icon { display: grid; place-items: center; inline-size: 100%; block-size: 100%; opacity: .6; }
+.adesso-live .al-open-app__icon img, .adesso-live .al-open-app__icon svg { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
+.adesso-live .al-open-app__name { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .adesso-live .al-device-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; inline-size: 100%; margin: 0; padding: 0; list-style: none; }
 .adesso-live .al-device { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; padding: 2px 0; }
 .adesso-live .al-device__text { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
@@ -400,6 +418,8 @@
 .adesso-live.is-compact .al-device-chip { min-block-size: 20px; padding: 1px 5px 1px 4px; font-size: 11px; }
 .adesso-live.is-compact .al-main { gap: 14px; margin-top: 14px; }
 .adesso-live.is-compact .al-app__logo, .adesso-live.is-compact .al-device__icon { width: min(48px, 100%); height: auto; aspect-ratio: 1; padding: 0; border: 0; background: none; box-shadow: none; }
+.adesso-live.is-compact .al-open-apps { gap: 5px 6px; max-inline-size: 46%; }
+.adesso-live.is-compact .al-open-app { inline-size: 26px; block-size: 26px; }
 .adesso-live.is-compact .al-device-list { gap: 4px; }
 .adesso-live.is-compact .al-record { width: 56px; height: 56px; }
 .adesso-live.is-compact .al-track__lines b { font-size: 20px; }

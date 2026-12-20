@@ -42,10 +42,14 @@ function project(snapshot) {
     inizio,
     fine: inizio + durationMs,
   } : null
+  const apps = app
+    ? (Array.isArray(app.apps) && app.apps.length ? app.apps : [{ ...app, foreground: true }])
+        .map((entry) => ({ n: entry.name || entry.id || '', i: entry.icon, su: entry.foreground === true }))
+    : []
   return {
     ok: true,
     luogo: place === 'ufficio' ? 'ufficio' : place === 'mondo' ? 'giro' : null,
-    app: app ? [{ n: app.name, i: app.icon, su: true }] : [],
+    app: apps,
     musica: music,
     agg: fresh('pc') ? sections.pc.updatedAt : 0,
   }

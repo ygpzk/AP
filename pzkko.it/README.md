@@ -20,8 +20,10 @@ personale.
 - **Attività** (`/api/activity/`, Supabase Realtime): un unico snapshot del
   contratto `activity/contract.mjs` per la scheda Attività, la scheda laterale,
   il riquadro principale e le dieci vignette dello Studio. Le sezioni PC, luogo,
-  dispositivi, app e Spotify hanno scadenze indipendenti. Timbro e dispositivi
-  Discord seguono Lanyard; le sezioni tecniche senza dati restano nascoste.
+  dispositivi, app e Spotify hanno scadenze indipendenti. La sezione app porta
+  l’app in primo piano e le altre app aperte (fino a dieci, senza titoli di
+  finestra né percorsi). Timbro e dispositivi Discord seguono Lanyard; le sezioni
+  tecniche senza dati restano nascoste.
 - **Starlink locale** (`activity/sources/starlink.mjs`): lettura gRPC in sola
   lettura dei client Wi-Fi, filtrata localmente ai cinque ID pubblici. IP, MAC,
   DVR, OPPO e dispositivi non autorizzati non entrano nel payload.
@@ -29,7 +31,10 @@ personale.
   del proprio account Premium con OAuth PKCE e token protetto da DPAPI Windows;
   Discord non è una fonte per la musica.
 - **Icone delle app** (`/api/activity-icon/`): PNG pubblici serviti per ID valido,
-  con controllo del formato e senza path traversal.
+  con controllo del formato e senza path traversal. Il sensore Windows estrae il
+  logo vero di ogni app aperta dall’icona di sistema; in locale l’API legge la
+  stessa cartella icone, mentre il collector carica i loghi nuovi nel relay o in
+  Supabase.
 - **Profilo pubblico** (`dcdn.dstn.to/profile/<id>`): banner, avatar di riserva,
   colori del tema, badge, widget e gli SKU di effetto, cornice e decorazione;
   si ricarica ogni 10 minuti. I collegamenti non vengono presi dal profilo
@@ -65,9 +70,11 @@ bandiere stanno nel sito. Per Attività usa il feed condiviso e le fonti indicat
   tema chiaro e scuro, Lanyard, profilo, indirizzi (`#progetti/zero` apre un progetto).
 - `public/assets/activity-feed.js`, `adesso-live.js` e `adesso-live.css`: feed
   condiviso e cartoncino kraft «adesso», lo stesso in `#attivita` e nella scheda
-  sotto `Giugnoh`.
+  sotto `Giugnoh`. La riga APP mostra il logo vero dell’app in primo piano e, a
+  destra, i loghi delle altre app aperte un poco meno opachi.
 - `activity/`: contratto, collector e sorgenti Starlink/Spotify; `activity/windows/`
-  contiene il collector, il sensore della sessione e l’host del servizio Windows.
+  contiene il collector, il sensore della sessione (app in primo piano, app aperte
+  e relativi loghi) e l’host del servizio Windows.
   Il task `pzkko-activity-session` esegue `avvia-activity.ps1` al login; configurazione
   e stato restano in `%LOCALAPPDATA%\pzkko\activity\`, fuori dal repository.
 - `api/activity.mjs` e `api/activity-icon.mjs`: lettura dello snapshot pubblico e
@@ -565,7 +572,7 @@ chat, il cercapersone e i tavoli: `public/accesso/accesso.js` (con
   numero rosso («Regali da decidere»), e all’arrivo nel sito la richiesta
   nuova si apre da sola (`premi`).
 
-I codici stanno sulla banca, sul pc di pzkko:
+I codici stanno sulla banca, sul pc di pzkko (`D:\pzkko-server\banca\posta.mjs`):
 sono generati con `crypto.randomInt`, conservati come hash HMAC e validi dieci
 minuti. Le email partono con l’API transazionale Brevo; chiave API e mittente si
 leggono da `BREVO_API_KEY`, `BREVO_SENDER_EMAIL` e `BREVO_SENDER_NAME`, mai dal
