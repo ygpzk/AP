@@ -7,6 +7,7 @@ import { TTL } from '../contract.mjs'
 import { readStarlinkDevices } from '../sources/starlink.mjs'
 import { createSpotifyReader } from '../sources/spotify-oauth.mjs'
 import { readForegroundApp } from './foreground.mjs'
+import { createLocalSpotifyReader } from './spotify-local.mjs'
 import { createConfiguredPublisher } from './publisher.mjs'
 import { uploadActivityIcon } from './icons.mjs'
 
@@ -54,7 +55,7 @@ export async function loadConfig(env = process.env) {
   let file = {}
   if (env.ACTIVITY_CONFIG) file = JSON.parse(await readFile(env.ACTIVITY_CONFIG, 'utf8'))
   const config = { ...file }
-  for (const key of ['routerHost', 'clientNames', 'publishUrl', 'remotePublishUrl', 'iconPublishUrl', 'remoteIconPublishUrl', 'writeToken', 'remoteWriteToken', 'stateDir', 'iconDirectory', 'supabaseUrl', 'supabasePublishableKey', 'supabaseSecretKey', 'spotifyPollMs', 'spotifyIdlePollMs']) {
+  for (const key of ['routerHost', 'clientNames', 'publishUrl', 'remotePublishUrl', 'iconPublishUrl', 'remoteIconPublishUrl', 'writeToken', 'remoteWriteToken', 'stateDir', 'iconDirectory', 'supabaseUrl', 'supabasePublishableKey', 'supabaseSecretKey', 'spotifyPollMs', 'spotifyIdlePollMs', 'spotifySource']) {
     const envKey = `ACTIVITY_${key.replace(/[A-Z]/g, (letter) => `_${letter}`).toUpperCase()}`
     if (env[envKey] !== undefined) config[key] = env[envKey]
   }
@@ -79,6 +80,9 @@ export async function loadConfig(env = process.env) {
   // della sezione finché c'è un brano caricato, più di rado senza musica.
   config.spotifyPollMs = interval(config.spotifyPollMs, 10_000, 5_000, TTL.spotify - 5_000)
   config.spotifyIdlePollMs = interval(config.spotifyIdlePollMs, 60_000, 30_000, 300_000)
+  // «local» legge il titolo della finestra di Spotify dal PC, senza Web API né
+  // quota; «web» usa la Web API con OAuth e rispetta il quota giornaliero.
+  config.spotifySource = config.spotifySource === 'web' ? 'web' : 'local'
   return config
 }
 
@@ -346,8 +350,12 @@ export async function runCollector({
   now = Date.now,
 } = {}) {
   if (!config) throw new TypeError('Configurazione collector richiesta')
+  // La fonte web ha un quota giornaliero e passa dal gate; quella locale legge
+  // il PC a ogni giro, come gli altri sensori della sessione.
+  const web = config.spotifySource === 'web'
+  const reader = readSpotify ?? (web ? createSpotifyReader() : createLocalSpotifyReader())
   const spotify = mode === 'session'
-    ? createSpotifyGate({ readSpotify: readSpotify ?? createSpotifyReader(), config, now })
+    ? (web ? createSpotifyGate({ readSpotify: reader, config, now }) : reader)
     : readSpotify
   const app = mode === 'session' && !readApp
     ? createSessionAppReader({ config, now })

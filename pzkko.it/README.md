@@ -27,12 +27,16 @@ personale.
 - **Starlink locale** (`activity/sources/starlink.mjs`): lettura gRPC in sola
   lettura dei client Wi-Fi, filtrata localmente ai cinque ID pubblici. IP, MAC,
   DVR, OPPO e dispositivi non autorizzati non entrano nel payload.
-- **Spotify Web API** (`activity/sources/spotify*.mjs`): lettura in sola lettura
-  del proprio account Premium con OAuth PKCE e token protetto da DPAPI Windows;
-  Discord non è una fonte per la musica. Il collector la interroga a intervalli
-  propri (`spotifyPollMs`, 10 s con un brano caricato; `spotifyIdlePollMs`, 60 s
-  senza musica) perché in development mode il quota giornaliero è condiviso tra
-  le app dello stesso account, e un 429 allunga l'attesa del retry-after.
+- **Spotify** (`activity/windows/spotify-local.*` e `activity/sources/spotify*.mjs`):
+  di default il collector legge il brano dal PC, dal titolo della finestra di
+  Spotify («Artista - Brano» quando suona, «Spotify» in pausa o fermo): nessun
+  token, nessun quota, e viene letta solo quella finestra. Con `spotifySource:
+  "web"` usa invece la Web API in sola lettura del proprio account Premium con
+  OAuth PKCE e token protetto da DPAPI Windows, a intervalli propri
+  (`spotifyPollMs`, 10 s con un brano caricato; `spotifyIdlePollMs`, 60 s senza
+  musica) perché in development mode il quota giornaliero è condiviso tra le
+  app dello stesso account, e un 429 allunga l'attesa del retry-after. Discord
+  non è una fonte per la musica.
 - **Icone delle app** (`/api/activity-icon/`): PNG pubblici serviti per ID valido,
   con controllo del formato e senza path traversal. Il sensore Windows estrae il
   logo vero di ogni app aperta dall’icona di sistema; in locale l’API legge la
