@@ -21,9 +21,9 @@ personale.
   contratto `activity/contract.mjs` per la scheda Attività, la scheda laterale,
   il riquadro principale e le dieci vignette dello Studio. Le sezioni PC, luogo,
   dispositivi, app e Spotify hanno scadenze indipendenti. La sezione app porta
-  l’app in primo piano e le altre app aperte (fino a dieci, senza titoli di
-  finestra né percorsi). Timbro e dispositivi Discord seguono Lanyard; le sezioni
-  tecniche senza dati restano nascoste.
+  l’app in primo piano, da quando è in primo piano e le altre app aperte (fino
+  a dieci, senza titoli di finestra né percorsi). Timbro e dispositivi Discord
+  seguono Lanyard; le sezioni tecniche senza dati restano nascoste.
 - **Starlink locale** (`activity/sources/starlink.mjs`): lettura gRPC in sola
   lettura dei client Wi-Fi, filtrata localmente ai cinque ID pubblici. IP, MAC,
   DVR, OPPO e dispositivi non autorizzati non entrano nel payload.
@@ -70,8 +70,9 @@ bandiere stanno nel sito. Per Attività usa il feed condiviso e le fonti indicat
   tema chiaro e scuro, Lanyard, profilo, indirizzi (`#progetti/zero` apre un progetto).
 - `public/assets/activity-feed.js`, `adesso-live.js` e `adesso-live.css`: feed
   condiviso e cartoncino kraft «adesso», lo stesso in `#attivita` e nella scheda
-  sotto `Giugnoh`. La riga APP mostra il logo vero dell’app in primo piano e, a
-  destra, i loghi delle altre app aperte un poco meno opachi.
+  sotto `Giugnoh`. La riga APERTE SUL PC mostra il conteggio, il nastro con il
+  logo, il nome intero e il tempo trascorso dell'app in primo piano e, sotto, i
+  loghi delle altre app aperte un poco meno opachi.
 - `activity/`: contratto, collector e sorgenti Starlink/Spotify; `activity/windows/`
   contiene il collector, il sensore della sessione (app in primo piano, app aperte
   e relativi loghi) e l’host del servizio Windows.

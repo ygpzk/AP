@@ -31,8 +31,9 @@
   box-shadow: none;
   color: #050505;
 }
-.adesso-live .al-head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 20px; }
-.adesso-live .al-heading { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; }
+.adesso-live .al-head { display: flex; flex-wrap: nowrap; align-items: flex-start; gap: 12px 16px; }
+.adesso-live .al-heading { display: flex; min-width: 0; flex: 1 1 auto; flex-direction: column; align-items: flex-start; }
+.adesso-live .al-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 /* I simbolini pixel di art/adesso-pixel: adesivi, non loghi; sempre pixel netti. */
 .adesso-live .al-pixel {
   display: block;
@@ -60,7 +61,6 @@
   align-items: center;
   gap: 6px;
   width: fit-content;
-  margin-top: 13px;
   padding: 2px 8px 1px;
   border: 2px solid currentColor;
   border-radius: 2px;
@@ -70,115 +70,77 @@
   letter-spacing: .12em;
   text-transform: uppercase;
   white-space: nowrap;
-  rotate: -4deg;
+  rotate: -3deg;
+  box-shadow: 1px 2px 0 rgba(27, 25, 22, .12);
+  animation: al-stamp-in .5s cubic-bezier(.2, 1.5, .3, 1) both;
 }
 .adesso-live .al-live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .adesso-live .al-live .al-live__pixel { width: 16px; height: 16px; margin: -2px 0 -2px -2px; }
 .adesso-live .al-live:has(.al-live__pixel)::before { display: none; }
 .adesso-live .al-live[data-state="online"] { color: #087f3e; }
+.adesso-live .al-live[data-state="online"] .al-live__pixel { animation: al-pixel-breathe 2.4s ease-in-out infinite; }
+.adesso-live .al-live[data-state="online"]:not(:has(.al-live__pixel))::before { animation: al-pulse 1.8s ease-in-out infinite; }
 .adesso-live .al-live[data-state="idle"] { color: #9a5a00; }
 .adesso-live .al-live[data-state="dnd"] { color: var(--pz-rosso); }
 .adesso-live .al-live[data-state="offline"] { color: var(--pz-matita); }
-/* Le stesse due scritte in Attività e sotto Giugnoh: il PC è un cartellino
-   giallo con nastro e Anton; il luogo è un timbro a pennarello. I testi e il
-   comportamento arrivano dal markup condiviso, qui cambia solo il disegno. */
-.adesso-live .al-statuses {
-  --al-pc-size: 20px;
-  --al-place-size: 14px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 10px;
-  margin: 0 0 0 auto;
-  padding: 5px 3px 0;
-  font-size: 12px;
+@keyframes al-pulse { 0%, 100% { opacity: 1; scale: 1; } 50% { opacity: .35; scale: .72; } }
+@keyframes al-pixel-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .68; } }
+@keyframes al-stamp-in { 0% { opacity: 0; scale: 1.5; rotate: 8deg; } 70% { opacity: 1; scale: .96; } 100% { opacity: 1; scale: 1; rotate: -3deg; } }
+/* Il timbro «dal vivo» in alto a destra e la riga rossa del PC: sono la
+   stessa cosa in Attività e sotto Giugnoh, cambia solo la larghezza. */
+.adesso-live .al-onair {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 0 auto;
+  padding: 3px 8px 2px;
+  border: 2px solid currentColor;
+  border-radius: 2px;
+  background: #f9f3e9;
+  color: #087f3e;
+  font: 400 clamp(10px, 1.7cqi, 11px)/1.1 var(--pz-mac);
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  rotate: 3deg;
+  box-shadow: 1px 2px 0 rgba(27, 25, 22, .12);
+  animation: al-stamp-in-onair .5s cubic-bezier(.2, 1.5, .3, 1) both;
 }
-.adesso-live .al-statuses > div {
+.adesso-live .al-onair__dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: currentColor; animation: al-pulse 1.8s ease-in-out infinite; }
+@keyframes al-stamp-in-onair { 0% { opacity: 0; scale: 1.5; rotate: -6deg; } 70% { opacity: 1; scale: .96; } 100% { opacity: 1; scale: 1; rotate: 3deg; } }
+.adesso-live .al-direct {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 7px 0 0;
+  color: var(--pz-rosso);
+  font: 400 clamp(11px, 1.9cqi, 13px)/1.1 var(--pz-marker);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  rotate: -.7deg;
+  transform-origin: left center;
+}
+.adesso-live .al-direct__dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: currentColor; animation: al-pulse 1.6s ease-in-out infinite; }
+.adesso-live .al-direct[data-state="off"] { color: #6b6b6b; }
+.adesso-live .al-direct[data-state="off"] .al-direct__dot { animation: none; }
+.adesso-live .al-stamps { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 10px; margin-top: 12px; }
+.adesso-live .status-line[data-status="location"] {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   max-width: 100%;
   min-width: 0;
   margin: 0;
-  padding: 7px 10px 6px;
-  line-height: 1;
-  white-space: normal;
-}
-.adesso-live .al-statuses dt, .adesso-live .al-statuses dd { display: inline; margin: 0; }
-.adesso-live .al-statuses dt {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 5px;
-  color: var(--pz-matita);
-  font: 400 10px/1 var(--pz-mac);
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.adesso-live .al-statuses dd { min-width: 0; color: var(--pz-ink); overflow-wrap: anywhere; }
-.adesso-live .al-statuses .status-dot {
-  flex: 0 0 auto;
-  width: 7px;
-  height: 7px;
-  border: 1px solid rgba(27, 25, 22, .42);
-  border-radius: 50% 45% 55% 48%;
-  background: var(--pz-matita);
-}
-.adesso-live .status-line[data-status="pc"] {
-  color: var(--pz-ink);
-  background: linear-gradient(172deg, rgba(255, 255, 255, .42), rgba(255, 255, 255, 0) 48%), var(--pz-giallo);
-  box-shadow: 2px 3px 0 rgba(27, 25, 22, .2);
-  rotate: -2deg;
-}
-.adesso-live .status-line[data-status="pc"]::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: -7px;
-  width: 38px;
-  height: 12px;
-  margin-left: -19px;
-  background: var(--pz-nastro-carta);
-  clip-path: var(--pz-code);
-  rotate: 4deg;
-  pointer-events: none;
-}
-.adesso-live .status-line[data-status="pc"] dt { color: rgba(27, 25, 22, .72); }
-.adesso-live .status-line[data-status="pc"] dd {
-  padding-inline: 2px;
-  color: var(--pz-ink);
-  font: 400 var(--al-pc-size)/.95 var(--pz-fa);
-  letter-spacing: .02em;
-  text-transform: lowercase;
-}
-.adesso-live .status-line[data-status="pc"][data-state="on"] .status-dot { background: var(--pz-verde); }
-.adesso-live .status-line[data-status="pc"][data-state="off"] {
-  color: #5a1010;
-  background: linear-gradient(172deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, 0) 48%), #ffd1c9;
-  box-shadow: 2px 3px 0 rgba(90, 16, 16, .18);
-  rotate: 2deg;
-}
-.adesso-live .status-line[data-status="pc"][data-state="off"] :is(dt, dd) { color: #5a1010; }
-.adesso-live .status-line[data-status="pc"][data-state="off"] .status-dot { background: var(--pz-rosso); }
-.adesso-live .status-line[data-status="pc"][data-state="unknown"] {
-  color: var(--pz-matita);
-  background: #ece6d6;
-  box-shadow: none;
-  rotate: 0deg;
-}
-.adesso-live .status-line[data-status="pc"][data-state="unknown"] :is(dt, dd) { color: var(--pz-matita); }
-.adesso-live .status-line[data-status="pc"][data-state="unknown"]::before { opacity: .55; }
-.adesso-live .status-line[data-status="pc"][data-state="unknown"] .status-dot { opacity: .55; }
-.adesso-live .status-line[data-status="location"] {
-  color: var(--pz-penna);
-  padding: 5px 8px 4px;
+  padding: 5px 8px 4px 7px;
   border: 2px solid currentColor;
   border-radius: 3px;
   background: rgba(255, 253, 246, .94);
   box-shadow: 1px 2px 0 rgba(27, 25, 22, .12);
-  rotate: 2deg;
+  color: var(--pz-penna);
+  line-height: 1;
+  rotate: 1.5deg;
 }
 .adesso-live .status-line[data-status="location"]::after {
   content: "";
@@ -189,17 +151,37 @@
   opacity: .25;
   pointer-events: none;
 }
-.adesso-live .status-line[data-status="location"] dt { color: currentColor; opacity: .78; }
-.adesso-live .status-line[data-status="location"] dd {
+.adesso-live .status-line[data-status="location"] dt {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
   color: currentColor;
-  font: 400 var(--al-place-size)/1.15 var(--pz-marker);
-  text-transform: lowercase;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+  opacity: .78;
+  font: 400 10px/1 var(--pz-mac);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
-.adesso-live .status-line[data-status="location"] .status-dot { border-color: currentColor; background: currentColor; }
-.adesso-live .status-line[data-status="location"][data-state="mondo"] { color: #6b2a94; rotate: -2deg; }
+.adesso-live .status-line[data-status="location"] dd {
+  min-width: 0;
+  margin: 0;
+  color: currentColor;
+  font: 400 clamp(11px, 2cqi, 13px)/1.1 var(--pz-marker);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.adesso-live .status-line[data-status="location"] .status-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border: 1px solid currentColor;
+  border-radius: 50% 45% 55% 48%;
+  background: currentColor;
+}
+.adesso-live .status-line[data-status="location"][data-state="mondo"] { color: #6b2a94; rotate: -1.5deg; }
 .adesso-live .status-line[data-status="location"][data-state="unknown"] {
   color: var(--pz-matita);
   border-style: dashed;
@@ -208,6 +190,8 @@
 }
 .adesso-live .status-line[data-status="location"][data-state="unknown"]::after { display: none; }
 .adesso-live .status-line[data-status="location"][data-state="unknown"] .status-dot { opacity: .55; }
+.adesso-live .status-line[data-status="location"].is-stamped { animation: al-stamp-press .45s cubic-bezier(.2, 1.4, .3, 1); }
+@keyframes al-stamp-press { 0% { scale: 1.18; rotate: -3deg; } 55% { scale: .97; } 100% { scale: 1; rotate: 1.5deg; } }
 .adesso-live .al-empty {
   max-width: 100%;
   margin: 34px 0 0 1px;
@@ -262,10 +246,66 @@
   text-transform: uppercase;
 }
 .adesso-live .al-app, .adesso-live .al-devices { min-width: 0; }
-.adesso-live .al-app__head { display: flex; align-items: center; gap: 6px; }
-.adesso-live .al-app__session { width: 17px; height: 17px; margin-top: -2px; rotate: -5deg; }
+/* La testata «aperte sul PC»: pixel, scritta, fila di puntini e conteggio. */
+.adesso-live .al-app__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+  color: rgba(27, 25, 22, .82);
+  font: 400 clamp(11px, 1.9cqi, 13px)/1.2 var(--pz-mac);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.adesso-live .al-app__title { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 7px; white-space: nowrap; }
+.adesso-live .al-app__session { width: 21px; height: 21px; margin-top: -3px; rotate: -5deg; }
 .adesso-live .al-app__session[hidden] { display: none; }
-.adesso-live .al-app__row { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.adesso-live .al-app__leader { flex: 1 1 auto; min-width: 14px; height: 0; border-bottom: 2px dotted rgba(27, 25, 22, .46); translate: 0 2px; }
+.adesso-live .al-app__count {
+  flex: 0 0 auto;
+  min-width: 26px;
+  padding: 2px 7px 1px;
+  border: 1.5px solid #1b1916;
+  border-radius: 2px;
+  background: #fffefa;
+  box-shadow: 2px 2px 0 rgba(27, 25, 22, .26);
+  color: #1b1916;
+  font: 400 15px/1.1 var(--pz-mac);
+  letter-spacing: 0;
+  text-align: center;
+  rotate: 2deg;
+  transform-origin: center;
+}
+.adesso-live .al-app__count.is-changed { animation: al-count-pop .5s cubic-bezier(.2, 1.6, .3, 1); }
+@keyframes al-count-pop { 0% { scale: 1; } 35% { scale: 1.45; rotate: -6deg; background: var(--pz-giallo); } 100% { scale: 1; rotate: 2deg; } }
+/* Il nastro blu dell'app in primo piano: logo grande, nome intero, tempo trascorso. */
+.adesso-live .al-app__banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  padding: 11px 18px 10px 13px;
+  color: #fff;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .06) 0 2px, transparent 2px 6px),
+    linear-gradient(176deg, rgba(255, 255, 255, .32), rgba(255, 255, 255, 0) 44%, rgba(0, 0, 0, .18)),
+    #1d5fc4;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 10%, 100% 20%, calc(100% - 5px) 30%, 100% 40%, calc(100% - 5px) 50%, 100% 60%, calc(100% - 5px) 70%, 100% 80%, calc(100% - 5px) 90%, 100% 100%, 0 100%, 5px 90%, 0 80%, 5px 70%, 0 60%, 5px 50%, 0 40%, 5px 30%, 0 20%, 5px 10%);
+  filter: drop-shadow(3px 4px 0 rgba(27, 25, 22, .24));
+  rotate: -1.1deg;
+  transform-origin: 50% 0;
+  animation: al-tape-sway 5.5s ease-in-out infinite;
+}
+.adesso-live .al-app__banner.is-changed { animation: al-tape-sway 5.5s ease-in-out infinite, al-banner-change .8s cubic-bezier(.2, 1.3, .3, 1); }
+@keyframes al-tape-sway { 0%, 100% { rotate: -1.1deg; } 50% { rotate: -.5deg; } }
+@keyframes al-banner-change {
+  0% { scale: 1.04; filter: drop-shadow(3px 4px 0 rgba(27, 25, 22, .24)) brightness(1.4); }
+  45% { scale: .992; filter: drop-shadow(3px 4px 0 rgba(27, 25, 22, .24)) brightness(1.12); }
+  100% { scale: 1; filter: drop-shadow(3px 4px 0 rgba(27, 25, 22, .24)) brightness(1); }
+}
 .adesso-live .al-app__logo, .adesso-live .al-device__icon {
   display: grid;
   flex: 0 0 auto;
@@ -278,6 +318,15 @@
   border: 0;
   background: none;
   box-shadow: none;
+}
+.adesso-live .al-app__banner .al-app__logo {
+  width: 46px;
+  height: 46px;
+  padding: 6px;
+  border-radius: 9px;
+  background: #fffdf6;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .24), inset 0 0 0 1px rgba(27, 25, 22, .12);
+  rotate: -2deg;
 }
 .adesso-live .al-app__logo.is-generic { opacity: .55; }
 .adesso-live .al-app__logo img, .adesso-live .al-device__icon img {
@@ -298,27 +347,65 @@
   rotate: var(--r, 0deg);
   transform-origin: center;
 }
+.adesso-live .al-app__banner .al-app__logo img, .adesso-live .al-app__banner .al-app__logo svg { width: 100%; height: 100%; }
 .adesso-live .al-app__text { display: grid; flex: 1 1 auto; min-width: 0; gap: 3px; }
-.adesso-live .al-app__text b { font: 400 clamp(20px, 3cqi, 28px)/1.05 var(--pz-fa); text-transform: lowercase; overflow-wrap: anywhere; }
-.adesso-live .al-app__text span { color: var(--pz-testo); font-size: 13px; overflow-wrap: anywhere; }
-/* Le altre app aperte restano a destra, un poco meno opache di quella in primo piano. */
+.adesso-live .al-app__text b {
+  color: #fff;
+  font: 400 clamp(21px, 3.2cqi, 28px)/1.02 var(--pz-fa);
+  letter-spacing: .01em;
+  text-transform: lowercase;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .22);
+}
+.adesso-live .al-app__time {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 1px 6px 0;
+  border-radius: 2px;
+  background: rgba(8, 24, 58, .34);
+  color: #fdf6e3;
+  font: 400 12px/1.25 var(--pz-mac);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .04em;
+}
+.adesso-live .al-app__time.is-tick { animation: al-time-tick .3s ease-out; }
+@keyframes al-time-tick { 0% { scale: 1; } 40% { scale: 1.16; color: #ffe66d; } 100% { scale: 1; } }
+/* Le altre app aperte stanno sotto il nastro, un poco meno opache di quella in primo piano. */
 .adesso-live .al-open-apps {
   display: flex;
-  flex: 0 1 auto;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: 7px 8px;
-  max-inline-size: 48%;
-  margin: 0 0 0 auto;
+  gap: 8px 9px;
+  margin: 12px 0 0;
   padding: 0;
   list-style: none;
 }
 .adesso-live .al-open-apps[hidden] { display: none; }
-.adesso-live .al-open-app { display: grid; flex: 0 0 auto; place-items: center; inline-size: 30px; block-size: 30px; }
-.adesso-live .al-open-app__icon { display: grid; place-items: center; inline-size: 100%; block-size: 100%; opacity: .6; }
+.adesso-live .al-open-app {
+  position: relative;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  padding: 5px;
+  border: 1.5px solid rgba(27, 25, 22, .42);
+  border-radius: 5px;
+  background: #fffefa;
+  box-shadow: 2px 2px 0 rgba(27, 25, 22, .2);
+  rotate: var(--r, 0deg);
+  transition: translate .18s cubic-bezier(.2, 1.4, .3, 1), rotate .18s cubic-bezier(.2, 1.4, .3, 1), box-shadow .18s;
+}
+.adesso-live .al-open-app:nth-child(odd) { --r: -2.5deg; }
+.adesso-live .al-open-app:nth-child(even) { --r: 2deg; }
+.adesso-live .al-open-app:hover { z-index: 1; translate: 0 -3px; rotate: 0deg; box-shadow: 3px 5px 0 rgba(27, 25, 22, .24); }
+.adesso-live .al-open-app__icon { display: grid; place-items: center; inline-size: 100%; block-size: 100%; opacity: .62; transition: opacity .18s; }
+.adesso-live .al-open-app:hover .al-open-app__icon { opacity: .95; }
 .adesso-live .al-open-app__icon img, .adesso-live .al-open-app__icon svg { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
 .adesso-live .al-open-app__name { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.adesso-live .al-open-app.is-new { animation: al-app-pop .45s cubic-bezier(.2, 1.6, .3, 1) both; animation-delay: calc(var(--i, 0) * 60ms); }
+@keyframes al-app-pop { 0% { opacity: 0; scale: .5; translate: 0 6px; } 60% { opacity: 1; scale: 1.08; translate: 0 -1px; } 100% { opacity: 1; scale: 1; translate: 0 0; } }
 .adesso-live .al-device-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; inline-size: 100%; margin: 0; padding: 0; list-style: none; }
 .adesso-live .al-device { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; padding: 2px 0; }
 .adesso-live .al-device__text { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
@@ -377,20 +464,10 @@
   .adesso-live .al-main { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container adesso (max-width: 480px) {
-  .adesso-live .al-statuses {
-    --al-pc-size: 18px;
-    --al-place-size: 12px;
-    flex-basis: 100%;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: flex-start;
-    gap: 10px 12px;
-    margin: 4px 0 0;
-    padding-top: 9px;
-  }
-  .adesso-live .al-statuses > div { padding: 6px 8px 5px; }
-  .adesso-live .status-line[data-status="location"] { padding: 5px 7px 4px; }
+  .adesso-live .al-app__banner { padding: 9px 14px 8px 11px; gap: 9px; }
+  .adesso-live .al-app__banner .al-app__logo { width: 40px; height: 40px; padding: 5px; }
+  .adesso-live .al-app__text b { font-size: 21px; }
+  .adesso-live .al-open-app { inline-size: 32px; block-size: 32px; padding: 4px; }
 }
 
 /* Sotto Giugnoh il cartoncino perde il pannello Discord attorno, non la carta. */
@@ -398,29 +475,18 @@
 .adesso-live.is-compact .al-card { max-inline-size: none; min-block-size: 220px; padding: 26px 14px 20px; border: 0; background-position: calc(50% + 3px) 5px; box-shadow: none; }
 .adesso-live.is-compact .al-head { gap: 10px 12px; }
 .adesso-live.is-compact .al-title { font-size: 38px; }
-.adesso-live.is-compact .al-statuses {
-  --al-pc-size: 18px;
-  --al-place-size: 12px;
-  flex-basis: 100%;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: flex-start;
-  gap: 10px 12px;
-  margin: 4px 0 0;
-  padding-top: 9px;
-}
-.adesso-live.is-compact .al-statuses > div { padding: 6px 8px 5px; }
-.adesso-live.is-compact .status-line[data-status="location"] { padding: 5px 7px 4px; }
+.adesso-live.is-compact .al-devices { display: none; }
+.adesso-live.is-compact .al-app__head { font-size: 11px; margin-bottom: 10px; }
+.adesso-live.is-compact .al-app__banner { padding: 9px 14px 8px 11px; gap: 9px; }
+.adesso-live.is-compact .al-app__banner .al-app__logo { width: 40px; height: 40px; padding: 5px; }
+.adesso-live.is-compact .al-app__text b { font-size: 21px; }
+.adesso-live.is-compact .al-open-app { inline-size: 32px; block-size: 32px; padding: 4px; }
 .adesso-live.is-compact .al-empty { margin: 30px 0 0 1px; font-size: 13px; }
 .adesso-live.is-compact .al-foot { gap: 8px; padding-top: 20px; font-size: 11px; }
 .adesso-live.is-compact .al-presence-devices { gap: 6px; }
 .adesso-live.is-compact .al-device-chip { min-block-size: 20px; padding: 1px 5px 1px 4px; font-size: 11px; }
 .adesso-live.is-compact .al-main { gap: 14px; margin-top: 14px; }
-.adesso-live.is-compact .al-app__logo, .adesso-live.is-compact .al-device__icon { width: min(48px, 100%); height: auto; aspect-ratio: 1; padding: 0; border: 0; background: none; box-shadow: none; }
-.adesso-live.is-compact .al-open-apps { gap: 5px 6px; max-inline-size: 46%; }
-.adesso-live.is-compact .al-open-app { inline-size: 26px; block-size: 26px; }
-.adesso-live.is-compact .al-device-list { gap: 4px; }
+.adesso-live.is-compact .al-device__icon { width: min(48px, 100%); height: auto; aspect-ratio: 1; padding: 0; border: 0; background: none; box-shadow: none; }
 .adesso-live.is-compact .al-record { width: 56px; height: 56px; }
 .adesso-live.is-compact .al-track__lines b { font-size: 20px; }
 .adesso-live.is-compact .al-artists { font-size: 12px; }
@@ -434,15 +500,31 @@
   .adesso-live .al-record, .adesso-live .al-device-chip { border: 1px solid CanvasText; }
   .adesso-live .al-app__logo img, .adesso-live .al-device__icon img { forced-color-adjust: none; }
   .adesso-live .status-dot { forced-color-adjust: none; }
-  .adesso-live .al-statuses > div {
+  .adesso-live .al-app__banner {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+    clip-path: none;
+    filter: none;
+    rotate: none;
+    animation: none;
+  }
+  .adesso-live .al-app__banner .al-app__logo { border: 1px solid CanvasText; background: Canvas; }
+  .adesso-live .al-app__text b { color: CanvasText; text-shadow: none; }
+  .adesso-live .al-stamps > *,
+  .adesso-live .al-onair,
+  .adesso-live .al-app__count,
+  .adesso-live .al-open-app {
     border: 1px solid CanvasText !important;
     background: Canvas !important;
     box-shadow: none !important;
     color: CanvasText !important;
     rotate: none !important;
   }
-  .adesso-live .al-statuses > div::before,
-  .adesso-live .al-statuses > div::after { display: none !important; }
-  .adesso-live .al-statuses > div :is(dt, dd) { color: CanvasText !important; opacity: 1 !important; }
-  .adesso-live .al-statuses .status-dot { border-color: CanvasText !important; background: CanvasText !important; opacity: 1 !important; }
+  .adesso-live .al-live::before, .adesso-live .al-live .al-live__pixel { display: none !important; }
+  .adesso-live .al-onair__dot { forced-color-adjust: none; background: CanvasText !important; }
+  .adesso-live .al-direct { color: CanvasText !important; }
+  .adesso-live .al-stamps > *::after { display: none !important; }
+  .adesso-live .al-stamps > * :is(dt, dd) { color: CanvasText !important; opacity: 1 !important; }
+  .adesso-live .al-stamps .status-dot { border-color: CanvasText !important; background: CanvasText !important; opacity: 1 !important; }
 }

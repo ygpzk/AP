@@ -19,6 +19,7 @@ function baseSnapshot() {
         updatedAt: instant,
         data: {
           foreground: { id: 'editor', name: 'Editor', icon: 'vscode', windowTitle: 'private file.txt' },
+          since: instant - 5000,
           apps: [
             { id: 'editor', name: 'Editor', icon: 'vscode', foreground: true, path: 'C:\\private\\editor.exe' },
             { id: 'chrome', name: 'chrome', icon: '0123456789abcdef', windowTitle: 'segreto' },
@@ -72,6 +73,7 @@ test('projects only approved foreground-app and Spotify fields', () => {
     id: 'editor',
     name: 'Editor',
     icon: 'vscode',
+    since: instant - 5000,
     apps: [
       { id: 'editor', name: 'Editor', icon: 'vscode', foreground: true },
       { id: 'chrome', name: 'chrome', icon: '0123456789abcdef', foreground: false },
@@ -93,8 +95,19 @@ test('legacy snapshots with only the foreground app list that single app', () =>
     id: 'editor',
     name: 'Editor',
     icon: 'vscode',
+    since: instant - 5000,
     apps: [{ id: 'editor', name: 'Editor', icon: 'vscode', foreground: true }],
   })
+})
+
+test('drops a non-numeric or future since timestamp', () => {
+  const input = baseSnapshot()
+  input.sections.app.data.since = instant + 60_000
+  assert.equal('since' in cleanSnapshot(input, instant).sections.app.data, false)
+  input.sections.app.data.since = 'ieri'
+  assert.equal('since' in cleanSnapshot(input, instant).sections.app.data, false)
+  input.sections.app.data.since = instant - 3 * 86_400_000
+  assert.equal(cleanSnapshot(input, instant).sections.app.data.since, instant - 3 * 86_400_000)
 })
 
 test('caps the open-app list and always puts the foreground app first', () => {

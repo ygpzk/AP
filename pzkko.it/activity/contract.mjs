@@ -56,6 +56,11 @@ function time(value, current) {
     : null
 }
 
+// Da quando è in primo piano l'app: può essere anche di giorni fa.
+function sinceTime(value, current) {
+  return Number.isSafeInteger(value) && value > 0 && value < current + 30_000 ? value : null
+}
+
 function section(data, updatedAt, ttl, current) {
   const at = time(updatedAt, current) ?? 0
   return {
@@ -129,6 +134,7 @@ export function cleanSnapshot(input, current = now()) {
   const appSource = source.app?.data
   const appData = appSource?.foreground ?? appSource
   const foreground = cleanApp(appData, 'unknown')
+  const appSince = sinceTime(appSource?.since ?? appData?.since, current)
   const spotifyData = source.spotify?.data
   const artists = Array.isArray(spotifyData?.artists)
     ? spotifyData.artists.map((artist) => clampText(artist, 60)).filter(Boolean).slice(0, 5)
@@ -157,7 +163,11 @@ export function cleanSnapshot(input, current = now()) {
       devices: section({ items: devices }, deviceTime, TTL.devices, current),
       app: section(
         foreground
-          ? { ...foreground, apps: cleanOpenApps(appSource, foreground) }
+          ? {
+              ...foreground,
+              ...(appSince ? { since: appSince } : {}),
+              apps: cleanOpenApps(appSource, foreground),
+            }
           : null,
         source.app?.updatedAt,
         TTL.app,

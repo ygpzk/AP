@@ -96,12 +96,13 @@ test('il lettore delle app carica i loghi di tutte le app aperte una volta sola'
   try {
     const uploaded = []
     let failing = true
+    let currentApp = { id: 'chrome', name: 'chrome', icon: '0123456789abcdef' }
     const readApp = async () => ({
       updatedAt: 1,
       data: {
-        foreground: { id: 'chrome', name: 'chrome', icon: '0123456789abcdef' },
+        foreground: currentApp,
         apps: [
-          { id: 'chrome', name: 'chrome', icon: '0123456789abcdef', foreground: true },
+          { ...currentApp, foreground: true },
           { id: 'editor', name: 'Editor', icon: 'fedcba9876543210', foreground: false },
           { id: 'altro', name: 'Altro', icon: 'app', foreground: false },
         ],
@@ -140,6 +141,16 @@ test('il lettore delle app carica i loghi di tutte le app aperte una volta sola'
     uploaded.length = 0
     await reader()
     assert.deepEqual(uploaded.map((item) => item.id), [])
+    // Il tempo in primo piano non riparte se l'app resta la stessa.
+    assert.equal(first.data.since, 1000)
+    assert.equal((await reader()).data.since, 1000)
+    clock += 5000
+    currentApp = { id: 'editor', name: 'Editor', icon: 'fedcba9876543210' }
+    const switched = await reader()
+    assert.equal(switched.data.since, 36_000)
+    assert.equal(switched.data.foreground.id, 'editor')
+    clock += 2000
+    assert.equal((await reader()).data.since, 36_000)
   } finally {
     const { rm } = await import('node:fs/promises')
     await rm(directory, { recursive: true, force: true })
