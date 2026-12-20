@@ -1,0 +1,385 @@
+/* pzkko.it - la festa sul muro (20.12.2026).
+   Quando Spotify suona, il muro si copre di segni a pennarello e dentro le
+   schede «adesso» cala un manifesto di carta: nastro vero, polaroid, vinile,
+   Anton minuscolo, evidenziazione gialla, macchina da scrivere e timbro live.
+   I colori della copertina restano solo nell'etichetta del disco; inchiostro,
+   carta, rosso, blu e giallo sono sempre quelli di pzkko.
+
+   .festa-sfondo sta dietro alla pagina; .festa-palco vive dentro .adesso-live,
+   non prende mai il puntatore e resta decorativo (aria-hidden). I coriandoli
+   hanno una tela per palco. Il movimento si attiva solo con
+   prefers-reduced-motion: no-preference e mai con html.festa-ridotta. */
+
+:root {
+  --fx-1: #b3121f;
+  --fx-2: #ffd400;
+  --fx-3: #1446a0;
+  --fx-ink: #1b1916;
+  --fx-deep: #f6f1e4;
+  --fx-copertina-1: #b3121f;
+  --fx-copertina-2: #ffd400;
+  --fx-copertina-3: #1446a0;
+  --fx-trema: 2px;
+}
+@media (max-width: 640px) { :root { --fx-trema: 1.4px; } }
+
+/* ── il muro: saracinesca, pennellate e scarabocchi, non un club neon ─────── */
+.festa-sfondo {
+  position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  opacity: 0; transition: opacity .7s ease;
+}
+html.festa-on .festa-sfondo { opacity: 1; }
+
+.festa__tinta {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(rgba(246, 241, 228, .84), rgba(246, 241, 228, .84)),
+    url("/art/muro.webp") 0 0 / 1600px auto repeat,
+    #8e8e8a;
+  mix-blend-mode: multiply;
+  opacity: .34;
+}
+.festa__tinta::after {
+  content: ""; position: absolute; inset: 0;
+  background: var(--pz-grana); opacity: .22; mix-blend-mode: multiply;
+}
+
+.festa__segni { position: absolute; inset: -8%; mix-blend-mode: multiply; pointer-events: none; }
+.festa__segni > i {
+  position: absolute; display: block; width: 42vmax; height: 10vmax;
+  clip-path: polygon(0 18%, 4% 8%, 13% 13%, 25% 3%, 39% 10%, 54% 0, 69% 9%, 84% 4%, 100% 15%, 98% 83%, 86% 92%, 71% 85%, 55% 100%, 39% 88%, 22% 96%, 7% 84%);
+  opacity: .1; transform-origin: center;
+}
+.festa__segni > i:nth-child(1) { left: -8%; top: 12%; rotate: -12deg; background: var(--fx-2); }
+.festa__segni > i:nth-child(2) { right: -12%; top: 40%; width: 38vmax; height: 12vmax; rotate: 14deg; background: var(--fx-1); opacity: .065; }
+.festa__segni > i:nth-child(3) { left: 18%; bottom: -2%; width: 56vmax; rotate: -5deg; background: var(--fx-3); opacity: .055; }
+.festa__segni svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .32; }
+.festa__tratto {
+  fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.festa__tratto--rosso { stroke: var(--fx-1); }
+.festa__tratto--blu { stroke: var(--fx-3); }
+.festa__tratto--giallo { stroke: #c5a400; }
+
+.festa__battito {
+  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply;
+  background:
+    radial-gradient(48% 34% at 8% 100%, rgba(255, 212, 0, .34), transparent 72%),
+    radial-gradient(42% 32% at 96% 4%, rgba(179, 18, 31, .18), transparent 74%);
+  opacity: .08;
+}
+
+/* pochi fili del muro anche sulla cornice Discord, senza stravolgerla */
+html.festa-on .card__in {
+  box-shadow:
+    var(--shadow),
+    4px 4px 0 color-mix(in srgb, var(--pz-giallo) 42%, transparent),
+    inset 0 0 0 2px color-mix(in srgb, var(--pz-rosso) 24%, transparent);
+}
+html.festa-on .panel {
+  box-shadow:
+    var(--shadow),
+    -4px 4px 0 color-mix(in srgb, var(--pz-giallo) 34%, transparent),
+    inset 0 0 0 2px color-mix(in srgb, var(--pz-penna) 18%, transparent);
+}
+html.festa-on .bar { border-bottom: 2px dashed color-mix(in srgb, var(--pz-ink) 24%, var(--line)); }
+html.festa-on .tabs__ink { height: 4px; background: var(--pz-rosso); box-shadow: 0 2px 0 var(--pz-giallo); }
+html.festa-on .avatar__img { border-color: var(--pz-giallo); }
+html.festa-on ::selection { background: var(--pz-giallo); color: var(--pz-ink); }
+
+/* ── il manifesto dentro le schede «adesso» ──────────────────────────────── */
+.adesso-live.festa-radice { position: relative; }
+.festa-palco, .festa-palco * { box-sizing: border-box; }
+.festa-palco {
+  position: absolute; inset: 12px 10px 14px; z-index: 6;
+  container-type: inline-size;
+  isolation: isolate;
+  color: var(--pz-ink); color-scheme: light;
+  pointer-events: none;
+  visibility: hidden; opacity: 0;
+  translate: 0 12px; rotate: -2deg; scale: .985;
+  transition: opacity .35s ease, translate .45s cubic-bezier(.2, .8, .2, 1), rotate .45s cubic-bezier(.2, .8, .2, 1), scale .45s cubic-bezier(.2, .8, .2, 1), visibility 0s .45s;
+  filter: drop-shadow(0 1px .5px rgba(0, 0, 0, .4)) drop-shadow(0 12px 14px rgba(0, 0, 0, .28));
+}
+.festa-palco.is-on {
+  visibility: visible; opacity: 1;
+  translate: 0 0; rotate: -.7deg; scale: 1;
+  transition-delay: 0s;
+}
+.festa-palco.is-coreografia,
+.festa-palco.is-coreografia .festa__vinile,
+.festa-palco.is-coreografia .festa__fronte { transition: none; }
+
+/* il foglio vero, con grana e bordo inferiore strappato */
+.festa__scena {
+  position: absolute; inset: 0; z-index: 0; overflow: hidden;
+  background:
+    radial-gradient(90% 65% at 18% 0%, rgba(255, 255, 255, .58), transparent 72%),
+    linear-gradient(165deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, 0) 44%, rgba(90, 84, 76, .09)),
+    var(--pz-carta);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4px), 96% 100%, 91% calc(100% - 3px), 85% calc(100% - 1px), 79% calc(100% - 5px), 72% 100%, 66% calc(100% - 2px), 59% calc(100% - 5px), 52% calc(100% - 1px), 45% calc(100% - 4px), 38% 100%, 31% calc(100% - 3px), 24% calc(100% - 1px), 17% calc(100% - 5px), 10% 100%, 4% calc(100% - 2px), 0 calc(100% - 5px));
+}
+.festa__scena::before {
+  content: ""; position: absolute; inset: 7px; pointer-events: none;
+  border: 1px dashed rgba(27, 25, 22, .15); rotate: -.12deg;
+}
+.festa__scena::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: var(--pz-grana); opacity: .32; mix-blend-mode: multiply;
+}
+.festa__scotch {
+  position: absolute; z-index: 5; left: 50%; top: -12px;
+  width: 92px; height: 32px; margin-left: -46px;
+  background: url("/art/nastro/carta-gommata.webp") center / 100% 100% no-repeat;
+  rotate: -4deg; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .28));
+}
+
+.festa__centro {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column; gap: 7px;
+  width: 100%; height: 100%; min-height: 0;
+  padding: 29px clamp(14px, 4cqi, 34px) 15px;
+}
+.festa__testa { display: flex; flex: 0 0 auto; align-items: flex-start; justify-content: space-between; gap: 10px; min-height: 25px; }
+.festa__kicker {
+  min-width: 0; padding-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--pz-matita); font: 400 clamp(8px, 1.5cqi, 11px)/1.2 var(--pz-mac);
+  letter-spacing: .14em; text-transform: uppercase;
+}
+.festa__timbro {
+  display: inline-flex; flex: 0 0 auto; flex-direction: column; align-items: center; gap: 2px;
+  padding: 4px 7px 3px; border: 2.5px solid currentColor; border-radius: 3px;
+  background: rgba(255, 254, 250, .74); color: var(--pz-rosso);
+  font: 400 clamp(8px, 1.45cqi, 11px)/1 var(--pz-mac); letter-spacing: .12em; text-transform: uppercase;
+  white-space: nowrap; rotate: 5deg; opacity: .86; mix-blend-mode: multiply;
+  box-shadow: 1px 1px 0 rgba(179, 18, 31, .13);
+}
+.festa__timbro b { font: inherit; font-size: .78em; letter-spacing: .18em; }
+
+.festa__corpo {
+  display: flex; flex: 1 1 auto; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(8px, 2cqi, 18px); min-height: 0; padding: 3px 0;
+}
+
+/* la copertina è una polaroid attaccata storta; il vinile esce dalla busta */
+.festa__poster {
+  position: relative; isolation: isolate; flex: 0 1 auto;
+  width: min(34cqi, 132px); aspect-ratio: 1 / 1.14;
+  background: #fffefa; rotate: -4deg;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .32), 0 9px 13px -5px rgba(0, 0, 0, .42);
+}
+.festa__foto {
+  position: absolute; inset: 5px 5px 22px; display: block; overflow: hidden;
+  border: 1px solid rgba(27, 25, 22, .13); background: #e7dfcd;
+}
+.festa__foto::after {
+  content: "pzk"; position: absolute; inset: 0; display: none; place-items: center;
+  color: var(--pz-matita); font: 400 28px/1 var(--pz-fa); text-transform: lowercase;
+}
+.festa__poster.is-vuota .festa__foto::after { display: grid; }
+.festa__fronte {
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; background: transparent; transition: opacity .3s ease;
+}
+.festa__fronte.is-carica { opacity: 1; }
+.festa__poster.is-vuota .festa__fronte { display: none; }
+.festa__didascalia {
+  position: absolute; left: 6px; right: 6px; bottom: 5px; height: 14px; display: block;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--pz-matita); font: 400 clamp(7px, 1.4cqi, 10px)/14px var(--pz-mac);
+  letter-spacing: .08em; text-align: center; text-transform: uppercase;
+}
+.festa__vinile {
+  --fx-vinile-x: 16%;
+  position: absolute; z-index: -1; top: 4%; left: 48%; width: 82%; aspect-ratio: 1;
+  border-radius: 50%; box-shadow: 0 3px 7px rgba(0, 0, 0, .42);
+  translate: -12% 0; transition: translate .55s cubic-bezier(.2, .9, .3, 1.15);
+}
+.festa-palco.is-on .festa__vinile { translate: var(--fx-vinile-x) 0; }
+.festa__vinile-gira {
+  position: absolute; inset: 0; border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, #1b1916 0 2%, transparent 2.5%),
+    repeating-radial-gradient(circle at 50% 50%, #161412 0 2px, #2b2824 2px 3.5px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09);
+}
+.festa__vinile-gira::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 20deg, transparent 0 12%, rgba(255, 255, 255, .2) 18%, transparent 27% 61%, rgba(255, 255, 255, .13) 69%, transparent 78%);
+}
+.festa__vinile i {
+  position: absolute; inset: 30%; border: 2px solid #fffefa; border-radius: 50%;
+  background: conic-gradient(from 25deg, var(--fx-copertina-1), var(--fx-copertina-2), var(--fx-copertina-3), var(--fx-copertina-1));
+  box-shadow: inset 0 0 0 1px rgba(27, 25, 22, .25);
+}
+.festa__vinile i::after { content: ""; position: absolute; inset: 40%; border-radius: 50%; background: var(--pz-carta); }
+.festa__nastro {
+  position: absolute; z-index: 4; width: 43%; height: 17%; pointer-events: none;
+  background: url("/art/nastro/carta-gommata.webp") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .25)); opacity: .92;
+}
+.festa__nastro--a { left: -15%; top: -5%; rotate: -28deg; }
+.festa__nastro--b { right: -13%; bottom: 7%; rotate: 24deg; }
+
+/* il testo: voce a pennarello, titolo Anton sull'evidenziatore, dati a macchina */
+.festa__testo {
+  position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center;
+  gap: 5px; width: 100%; min-width: 0; min-height: 0; text-align: center;
+}
+.festa__voce {
+  width: fit-content; max-width: 100%; color: var(--pz-rosso);
+  font: 400 clamp(12px, 2.4cqi, 20px)/1.1 var(--pz-marker);
+  text-transform: lowercase; rotate: -2deg; transform-origin: left center;
+}
+.festa__titolo-box { position: relative; isolation: isolate; width: 100%; padding: 2px 4px; }
+.festa__evidenzia {
+  position: absolute; z-index: 0; left: -1%; right: -1%; top: 15%; bottom: 9%;
+  background: linear-gradient(90deg, rgba(255, 212, 0, .28), rgba(255, 212, 0, .72) 8% 92%, rgba(255, 212, 0, .3));
+  clip-path: polygon(0 15%, 7% 5%, 19% 11%, 33% 2%, 48% 9%, 64% 0, 79% 8%, 100% 3%, 98% 88%, 84% 96%, 69% 89%, 51% 100%, 35% 91%, 18% 98%, 2% 88%);
+  rotate: -1deg; transform-origin: left center; opacity: .72; mix-blend-mode: multiply;
+}
+.festa__titolo, .festa__vecchio {
+  max-width: 100%; color: var(--pz-ink);
+  font-family: var(--pz-fa); font-weight: 400;
+  font-size: clamp(20px, calc(var(--fx-scala, 7) * 1.85cqi), 50px);
+  line-height: .92; letter-spacing: .005em; text-transform: lowercase;
+  overflow-wrap: anywhere; text-wrap: balance;
+}
+.festa__titolo {
+  position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: baseline; align-content: flex-start; justify-content: center;
+  gap: 0 .2em; max-height: 2.85em; overflow: hidden;
+}
+.festa__vecchio {
+  position: absolute; z-index: 2; inset: 2px 4px auto; display: flex; flex-wrap: wrap; align-items: baseline; align-content: flex-start; justify-content: center;
+  gap: 0 .2em; max-height: 2.85em; overflow: hidden;
+  text-align: center; opacity: 0; pointer-events: none;
+}
+.festa__clone { position: absolute; z-index: 3; margin: 0; pointer-events: none; }
+.fx-parola { display: inline-flex; flex-wrap: wrap; justify-content: center; max-width: 100%; }
+.fx-lettera { display: inline-block; transform-origin: 50% 100%; }
+.festa__artista {
+  max-width: 100%; padding: 0 3px 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  border-bottom: 2px solid color-mix(in srgb, var(--pz-penna) 48%, transparent);
+  color: var(--pz-penna); font: 400 clamp(12px, 2cqi, 18px)/1.15 var(--pz-marker);
+  rotate: -1deg;
+}
+.festa__sotto {
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--pz-matita); font: 400 clamp(8px, 1.55cqi, 11px)/1.3 var(--pz-mac); letter-spacing: .04em;
+}
+.festa__eq { display: flex; align-items: flex-end; justify-content: center; gap: 3px; height: 16px; margin-top: 2px; }
+.festa__eq i {
+  display: block; width: 4px; height: 100%; border-radius: 60% 40% 50% 45%;
+  background: var(--pz-ink); transform: scaleY(.22); transform-origin: 50% 100%;
+}
+.festa__eq i:nth-child(2), .festa__eq i:nth-child(4) { background: var(--pz-rosso); }
+.festa__eq i:nth-child(3) { background: var(--pz-penna); }
+.festa__piede {
+  display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 12px;
+  padding-top: 6px; border-top: 2px dashed rgba(27, 25, 22, .22);
+  color: var(--pz-matita); font: 400 clamp(7px, 1.35cqi, 10px)/1.2 var(--pz-mac);
+  letter-spacing: .1em; text-transform: uppercase;
+}
+.festa__firma { color: var(--pz-rosso); font: 400 18px/1 var(--pz-marker); letter-spacing: 0; text-transform: lowercase; rotate: -6deg; }
+
+/* scarabocchi veri, non particelle luminose */
+.festa__doodle {
+  position: absolute; z-index: 1; width: clamp(28px, 6cqi, 52px); height: auto;
+  fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+  opacity: .58; pointer-events: none; vector-effect: non-scaling-stroke;
+}
+.festa__doodle path { vector-effect: non-scaling-stroke; }
+.festa__doodle--stella { right: 4%; top: 17%; color: var(--pz-rosso); rotate: 8deg; }
+.festa__doodle--freccia { left: 2%; bottom: 19%; width: clamp(38px, 8cqi, 68px); color: var(--pz-penna); rotate: -8deg; }
+.festa__doodle--giro { right: 3%; bottom: 12%; color: var(--pz-rosso); rotate: 5deg; }
+
+.festa__schegge { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; }
+.festa__lampo {
+  position: absolute; inset: 12% -5%; z-index: 3; pointer-events: none; opacity: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 212, 0, .62) 15% 85%, transparent);
+  clip-path: polygon(0 22%, 9% 9%, 23% 16%, 38% 4%, 55% 13%, 72% 2%, 88% 12%, 100% 5%, 98% 82%, 83% 94%, 67% 86%, 49% 98%, 31% 88%, 14% 96%, 2% 84%);
+  mix-blend-mode: multiply; transform-origin: center;
+}
+
+/* il colpo del timbro fa sobbalzare appena la pagina */
+html.festa-trema .shell { transform-origin: 50% 0; }
+
+/* ── il manifesto grande usa il foglio in orizzontale ─────────────────────── */
+@container (min-width: 600px) {
+  .festa__centro { gap: 9px; padding: 33px clamp(22px, 4cqi, 42px) 17px; }
+  .festa__corpo {
+    display: grid; grid-template-columns: minmax(150px, 200px) minmax(0, 1fr);
+    align-items: center; gap: clamp(40px, 9cqi, 90px);
+  }
+  .festa__poster { width: min(100%, 200px); justify-self: center; flex: none; }
+  .festa__vinile { --fx-vinile-x: 4%; }
+  .festa__testo { align-items: flex-start; text-align: left; }
+  .festa__titolo { justify-content: flex-start; font-size: clamp(20px, calc(var(--fx-scala, 7) * 1.35cqi), 50px); }
+  .festa__vecchio { justify-content: flex-start; text-align: left; }
+  .festa__eq { justify-content: flex-start; }
+  .festa__doodle--freccia { left: auto; right: 3%; bottom: 18%; }
+  .festa__doodle--giro { right: 46%; bottom: 9%; }
+}
+@container (max-width: 420px) {
+  .festa__centro { gap: 5px; padding: 26px 14px 12px; }
+  .festa__corpo { gap: 8px; }
+  .festa__poster { width: min(36cqi, 112px); }
+  .festa__voce { font-size: 12px; }
+  .festa__kicker { font-size: 8px; }
+  .festa__timbro { padding: 3px 5px 2px; font-size: 8px; }
+  .festa__piede, .festa__doodle--giro { display: none; }
+  .festa__doodle--stella { width: 28px; right: 3%; }
+  .festa__doodle--freccia { width: 40px; left: 1%; }
+}
+@media (max-width: 640px) { .festa-palco { inset: 8px 7px 10px; } }
+
+/* ── movimento: la coreografia principale sta in festa.js (WAAPI, startTime unico);
+   qui restano solo i looping di muro, vinile, equalizzatore e il colpo della pagina ── */
+@keyframes fx-segno {
+  from { translate: 0 -7px; opacity: .055; }
+  to { translate: 0 9px; opacity: .12; }
+}
+@keyframes fx-battito { 0%, 100% { opacity: .045; } 50% { opacity: .11; } }
+@keyframes fx-gira { to { rotate: 1turn; } }
+@keyframes fx-eq { from { transform: scaleY(.18); } to { transform: scaleY(1); } }
+@keyframes fx-trema {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0); }
+  25% { transform: translate3d(calc(var(--fx-trema) * -1), 1px, 0) rotate(-.08deg); }
+  55% { transform: translate3d(var(--fx-trema), -1px, 0) rotate(.08deg); }
+  78% { transform: translate3d(calc(var(--fx-trema) * -.45), 1px, 0) rotate(-.03deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.festa-ridotta) .festa__segni > i { animation: fx-segno 9s ease-in-out infinite alternate; }
+  html:not(.festa-ridotta) .festa__segni > i:nth-child(2) { animation-duration: 11s; animation-delay: -4s; }
+  html:not(.festa-ridotta) .festa__segni > i:nth-child(3) { animation-duration: 13s; animation-delay: -7s; }
+  html:not(.festa-ridotta) .festa__battito { animation: fx-battito 3.2s ease-in-out infinite; }
+  html:not(.festa-ridotta) .festa-palco.is-on.is-suona .festa__vinile-gira { animation: fx-gira 5.5s linear infinite; }
+  html:not(.festa-ridotta) .festa-palco.is-on.is-suona .festa__eq i { animation: fx-eq .82s ease-in-out infinite alternate; }
+  html:not(.festa-ridotta) .festa-palco.is-on.is-suona .festa__eq i:nth-child(2) { animation-duration: .63s; animation-delay: -.3s; }
+  html:not(.festa-ridotta) .festa-palco.is-on.is-suona .festa__eq i:nth-child(3) { animation-duration: 1.08s; animation-delay: -.7s; }
+  html:not(.festa-ridotta) .festa-palco.is-on.is-suona .festa__eq i:nth-child(4) { animation-duration: .74s; animation-delay: -.15s; }
+  html:not(.festa-ridotta) .festa-palco.is-on.is-suona .festa__eq i:nth-child(5) { animation-duration: .96s; animation-delay: -.5s; }
+  html:not(.festa-ridotta).festa-trema .shell { animation: fx-trema .46s cubic-bezier(.36, .07, .19, .97) both; }
+}
+
+/* con movimento ridotto restano il manifesto e tutti i testi, fermi e leggibili */
+@media (prefers-reduced-motion: reduce) {
+  .festa-sfondo, .festa-palco, .festa__vinile, .festa__fronte { transition: none !important; }
+}
+html.festa-ridotta .festa-sfondo,
+html.festa-ridotta .festa-palco,
+html.festa-ridotta .festa__vinile,
+html.festa-ridotta .festa__fronte { transition: none !important; }
+
+@media (forced-colors: active) {
+  .festa-sfondo { display: none; }
+  .festa-palco { filter: none; }
+  .festa__scena { border: 2px solid CanvasText; background: Canvas; clip-path: none; }
+  .festa__scena::before, .festa__scena::after, .festa__scotch, .festa__nastro,
+  .festa__evidenzia, .festa__doodle, .festa__eq, .festa__schegge, .festa__lampo,
+  .festa__vinile { display: none !important; }
+  .festa-palco, .festa-palco * { color: CanvasText !important; border-color: CanvasText !important; box-shadow: none !important; mix-blend-mode: normal !important; }
+  .festa__timbro, .festa__poster, .festa__foto { background: Canvas; }
+}
