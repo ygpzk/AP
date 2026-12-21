@@ -86,7 +86,10 @@ bandiere stanno nel sito. Per Attività usa il feed condiviso e le fonti indicat
   colore dell'app (il colore del marchio, o campionando la PNG del logo; se è
   chiaro la scritta sul nastro diventa scura). Al cambio di brano il
   cartoncino ricorda la canzone precedente per alcuni secondi e anima il
-  passaggio: la copertina uscente scivola via mentre entra quella nuova.
+  passaggio: la copertina uscente scivola via mentre quella nuova entra in
+  dissolvenza, senza interrompere il giro. Nel lettore il vinile ruota finché
+  il brano suona — la foto al centro gira solidale con il disco — e quando la
+  musica si ferma rallenta fino allo stop.
   La striscia Spotify (`.al-music`) è un cartone a righe tinto con la palette
   della copertina (estratta via canvas, con fallback dal seed del brano), e il
   foglio intero del cartoncino prende l'esatto colore opposto della stessa

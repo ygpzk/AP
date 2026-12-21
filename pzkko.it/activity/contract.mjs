@@ -14,6 +14,7 @@ export const TTL = {
   devices: 90_000,
   app: 20_000,
   spotify: 30_000,
+  sensors: 30_000,
 }
 const MAX_OPEN_APPS = 10
 const now = () => Date.now()
@@ -59,6 +60,19 @@ function time(value, current) {
 // Da quando è in primo piano l'app: può essere anche di giorni fa.
 function sinceTime(value, current) {
   return Number.isSafeInteger(value) && value > 0 && value < current + 30_000 ? value : null
+}
+
+function publicSensors(raw, current) {
+  const data = {}
+  if (['active', 'away', 'back'].includes(raw?.presence)) data.presence = raw.presence
+  if (['speakers', 'bluetooth', 'headphones'].includes(raw?.audio)) data.audio = raw.audio
+  if (sinceTime(raw?.since, current)) data.since = raw.since
+  for (const key of ['controller', 'fullscreen']) if (typeof raw?.[key] === 'boolean') data[key] = raw[key]
+  if (Number.isInteger(raw?.battery) && raw.battery >= 0 && raw.battery <= 100) {
+    data.battery = raw.battery
+    if (typeof raw.charging === 'boolean') data.charging = raw.charging
+  }
+  return Object.keys(data).length ? data : null
 }
 
 function section(data, updatedAt, ttl, current) {
@@ -137,6 +151,7 @@ export function cleanSnapshot(input, current = now()) {
     : previousPlace
 
   const pcData = source.pc?.data
+  const sensors = publicSensors(source.sensors?.data, current)
   const appSource = source.app?.data
   const appData = appSource?.foreground ?? appSource
   const foreground = cleanApp(appData, 'unknown')
@@ -151,7 +166,7 @@ export function cleanSnapshot(input, current = now()) {
     ? Math.max(0, Math.min(86_400_000, spotifyData.durationMs))
     : 0
   const progressMs = Number.isSafeInteger(spotifyData?.progressMs)
-    ? Math.max(0, Math.min(durationMs, spotifyData.progressMs))
+    ? Math.max(0, Math.min(durationMs || 86_400_000, spotifyData.progressMs))
     : 0
 
   return {
@@ -167,6 +182,7 @@ export function cleanSnapshot(input, current = now()) {
       ),
       location: section({ value: locationValue }, placeTime, TTL.location, current),
       devices: section({ items: devices }, deviceTime, TTL.devices, current),
+      ...(sensors ? { sensors: section(sensors, source.sensors.updatedAt, TTL.sensors, current) } : {}),
       app: section(
         foreground
           ? {

@@ -113,6 +113,26 @@ const DEEZER_ITEM = {
   album: { cover_big: 'https://cdn-images.dzcdn.net/images/cover/be45586b28babc5f13dd8933d0785704/500x500-000000-80-0-0.jpg' },
 }
 
+test('completa una vecchia copertina senza durata al primo ascolto, anche via Deezer', async () => {
+  const { mkdtemp, writeFile, rm } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const path = await import('node:path')
+  const dir = await mkdtemp(path.join(tmpdir(), 'cover-upgrade-'))
+  try {
+    const cacheFile = path.join(dir, 'cache.json')
+    const url = artworkFromItunes(ITUNES_ITEM)
+    await writeFile(cacheFile, JSON.stringify({ 'legan lux|homecountry': { url, at: Date.now() } }))
+    let calls = 0
+    const resolve = createCoverResolver({ cacheFile, fetchImpl: async () => {
+      calls++
+      return { ok: true, json: async () => ({ results: [], data: [{ ...DEEZER_ITEM, duration: 227 }] }) }
+    } })
+    for (let i = 0; i < 2; i++) assert.deepEqual(await resolve.track('Legan Lux', 'Homecountry'), { url, durationMs: 227000 })
+    assert.equal(calls, 2)
+    await new Promise(resolve => setTimeout(resolve, 1800))
+  } finally { await rm(dir, { recursive: true, force: true }) }
+})
+
 test('Deezer copre i brani che iTunes non ha', async () => {
   assert.equal(bestDeezerArtwork([DEEZER_ITEM], 'Legan Lux', 'Homecountry'), DEEZER_ITEM.album.cover_big)
   assert.equal(bestDeezerArtwork([DEEZER_ITEM], 'Legan Lux', 'Brano inesistente'), '')

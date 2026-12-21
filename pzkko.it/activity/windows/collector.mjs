@@ -11,6 +11,7 @@ import { createLocalSpotifyReader } from './spotify-local.mjs'
 import { createCoverResolver } from './spotify-cover.mjs'
 import { createConfiguredPublisher } from './publisher.mjs'
 import { uploadActivityIcon } from './icons.mjs'
+import { createSessionProbe, createSensorReader, selectedSensors } from './session.mjs'
 
 const DEFAULT_POLL_MS = 1000
 const DEFAULT_HEARTBEAT_MS = 10_000
@@ -61,6 +62,7 @@ export async function loadConfig(env = process.env) {
     if (env[envKey] !== undefined) config[key] = env[envKey]
   }
   if (env.ACTIVITY_CLIENT_NAMES) config.clientNames = JSON.parse(env.ACTIVITY_CLIENT_NAMES)
+  config.sensors = selectedSensors(env.ACTIVITY_SENSORS?.split(',').map(s => s.trim()) ?? config.sensors)
   config.supabaseUrl ||= env.SUPABASE_URL || ''
   config.supabaseSecretKey ||= env.SUPABASE_SECRET_KEY || ''
   if (typeof config.routerHost !== 'string' || !config.routerHost.trim()) throw new Error('ACTIVITY_ROUTER_HOST mancante')
@@ -176,6 +178,7 @@ export async function collectOnce({
   readPc = async () => ({ updatedAt: Date.now(), data: { online: true } }),
   readApp = async () => ({ updatedAt: Date.now(), data: null }),
   readSpotify = async () => { throw new Error('Spotify non configurato') },
+  readSensors,
   publish,
   now = Date.now,
   stateFile = path.join(config.stateDir, 'state.json'),
@@ -196,13 +199,15 @@ export async function collectOnce({
     if (mode === 'session') {
       readings.app = Promise.resolve().then(() => readApp(config))
       readings.spotify = Promise.resolve().then(() => readSpotify(config))
+      if (readSensors) readings.sensors = Promise.resolve().then(readSensors)
     }
     const keys = Object.keys(readings)
     const results = await Promise.allSettled(keys.map((key) => readings[key]))
     const deviceResult = results[keys.indexOf('devices')]
     if (deviceResult.status === 'rejected') throw deviceResult.reason
-    const updates = {}
-    for (const key of ['pc', 'app', 'spotify']) {
+    // Non ereditare sensori disattivati da uno snapshot precedente.
+    const updates = { sensors: null }
+    for (const key of ['pc', 'app', 'spotify', 'sensors']) {
       const index = keys.indexOf(key)
       if (index >= 0 && results[index].status === 'fulfilled') updates[key] = results[index].value
     }
@@ -354,7 +359,15 @@ export async function runCollector({
   // La fonte web ha un quota giornaliero e passa dal gate; quella locale legge
   // il PC a ogni giro, come gli altri sensori della sessione.
   const web = config.spotifySource === 'web'
+  const sensors = selectedSensors(config.sensors)
+  const probe = createSessionProbe({ sensors, spotify: !web && !readSpotify, signal })
+  const readSensors = sensors.length ? createSensorReader({ sensors, read: probe.read, now }) : null
   const reader = readSpotify ?? (web ? createSpotifyReader() : createLocalSpotifyReader({
+    run: async () => {
+      const sample = await probe.read()
+      if (!('spotify' in sample)) throw new Error('Spotify non disponibile')
+      return sample.spotify
+    },
     resolveCover: createCoverResolver({ cacheFile: path.join(config.stateDir, 'spotify-covers.json') }),
   }))
   const spotify = mode === 'session'
@@ -368,7 +381,7 @@ export async function runCollector({
   while (!signal?.aborted) {
     try {
       if (mode === 'session') await heartbeat(path.join(config.stateDir, 'session.json'), now())
-      await collectOnce({ mode, config, readDevices, readApp: app, readSpotify: spotify, publish: publisher, now })
+      await collectOnce({ mode, config, readDevices, readApp: app, readSpotify: spotify, readSensors, publish: publisher, now })
       failures = 0
     } catch {
       failures++
@@ -378,6 +391,7 @@ export async function runCollector({
     if (mode === 'session') await heartbeat(path.join(config.stateDir, 'session.json'), now()).catch(() => {})
     await delay(Math.min(config.pollMs * 2 ** Math.min(failures, 4), 30_000), signal)
   }
+  probe.close()
   if (mode === 'session') await rm(path.join(config.stateDir, 'session.json'), { force: true }).catch(() => {})
 }
 

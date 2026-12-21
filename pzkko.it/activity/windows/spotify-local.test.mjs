@@ -76,6 +76,29 @@ test('un errore del reader locale rifiuta e non fabrika uno stato', async () => 
   await assert.rejects(reader(), /non riuscita/)
 })
 
+test('Windows: posizione reale, pausa, seek, ripresa e durata hanno precedenza sul catalogo', async () => {
+  let now = 1_000_000
+  const sample = { title: 'A', artist: 'B', album: 'EP', durationMs: 200000, progressMs: 62000 }
+  const reader = createLocalSpotifyReader({
+    clock: () => now, run: async () => sample,
+    resolveCover: { track: async () => ({ url: 'cover', durationMs: 190000 }) },
+  })
+  assert.equal((await reader()).data.progressMs, 62000)
+  await new Promise(setImmediate)
+  sample.isPlaying = false
+  now += 1000
+  assert.equal((await reader()).data.isPlaying, false)
+  sample.progressMs = 80000
+  assert.equal((await reader()).data.progressMs, 80000)
+  now += 60000
+  sample.isPlaying = true
+  delete sample.progressMs
+  const resumed = (await reader()).data
+  assert.equal(now - resumed.observedAt, 80000)
+  assert.equal(resumed.durationMs, 200000)
+  assert.equal(resumed.album, 'EP')
+})
+
 test('la copertina arriva in background al cambio di brano e si azzera senza musica', async () => {
   let now = 1_000_000
   const clock = () => now

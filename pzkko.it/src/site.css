@@ -1591,3 +1591,4 @@ span.igc__srv { cursor: default; }
 .adx[data-motion="off"] *, .adx[data-motion="off"] *::before, .adx[data-motion="off"] *::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .adx *, .adx *::before, .adx *::after { animation: none !important; transition: none !important; } }
 /* ══ fine adesso: grafica ══ */
+

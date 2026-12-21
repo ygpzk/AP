@@ -1,0 +1,205 @@
+{
+  "descrizione": "20 sticker vari (sito pzkko.it, brand Pekko, esclamazioni, meme, musica) generati con openai/gpt-image-2 su Replicate (quality high, 1024x1024), fogli 3x3 su fondo magenta #FF00FF, ritagliati e chroma-keyed in PNG trasparente.",
+  "sticker": [
+    {
+      "file": "sticker-01.png",
+      "foglio": 1,
+      "cella": 1,
+      "prediction": "rg2gqng925rmt0d2jgg8hxxsbg",
+      "size": [
+        245,
+        257
+      ]
+    },
+    {
+      "file": "sticker-02.png",
+      "foglio": 1,
+      "cella": 2,
+      "prediction": "rg2gqng925rmt0d2jgg8hxxsbg",
+      "size": [
+        302,
+        269
+      ]
+    },
+    {
+      "file": "sticker-03.png",
+      "foglio": 1,
+      "cella": 3,
+      "prediction": "rg2gqng925rmt0d2jgg8hxxsbg",
+      "size": [
+        302,
+        175
+      ]
+    },
+    {
+      "file": "sticker-04.png",
+      "foglio": 1,
+      "cella": 4,
+      "prediction": "rg2gqng925rmt0d2jgg8hxxsbg",
+      "size": [
+        295,
+        226
+      ]
+    },
+    {
+      "file": "sticker-05.png",
+      "foglio": 1,
+      "cella": 5,
+      "prediction": "rg2gqng925rmt0d2jgg8hxxsbg",
+      "size": [
+        299,
+        211
+      ]
+    },
+    {
+      "file": "sticker-06.png",
+      "foglio": 1,
+      "cella": 6,
+      "prediction": "rg2gqng925rmt0d2jgg8hxxsbg",
+      "size": [
+        255,
+        264
+      ]
+    },
+    {
+      "file": "sticker-07.png",
+      "foglio": 1,
+      "cella": 7,
+      "prediction": "rg2gqng925rmt0d2jgg8hxxsbg",
+      "size": [
+        298,
+        199
+      ]
+    },
+    {
+      "file": "sticker-08.png",
+      "foglio": 1,
+      "cella": 8,
+      "prediction": "rg2gqng925rmt0d2jgg8hxxsbg",
+      "size": [
+        309,
+        224
+      ]
+    },
+    {
+      "file": "sticker-09.png",
+      "foglio": 1,
+      "cella": 9,
+      "prediction": "rg2gqng925rmt0d2jgg8hxxsbg",
+      "size": [
+        297,
+        266
+      ]
+    },
+    {
+      "file": "sticker-10.png",
+      "foglio": 2,
+      "cella": 1,
+      "prediction": "9pwdwnwz8nrmy0d2jggsypvhe8",
+      "size": [
+        289,
+        274
+      ]
+    },
+    {
+      "file": "sticker-11.png",
+      "foglio": 2,
+      "cella": 2,
+      "prediction": "9pwdwnwz8nrmy0d2jggsypvhe8",
+      "size": [
+        282,
+        211
+      ]
+    },
+    {
+      "file": "sticker-12.png",
+      "foglio": 2,
+      "cella": 3,
+      "prediction": "9pwdwnwz8nrmy0d2jggsypvhe8",
+      "size": [
+        284,
+        184
+      ]
+    },
+    {
+      "file": "sticker-13.png",
+      "foglio": 2,
+      "cella": 4,
+      "prediction": "9pwdwnwz8nrmy0d2jggsypvhe8",
+      "size": [
+        239,
+        253
+      ]
+    },
+    {
+      "file": "sticker-14.png",
+      "foglio": 2,
+      "cella": 5,
+      "prediction": "9pwdwnwz8nrmy0d2jggsypvhe8",
+      "size": [
+        302,
+        254
+      ]
+    },
+    {
+      "file": "sticker-15.png",
+      "foglio": 2,
+      "cella": 6,
+      "prediction": "9pwdwnwz8nrmy0d2jggsypvhe8",
+      "size": [
+        305,
+        173
+      ]
+    },
+    {
+      "file": "sticker-16.png",
+      "foglio": 2,
+      "cella": 7,
+      "prediction": "9pwdwnwz8nrmy0d2jggsypvhe8",
+      "size": [
+        272,
+        168
+      ]
+    },
+    {
+      "file": "sticker-17.png",
+      "foglio": 2,
+      "cella": 8,
+      "prediction": "9pwdwnwz8nrmy0d2jggsypvhe8",
+      "size": [
+        322,
+        231
+      ]
+    },
+    {
+      "file": "sticker-18.png",
+      "foglio": 2,
+      "cella": 9,
+      "prediction": "9pwdwnwz8nrmy0d2jggsypvhe8",
+      "size": [
+        284,
+        255
+      ]
+    },
+    {
+      "file": "sticker-19.png",
+      "foglio": 3,
+      "cella": 1,
+      "prediction": "36m6750dfxrmt0d2jghr64697g",
+      "size": [
+        293,
+        295
+      ]
+    },
+    {
+      "file": "sticker-20.png",
+      "foglio": 3,
+      "cella": 2,
+      "prediction": "36m6750dfxrmt0d2jghr64697g",
+      "size": [
+        294,
+        281
+      ]
+    }
+  ]
+}

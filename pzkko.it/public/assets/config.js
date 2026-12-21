@@ -45,14 +45,17 @@ export const CONFIG = {
     ],
     // Widget pubblici di riserva. La wishlist non è inclusa: i suoi oggetti non sono nei dati anonimi.
     widgets: [
-      { id: '1576697216691867858', data: { type: 'want_to_play_games', games: [{ game_id: '1445160676522856458', comment: null, tags: [] }] } },
-      { id: '1576697216691867859', data: { type: 'favorite_games', games: [{ game_id: '363413743335374859', comment: null, tags: [] }] } },
+      { id: '1576697216691867858', data: { type: 'want_to_play_games', games: [
+        { game_id: '357607133254254632', comment: null, tags: [] },
+        { game_id: '1445160676522856458', comment: null, tags: [] },
+      ] } },
+      { id: '1576697216691867859', data: { type: 'favorite_games', games: [{ game_id: '363413743335374859', comment: null, tags: ['love_it'] }] } },
       { id: '1576697216691867860', data: { type: 'current_games', games: [
-        { game_id: '905961880789590076', comment: null, tags: [] },
-        { game_id: '359509759642042378', comment: null, tags: [] },
-        { game_id: '1402418703554842694', comment: null, tags: [] },
-        { game_id: '1402418491272986635', comment: null, tags: [] },
-        { game_id: '1158877933042143272', comment: null, tags: [] },
+        { game_id: '905961880789590076', comment: null, tags: ['open_to_play'] },
+        { game_id: '359509759642042378', comment: null, tags: ['better_than_you'] },
+        { game_id: '1402418703554842694', comment: null, tags: ['casual'] },
+        { game_id: '1402418491272986635', comment: null, tags: ['expert'] },
+        { game_id: '1158877933042143272', comment: null, tags: ['intermediate'] },
       ] } },
     ],
     connections: [
@@ -70,7 +73,7 @@ export const CONFIG = {
 
   domain: 'pzkko.it',
 
-  updated: '2026-12-19',
+  updated: '2026-12-21',
 }
 
 // Gli oggetti da collezione come li dà Discord, di riserva se la sua API non risponde.
@@ -96,6 +99,7 @@ export const COLLECTIBLES = {
 
 // Nome e hash delle copertine dei giochi, di riserva se l'endpoint Discord non risponde.
 export const GAMES = {
+  '357607133254254632': { name: 'Dead by Daylight', icon: '10e00dd3d2a7677eed99edb506d21c15', cover: 'dfe69a62ea01994e21b7a83e8c557684', splash: '21f6220ac81c817f2228e4e856b61d23', url: 'https://media.discordapp.net/external/FxYIQTXhsjMKgXiT-gsD-35SA7yjn83TPAUO1LGKQQQ/https/images.igdb.com/igdb/image/upload/t_cover_big/co5zky.jpg?size=1024&keep_aspect_ratio=true&format=webp', original: 'https://images.igdb.com/igdb/image/upload/t_original/co5zky.jpg' },
   '1445160676522856458': { name: 'Grand Theft Auto VI', icon: '251322eb2a778edc62ecce8d791e3701', cover: '0788ab1237f5801d9f72af6d34665327', url: 'https://media.discordapp.net/external/tDhPrIObgmZ8MDdKKV95uxOdLLskiOtSvv4KPTVFmDE/https/images.igdb.com/igdb/image/upload/t_cover_big/cocv1v.jpg?size=1024&keep_aspect_ratio=true&format=webp', original: 'https://images.igdb.com/igdb/image/upload/t_original/cocv1v.jpg' },
   '363413743335374859': { name: 'BeamNG.drive', icon: '7cdf03d0914abf557c372f81182b4039', cover: 'e544f466071449f4f7e2647378be8a3e', url: 'https://media.discordapp.net/external/2aYHuecDgIdnoUITKzMPVcFQ_J6831ns68gNkrH85d8/https/images.igdb.com/igdb/image/upload/t_cover_big/co1sym.jpg?size=1024&keep_aspect_ratio=true&format=webp', original: 'https://images.igdb.com/igdb/image/upload/t_original/co1sym.jpg' },
   '905961880789590076': { name: 'Forza Horizon 5', icon: '24b4df1622ea714f28adc2f31d7f28ff', cover: '2ba4307e20ff351996815f29b99e6b88', url: 'https://media.discordapp.net/external/olO3qKmkpgJUlGv3EnbIzI-v32TU71spN9MhYFkQqIc/https/images.igdb.com/igdb/image/upload/t_cover_big/co3ofx.jpg?size=1024&keep_aspect_ratio=true&format=webp', original: 'https://images.igdb.com/igdb/image/upload/t_original/co3ofx.jpg' },

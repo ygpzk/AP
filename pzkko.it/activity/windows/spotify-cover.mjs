@@ -1,7 +1,5 @@
-// Risolve la copertina di un brano da artista e titolo tramite la ricerca
-// iTunes (nessuna chiave, nessun quota): serve quando la fonte è il titolo
-// della finestra di Spotify, che non porta con sé l'immagine. Le URL restituite
-// stanno solo su host mzstatic di Apple, come controlla il contratto.
+// Copertina e durata da iTunes o Deezer. L'anteprima locale può riusare
+// la cache del collector senza concorrere alle sue scritture.
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
@@ -14,7 +12,7 @@ const normalize = (value) => String(value ?? '')
   .toLowerCase()
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .replace(/\(.*?\)|\[.*?\]/g, ' ')
-  .replace(/[^a-z0-9]+/g, ' ')
+  .replace(/[^\p{L}\p{N}]+/gu, ' ')
   .trim()
 
 // La ricerca restituisce artworkUrl100: la stessa immagine esiste in taglia
@@ -63,6 +61,21 @@ export function bestArtwork(results, artist, title) {
   return best ? artworkFromItunes(best) : ''
 }
 
+// Durata del brano dal risultato della ricerca: iTunes dà trackTimeMillis,
+// Deezer dà duration in secondi.
+export function itunesDurationMs(item) {
+  return Number.isSafeInteger(item?.trackTimeMillis) ? Math.max(0, item.trackTimeMillis) : 0
+}
+export function deezerDurationMs(item) {
+  return Number.isFinite(item?.duration) ? Math.max(0, Math.round(item.duration * 1000)) : 0
+}
+export function bestItunesItem(results, artist, title) {
+  return bestScored(results, artist, title, (item) => item?.trackName, (item) => item?.artistName) || null
+}
+export function bestDeezerItem(results, artist, title) {
+  return bestScored(results, artist, title, (item) => item?.title, (item) => item?.artist?.name) || null
+}
+
 function artworkFromDeezer(item) {
   const raw = typeof item?.album?.cover_big === 'string' ? item.album.cover_big : ''
   try {
@@ -86,7 +99,7 @@ export function bestDeezerArtwork(results, artist, title) {
  * termine più corto. Non rejecting mai: senza copertina il sito mostra il suo
  * segnaposto.
  */
-export function createCoverResolver({ fetchImpl = globalThis.fetch, clock = Date.now, limit = 200, negativeTtlMs = 600_000, cacheFile = '' } = {}) {
+export function createCoverResolver({ fetchImpl = globalThis.fetch, clock = Date.now, limit = 200, negativeTtlMs = 600_000, cacheFile = '', readOnly = false } = {}) {
   const cache = new Map()
   let loaded = false
   let saveTimer = null
@@ -98,14 +111,14 @@ export function createCoverResolver({ fetchImpl = globalThis.fetch, clock = Date
       const raw = JSON.parse(await readFile(cacheFile, 'utf8'))
       // Dal disco tornano solo le copertine trovate: i negativi hanno una vita
       // breve in memoria e non vale la pena persistere.
-      for (const [key, entry] of Object.entries(raw || {})) {
+      for (const [key, entry] of Object.entries(raw || {}).slice(-limit)) {
         if (entry && typeof entry.url === 'string' && entry.url && Number.isSafeInteger(entry.at)) cache.set(key, entry)
       }
     } catch { /* cache assente o illeggibile: si riparte da zero */ }
   }
 
   const scheduleSave = () => {
-    if (!cacheFile) return
+    if (!cacheFile || readOnly) return
     clearTimeout(saveTimer)
     saveTimer = setTimeout(() => {
       saveTimer = null
@@ -146,14 +159,24 @@ export function createCoverResolver({ fetchImpl = globalThis.fetch, clock = Date
     try { return await fn() } catch { return null }
   }
 
-  return async function resolveCover(artist, title) {
+  // Ritorna { url, durationMs }: la stessa ricerca che prende la copertina
+  // prende anche la durata del brano, così la barra del sito può avanzare.
+  const lookup = async (artist, title, needDuration = false) => {
     await load()
     const key = `${normalize(artist)}|${normalize(title)}`
-    if (!key.replace('|', '')) return ''
+    if (!key.replace('|', '')) return { url: '', durationMs: 0 }
     const hit = cache.get(key)
-    if (hit && (hit.url || clock() - hit.at < negativeTtlMs)) return hit.url
+    // Le vecchie voci contengono solo l'immagine. Completarle al prossimo
+    // ascolto conserva le copertine e non interroga il catalogo in blocco.
+    const recent = hit && clock() - hit.at < negativeTtlMs
+    const timed = Number.isSafeInteger(hit?.durationMs) && hit.durationMs > 0
+    if (hit && (hit.url || recent) && (!needDuration || timed || (recent && hit.checkedDuration))) {
+      return { url: hit.url, durationMs: timed ? hit.durationMs : 0 }
+    }
     const full = `${artist} ${title}`.trim()
-    let url = ''
+    let url = hit?.url || ''
+    let durationMs = timed ? hit.durationMs : 0
+    const incomplete = () => !url || (needDuration && !durationMs)
     // Solo se ogni fonte provata ha risposto si mette in cache: un errore di
     // rete non deve togliere la copertina per dieci minuti interi.
     let complete = true
@@ -162,26 +185,43 @@ export function createCoverResolver({ fetchImpl = globalThis.fetch, clock = Date
     const results = await attempt(() => searchItunes(full))
     if (results === null) complete = false
     else {
-      url = bestArtwork(results, artist, title)
-      if (!url) {
+      const best = bestItunesItem(results, artist, title)
+      if (best) { url ||= artworkFromItunes(best); durationMs ||= itunesDurationMs(best) }
+      if (incomplete()) {
         const short = full.slice(0, 64).trim()
         if (short.length < full.length) {
           const again = await attempt(() => searchItunes(short))
           if (again === null) complete = false
-          else url = bestArtwork(again, artist, title)
+          else {
+            const bestShort = bestItunesItem(again, artist, title)
+            if (bestShort) { url ||= artworkFromItunes(bestShort); durationMs ||= itunesDurationMs(bestShort) }
+          }
         }
       }
     }
-    if (!url) {
+    if (incomplete()) {
       const dz = await attempt(() => searchDeezer(full))
       if (dz === null) complete = false
-      else url = bestDeezerArtwork(dz, artist, title)
+      else {
+        const best = bestDeezerItem(dz, artist, title)
+        if (best) { url ||= artworkFromDeezer(best); durationMs ||= deezerDurationMs(best) }
+      }
     }
-    if (complete) {
-      if (cache.size >= limit) cache.clear()
-      cache.set(key, { url, at: clock() })
+    if (complete || !incomplete()) {
+      if (!cache.has(key) && cache.size >= limit) cache.delete(cache.keys().next().value)
+      cache.set(key, { url, durationMs, checkedDuration: needDuration, at: clock() })
       scheduleSave()
     }
-    return url
+    return { url, durationMs }
   }
+
+  async function resolveCover(artist, title) {
+    return (await lookup(artist, title)).url
+  }
+  // Variante che torna anche la durata (usata dalla fonte Spotify locale).
+  resolveCover.track = async (artist, title) => {
+    const r = await lookup(artist, title, true)
+    return { url: r.url, durationMs: r.durationMs }
+  }
+  return resolveCover
 }

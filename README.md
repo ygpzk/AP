@@ -153,7 +153,7 @@ Il funzionamento delle catture è in [albertopecchini.it/tools/catture](albertop
 - Documenti, foto, dati personali e file di prova restano fuori.
 - Un solo autore: [@ygpzk](https://github.com/ygpzk).
 - Le regole per gli agenti sono in [AGENTS.md](AGENTS.md).
-- Gli stili grafici dei siti e dei documenti sono descritti nell'archivio locale.
+- Gli stili grafici dei siti e dei documenti sono descritti nell'archivio locale, in `D:\a\claude\04 Grafica\Stili\`.
 
 > [!CAUTION]
 > Il repository è pubblico: tutto quello che entra in un commit, in un ramo o in una pull request è visibile a chiunque.

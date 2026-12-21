@@ -1,6 +1,10 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "nvidia/moonshotai/kimi-k3.1-pro",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "instructions": [
+    "ARCHIVIO-D.local.md",
+    "D:/a/claude/04 Grafica/Stili/00 LEGGIMI.md"
+  ],
   "providers": {
     "nvidia": {
       "name": "NVIDIA",

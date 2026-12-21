@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="4096" height="4096" viewBox="0 0 320 320">
+  <defs>
+    <pattern id="retino" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.25"/>
+      <circle cx="6" cy="6" r="1.25"/>
+    </pattern>
+    <path id="stella" d="M0-21C2-5 4-3 15 0 4 2 2 5 0 21-2 5-4 3-15 0-4-3-2-5 0-21Z"/>
+    <clipPath id="disco"><circle r="136"/></clipPath>
+  </defs>
+  <!-- Stampa a un inchiostro: la carta resta visibile fra i solchi. -->
+  <g transform="translate(255 104) rotate(-23)">
+    <g fill="none" stroke="#000">
+      <circle r="147" stroke-width="1.1" stroke-dasharray="2 4"/>
+      <circle r="140" stroke-width="3"/>
+      <circle r="131" stroke-width="8" opacity=".35"/>
+      <circle r="125"/>
+      <circle r="120"/>
+      <circle r="115"/>
+      <circle r="110" stroke-width="2.5"/>
+      <circle r="103"/>
+      <circle r="98"/>
+      <circle r="93"/>
+      <circle r="88"/>
+      <circle r="83" stroke-width="2.5"/>
+      <circle r="76"/>
+      <circle r="71"/>
+      <circle r="66"/>
+      <circle r="61"/>
+      <circle r="54" stroke-width="7" opacity=".5"/>
+      <circle r="49" stroke-width="2"/>
+      <circle r="41"/>
+      <circle r="6" stroke-width="3"/>
+    </g>
+    <g clip-path="url(#disco)">
+      <path d="M-50-3-146-12V-83L-45-24ZM50 3 146 12V83L45 24Z" fill="url(#retino)"/>
+      <path d="M-50 1-140 8V-3ZM50-1 140-8V3Z" opacity=".72"/>
+    </g>
+    <circle r="28" fill="none" stroke="#000" stroke-width="12" stroke-dasharray="56 32" opacity=".5"/>
+  </g>
+  <use href="#stella" transform="translate(81 97) rotate(12)"/>
+  <use href="#stella" transform="translate(65 119) scale(.43)"/>
+  <use href="#stella" transform="translate(153 235) rotate(-12) scale(.66)"/>
+</svg>

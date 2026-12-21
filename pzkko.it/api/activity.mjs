@@ -38,16 +38,18 @@ function baseUrl() {
   }
 }
 
-async function handleRead(res, url) {
+async function handleRead(res, url, preview) {
   const supabase = baseUrl()
   if (url.searchParams.has('config')) {
+    if (STATE_FILE && preview) return json(res, 200, { ok: true, local: true })
     if (!supabase || !PUBLISHABLE_KEY) return json(res, 503, { ok: false })
     return json(res, 200, { ok: true, url: supabase.origin, key: PUBLISHABLE_KEY })
   }
   if (STATE_FILE) {
     try {
       const value = JSON.parse(await readFile(STATE_FILE, 'utf8'))
-      return json(res, 200, cleanSnapshot(value?.state ?? value))
+      const state = value?.state ?? value
+      return json(res, 200, cleanSnapshot(preview ? await preview(state) : state))
     } catch (error) {
       if (error?.code === 'ENOENT') return json(res, 200, { ok: true, state: null })
       return json(res, 503, { ok: false })
@@ -136,7 +138,7 @@ async function handleWrite(req, res) {
 export default async function handler(req, res) {
   try {
     const url = new URL(req.url || '/', 'https://pzkko.it')
-    if (req.method === 'GET' || req.method === 'HEAD') return await handleRead(res, url)
+    if (req.method === 'GET' || req.method === 'HEAD') return await handleRead(res, url, req.previewActivity)
     if (req.method === 'POST') return await handleWrite(req, res)
     res.setHeader('Allow', 'GET, HEAD, POST')
     return json(res, 405, { ok: false })
