@@ -4,6 +4,7 @@
 // `./<chiave>.js` la disegna fotogramma per fotogramma. Il motore pensa a tutto il resto:
 //   · un solo requestAnimationFrame per la pagina, al massimo 60 fps anche sui monitor da 144/164 Hz;
 //   · gira solo quello che si vede (IntersectionObserver) e niente a scheda nascosta;
+//   · mentre l'utente scorre sta ferma (pausa-scroll.js) e riparte quando lo scroll è finito;
 //   · canvas nitido (devicePixelRatio fino a 2), ridimensionato con ResizeObserver;
 //   · `m.su` va da 0 a 1 col mouse sopra (o il fuoco), morbido: i moduli lo usano per «accendersi»;
 //   · prefers-reduced-motion: un fotogramma solo, fermo (quello di `fermo`, se il modulo lo dice);
@@ -14,6 +15,7 @@
 //   (può anche restituire una Promise, per caricare immagini e caratteri prima del primo fotogramma)
 import * as kit from './kit.js'
 import { MEDIA } from '../media.js'
+import { inScrollActive, quandoFerma } from '../pausa-scroll.js'
 
 const ridotto = matchMedia('(prefers-reduced-motion: reduce)').matches
 const PASSO = 1000 / 60
@@ -57,7 +59,7 @@ function dimensiona(voce) {
   voce.cv.width = Math.round(w * dpr)
   voce.cv.height = Math.round(h * dpr)
   try { voce.api?.ridimensiona?.(w, h) } catch (e) { rotto(voce, e) }
-  if (voce.api && voce.fermo) disegnaFermo(voce)
+  if (voce.api && voce.fermo) appenaFerma(() => { if (vive.has(voce.el)) disegnaFermo(voce) })
   else if (voce.api) disegna(voce, 0)
 }
 
@@ -97,7 +99,7 @@ function chiudi(voce) {
 
 function giro(ora) {
   raf = 0
-  if (document.hidden || ridotto) return
+  if (document.hidden || ridotto || inScrollActive()) return
   let attive = 0
   for (const voce of vive.values()) if (voce.visibile && voce.api && !voce.fermo) attive++
   if (!attive) return
@@ -116,9 +118,17 @@ function giro(ora) {
   }
 }
 function parti() {
-  if (raf || ridotto || document.hidden) return
+  if (raf || ridotto || document.hidden || inScrollActive()) return
   ultimo = 0
   raf = requestAnimationFrame(giro)
+}
+
+// durante lo scroll i lavori pesanti aspettano che il dito si fermi: sono loro
+// a fare scattare lo scroll sui telefoni (il fotogramma fermo simulato, il montaggio
+// di una miniatura nuova). Un fotogramma solo (disegna(voce, 0)) costa poco e si fa subito.
+function appenaFerma(fn) {
+  if (!inScrollActive()) return fn()
+  const via = quandoFerma(() => { via(); fn() })
 }
 
 async function monta(el) {
@@ -170,14 +180,17 @@ async function monta(el) {
   if (voce.api.cattura === true) el.classList.add('art--con-cattura')
   else el.querySelector('.art__shot video')?.remove() // il filmato vero resta nella finestra del progetto
   dimensiona(voce)
-  if (voce.fermo) disegnaFermo(voce)
+  if (voce.fermo) appenaFerma(() => { if (vive.has(el)) disegnaFermo(voce) })
   else { disegna(voce, 0); parti() }
   el.dispatchEvent(new CustomEvent('mini:pronta', { bubbles: true }))
 }
 
 // il modulo di una copertina si scarica solo quando la copertina sta per entrare nello schermo
 const vicino = new IntersectionObserver((voci) => {
-  for (const v of voci) if (v.isIntersecting) { vicino.unobserve(v.target); monta(v.target) }
+  for (const v of voci) if (v.isIntersecting) {
+    vicino.unobserve(v.target)
+    appenaFerma(() => monta(v.target)) // col dito che scorre il montaggio aspetta: niente scatti
+  }
 }, { rootMargin: '400px' })
 const prenota = (el) => { if (!el.dataset.miniFatto) vicino.observe(el) }
 function cerca(root = document) {
@@ -199,6 +212,7 @@ export function avvia(opz = {}) {
     for (const voce of [...vive.values()]) if (!voce.el.isConnected) chiudi(voce)
   }).observe(document.body, { childList: true, subtree: true })
   document.addEventListener('visibilitychange', () => { if (!document.hidden) parti() })
+  quandoFerma(() => parti()) // lo scroll è finito: le miniature ripartono
 }
 
 // per le prove in console: miniature.vive()

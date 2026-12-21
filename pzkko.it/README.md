@@ -27,9 +27,19 @@ personale.
 - **Starlink locale** (`activity/sources/starlink.mjs`): lettura gRPC in sola
   lettura dei client Wi-Fi, filtrata localmente ai cinque ID pubblici. IP, MAC,
   DVR, OPPO e dispositivi non autorizzati non entrano nel payload.
-- **Spotify Web API** (`activity/sources/spotify*.mjs`): lettura in sola lettura
-  del proprio account Premium con OAuth PKCE e token protetto da DPAPI Windows;
-  Discord non è una fonte per la musica.
+- **Spotify** (`activity/windows/spotify-local.*` e `activity/sources/spotify*.mjs`):
+  di default il collector legge il brano dal PC, dal titolo della finestra di
+  Spotify («Artista - Brano» quando suona, «Spotify» in pausa o fermo): nessun
+  token, nessun quota, e viene letta solo quella finestra. La copertina la
+  risolve la ricerca iTunes, con Deezer di riserva per i brani che iTunes non
+  ha (`activity/windows/spotify-cover.mjs`, host mzstatic e dzcdn ammessi dal
+  contratto e dalla CSP): cache in memoria e su disco, retry se la rete
+  fallisce, seconda query più corta se la prima non trova il brano. Con `spotifySource: "web"` usa invece la Web API in sola lettura del
+  proprio account Premium con OAuth PKCE e token protetto da DPAPI Windows, a
+  intervalli propri (`spotifyPollMs`, 10 s con un brano caricato;
+  `spotifyIdlePollMs`, 60 s senza musica) perché in development mode il quota
+  giornaliero è condiviso tra le app dello stesso account, e un 429 allunga
+  l'attesa del retry-after. Discord non è una fonte per la musica.
 - **Icone delle app** (`/api/activity-icon/`): PNG pubblici serviti per ID valido,
   con controllo del formato e senza path traversal. Il sensore Windows estrae il
   logo vero di ogni app aperta dall’icona di sistema; in locale l’API legge la
@@ -69,10 +79,26 @@ bandiere stanno nel sito. Per Attività usa il feed condiviso e le fonti indicat
   del progetto con galleria e filmato, ricerca rapida (Ctrl K oppure `/`), menu,
   tema chiaro e scuro, Lanyard, profilo, indirizzi (`#progetti/zero` apre un progetto).
 - `public/assets/activity-feed.js`, `adesso-live.js` e `adesso-live.css`: feed
-  condiviso e cartoncino kraft «adesso», lo stesso in `#attivita` e nella scheda
+  condiviso e cartoncino «adesso», lo stesso in `#attivita` e nella scheda
   sotto `Giugnoh`. La riga APERTE SUL PC mostra il conteggio, il nastro con il
   logo, il nome intero e il tempo trascorso dell'app in primo piano e, sotto, i
-  loghi delle altre app aperte un poco meno opachi.
+  loghi delle altre app aperte un poco meno opachi. Il nastro si tinge del
+  colore dell'app (il colore del marchio, o campionando la PNG del logo; se è
+  chiaro la scritta sul nastro diventa scura). Al cambio di brano il
+  cartoncino ricorda la canzone precedente per alcuni secondi e anima il
+  passaggio: la copertina uscente scivola via mentre quella nuova entra in
+  dissolvenza, senza interrompere il giro. Nel lettore il vinile ruota finché
+  il brano suona — la foto al centro gira solidale con il disco — e quando la
+  musica si ferma rallenta fino allo stop.
+  La striscia Spotify (`.al-music`) è un cartone a righe tinto con la palette
+  della copertina (estratta via canvas, con fallback dal seed del brano), e il
+  foglio intero del cartoncino prende l'esatto colore opposto della stessa
+  palette; senza musica resta del colore verde della pagina (`--p`). Se il
+  colore del foglio è scuro la scritta diventa bianca. Quando parte un
+  brano mai sentito da quel browser compare uno
+  sticker a caso tra i 20 di `/art/sticker/` (scelto dall'hash del brano,
+  brani visti in localStorage) per sette secondi, poi svanisce; altri sticker
+  decorativi (`assets/stickers.js` + `stickers.css`) sono sparsi sulla home.
 - `activity/`: contratto, collector e sorgenti Starlink/Spotify; `activity/windows/`
   contiene il collector, il sensore della sessione (app in primo piano, app aperte
   e relativi loghi) e l’host del servizio Windows.
@@ -88,7 +114,8 @@ bandiere stanno nel sito. Per Attività usa il feed condiviso e le fonti indicat
 - `public/assets/fx.js`: la cornice e l’effetto del profilo.
 - `public/assets/icons.js`: le icone dei marchi in linea (simpleicons, CC0; devicon, MIT).
 - `public/art/social-pixel/`: gli adesivi pixel 48×48 dei profili social (`discord.png`, `instagram.png`, …, `telegram.png`), usati in «Altri social», nella scheda Social e nella ricerca rapida; i marchi non sociali restano SVG in linea.
-- `public/art/adesso-pixel/`: tredici adesivi pixel 48×48 della scheda «adesso» (finestra attiva, cambio e ritorno app, sessione di lavoro, dispositivi connessi o scollegati, uscita audio, ascolto e pausa, pila dei dischi, dal vivo, tempo trascorso, utilizzo), usati da `adesso-live.js` accanto a loghi e foto veri.
+- `public/art/adesso-pixel/`: tredici adesivi pixel 48×48 in PNG trasparente della scheda «adesso» (finestra attiva, cambio e ritorno app, sessione di lavoro, dispositivi connessi o scollegati, uscita audio, ascolto e pausa, pila dei dischi, dal vivo, tempo trascorso, utilizzo), nello stesso stile (contorno navy, riempimenti chiari, azzurro acciaio), usati da `adesso-live.js` accanto a loghi e foto veri.
+- `public/art/sticker/`: venti sticker fotorealistici in PNG trasparente (sito, brand, esclamazioni, meme, musica), generati con gpt-image-2 su Replicate e ritagliati con chroma key; usati dal cartoncino «adesso» (brano nuovo) e sparsi sulla home.
 - `public/assets/media.js`: l’elenco delle catture, **generato** da `npm run media`.
 - `public/media/p/<progetto>/`: le catture vere dei progetti in funzione, tutte
   16:9: `cover.webp` (1280 × 720, la miniatura viva), `film.mp4` con `film.webp`

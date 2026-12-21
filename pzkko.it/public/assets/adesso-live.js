@@ -1,562 +1,283 @@
 import { ascoltaAttivita } from './activity-feed.js'
-import { spotifyPosition } from './spotify-time.js'
 import { deviceIcon } from './chat-icons.js'
 import { ICONS } from './icons.js'
+import { createMusic, getPalette, seedOf } from './adesso-music.js'
+import { playbackClock } from './spotify-time.js'
 
-// Il cartoncino «adesso» usa la carta e i caratteri del muro pzkko.
-// Il timbro compare solo con dati freschi; le sezioni senza dati restano nascoste.
-// I simbolini pixel (art/adesso-pixel) raccontano lo stato senza sostituire i loghi veri.
-const PIXEL = (name) => `/art/adesso-pixel/${name}.png`
-const pixel = (name, className = '') => `<img class="al-pixel${className ? ` ${className}` : ''}" src="${PIXEL(name)}" alt="" aria-hidden="true" width="18" height="18" decoding="async">`
-// Segnaposto neutro per un'app senza logo vero né marchio conosciuto.
-const GENERIC_APP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 9.5h17" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="6.5" cy="7.3" r=".8" fill="currentColor"/><circle cx="9" cy="7.3" r=".8" fill="currentColor"/></svg>'
-const COPY = {
-  it: ['adesso', 'Dal vivo', '', 'Acceso', 'Spento', 'Luogo', 'In ufficio', 'In giro per il mondo', 'App', 'Nessuna app', 'Dispositivi', 'Connesso', 'Non connesso', 'In riproduzione', 'In pausa', 'Nessun ascolto', 'Dispositivo', 'Nessuna attività in corso.', 'In diretta dal mio PC', 'PC spento', 'Aperte sul PC'],
-  en: ['right now', 'Live', '', 'On', 'Off', 'Place', 'At the office', 'Out in the world', 'App', 'No app', 'Devices', 'Connected', 'Disconnected', 'Playing', 'Paused', 'Nothing playing', 'Device', 'No activity right now.', 'Live from my PC', 'PC off', 'Open on PC'],
-  es: ['ahora', 'En vivo', '', 'On', 'Off', 'Lugar', 'En la oficina', 'Fuera de casa', 'App', 'Sin app', 'Dispositivos', 'Conectado', 'Desconectado', 'Reproduciendo', 'En pausa', 'Nada sonando', 'Dispositivo', 'Ninguna actividad en curso.', 'En directo desde mi PC', 'PC apagado', 'Abiertas en el PC'],
-  fr: ['maintenant', 'En direct', '', 'On', 'Off', 'Lieu', 'Au bureau', 'Ailleurs', 'App', 'Aucune app', 'Appareils', 'Connecté', 'Déconnecté', 'En lecture', 'En pause', 'Rien en écoute', 'Appareil', 'Aucune activité en cours.', 'En direct depuis mon PC', 'PC éteint', 'Ouvertes sur le PC'],
-  de: ['jetzt', 'Live', '', 'An', 'Aus', 'Ort', 'Im Büro', 'Unterwegs', 'App', 'Keine App', 'Geräte', 'Verbunden', 'Getrennt', 'Wiedergabe', 'Pause', 'Nichts gehört', 'Gerät', 'Derzeit keine Aktivität.', 'Live von meinem PC', 'PC aus', 'Auf dem PC offen'],
-  pt: ['agora', 'Ao vivo', '', 'Ligado', 'Desligado', 'Local', 'No escritório', 'Fora de casa', 'App', 'Sem app', 'Dispositivos', 'Conectado', 'Desconectado', 'Tocando', 'Pausado', 'Nada ouvindo', 'Dispositivo', 'Nenhuma atividade em curso.', 'Ao vivo do meu PC', 'PC desligado', 'Abertas no PC'],
-  ru: ['сейчас', 'В эфире', '', 'Включен', 'Выключен', 'Место', 'В офисе', 'Вне дома', 'Приложение', 'Нет приложения', 'Устройства', 'Подключено', 'Отключено', 'Воспроизведение', 'Пауза', 'Ничего не слушаю', 'Устройство', 'Сейчас нет активности.', 'В эфире с моего ПК', 'ПК выключен', 'Открыто на ПК'],
-  ja: ['いま', 'ライブ', '', 'オン', 'オフ', '場所', 'オフィス', '外出中', 'アプリ', 'アプリなし', 'デバイス', '接続済み', '未接続', '再生中', '一時停止', '再生なし', 'デバイス', '現在アクティビティはありません。', 'PCからライブ', 'PCオフ', 'PCで開いているアプリ'],
-  zh: ['此刻', '直播', '', '开', '关', '地点', '在办公室', '外出中', '应用', '无应用', '设备', '已连接', '未连接', '播放中', '已暂停', '无播放', '设备', '当前没有活动。', '来自我的 PC 直播', 'PC 已关闭', 'PC 上打开的'],
+// Testi del cartoncino, incluse le azioni della custodia per tastiera e touch.
+const labels = {
+  it: ['adesso', 'In ufficio', 'In giro', 'PC acceso', 'PC spento', 'App aperte', 'Dispositivi', 'Connesso', 'Non connesso', 'In ascolto', 'In pausa', 'Nessuna attività', 'Al PC', 'Assente', 'Tornato', 'Sessione', 'Cuffie', 'Casse', 'Controller', 'Schermo intero', 'In carica', 'Batteria', 'Mostra copertina', 'Mostra vinile'],
+  en: ['right now', 'At the office', 'Out', 'PC on', 'PC off', 'Open apps', 'Devices', 'Connected', 'Disconnected', 'Playing', 'Paused', 'No activity', 'At PC', 'Away', 'Back', 'Session', 'Headphones', 'Speakers', 'Controller', 'Full screen', 'Charging', 'Battery', 'Show cover', 'Show vinyl'],
+  es: ['ahora', 'En la oficina', 'Fuera', 'PC encendido', 'PC apagado', 'Apps abiertas', 'Dispositivos', 'Conectado', 'Desconectado', 'Escuchando', 'En pausa', 'Sin actividad', 'En el PC', 'Ausente', 'De vuelta', 'Sesión', 'Auriculares', 'Altavoces', 'Mando', 'Pantalla completa', 'Cargando', 'Batería', 'Ver portada', 'Ver vinilo'],
+  fr: ['maintenant', 'Au bureau', 'Dehors', 'PC allumé', 'PC éteint', 'Applis ouvertes', 'Appareils', 'Connecté', 'Déconnecté', 'En écoute', 'En pause', 'Aucune activité', 'Sur PC', 'Absent', 'De retour', 'Session', 'Casque', 'Enceintes', 'Manette', 'Plein écran', 'En charge', 'Batterie', 'Voir la pochette', 'Voir le vinyle'],
+  de: ['jetzt', 'Im Büro', 'Unterwegs', 'PC an', 'PC aus', 'Offene Apps', 'Geräte', 'Verbunden', 'Getrennt', 'Läuft', 'Pausiert', 'Keine Aktivität', 'Am PC', 'Abwesend', 'Zurück', 'Sitzung', 'Kopfhörer', 'Lautsprecher', 'Controller', 'Vollbild', 'Lädt', 'Akku', 'Cover zeigen', 'Schallplatte zeigen'],
+  pt: ['agora', 'No escritório', 'Fora', 'PC ligado', 'PC desligado', 'Apps abertos', 'Dispositivos', 'Conectado', 'Desconectado', 'Tocando', 'Em pausa', 'Sem atividade', 'No PC', 'Ausente', 'De volta', 'Sessão', 'Fones', 'Alto-falantes', 'Controle', 'Tela cheia', 'Carregando', 'Bateria', 'Mostrar capa', 'Mostrar vinil'],
+  ru: ['сейчас', 'В офисе', 'В пути', 'ПК включён', 'ПК выключен', 'Приложения', 'Устройства', 'Подключено', 'Отключено', 'Слушаю', 'Пауза', 'Нет активности', 'За ПК', 'Отошёл', 'Вернулся', 'Сеанс', 'Наушники', 'Колонки', 'Геймпад', 'На весь экран', 'Заряжается', 'Батарея', 'Показать обложку', 'Показать винил'],
+  ja: ['いま', 'オフィス', '外出中', 'PC オン', 'PC オフ', '起動中のアプリ', 'デバイス', '接続済み', '未接続', '再生中', '一時停止', 'アクティビティなし', 'PC 使用中', '離席中', '戻りました', 'セッション', 'ヘッドホン', 'スピーカー', 'コントローラー', '全画面', '充電中', 'バッテリー', 'ジャケットを表示', 'レコードを表示'],
+  zh: ['此刻', '在办公室', '在外', '电脑已开机', '电脑已关机', '已打开的应用', '设备', '已连接', '未连接', '正在播放', '已暂停', '暂无活动', '使用电脑', '离开', '已返回', '会话', '耳机', '音箱', '手柄', '全屏', '充电中', '电池', '显示封面', '显示唱片'],
 }
 
-const DEVICES = [
-  ['iphone-16-pro', 'iPhone 16 Pro', 'phone-pro'],
-  ['iphone-se-1', 'iPhone SE', 'phone-se'],
-  ['desktop', 'PC', 'desktop'],
-  ['epson', 'Epson', 'printer'],
-  ['lg', 'LG', 'tv'],
-]
+const names = new Map(Object.entries({
+  'opencode-desktop': 'OpenCode', opencode: 'OpenCode', chrome: 'Chrome', msedge: 'Edge',
+  'whatsapp-root': 'WhatsApp', whatsapp: 'WhatsApp', 'obs64': 'OBS Studio', 'telegram': 'Telegram',
+  pythonw: 'Python', code: 'Visual Studio Code', explorer: 'Explorer', powershell: 'PowerShell',
+  pwsh: 'PowerShell', spotify: 'Spotify', discord: 'Discord', firefox: 'Firefox', windowsterminal: 'Terminal',
+}))
+const appName = a => names.get(a.id) || a.name || a.id
+const kinds = { 'iphone-16-pro': 'phone-pro', 'iphone-se-1': 'phone-se', desktop: 'desktop', epson: 'printer', lg: 'tv' }
+const pixel = name => `/art/adesso-pixel/${name}.png`
+const text = (e, s) => { if (e.textContent !== s) e.textContent = s }
+const node = (tag, cls, label = '') => Object.assign(document.createElement(tag), { className: cls, textContent: label })
+const picture = (src, cls = '') => Object.assign(new Image(), { className: cls, alt: '', decoding: 'async', src })
+const motion = matchMedia('(prefers-reduced-motion: reduce)')
+let id = 0
 
-let nextId = 0
-
-function clock(ms) {
-  const seconds = Math.max(0, Math.floor(ms / 1000))
-  const hours = Math.floor(seconds / 3600)
-  const minutes = Math.floor((seconds % 3600) / 60)
-  const rest = seconds % 60
-  return hours
-    ? `${hours}:${String(minutes).padStart(2, '0')}:${String(rest).padStart(2, '0')}`
-    : `${minutes}:${String(rest).padStart(2, '0')}`
+// Un solo orologio per le viste visibili, compresi i tempi di gioco.
+const clocks = new Set()
+let timer
+function schedule() {
+  clearInterval(timer)
+  if (!clocks.size || document.hidden) return
+  const pulse = () => { const now = Date.now(); for (const tick of clocks) tick(now) }
+  pulse()
+  timer = setInterval(pulse, 1000)
 }
+document.addEventListener('visibilitychange', schedule)
 
-function rotazione(chiave) {
-  let hash = 2166136261
-  for (const character of String(chiave)) {
-    hash ^= character.codePointAt(0)
-    hash = Math.imul(hash, 16777619)
+function icon(host, app, brand) {
+  const mark = [app.icon, app.id].find(key => Object.hasOwn(ICONS, key))
+  const fallback = () => host.replaceChildren(picture(pixel('01-finestra-attiva')))
+  if (mark && brand) {
+    host.innerHTML = brand(mark)
+    return `#${ICONS[mark][0]}`
   }
-  const gradi = ((hash >>> 0) % 2001) / 100 - 10
-  const ampiezza = Math.max(3, Math.abs(gradi))
-  return (gradi < 0 ? -ampiezza : ampiezza).toFixed(1)
+  if (!/^[0-9a-f]{16}$/.test(app.icon)) { fallback(); return null }
+  const img = picture(`/api/activity-icon/?icon=${app.icon}`)
+  img.onerror = () => { if (img.parentNode === host) fallback() }
+  host.replaceChildren(img)
+  return img.src
 }
 
-export function monta(root, {
-  lang = 'it',
-  brand,
-  compact = root.id === 'card-activity',
-  presence = () => null,
-  onPresence,
-  testi = () => ({}),
-  icons = {},
-} = {}) {
-  const [title, liveNow, unknown, , , place, office, world, , , devicesLabel,
-    connected, disconnected, playing, paused, idle, deviceLabel, nothing,
-    directOn, directOff, openOnPc] = COPY[lang] || COPY.en
-  const custom = testi() || {}
-  const statusLabels = { online: 'online', idle: 'idle', dnd: 'dnd', offline: 'offline', ...(custom.status || {}) }
-  const activityLabels = { 0: 'Playing a game', 1: 'Streaming', 3: 'Watching', 5: 'Competing', ...(custom.act || {}) }
-  const deviceLabels = { desktop: 'desktop', web: 'browser', mobile: 'phone', ...(custom.devices || {}) }
-  const deviceIcons = {
-    ...icons,
-  }
-  const id = `adesso-${++nextId}`
+export function monta(root, { lang = 'it', view = 'full', brand, assetUrl, presence = () => null, onPresence, testi = () => ({}) } = {}) {
+  const [title, office, out, online, offline, apps, devices, connected, disconnected, playing, paused,
+    empty, active, away, back, session, headphones, speakers, controller, fullscreen, charging, battery, showCover, showDisc] = labels[lang] || labels.en
+  const full = view === 'full', compact = view === 'compact'
+  const heading = `adesso-${++id}`
+  root.lang = lang
+  root.classList.remove('widget')
   root.classList.add('adesso-live')
   root.classList.toggle('is-compact', compact)
-  root.classList.remove('widget')
-  root.removeAttribute('aria-live') // una sola regione di stato: il progresso non deve essere annunciato ogni secondo
-  root.lang = lang
-
-  root.innerHTML = `
-    <article class="al-card" aria-labelledby="${id}-title">
-      <header class="al-head">
-        <div class="al-heading">
-          <h2 class="al-title" id="${id}-title">${title}</h2>
-          <p class="al-direct" data-state="unknown" hidden><span class="al-direct__dot" aria-hidden="true"></span><span data-value="pc"></span></p>
-          <div class="al-stamps">
-            <span class="al-live al-presence" data-state="offline" role="status" aria-live="polite" aria-atomic="true"><span data-value="presence"></span></span>
-            <div class="status-line" data-status="location">
-              <dt><span class="status-dot" aria-hidden="true"></span><span class="al-sr-only">${place}</span></dt>
-              <dd data-value="location"></dd>
-            </div>
-          </div>
-        </div>
-        <span class="al-onair" aria-hidden="true" hidden><span class="al-onair__dot"></span>${liveNow}</span>
-      </header>
-      <span class="al-symbols" aria-hidden="true"></span>
-      <p class="al-empty" hidden>${nothing}</p>
-      <section class="al-discord" aria-label="Discord" hidden><div class="al-games"></div></section>
-      <div class="al-main">
-        <div class="al-app">
-          <h3 class="al-section-title al-app__head">
-            <span class="al-app__title">${pixel('03-sessione-lavoro', 'al-app__session')}<span>${openOnPc}</span></span>
-            <span class="al-app__leader" aria-hidden="true"></span>
-            <span class="al-app__count" data-value="app-count">0</span>
-          </h3>
-          <div class="al-app__banner">
-            <span class="al-app__logo" role="img"></span>
-            <span class="al-app__text"><b data-value="app-name"></b><span class="al-app__time" data-value="app-time" hidden></span></span>
-          </div>
-          <ul class="al-open-apps" role="list" hidden></ul>
-        </div>
-        <div class="al-devices">
-          <h3 class="al-section-title">${devicesLabel}</h3>
-          <ul class="al-device-list" role="list">${DEVICES.map(([deviceId, name, kind]) => `<li class="al-device" data-device="${deviceId}"><span class="al-device__icon" style="--r:${rotazione(deviceId)}deg" aria-hidden="true">${deviceIcon(kind)}</span><span class="al-device__text"><b>${name}</b><span class="sub" data-value="${deviceId}"></span></span></li>`).join('')}</ul>
-        </div>
+  root.dataset.view = view
+  root.removeAttribute('aria-live')
+  root.innerHTML = `<article class="al-card" aria-labelledby="${heading}">
+    <header class="al-head">
+      <h2 class="al-title" id="${heading}">${title}</h2>
+      <span class="al-place" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg><span></span></span>
+      <div class="al-stamps">
+        <span class="al-pc" role="status" hidden></span>
+        <span class="al-discord-status" hidden>${brand?.('discord') || ''}<span></span></span>
       </div>
-      <div class="al-music">
-        <div class="al-section-head"><h3 class="al-section-title"><span aria-hidden="true">${brand?.('spotify') || ''}</span>Spotify</h3><span class="al-playstate"><span></span></span></div>
-        <div class="al-track">
-          <div class="al-record"><img alt="" width="112" height="112" decoding="async" loading="lazy" hidden><span class="al-record__stack" aria-hidden="true"></span></div>
-          <div class="al-track__lines"><b><a target="_blank" rel="noopener noreferrer"></a></b><span class="al-artists"></span><span class="al-album"></span><span class="al-output"><span class="al-output__icon" aria-hidden="true"></span><span class="al-output__text"></span></span></div>
-        </div>
-        <div class="al-timeline" hidden><div class="al-timeline__track"><div class="al-timeline__fill"></div></div><small>${pixel('11-tempo-trascorso', 'al-timeline__pixel')}<span class="al-timeline__clock"></span></small></div>
+    </header>
+    <section class="al-music" aria-label="Spotify" hidden></section>
+    <section class="al-app" hidden>
+      <div class="al-app__banner">
+        <span class="al-app__logo" aria-hidden="true"></span>
+        <strong class="al-app__name"></strong>
+        <span class="al-app__time" hidden></span>
       </div>
-      <footer class="al-foot" hidden><span data-value="active-on"></span><div class="al-presence-devices"></div></footer>
-    </article>`
+      <div class="al-open" hidden><h3 class="al-heading">${apps} <b></b></h3><ul class="al-open-apps"></ul></div>
+    </section>
+    <ul class="al-sensors" hidden></ul>
+    <section class="al-games" aria-label="Discord" hidden></section>
+    <section class="al-devices" hidden><h3 class="al-heading">${devices} <b></b></h3><ul class="al-device-list"></ul></section>
+    <p class="al-empty" hidden>${empty}</p>
+  </article>`
 
-  const find = (selector) => root.querySelector(selector)
-  const values = new Map([...root.querySelectorAll('[data-value]')].map((element) => [element.dataset.value, element]))
-  const setText = (element, value) => { if (element && element.textContent !== value) element.textContent = value }
-  const setState = (key, state, value) => {
-    const element = find(`[data-status="${key}"]`)
-    if (element) element.dataset.state = state
-    setText(values.get(key), value)
+  const $ = sel => root.querySelector(sel)
+  const app = $('.al-app'), banner = $('.al-app__banner'), appTime = $('.al-app__time')
+  const pc = $('.al-pc'), discord = $('.al-discord-status'), place = $('.al-place')
+  const sensorList = $('.al-sensors'), deviceBox = $('.al-devices'), games = $('.al-games')
+  const musicBox = $('.al-music')
+  const music = createMusic(musicBox, { brand, playing, paused, showCover, showDisc, view })
+  let visible = !('IntersectionObserver' in window), destroyed = false, snapshot
+  let appKey, appSince, openKey, deviceKey, sensorKey, gameKey, sessionClock, sessionSince
+  let gameClocks = []
+  function tick(now) {
+    if (appSince) text(appTime, playbackClock(now - appSince))
+    if (sessionClock) text(sessionClock, playbackClock(now - sessionSince))
+    for (const [el, start] of gameClocks) text(el, playbackClock(now - start))
+    music.tick(now)
   }
-  const stamp = find('.al-live'), empty = find('.al-empty')
-  const discordSection = find('.al-discord'), gamesBox = find('.al-games')
-  const stamps = find('.al-stamps'), direct = find('.al-direct'), onair = find('.al-onair')
-  const locationLine = find('[data-status="location"]'), main = find('.al-main')
-  const foot = find('.al-foot'), presenceDevices = find('.al-presence-devices')
-  const appSection = find('.al-app'), appBanner = find('.al-app__banner'), appLogo = find('.al-app__logo'), appCount = find('.al-app__count'), openApps = find('.al-open-apps')
-  const music = find('.al-music'), playstate = find('.al-playstate')
-  const trackLink = find('.al-track__lines a'), artists = find('.al-artists'), album = find('.al-album')
-  const output = find('.al-output'), outputIcon = find('.al-output__icon'), outputText = find('.al-output__text')
-  const cover = find('.al-record img'), stack = find('.al-record__stack'), timeline = find('.al-timeline'), bar = find('.al-timeline__fill'), times = find('.al-timeline__clock')
-  const symbols = find('.al-symbols')
-  let track = null, anchor = 0, frame = 0, logoKey = null, devicesKey = '', discordKey = '', appKey = '', lastAppId = null
-  let openAppsKey = null
-  let trackKey = null, liveKey = null, flashSeq = 0
-  let appCountValue = null, lastLocationState = null, currentForeground = null
-  let timerAppId = '', timerSince = 0, timerLocalSince = 0
-  const seenApps = new Set()
-  let lastSnapshot = null
-
-  function appBrand(app) {
-    if (!app) return null
-    return ICONS[app.icon] ? app.icon : ICONS[app.id] ? app.id : null
-  }
-
-  function appCustomIcon(app) {
-    return app && !appBrand(app) && /^[a-f0-9]{16}$/.test(app.icon) ? `/api/activity-icon?icon=${app.icon}` : null
-  }
-
-  function appIconKey(app) {
-    const mark = appBrand(app)
-    if (mark) return `brand:${mark}`
-    if (appCustomIcon(app)) return `file:${app.icon}`
-    return `generic:${app?.id || app?.icon || 'app'}`
-  }
-
-  // Logo vero: marchio SVG se conosciuto, altrimenti la PNG estratta dal
-  // sistema. Il segnaposto compare solo quando manca davvero il logo.
-  function fillAppIcon(host, app, { pixelFallback = false } = {}) {
-    host.replaceChildren()
-    host.style.setProperty('--r', `${rotazione(app?.id || app?.icon || 'app')}deg`)
-    const logo = appBrand(app)
-    if (logo) { host.innerHTML = brand?.(logo) || ''; return }
-    const custom = appCustomIcon(app)
-    const placeholder = () => {
-      host.replaceChildren()
-      host.innerHTML = pixelFallback ? pixel('01-finestra-attiva', 'al-app__fallback') : GENERIC_APP
+  function sync() {
+    const needed = visible && !!(appSince || sessionClock || gameClocks.length || music.running())
+    if (clocks.has(tick) !== needed) {
+      if (needed) clocks.add(tick)
+      else clocks.delete(tick)
+      schedule()
     }
-    if (custom) {
-      const image = document.createElement('img')
-      image.className = 'pixel-icon'
-      image.alt = ''
-      image.width = 40
-      image.height = 40
-      image.decoding = 'async'
-      image.src = custom
-      image.addEventListener('error', () => {
-        if (image.parentNode !== host) return
-        placeholder()
-      }, { once: true })
-      host.append(image)
-      return
-    }
-    placeholder()
+    if (visible && !document.hidden) tick(Date.now())
   }
-
-  function elapsedLabel(ms) {
-    const total = Math.max(0, Math.floor(ms / 1000))
-    if (total < 60) return `${total}s`
-    const minutes = Math.floor(total / 60)
-    if (minutes < 60) return `${minutes}m ${String(total % 60).padStart(2, '0')}s`
-    return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, '0')}m`
-  }
-
-  function refreshAppTime() {
-    const element = values.get('app-time')
-    if (!element || document.hidden) return
-    const since = timerSince || timerLocalSince
-    if (!currentForeground || !since) {
-      element.hidden = true
-      setText(element, '')
-      return
+  const observer = visible ? null : new IntersectionObserver(entries => {
+    if (destroyed) return
+    for (const entry of entries) {
+      if (entry.target === root) visible = entry.isIntersecting
+      else music.visibility(entry.isIntersecting && entry.intersectionRatio >= .15)
     }
-    element.hidden = false
-    const label = elapsedLabel(Date.now() - since)
-    if (element.textContent !== label) {
-      element.textContent = label
-      if (label) {
-        element.classList.remove('is-tick')
-        void element.offsetWidth
-        element.classList.add('is-tick')
+    sync()
+  }, { threshold: [0, .15] })
+  observer?.observe(root)
+  observer?.observe(musicBox)
+
+  function renderApp(current) {
+    const key = current ? `${current.id}:${current.icon}:${current.name}` : ''
+    app.hidden = !current
+    if (appKey !== key) {
+      const animate = appKey && visible && !document.hidden && !motion.matches
+      appKey = key
+      appSince = current ? current.since || Date.now() : 0
+      if (current) {
+        text($('.al-app__name'), appName(current))
+        const color = icon($('.al-app__logo'), current, brand)
+        banner.style.setProperty('--app', color?.startsWith('#') ? color : '#1446a0')
+        if (color && !color.startsWith('#')) getPalette(color).then(palette => {
+          if (!destroyed && key === appKey && palette) banner.style.setProperty('--app', palette[0])
+        })
+        if (animate) banner.animate?.([{ transform: 'translateY(4px)', opacity: .5 }, { transform: 'none', opacity: 1 }], { duration: 230, easing: 'ease-out' })
       }
     }
+    if (!current) return
+    appSince = current.since || appSince
+    appTime.hidden = !appSince
+    if (compact) return
+    const others = (current.apps || []).filter(a => a.id !== current.id)
+    const signature = JSON.stringify(others)
+    if (openKey === signature) return
+    openKey = signature
+    $('.al-open').hidden = !others.length
+    text($('.al-open b'), String(others.length + 1))
+    const list = $('.al-open-apps')
+    list.replaceChildren(...others.map(a => {
+      const item = node('li', 'al-open-app')
+      const logo = node('span', 'al-open-app__icon')
+      logo.style.setProperty('--tilt', `${seedOf(a.id) % 9 - 4}deg`)
+      icon(logo, a, brand)
+      item.title = appName(a)
+      item.append(logo, node('span', 'al-open-app__name', item.title))
+      return item
+    }))
   }
 
-  function renderOpenApps(list) {
-    const key = list.map((app) => `${appIconKey(app)}|${app.id || ''}|${app.name || ''}`).join('~')
-    if (key === openAppsKey) return
-    openAppsKey = key
-    openApps.replaceChildren()
-    openApps.hidden = !list.length
-    list.forEach((app, index) => {
-      const item = document.createElement('li')
-      item.className = 'al-open-app is-new'
-      item.style.setProperty('--i', String(index))
-      item.dataset.app = app.id || ''
-      const label = String(app.name || app.id || '')
-      if (label) item.title = label
-      const icon = document.createElement('span')
-      icon.className = 'al-open-app__icon'
-      icon.setAttribute('aria-hidden', 'true')
-      fillAppIcon(icon, app)
-      const name = document.createElement('span')
-      name.className = 'al-open-app__name'
-      name.textContent = label
-      item.append(icon, name)
-      openApps.append(item)
-    })
+  function renderDevices(items) {
+    const key = JSON.stringify(items)
+    if (key === deviceKey) return
+    deviceKey = key
+    const list = (items || []).filter(d => Object.hasOwn(kinds, d.id) && typeof d.connected === 'boolean')
+    deviceBox.hidden = !list.length
+    text($('.al-devices b'), `${list.filter(d => d.connected).length}/${list.length}`)
+    $('.al-device-list').replaceChildren(...list.map(device => {
+      const item = node('li', 'al-device')
+      item.dataset.state = device.connected ? 'connected' : 'disconnected'
+      const image = node('span', 'al-device__icon')
+      image.innerHTML = deviceIcon(kinds[device.id])
+      const status = device.connected ? connected : disconnected
+      item.title = `${device.name} · ${status}`
+      item.append(image, node('span', 'al-device__name', device.name), node('span', 'al-sr-only', ` ${status}`))
+      return item
+    }))
   }
 
-  function draw() {
-    if (!track?.durationMs) return
-    const position = spotifyPosition(track, anchor)
-    const display = `${clock(position)} / ${clock(track.durationMs)}`
-    bar.style.transform = `scaleX(${position / track.durationMs})`
-    setText(times, display)
-  }
-
-  function tick() {
-    frame = 0
-    if (!root.isConnected || document.hidden) return
-    draw()
-    if (track?.isPlaying && track.durationMs) frame = requestAnimationFrame(tick)
-  }
-
-  function stopTick() {
-    if (frame) cancelAnimationFrame(frame)
-    frame = 0
-  }
-
-  function syncTick() {
-    const active = Boolean(track?.isPlaying && track.durationMs && root.isConnected && !document.hidden)
-    if (active && !frame) frame = requestAnimationFrame(tick)
-    else if (!active) stopTick()
-    draw()
-  }
-
-  function renderDiscord(list) {
-    const key = JSON.stringify(list.map((activity) => [activity.id, activity.name, activity.type, activity.details, activity.state]))
-    if (key === discordKey) return
-    discordKey = key
-    gamesBox.replaceChildren()
-    for (const activity of list) {
-      const article = document.createElement('article')
-      article.className = 'al-discord-game'
-      const heading = document.createElement('h3')
-      heading.className = 'al-section-title'
-      heading.textContent = activityLabels[activity.type] || activityLabels[0]
-      const lines = document.createElement('div')
-      lines.className = 'al-track__lines'
-      const name = document.createElement('b')
-      name.textContent = activity.name || ''
-      const details = document.createElement('span')
-      details.className = 'al-album'
-      details.textContent = activity.details || ''
-      details.hidden = !activity.details
-      const state = document.createElement('span')
-      state.className = 'al-album'
-      state.textContent = activity.state || ''
-      state.hidden = !activity.state
-      lines.append(name, details, state)
-      article.append(heading, lines)
-      gamesBox.append(article)
+  function renderSensors(s) {
+    const key = JSON.stringify(s)
+    if (sensorKey === key) return
+    sensorKey = key
+    sessionClock = null
+    sensorList.replaceChildren()
+    const add = label => {
+      const li = node('li', '', label)
+      sensorList.append(li)
+      return li
     }
-    discordSection.hidden = !list.length
+    if (s?.since) {
+      sessionSince = s.since
+      sessionClock = node('b', '')
+      add(`${session} `).append(sessionClock)
+    }
+    if (s?.audio) add(({ headphones, speakers, bluetooth: 'Bluetooth' })[s.audio])
+    if (s?.controller) add(controller)
+    if (s?.fullscreen) add(fullscreen)
+    if (s?.battery != null) add(`${s.charging ? charging : battery} ${s.battery}%`)
+    sensorList.hidden = !sensorList.childElementCount
   }
 
-  function render(snapshot) {
-    lastSnapshot = snapshot
-    const sections = snapshot?.sections || {}
-    const fresh = (key) => Boolean(sections[key]?.fresh && sections[key].expiresAt > Date.now())
-    const data = (key) => fresh(key) ? sections[key].data : null
-    const hasSignal = Object.keys(sections).some(fresh)
-    const profile = presence() || null
-    const discordStatus = profile?.discord_status || 'offline'
-    root.dataset.stato = discordStatus
-    stamp.dataset.state = discordStatus
-    setText(values.get('presence'), statusLabels[discordStatus] || discordStatus)
-    const discord = (profile?.activities || []).filter((activity) => [0, 1, 3, 5].includes(activity.type))
-    renderDiscord(discord)
-    // 10: il timbro «dal vivo» cambia segno quando arrivano dati freschi; la presenza Discord resta a parte.
-    if (String(hasSignal) !== liveKey) {
-      liveKey = String(hasSignal)
-      const mark = stamp.querySelector('.al-live__pixel')
-      if (hasSignal) {
-        if (!mark) stamp.insertAdjacentHTML('afterbegin', pixel('10-dal-vivo', 'al-live__pixel'))
-      } else mark?.remove()
-    }
-
-    const online = data('pc')?.online
-    direct.dataset.state = online == null ? 'unknown' : online ? 'on' : 'off'
-    setText(values.get('pc'), online == null ? '' : online ? directOn : directOff)
-    const where = data('location')?.value
-    setState('location', where || 'unknown', where === 'ufficio' ? office : where === 'mondo' ? world : unknown)
-    const nextLocationState = where || 'unknown'
-    if (lastLocationState && nextLocationState !== lastLocationState) {
-      locationLine.classList.remove('is-stamped')
-      void locationLine.offsetWidth
-      locationLine.classList.add('is-stamped')
-    }
-    lastLocationState = nextLocationState
-
-    const current = data('app')
-    // Tutte le app aperte arrivano dal contratto; la prima è quella in primo
-    // piano. Gli snapshot vecchi hanno solo l'app attiva.
-    const appList = []
-    if (current) {
-      const seen = new Set()
-      const add = (entry) => {
-        if (!entry || typeof entry !== 'object' || appList.length >= 10) return
-        const key = String(entry.id || entry.icon || entry.name || '')
-        if (!key || seen.has(key)) return
-        seen.add(key)
-        appList.push(entry)
+  function renderGames(profile) {
+    const list = (profile?.activities || []).filter(a => [0, 1, 3, 5].includes(a.type))
+    const key = JSON.stringify(list)
+    if (key === gameKey) return
+    gameKey = key
+    gameClocks = []
+    games.hidden = !list.length
+    games.replaceChildren(...list.map(activity => {
+      const row = node('div', 'al-game')
+      const art = assetUrl?.(activity, 'large_image')
+      if (art) {
+        const img = picture(art)
+        img.onerror = () => img.remove()
+        row.append(img)
       }
-      add(current)
-      if (Array.isArray(current.apps)) for (const entry of current.apps) add(entry)
-    }
-    const foreground = appList[0] || null
-    const openList = appList.slice(1)
-    const appAvailable = Boolean(foreground)
-    currentForeground = foreground
-    const appName = appAvailable ? String(foreground.name || foreground.id || '') : ''
-    appLogo.setAttribute('aria-label', appAvailable ? appName : '')
-    setText(values.get('app-name'), appName)
-    const nextLogoKey = foreground ? appIconKey(foreground) : 'empty'
-    if (nextLogoKey !== logoKey) {
-      logoKey = nextLogoKey
-      const realIcon = Boolean(foreground && (appBrand(foreground) || appCustomIcon(foreground)))
-      appLogo.replaceChildren()
-      appLogo.classList.toggle('is-generic', !foreground)
-      appLogo.classList.toggle('is-pixel', Boolean(foreground) && !realIcon)
-      if (foreground) fillAppIcon(appLogo, foreground, { pixelFallback: true })
-    }
-    // Il tempo sotto il nome riparte quando cambia l'app in primo piano.
-    const appId = foreground ? String(foreground.id || foreground.icon || foreground.name || '') : ''
-    const since = Number.isSafeInteger(current?.since) ? current.since : 0
-    if (foreground) {
-      if (appId !== timerAppId) {
-        timerAppId = appId
-        timerSince = since
-        timerLocalSince = since ? 0 : Date.now()
-      } else if (since && since !== timerSince) {
-        timerSince = since
-        timerLocalSince = 0
+      const info = node('div', '')
+      info.append(node('span', '', testi().act?.[activity.type] || 'Discord'), node('strong', '', activity.name))
+      for (const line of [activity.details, activity.state]) if (line) info.append(node('span', '', line))
+      row.append(info)
+      if (activity.timestamps?.start > 0) {
+        const time = node('span', 'al-app__time')
+        gameClocks.push([time, activity.timestamps.start])
+        row.append(time)
       }
-    } else {
-      timerAppId = ''
-      timerSince = 0
-      timerLocalSince = 0
-    }
-    const nextCount = appAvailable ? appList.length : 0
-    if (nextCount !== appCountValue) {
-      setText(values.get('app-count'), String(nextCount))
-      if (appCountValue != null && appCount) {
-        appCount.classList.remove('is-changed')
-        void appCount.offsetWidth
-        appCount.classList.add('is-changed')
-      }
-      appCountValue = nextCount
-    }
-    refreshAppTime()
-    renderOpenApps(openList)
-    // 01 e 02/12: la finestra attiva sostituisce l'icona generica; il cambio e il ritorno durano poco.
-    const nextAppKey = appAvailable ? `app:${appId}` : fresh('app') ? 'empty-app' : 'unknown'
-    if (nextAppKey !== appKey) {
-      const previous = appKey
-      appKey = nextAppKey
-      if (appAvailable && previous.startsWith('app:')) {
-        const returning = seenApps.has(appId) && lastAppId !== appId
-        const flash = ++flashSeq
-        symbols.innerHTML = pixel(returning ? '12-ritorno-app' : '02-cambio-app', 'al-symbols__flash')
-        setTimeout(() => { if (flashSeq === flash) symbols.replaceChildren() }, 1600)
-        if (appBanner) {
-          appBanner.classList.remove('is-changed')
-          void appBanner.offsetWidth
-          appBanner.classList.add('is-changed')
-          setTimeout(() => appBanner.classList.remove('is-changed'), 900)
-        }
-      }
-      if (appAvailable) seenApps.add(appId)
-      lastAppId = appId || lastAppId
-    }
-
-    for (const [deviceId, name] of DEVICES) {
-      const item = data('devices')?.items?.find((entry) => entry.id === deviceId)
-      const connectedValue = item?.connected
-      const state = connectedValue == null ? 'unknown' : connectedValue ? 'connected' : 'disconnected'
-      const label = connectedValue == null ? unknown : connectedValue ? connected : disconnected
-      const row = find(`[data-device="${deviceId}"]`)
-      row.dataset.state = state
-      const icon = row.querySelector('.al-device__icon')
-      if (icon) {
-        icon.dataset.state = state
-        const mark = icon.querySelector('.al-device__state')
-        const wanted = connectedValue == null ? '' : connectedValue ? '04-connesso' : '05-scollegato'
-        if ((mark?.getAttribute('src') || '').endsWith(wanted ? `${wanted}.png` : '') === false) {
-          if (wanted) {
-            if (!mark) {
-              const image = document.createElement('img')
-              image.className = 'al-device__state'
-              image.alt = ''
-              image.setAttribute('aria-hidden', 'true')
-              image.width = 14
-              image.height = 14
-              image.decoding = 'async'
-              icon.append(image)
-            }
-            const image = icon.querySelector('.al-device__state')
-            image.src = PIXEL(wanted)
-          } else mark?.remove()
-        }
-      }
-      setText(values.get(deviceId), label)
-    }
-
-    track = data('spotify')
-    const hasTrack = Boolean(track?.title)
-    const noActivity = !discord.length && !current && !hasTrack && (!hasSignal || (fresh('app') && fresh('spotify')))
-    root.dataset.empty = String(noActivity)
-    empty.hidden = !noActivity
-    stamps.hidden = noActivity || !hasSignal
-    direct.hidden = noActivity || !hasSignal || online == null
-    onair.hidden = noActivity || online !== true
-    main.hidden = noActivity || !hasSignal
-    appSection.hidden = noActivity || !hasSignal
-    music.hidden = noActivity || !hasTrack
-    const musicState = !track ? 'unknown' : !hasTrack ? 'idle' : track.isPlaying ? 'playing' : 'paused'
-    music.dataset.state = musicState
-    // 07 e 08: lo stato dell'ascolto, in forma e colore, accanto alla scritta.
-    const nextTrackKey = hasTrack ? `${musicState}:${track?.title || ''}` : musicState
-    if (nextTrackKey !== trackKey) {
-      trackKey = nextTrackKey
-      playstate.replaceChildren()
-      if (hasTrack) playstate.insertAdjacentHTML('afterbegin', pixel(track.isPlaying ? '07-in-ascolto' : '08-in-pausa', 'al-playstate__pixel'))
-      const label = document.createElement('span')
-      playstate.append(label)
-    }
-    setText(playstate.lastElementChild, !track ? unknown : !hasTrack ? idle : track.isPlaying ? playing : paused)
-    setText(trackLink, track?.title || '')
-    trackLink.hidden = !hasTrack
-    if (hasTrack && track.spotifyUrl) trackLink.href = track.spotifyUrl
-    else trackLink.removeAttribute('href')
-    setText(artists, track?.artists?.join(', ') || '')
-    setText(album, track?.album || '')
-    // 06: il nome dell'uscita audio, preceduto dalla cassa. Senza uscita non compare nulla.
-    const deviceLine = track?.deviceName ? `${deviceLabel}: ${track.deviceName}` : ''
-    setText(outputText, deviceLine)
-    if (deviceLine !== output.dataset.line) {
-      output.dataset.line = deviceLine
-      outputIcon.innerHTML = deviceLine ? pixel('06-uscita-audio', 'al-output__pixel') : ''
-    }
-    output.hidden = !deviceLine
-    const artwork = track?.artworkUrl || ''
-    if (artwork !== cover.getAttribute('src')) {
-      if (artwork) cover.src = artwork
-      else cover.removeAttribute('src')
-      cover.hidden = !artwork
-    }
-    // 09: senza copertina vera, la pila di dischi prende il suo posto.
-    const showStack = hasTrack && !artwork
-    stack.hidden = !showStack
-    if (showStack && !stack.hasChildNodes()) stack.innerHTML = pixel('09-coda-ascolto', 'al-record__stack-pixel')
-    cover.parentElement.hidden = !artwork
-    timeline.hidden = !track?.durationMs
-    anchor = track?.observedAt || sections.spotify?.updatedAt || 0
-    syncTick()
-
-    const activeDevices = [
-      ['desktop', 'active_on_discord_desktop'],
-      ['web', 'active_on_discord_web'],
-      ['mobile', 'active_on_discord_mobile'],
-    ].filter(([, property]) => profile?.[property])
-    const nextDevicesKey = activeDevices.map(([deviceId]) => deviceId).join('|')
-    if (nextDevicesKey !== devicesKey) {
-      devicesKey = nextDevicesKey
-      presenceDevices.replaceChildren()
-      for (const [deviceId] of activeDevices) {
-        const chip = document.createElement('span')
-        chip.className = 'al-device-chip'
-        chip.dataset.device = deviceId
-        const icon = document.createElement('span')
-        icon.className = 'al-device-chip__icon'
-        icon.setAttribute('aria-hidden', 'true')
-        icon.innerHTML = icons[deviceId] || deviceIcons[deviceId] || ''
-        chip.append(icon, document.createTextNode(deviceLabels[deviceId] || deviceId))
-        presenceDevices.append(chip)
-      }
-    }
-    foot.hidden = !activeDevices.length
-    setText(values.get('active-on'), custom.activeOn || 'Active on')
+      return row
+    }))
   }
 
-  cover.addEventListener('error', () => {
-    cover.hidden = true
-    cover.removeAttribute('src')
-    // Se la copertina non arriva, la pila dei dischi resta al suo posto.
-    const showStack = Boolean(track?.title)
-    stack.hidden = !showStack
-    if (showStack && !stack.hasChildNodes()) stack.innerHTML = pixel('09-coda-ascolto', 'al-record__stack-pixel')
-    cover.parentElement.hidden = !showStack
-  })
-  const visibility = () => { syncTick(); refreshAppTime() }
-  document.addEventListener('visibilitychange', visibility)
-  render(null)
-  const appClock = setInterval(refreshAppTime, 1000)
-  const unsubscribe = ascoltaAttivita(render)
-  const unsubscribePresence = onPresence?.(() => render(lastSnapshot))
+  function render(value, change = false) {
+    snapshot = value
+    const data = key => {
+      const section = value?.sections?.[key]
+      return section?.fresh && section.expiresAt > Date.now() ? section.data : null
+    }
+    const profile = presence(), status = profile?.discord_status
+    const where = data('location')?.value, on = data('pc')?.online, sensors = data('sensors')
+    const state = sensors?.presence
+    pc.hidden = on == null && !state
+    const pcState = state || (on ? 'on' : 'off')
+    if (pc.dataset.state !== pcState) pc.dataset.state = pcState
+    text(pc, ({ active, away, back })[state] || (on ? online : offline))
+    place.hidden = !where
+    text(place.lastElementChild, where === 'ufficio' ? office : out)
+    discord.hidden = !status || status === 'offline' || status === 'invisible' || (compact && !pc.hidden)
+    if (status) {
+      const label = testi().status?.[status] || status
+      text(discord.lastElementChild, label)
+      discord.title = `Discord · ${label}`
+      discord.setAttribute('aria-label', discord.title)
+    }
+    renderApp(data('app'))
+    if (!compact) renderGames(profile)
+    if (full) {
+      renderSensors(sensors)
+      renderDevices(data('devices')?.items)
+    }
+    const track = data('spotify')
+    music.update(track?.title ? track : null, value?.sections?.spotify, change)
+    $('.al-empty').hidden = !!(track?.title || !app.hidden || !games.hidden || !deviceBox.hidden || !sensorList.hidden)
+    sync()
+  }
+  const stop = ascoltaAttivita(render)
+  const stopPresence = onPresence?.(() => render(snapshot))
   return () => {
-    stopTick()
-    clearInterval(appClock)
-    document.removeEventListener('visibilitychange', visibility)
-    unsubscribe()
-    unsubscribePresence?.()
+    destroyed = true
+    stop()
+    stopPresence?.()
+    observer?.disconnect()
+    music.destroy()
+    if (clocks.delete(tick)) schedule()
   }
 }

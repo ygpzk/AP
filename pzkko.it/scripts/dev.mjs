@@ -9,6 +9,16 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const radice = join(dirname(fileURLToPath(import.meta.url)), '..')
 const pub = join(radice, 'public')
 const porta = +(process.argv[2] || 5080)
+let preview, isPreviewRequest
+if (process.platform === 'win32' && process.env.ACTIVITY_STATE_FILE && process.env.ACTIVITY_CONFIG && process.env.ACTIVITY_PREVIEW !== '0') {
+  const local = await import('./activity-preview.mjs')
+  const config = JSON.parse(readFileSync(process.env.ACTIVITY_CONFIG, 'utf8'))
+  preview = local.createPreview({
+    web: config.spotifySource === 'web',
+    cacheFile: join(dirname(process.env.ACTIVITY_STATE_FILE), 'spotify-covers.json'),
+  })
+  isPreviewRequest = local.isPreviewRequest
+}
 // il segreto resta sul pc: si legge dal file del server, non si scrive da nessuna parte
 const conf = process.env.PZKKO_SERVER_CONFIG || 'D:/pzkko-server/config/config.json'
 if (!process.env.PZKKO_SERVER_SECRET && existsSync(conf)) {
@@ -65,6 +75,7 @@ createServer(async (req, res) => {
       if (req.method !== 'GET' && req.method !== 'HEAD') req.body = await leggiCorpo(req)
       if (!funzioni.has(f)) funzioni.set(f, (await import(pathToFileURL(f))).default)
       req.query = Object.fromEntries(u.searchParams)
+      if (api[1] === 'activity' && preview && isPreviewRequest(req)) req.previewActivity = preview
       return await funzioni.get(f)(req, res)
     } catch (e) { console.error(e); res.writeHead(e.statusCode || 500, SICUREZZA); return res.end('{"ok":false}') }
   }

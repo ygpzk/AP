@@ -20,6 +20,7 @@
 // Il biglietto (.lab-pip) è lo stesso nella pagina e nella finestra staccata: un pezzo di codice solo.
 import { esc, ferma, data } from '../utils.js'
 import { pixel, lumaca, sfumatura, sceneDi, inPrimoPiano, nomeStato, tonoStato, spia, suoni, codice39, testo39, CARTELLA } from '../comuni.js'
+import { immagine as immagineVetrina } from '../../vetrina.js'
 
 const T = {
   it: {
@@ -38,7 +39,8 @@ const T = {
     luogo: 'luogo',
     data: 'data',
     messaggio: 'messaggio',
-    gioco: 'gioco',
+    cosaFa: 'attività',
+    alComputer: 'al computer',
     ufficio: 'ufficio',
     giro: 'in giro',
     condizioni: 'Biglietto valido sempre. Non cedibile. La direzione non risponde dei ritardi della chiocciola.',
@@ -64,7 +66,8 @@ const T = {
     luogo: 'place',
     data: 'date',
     messaggio: 'message',
-    gioco: 'game',
+    cosaFa: 'activity',
+    alComputer: 'at the computer',
     ufficio: 'office',
     giro: 'out and about',
     condizioni: 'Ticket valid forever. Non-transferable. Management is not liable for snail delays.',
@@ -87,7 +90,9 @@ const SIGLE = { online: 'ON', idle: 'IDLE', dnd: 'DND', offline: 'OFF' }
 const GIRO = 6000 // ogni quanto, se le scene vere sono più d'una, sul vetro si passa alla successiva
 const TERRACOTTA = ['#e8853a', '#c96a00', '#8f3d00', '#e8853a'] // il guscio quando una copertina non c'è
 
-const immagine = (id) => esc('/api/vetrina/?img=' + encodeURIComponent(id))
+// Le icone e le copertine passer dalla stessa risoluzione di vetrina.js: gli id esadecimali vanno su
+// /api/activity-icon?icon= (il ponte /api/vetrina/?img= può essere giù), gli URL https restano quelli.
+const immagine = (id) => esc(immagineVetrina(id))
 const campo = (etichetta, valore, classe = '') => `<div class="lab-pip__campo${classe ? ` ${classe}` : ''}"><small>${esc(etichetta)}</small>${valore}</div>`
 
 /** Il lumacotchi: la scocca, il vetro vivo nel buco dello schermo, e i tre tasti di gomma sopra le loro sedi. */
@@ -138,6 +143,9 @@ function biglietto(a, lang, puoStaccare) {
       ${lumaca('lab-pip__lumachina lab-pip__lumachina--ferma')}
     </div>`
   }
+  // l'attività dedicata: il gioco Discord se c'è, altrimenti il programma in primo piano sul pc.
+  // È il campo «attività»: dice cosa sta facendo pzkko adesso, in una riga sola.
+  const attivita = a.gioco?.name || su?.n || ''
   const apps = a.apps.length
     ? `<ul class="lab-pip__apps">${a.apps.slice(0, 8).map((x) => `<li${x.su ? ' data-su="1"' : ''}>${x.i
         ? `<img src="${immagine(x.i)}" alt="" loading="lazy">`
@@ -163,7 +171,7 @@ function biglietto(a, lang, puoStaccare) {
         <div class="lab-pip__oggetto">${coso(sceneDi(a)[0], lang, puoStaccare)}</div>
         <div class="lab-pip__resto">
           ${a.custom?.state ? campo(t(lang, 'messaggio'), `<p class="lab-pip__messaggio">${esc(a.custom.state)}</p>`) : ''}
-          ${a.gioco ? campo(t(lang, 'gioco'), `<b class="lab-pip__medio">${esc(a.gioco.name)}</b>${a.gioco.details ? `<p class="lab-pip__messaggio">${esc(a.gioco.details)}</p>` : ''}`) : ''}
+          ${attivita ? campo(t(lang, 'cosaFa'), `<b class="lab-pip__medio">${esc(attivita)}</b>${a.gioco?.details ? `<p class="lab-pip__messaggio">${esc(a.gioco.details)}</p>` : ''}`) : ''}
           ${ora}
           ${apps}
         </div>

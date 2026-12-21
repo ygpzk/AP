@@ -12,6 +12,8 @@
 // vede o la pagina è in secondo piano; con «movimento ridotto» resta un
 // fotogramma fisso.
 
+import { inScrollActive, quandoFerma } from './pausa-scroll.js'
+
 const CELLA = 4
 const FPS = 20
 const R = Math.random
@@ -588,7 +590,7 @@ export function accendi(dentro, { quandoCambia, tema: fisso } = {}) {
 
   function giro(adesso) {
     raf = 0
-    if (spento || !visibile || fermo.matches) return
+    if (spento || !visibile || fermo.matches || inScrollActive()) return
     raf = requestAnimationFrame(giro)
     if (adesso - ultimo < 1000 / FPS - 2) return
     const dt = Math.min(0.1, (adesso - ultimo) / 1000 || 0.05)
@@ -596,7 +598,8 @@ export function accendi(dentro, { quandoCambia, tema: fisso } = {}) {
     t += dt
     fotogramma?.(t, dt)
   }
-  const parti = () => { if (!raf && !spento && visibile && !fermo.matches) { ultimo = performance.now(); raf = requestAnimationFrame(giro) } }
+  const parti = () => { if (!raf && !spento && visibile && !fermo.matches && !inScrollActive()) { ultimo = performance.now(); raf = requestAnimationFrame(giro) } }
+  const viaScroll = quandoFerma(() => parti()) // lo scroll è finito: la scena riparte
 
   function metti(nuovo, opzioni = {}) {
     if (!nuovo) return
@@ -635,6 +638,7 @@ export function accendi(dentro, { quandoCambia, tema: fisso } = {}) {
   function spegni() {
     spento = true
     cancelAnimationFrame(raf)
+    viaScroll()
     clearInterval(orologio)
     clearTimeout(cambio)
     occhio.disconnect()

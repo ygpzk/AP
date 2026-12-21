@@ -8,12 +8,13 @@ const DEVICE_NAMES = {
   epson: 'Epson',
   lg: 'LG',
 }
-const TTL = {
+export const TTL = {
   pc: 90_000,
   location: 90_000,
   devices: 90_000,
   app: 20_000,
   spotify: 30_000,
+  sensors: 30_000,
 }
 const MAX_OPEN_APPS = 10
 const now = () => Date.now()
@@ -61,6 +62,19 @@ function sinceTime(value, current) {
   return Number.isSafeInteger(value) && value > 0 && value < current + 30_000 ? value : null
 }
 
+function publicSensors(raw, current) {
+  const data = {}
+  if (['active', 'away', 'back'].includes(raw?.presence)) data.presence = raw.presence
+  if (['speakers', 'bluetooth', 'headphones'].includes(raw?.audio)) data.audio = raw.audio
+  if (sinceTime(raw?.since, current)) data.since = raw.since
+  for (const key of ['controller', 'fullscreen']) if (typeof raw?.[key] === 'boolean') data[key] = raw[key]
+  if (Number.isInteger(raw?.battery) && raw.battery >= 0 && raw.battery <= 100) {
+    data.battery = raw.battery
+    if (typeof raw.charging === 'boolean') data.charging = raw.charging
+  }
+  return Object.keys(data).length ? data : null
+}
+
 function section(data, updatedAt, ttl, current) {
   const at = time(updatedAt, current) ?? 0
   return {
@@ -71,10 +85,16 @@ function section(data, updatedAt, ttl, current) {
   }
 }
 
-function httpsUrl(value, host) {
+// Copertine: Spotify (i.scdn.co), Apple (is*.mzstatic.com) o Deezer
+// (cdn-images.dzcdn.net), da cui il collector risolve l'immagine quando la
+// fonte è il titolo della finestra.
+const ARTWORK_HOST = /^is\d{1,2}(-ssl)?\.mzstatic\.com$/
+const DEEZER_ARTWORK_HOST = /^([a-z]-)?cdns?-images\.dzcdn\.net$/
+function artworkUrl(value) {
   try {
     const url = new URL(value)
-    return url.protocol === 'https:' && url.hostname === host ? url.href : null
+    if (url.protocol !== 'https:') return null
+    return url.hostname === 'i.scdn.co' || ARTWORK_HOST.test(url.hostname) || DEEZER_ARTWORK_HOST.test(url.hostname) ? url.href : null
   } catch {
     return null
   }
@@ -131,6 +151,7 @@ export function cleanSnapshot(input, current = now()) {
     : previousPlace
 
   const pcData = source.pc?.data
+  const sensors = publicSensors(source.sensors?.data, current)
   const appSource = source.app?.data
   const appData = appSource?.foreground ?? appSource
   const foreground = cleanApp(appData, 'unknown')
@@ -139,13 +160,13 @@ export function cleanSnapshot(input, current = now()) {
   const artists = Array.isArray(spotifyData?.artists)
     ? spotifyData.artists.map((artist) => clampText(artist, 60)).filter(Boolean).slice(0, 5)
     : []
-  const artwork = httpsUrl(spotifyData?.artworkUrl, 'i.scdn.co')
+  const artwork = artworkUrl(spotifyData?.artworkUrl)
   const spotifyLink = spotifyUrl(spotifyData?.spotifyUrl)
   const durationMs = Number.isSafeInteger(spotifyData?.durationMs)
     ? Math.max(0, Math.min(86_400_000, spotifyData.durationMs))
     : 0
   const progressMs = Number.isSafeInteger(spotifyData?.progressMs)
-    ? Math.max(0, Math.min(durationMs, spotifyData.progressMs))
+    ? Math.max(0, Math.min(durationMs || 86_400_000, spotifyData.progressMs))
     : 0
 
   return {
@@ -161,6 +182,7 @@ export function cleanSnapshot(input, current = now()) {
       ),
       location: section({ value: locationValue }, placeTime, TTL.location, current),
       devices: section({ items: devices }, deviceTime, TTL.devices, current),
+      ...(sensors ? { sensors: section(sensors, source.sensors.updatedAt, TTL.sensors, current) } : {}),
       app: section(
         foreground
           ? {

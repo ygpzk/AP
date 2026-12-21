@@ -9,12 +9,9 @@ import { I18N, LINGUE, caricaLingua } from './i18n.js'
 import { ICONS } from './icons.js'
 import { MEDIA } from './media.js'
 import { mountFrame, mountParallax, mountEffect } from './fx.js'
-import { ascolta as ascoltaVetrina, vetrina, immagine } from './vetrina.js'
 import * as chiSono from './chisono.js'
-import { creaAdesso } from './adesso.js'
-import { creaArte } from './adesso-arte.js'
+import { monta as montaAdesso } from './adesso-live.js'
 import { provare } from './provare.js'
-import { avviaFesta } from './festa.js'
 // (27.11) le miniature vive: ogni copertina .art[data-mini] la disegna miniature/<chiave>.js (motore in miniature/index.js)
 import { avvia as avviaMiniature } from './miniature/index.js'
 avviaMiniature()
@@ -109,7 +106,7 @@ const profile = structuredClone(CONFIG.profile)
 // (26.11) le voci che config.js tiene ferme: non le cambia né Lanyard né il profilo pubblico
 const fisso = (k) => Array.isArray(profile.fisso) && profile.fisso.includes(k)
 const collectibles = structuredClone(COLLECTIBLES)
-let presence = null, presenceAt = 0
+let presence = null
 const liveListeners = new Set() // lo Studio e chi altro vuole la presenza senza aprire un altro socket
 const t = () => I18N[lang]
 const ui = () => t().ui
@@ -452,8 +449,6 @@ function setFavicon(url) {
 }
 
 // ─── attività dal vivo ───────────────────────────────────────────────────────
-// (26.11) la musica e i giochi ora vivono in adesso.js: qui sotto restano solo
-// le scritte della vetrina (VTX) e gli agganci. Niente innerHTML a ogni cambio.
 // le scritte della vetrina: non hanno una voce nei nove file i18n
 const VTX = {
   it: { app: 'Aperte sul PC', su: 'in primo piano', luogo: { ufficio: 'in ufficio', giro: 'in giro per il mondo' } },
@@ -467,74 +462,15 @@ const VTX = {
   zh: { app: '电脑上打开的应用', su: '在最前面', luogo: { ufficio: '在办公室', giro: '在世界某处' } },
 }
 const vtx = () => VTX[lang] || VTX.en
-const I_LUOGO = {
-  ufficio: svg('<path d="M12 21.500s-7-6.300-7-11.800a7 7 0 0 1 14 0c0 5.500-7 11.800-7 11.800z"/><circle cx="12" cy="9.700" r="2.600"/>', { s: 14, w: 2.2 }),
-  giro: svg('<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.300 15.300 0 0 1 4 10 15.300 15.300 0 0 1-4 10 15.300 15.300 0 0 1-4-10 15.300 15.300 0 0 1 4-10z"/>', { s: 14, w: 2.2 }),
-}
-// (26.11) il riquadro «ADESSO» e l'attività della scheda vivono in adesso.js:
-// nodi a chiave, niente innerHTML a ogni cambio, così le transizioni possono restare.
-// (il vestito del riquadro è in adesso-arte.js: il cartoncino, i timbri, gli adesivi. Le sue due scritte, nove lingue)
-const VTX_ARTE = {
-  it: { voce: 'in diretta dal mio pc', spento: 'pc spento' },
-  en: { voce: 'live from my pc', spento: 'pc off' },
-  es: { voce: 'en directo desde mi pc', spento: 'pc apagado' },
-  fr: { voce: 'en direct de mon pc', spento: 'pc éteint' },
-  de: { voce: 'live von meinem PC', spento: 'PC aus' },
-  pt: { voce: 'em direto do meu pc', spento: 'pc desligado' },
-  ru: { voce: 'прямо с моего ПК', spento: 'ПК выключен' },
-  ja: { voce: 'PCからライブ中', spento: 'PCオフ' },
-  zh: { voce: '我的电脑实况', spento: '电脑已关机' },
-}
-const adesso = creaAdesso({
-  arte: creaArte({ testi: () => VTX_ARTE[lang] || VTX_ARTE.en, locale: () => locale(), reduced }),
-  testi: () => ({
-    now: ui().now, live: ui().live, nothing: ui().nothing,
-    by: ui().by, on: ui().on, elapsed: ui().elapsed,
-    listening: ui().listening, act: ui().act,
-    activeOn: ui().activeOn, devices: ui().devices, status: t().status,
-    app: vtx().app, su: vtx().su, luogo: vtx().luogo,
-  }),
-  icone: {
-    desktop: I.desktop,
-    game: I.game,
-    gameBig: I.game.replace('width="14" height="14"', 'width="34" height="34"'),
-    spotify: brand('spotify', { light: '169c46' }),
-    luogo: I_LUOGO,
-    device: { desktop: I.desktop, web: I.web, mobile: I.mobile },
-  },
-  coloreStato: (st) => STATUS_COLOR[st] ?? STATUS_COLOR.offline,
-  immagine,
-  asset: assetUrl,
-  clock,
-  presenza: () => presence,
-  vetrina: () => vetrina(),
-  reduced,
-})
-// (26.11) quando Spotify suona la pagina diventa il club: la copertina tinge il
-// muro, in cima passa la striscia del brano e a ogni cambio scende il palco.
-// Senza musica non monta niente: la pagina resta quella di sempre, a costo zero.
-avviaFesta({ reduced, testi: () => ({ live: ui().live }) })
-
-function iconaLive(nome) {
-  const percorsi = {
-    desktop: '<rect x="5" y="7" width="38" height="25" rx="2"/><path d="M19 39h10m-5-7v7M9 27h30"/>',
-    web: '<circle cx="24" cy="24" r="19"/><path d="M5 24h38M24 5c6 6 8 12 8 19s-2 13-8 19c-6-6-8-12-8-19s2-13 8-19Z"/>',
-    mobile: '<rect x="13" y="4" width="22" height="40" rx="4"/><path d="M20 9h8m-7 29h6"/>',
-  }
-  const d = percorsi[nome]
-  return d ? `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>` : ''
-}
-// La stessa vista «adesso» in Attività e sotto Giugnoh: il feed tecnico resta quello
-// condiviso, mentre timbro e dispositivi Discord seguono la presenza Lanyard.
-function activityOptions(compact) {
+// Lo stesso cartoncino nel profilo, in Bacheca e in Attività.
+function activityOptions(view) {
   return {
     lang,
     brand,
-    compact,
+    view, assetUrl,
     presence: () => presence,
     onPresence: (fn) => { liveListeners.add(fn); return () => liveListeners.delete(fn) },
-    testi: () => ({ activeOn: ui().activeOn, devices: ui().devices, status: t().status, act: ui().act }),
-    icons: { desktop: iconaLive('desktop'), web: iconaLive('web'), mobile: iconaLive('mobile') },
+    testi: () => ({ status: t().status, act: ui().act }),
   }
 }
 // La scheda laterale e la pagina Attività montano la stessa vista del nuovo
@@ -548,12 +484,7 @@ function renderCardActivity() {
     stopCardActivity = null
     cardActivityHost = root
     cardActivityLang = lang
-    import('./adesso-live.js').then(({ monta }) => {
-      if (cardActivityHost === root) stopCardActivity = monta(root, activityOptions(true))
-    }).catch((error) => {
-      if (cardActivityHost === root) { root.textContent = ui().nothing; cardActivityHost = null }
-      console.error(error)
-    })
+    stopCardActivity = montaAdesso(root, activityOptions('compact'))
   }
 }
 
@@ -780,6 +711,7 @@ function showTab(k, { focus = false, url = true } = {}) {
   const changed = k !== activeTab
   const go = () => {
     if (k !== 'activity') chiudiActivity()
+    if (k !== 'board') { stopBoardActivity?.(); stopBoardActivity = null }
     activeTab = k
     for (const b of $$('.tab')) { const on = b.dataset.tab === k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1 }
     moveInk()
@@ -809,6 +741,7 @@ $('#tabs').addEventListener('keydown', (e) => {
   if (e.key === 'End') { e.preventDefault(); showTab(TABS.at(-1), { focus: true }) }
 })
 
+let stopBoardActivity = null
 function renderBoard() {
   const u = ui()
   const feat = PROJECTS.find((p) => p.featured && MEDIA[p.key]) || PROJECTS.find((p) => MEDIA[p.key]) || PROJECTS[0], tx = projText(feat.key)
@@ -850,7 +783,8 @@ function renderBoard() {
   // la zona «da provare» (comportamento in provare.js): le passiamo i pezzi che le servono
   provare.monta($('#annunci', root), { APPS, provate, provata, isNew, appDi, seme, flyerHtml, tesseraHtml, spot, esc, reduced, canHover, heavy, occupato, attivo: () => activeTab === 'board', I })
   const nw = $('#now-widget', root)
-  if (nw) adesso.widget(nw)
+  stopBoardActivity?.()
+  stopBoardActivity = montaAdesso(nw, activityOptions('board'))
   const ig = $('#ig-card', root)
   if (ig) import('./ig.js').then((m) => m.monta(ig, { lang })).catch((e) => console.error(e))
   // «chi sono» vivo (26.11): la scena di quello che sta facendo sul pc; a riposo, la bio di sempre
@@ -910,21 +844,14 @@ function renderActivity() {
     panel.innerHTML = '<div class="adesso-live"></div><div class="activity-extra"></div>'
     const host = activityHost = panel.firstElementChild
     activityLang = lang
-    host.textContent = ui().now
-    import('./adesso-live.js').then(({ monta }) => {
-      if (host === activityHost) stopActivity = monta(host, activityOptions(false))
-    }).catch((error) => {
-      if (host === activityHost) { host.textContent = ui().nothing; activityHost = null }
-      console.error(error)
-    })
+    stopActivity = montaAdesso(host, activityOptions('full'))
   }
   const u = ui()
   const custom = presence?.activities?.find((x) => x.type === 4)
-  const ago = presenceAt ? new Intl.RelativeTimeFormat(locale(), { numeric: 'auto' }).format(-Math.round((Date.now() - presenceAt) / 1000 / 60), 'minute') : ''
   panel.lastElementChild.innerHTML = `<div class="grid2">
     ${custom && (custom.state || custom.emoji) ? `<div class="widget span2 rise" style="--i:1"><div class="widget__h"><span>${esc(u.customStatus)}</span></div><p class="quote">${emojiHtml(custom.emoji, 48)}${custom.emoji && custom.state ? ' ' : ''}${esc(custom.state ?? '')}</p></div>` : ''}
     ${renderCollection()}
-  </div>${ago ? `<p class="fine">${esc(u.updatedAgo)} ${esc(ago)} · Lanyard</p>` : ''}`
+  </div>`
 }
 function renderSocial() {
   const u = ui()
@@ -1009,9 +936,6 @@ document.addEventListener('click', (e) => {
 // i tasti d'app dell'accesso (l'invito, le novità): il riquadro si chiude e l'app si apre qui
 document.addEventListener('pzkko-apri', (e) => { const a = e.detail?.app; if (typeof a !== 'string' || !/^(qui:[a-z:]+|\/[a-z])/.test(a)) return; e.preventDefault(); lancia(a) })
 
-// (26.11) le barre del brano e i tempi dei giochi avanzano da sole dentro adesso.js
-// (un solo rAF, fermo quando non serve e quando la scheda è nascosta)
-
 // ─── la scheda del progetto ──────────────────────────────────────────────────
 let modal = null
 function openProject(key, { from = null, push = true } = {}) {
@@ -1065,7 +989,16 @@ function openProject(key, { from = null, push = true } = {}) {
     i = Math.max(0, Math.min(slides.length - 1, i))
     if (i === index) return
     index = i
-    for (const d of $$('[data-go]', root)) { const on = +d.dataset.go === i; d.setAttribute('aria-current', on); if (on) d.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: reduced ? 'auto' : 'smooth' }) }
+    for (const d of $$('[data-go]', root)) {
+      const on = +d.dataset.go === i
+      d.setAttribute('aria-current', on)
+      // solo la fila delle miniature scorre in orizzontale: scrollIntoView trascinerebbe
+      // su e giù anche la finestra (e su telefono la pagina rimbalza mentre scorri le slide)
+      if (on && d.parentElement) {
+        const fila = d.parentElement, r = d.getBoundingClientRect(), fr = fila.getBoundingClientRect()
+        if (fila.scrollWidth > fila.clientWidth + 1) fila.scrollTo({ left: fila.scrollLeft + (r.left - fr.left) - (fr.width - r.width) / 2, behavior: reduced ? 'auto' : 'smooth' })
+      }
+    }
     const s = slides[i]
     if (capEl) capEl.innerHTML = `<b>${i + 1} / ${slides.length}</b>${esc(s.video ? u.video : cap(s.cap))}`
     const prev = $('.pv__nav--prev', root), next = $('.pv__nav--next', root)
@@ -1405,9 +1338,7 @@ function applyLang() {
 function onPresence(d) {
   if (!d || !d.discord_user) return
   presence = d
-  presenceAt = Date.now()
   renderCard()
-  adesso.aggiorna()
   chiSono.presenza(d.discord_status)
   if (activeTab === 'activity') renderActivity()
   for (const f of liveListeners) { try { f(d) } catch (e) { console.error(e) } }
@@ -1519,21 +1450,26 @@ function placeCard() {
   const h = card.offsetHeight
   card.style.setProperty('--card-top', `${Math.round(h + top + 20 > innerHeight ? Math.min(top, innerHeight - h - 20) : top)}px`)
 }
-let ticking = false
+let ticking = false, panelTop = 0
+// la posizione del pannello la misuriamo una volta (e quando cambia il layout): durante lo
+// scroll confrontare scrollY con un numero è gratis, getBoundingClientRect a ogni fotogramma
+// forzerebbe il layout e su telefono si sente
+function misuraPanel() { panelTop = $('#panel').getBoundingClientRect().top + scrollY }
 function onScroll() {
   if (ticking) return
   ticking = true
   requestAnimationFrame(() => {
     ticking = false
     const bar = $('#bar'), panel = $('#panel')
-    bar.classList.toggle('is-stuck', panel.scrollTop > 0 || panel.getBoundingClientRect().top < -1)
+    bar.classList.toggle('is-stuck', panel.scrollTop > 0 || scrollY > panelTop + 1)
   })
 }
+misuraPanel()
 addEventListener('scroll', onScroll, { passive: true })
 $('#panel').addEventListener('scroll', onScroll, { passive: true })
-addEventListener('resize', () => { placeCard(); moveInk() })
-new ResizeObserver(placeCard).observe($('#card'))
-document.fonts?.ready.then(() => { moveInk() })
+addEventListener('resize', () => { placeCard(); moveInk(); misuraPanel() })
+new ResizeObserver(() => { placeCard(); misuraPanel() }).observe($('#card'))
+document.fonts?.ready.then(() => { moveInk(); misuraPanel() })
 
 // ─── il conto (19.11): si entra con l'email e un codice, niente password (accesso/accesso.js). Nella scheda c'è il tasto:
 // verde «Entra» per chi non ha un conto, il nome e i $pzk per chi è dentro (col menu: novità, regalo di instagram, esci).
@@ -1607,12 +1543,6 @@ applyLang()
 mountParallax($('#card'))
 mountFx()
 connectLanyard()
-// la vetrina: a ogni cambio si aggiornano l'attività della scheda e il riquadro «adesso»
-// (i nodi restano quelli: le transizioni possono sopravvivere)
-ascoltaVetrina(() => {
-  renderCardActivity()
-  adesso.aggiorna()
-})
 loadProfile()
 setInterval(loadProfile, 10 * 60 * 1000)
 if (first.proj) openProject(first.proj, { push: false })

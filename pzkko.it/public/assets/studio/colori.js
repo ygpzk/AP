@@ -1,7 +1,9 @@
-// I colori veri di una copertina (26.11.2026): si legge l'immagine dal ponte
-// /api/vetrina/?img=, si riduce a 40 × 40, si raggruppano i pixel simili e si
-// tengono i cinque colori più presenti e vivi. Niente servizi di terzi, niente
-// immagini rimandate altrove: il risultato resta in memoria per un giorno.
+// I colori veri di una copertina (26.11.2026): si legge l'immagine dalla stessa risoluzione di vetrina.js
+// (gli id esadecimali vanno su /api/activity-icon?icon=, il ponte /api/vetrina/?img= può essere giù),
+// si riduce a 40 × 40, si raggruppano i pixel simili e si tengono i cinque colori più presenti e vivi.
+// Niente servizi di terzi, niente immagini rimandate altrove: il risultato resta in memoria per un giorno.
+import { immagine } from '../vetrina.js'
+
 const cache = new Map()
 const GIORNO = 864e5
 const hex2 = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')
@@ -45,7 +47,9 @@ function tela(w, h) {
 }
 
 async function leggi(id) {
-  const r = await fetch(`/api/vetrina/?img=${encodeURIComponent(id)}`, { cache: 'force-cache' })
+  const url = immagine(id)
+  if (!url) throw new Error('copertina senza indirizzo')
+  const r = await fetch(url, { cache: 'force-cache' })
   if (!r.ok) throw new Error(`copertina ${r.status}`)
   const bmp = await bitmap(await r.blob())
   const c = tela(40, 40)

@@ -20,6 +20,8 @@ const IMMAGINI = [
   'https://media.discordapp.net',
   'https://images.igdb.com',
   'https://i.scdn.co',
+  'https://*.mzstatic.com',
+  'https://*.dzcdn.net',
   'https://dcdn.dstn.to',
   'https://tile.openstreetmap.org',
   'https://thumb.wikimedia.org',
