@@ -107,7 +107,10 @@
   color-scheme: dark;
 }
 
-html { min-height: 100%; background: var(--page); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { min-height: 100%; background: var(--page); -webkit-text-size-adjust: 100%; }
+/* lo scroll animato solo sul computer: su telefono gli salti morbidi di scrollIntoView
+   e delle ancore fanno rimbalzare la pagina mentre si scorre col dito */
+@media (min-width: 900px) { html { scroll-behavior: smooth; } }
 html, body { overflow-x: clip; }
 /* niente barre di scorrimento in nessuna pagina: lo scroll resta (rotella, dito,
    tastiera), le barre proprio non si vedono */
@@ -273,8 +276,12 @@ a.conn:hover { background: var(--box-2); }
   background: linear-gradient(color-mix(in oklab, var(--ov) 80%, var(--modal-bg)), color-mix(in oklab, var(--ov) 34%, var(--modal-bg)) 320px); }
 .bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; padding: 0 20px; border-radius: 18px 18px 0 0;
   background: color-mix(in oklab, var(--ov) 80%, var(--modal-bg)); border-bottom: 1px solid var(--line); }
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .bar { background: color-mix(in oklab, color-mix(in oklab, var(--ov) 80%, var(--modal-bg)) 86%, transparent); backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5); }
+/* il vetro smerigliato della barra solo sul computer: su telefono il blur di una barra
+   agganciata si ridisegna a ogni fotogramma dello scroll e lo fa scattare */
+@media (min-width: 900px) {
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .bar { background: color-mix(in oklab, color-mix(in oklab, var(--ov) 80%, var(--modal-bg)) 86%, transparent); backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5); }
+  }
 }
 .bar.is-stuck { border-radius: 0 0 14px 14px; box-shadow: var(--shadow-sm); }
 .tabs { position: relative; display: flex; gap: 26px; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
