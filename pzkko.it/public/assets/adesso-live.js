@@ -77,6 +77,35 @@ function mulberry32(seed) {
 const colorDistance = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2])
 const rgb = (color) => `rgb(${color[0]} ${color[1]} ${color[2]})`
 
+// Un colore CSS (rgb(...) o hsl(...)) -> [r, g, b]: serve per pesare la tinta del foglio.
+const parseColor = (color) => {
+  const value = String(color).trim()
+  const rgbParts = value.match(/^rgba?\(([^)]+)\)$/)?.[1].split(/[\s,/]+/).filter(Boolean).map(parseFloat)
+  if (rgbParts?.length >= 3 && rgbParts.slice(0, 3).every(Number.isFinite)) return rgbParts.slice(0, 3)
+  const hslParts = value.match(/^hsla?\(([^)]+)\)$/)?.[1].split(/[\s,/]+/).filter(Boolean)
+  if (!hslParts?.length) return null
+  const [h, s, l] = [parseFloat(hslParts[0]), parseFloat(hslParts[1]) / 100, parseFloat(hslParts[2]) / 100]
+  if (![h, s, l].every(Number.isFinite)) return null
+  const c = (1 - Math.abs(2 * l - 1)) * s
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1))
+  const m = l - c / 2
+  let r = 0, g = 0, b = 0
+  if (h < 60) [r, g, b] = [c, x, 0]
+  else if (h < 120) [r, g, b] = [x, c, 0]
+  else if (h < 180) [r, g, b] = [0, c, x]
+  else if (h < 240) [r, g, b] = [0, x, c]
+  else if (h < 300) [r, g, b] = [x, 0, c]
+  else [r, g, b] = [c, 0, x]
+  return [(r + m) * 255, (g + m) * 255, (b + m) * 255]
+}
+// Luminanza percepita media dei colori: sotto ~0.42 la scritta sul foglio va chiara, non nera.
+const isDarkPalette = (colors) => {
+  const parsed = colors.map(parseColor).filter(Boolean)
+  if (!parsed.length) return false
+  const media = parsed.reduce((somma, [r, g, b]) => somma + (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255, 0) / parsed.length
+  return media < 0.42
+}
+
 // Palette dalla copertina: tre colori distinti campionati su una miniatura.
 // Le copertine sono servite con CORS aperto (mzstatic e scdn), quindi il
 // canvas non si sporca; se qualcosa va storto vale il fallback dal seed.
@@ -182,7 +211,7 @@ export function monta(root, {
       <div class="al-main">
         <div class="al-app">
           <h3 class="al-section-title al-app__head">
-            <span class="al-app__title">${pixel('03-sessione-lavoro', 'al-app__session')}<span>${openOnPc}</span></span>
+            <span class="al-app__title">${openOnPc}</span>
             <span class="al-app__leader" aria-hidden="true"></span>
             <span class="al-app__count" data-value="app-count">0</span>
           </h3>
@@ -203,10 +232,10 @@ export function monta(root, {
           <div class="al-record"><img alt="" width="112" height="112" decoding="async" loading="lazy" hidden><span class="al-record__stack" aria-hidden="true"></span></div>
           <div class="al-track__lines"><b><a target="_blank" rel="noopener noreferrer"></a></b><span class="al-artists"></span><span class="al-album"></span><span class="al-output"><span class="al-output__icon" aria-hidden="true"></span><span class="al-output__text"></span></span></div>
         </div>
-        <div class="al-groove" aria-hidden="true"></div>
         <div class="al-timeline" hidden><div class="al-timeline__track"><div class="al-timeline__fill"></div></div><small>${pixel('11-tempo-trascorso', 'al-timeline__pixel')}<span class="al-timeline__clock"></span></small></div>
       </div>
       <footer class="al-foot" hidden><span data-value="active-on"></span><div class="al-presence-devices"></div></footer>
+      <img class="al-sticker" alt="" aria-hidden="true" hidden decoding="async">
     </article>`
 
   const find = (selector) => root.querySelector(selector)
@@ -217,6 +246,7 @@ export function monta(root, {
     if (element) element.dataset.state = state
     setText(values.get(key), value)
   }
+  const card = find('.al-card')
   const stamp = find('.al-live'), empty = find('.al-empty')
   const discordSection = find('.al-discord'), gamesBox = find('.al-games')
   const stamps = find('.al-stamps'), direct = find('.al-direct'), onair = find('.al-onair')
@@ -227,7 +257,7 @@ export function monta(root, {
   const trackLink = find('.al-track__lines a'), artists = find('.al-artists'), album = find('.al-album')
   const output = find('.al-output'), outputIcon = find('.al-output__icon'), outputText = find('.al-output__text')
   const cover = find('.al-record img'), stack = find('.al-record__stack'), timeline = find('.al-timeline'), bar = find('.al-timeline__fill'), times = find('.al-timeline__clock')
-  const groove = find('.al-groove')
+  const sticker = find('.al-sticker')
   const symbols = find('.al-symbols')
   let track = null, anchor = 0, frame = 0, logoKey = null, devicesKey = '', discordKey = '', appKey = '', lastAppId = null
   let openAppsKey = null
@@ -376,32 +406,15 @@ export function monta(root, {
   // Cambio brano: la copertina uscente scivola via mentre quella nuova entra.
   // L'animazione dura poco; la memoria del brano precedente resta per
   // SONG_MEMORY_MS e poi si svuota da sola.
-  // Il cartone colorato sotto la canzone: macchie e particelle calcolate dal
-// seed del brano, colori presi dalla copertina (o dal seed se manca).
+  // La sezione Spotify si ri-anima a ogni brano e si tinge con la palette
+  // della copertina (o con una tavolozza dal seed del brano se manca).
   function seedGroove(key, artworkUrl) {
     grooveKey = key
     grooveSeed = hash32(key)
     grooveArtwork = artworkUrl || ''
-    const rng = mulberry32(grooveSeed)
-    groove.style.setProperty('--m1x', `${10 + rng() * 35}%`)
-    groove.style.setProperty('--m1y', `${10 + rng() * 80}%`)
-    groove.style.setProperty('--m2x', `${55 + rng() * 40}%`)
-    groove.style.setProperty('--m2y', `${10 + rng() * 80}%`)
-    groove.replaceChildren()
-    const count = 5 + Math.floor(rng() * 3)
-    for (let i = 0; i < count; i++) {
-      const particle = document.createElement('span')
-      particle.className = 'al-groove__particle'
-      particle.style.setProperty('--x', `${(rng() * 100).toFixed(1)}%`)
-      particle.style.setProperty('--s', `${3 + Math.floor(rng() * 4)}px`)
-      particle.style.setProperty('--d', `${(4 + rng() * 5).toFixed(1)}s`)
-      particle.style.setProperty('--delay', `${(rng() * 6).toFixed(1)}s`)
-      particle.style.setProperty('--drift', `${((rng() - 0.5) * 40).toFixed(0)}px`)
-      groove.append(particle)
-    }
-    groove.classList.remove('is-new')
-    void groove.offsetWidth
-    groove.classList.add('is-new')
+    music.classList.remove('is-new')
+    void music.offsetWidth
+    music.classList.add('is-new')
     applyPalette(key, grooveArtwork, grooveSeed)
   }
 
@@ -409,10 +422,57 @@ export function monta(root, {
     const colors = artworkUrl ? await paletteFromCover(artworkUrl) : null
     if (grooveKey !== key) return // nel frattempo è cambiato il brano
     const palette = colors?.length ? colors : fallbackPalette(seed)
-    groove.style.setProperty('--g1', palette[0])
-    groove.style.setProperty('--g2', palette[1] || palette[0])
-    groove.style.setProperty('--g3', palette[2] || palette[1] || palette[0])
-    groove.style.setProperty('--gp', palette[1] || palette[0])
+    // Le variabili della palette stanno sulla sezione musica: è il cartone a righe.
+    music.style.setProperty('--g1', palette[0])
+    music.style.setProperty('--g2', palette[1] || palette[0])
+    music.style.setProperty('--g3', palette[2] || palette[1] || palette[0])
+    music.style.setProperty('--gp', palette[1] || palette[0])
+    // Anche il foglio del cartoncino prende il colore della copertina, con la
+    // stessa ricerca di colori della striscia sotto; se il colore è scuro la
+    // scritta (l'inchiostro) diventa bianca.
+    card.style.setProperty('--g1', palette[0])
+    card.style.setProperty('--g2', palette[1] || palette[0])
+    card.classList.add('is-tinta')
+    card.classList.toggle('is-scuro', isDarkPalette([palette[0], palette[1] || palette[0]]))
+  }
+
+  // Sticker "brano nuovo": quando parte una canzone mai sentita da questo
+  // browser compare uno sticker (scelto dall'hash del brano) per qualche
+  // secondo, poi svanisce. I brani visti stanno in localStorage.
+  const SEEN_KEY = 'pzkko.sticker.seen'
+  let stickerTimer = 0, stickerOutTimer = 0
+  function isNewSong(key) {
+    try {
+      const seen = new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'))
+      if (seen.has(key)) return false
+      // Segno in ritardo: cosi tutte le istanze del cartoncino in pagina
+      // vedono il brano come nuovo e fanno comparire il loro sticker.
+      setTimeout(() => {
+        try {
+          const s = new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'))
+          s.add(key)
+          localStorage.setItem(SEEN_KEY, JSON.stringify([...s].slice(-400)))
+        } catch { /* storage non disponibile */ }
+      }, 2500)
+      return true
+    } catch { return false }
+  }
+  function popSticker(songKey) {
+    const num = (hash32(songKey) % 20) + 1
+    clearTimeout(stickerTimer)
+    clearTimeout(stickerOutTimer)
+    sticker.src = `/art/sticker/sticker-${String(num).padStart(2, '0')}.png`
+    sticker.hidden = false
+    sticker.classList.remove('is-out', 'is-pop')
+    void sticker.offsetWidth
+    sticker.classList.add('is-pop')
+    stickerOutTimer = setTimeout(() => {
+      sticker.classList.add('is-out')
+      stickerTimer = setTimeout(() => {
+        sticker.hidden = true
+        sticker.classList.remove('is-out', 'is-pop')
+      }, 950)
+    }, 7000)
   }
 
   function animateSongSwitch(from) {
@@ -632,8 +692,10 @@ export function monta(root, {
       }
       lastSongKey = songKey
       // Il cartone si ri-semina a ogni brano; senza musica si svuota.
-      if (songKey) seedGroove(songKey, track?.artworkUrl || '')
-      else { grooveKey = ''; grooveArtwork = ''; groove.replaceChildren() }
+      if (songKey) {
+        seedGroove(songKey, track?.artworkUrl || '')
+        if (isNewSong(songKey)) popSticker(songKey)
+      } else { grooveKey = ''; grooveArtwork = ''; card.classList.remove('is-tinta', 'is-scuro') }
     }
     lastSong = hasTrack ? track : null
     if (previousSong && Date.now() - previousSongAt > SONG_MEMORY_MS) previousSong = null
@@ -663,7 +725,6 @@ export function monta(root, {
     if (hasTrack && track.spotifyUrl) trackLink.href = track.spotifyUrl
     else trackLink.removeAttribute('href')
     setText(artists, track?.artists?.join(', ') || '')
-    setText(album, track?.album || '')
     // 06: il nome dell'uscita audio, preceduto dalla cassa. Senza uscita non compare nulla.
     const deviceLine = track?.deviceName ? `${deviceLabel}: ${track.deviceName}` : ''
     setText(outputText, deviceLine)
@@ -693,6 +754,7 @@ export function monta(root, {
     stack.hidden = !showStack
     if (showStack && !stack.hasChildNodes()) stack.innerHTML = pixel('09-coda-ascolto', 'al-record__stack-pixel')
     cover.parentElement.hidden = !shown
+    setText(album, track?.album || '')
     timeline.hidden = !track?.durationMs
     anchor = track?.observedAt || sections.spotify?.updatedAt || 0
     syncTick()

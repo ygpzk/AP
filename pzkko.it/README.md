@@ -79,16 +79,20 @@ bandiere stanno nel sito. Per Attività usa il feed condiviso e le fonti indicat
   del progetto con galleria e filmato, ricerca rapida (Ctrl K oppure `/`), menu,
   tema chiaro e scuro, Lanyard, profilo, indirizzi (`#progetti/zero` apre un progetto).
 - `public/assets/activity-feed.js`, `adesso-live.js` e `adesso-live.css`: feed
-  condiviso e cartoncino kraft «adesso», lo stesso in `#attivita` e nella scheda
+  condiviso e cartoncino «adesso», lo stesso in `#attivita` e nella scheda
   sotto `Giugnoh`. La riga APERTE SUL PC mostra il conteggio, il nastro con il
   logo, il nome intero e il tempo trascorso dell'app in primo piano e, sotto, i
   loghi delle altre app aperte un poco meno opachi. Al cambio di brano il
   cartoncino ricorda la canzone precedente per alcuni secondi e anima il
   passaggio: la copertina uscente scivola via mentre entra quella nuova.
-  Sotto la canzone c'è un cartone colorato (`.al-groove`): le macchie prendono
-  i colori dalla copertina (palette estratta via canvas, con fallback dal seed
-  del brano) e le particelle sono calcolate in modo deterministico dal brano,
-  così lo stesso brano ha sempre le stesse particelle.
+  La striscia Spotify (`.al-music`) è un cartone a righe tinto con la palette
+  della copertina (estratta via canvas, con fallback dal seed del brano), e il
+  foglio intero del cartoncino prende lo stesso colore con la stessa ricerca:
+  se il colore è scuro la scritta sul foglio diventa bianca. Quando parte un
+  brano mai sentito da quel browser compare uno
+  sticker a caso tra i 20 di `/art/sticker/` (scelto dall'hash del brano,
+  brani visti in localStorage) per sette secondi, poi svanisce; altri sticker
+  decorativi (`assets/stickers.js` + `stickers.css`) sono sparsi sulla home.
 - `activity/`: contratto, collector e sorgenti Starlink/Spotify; `activity/windows/`
   contiene il collector, il sensore della sessione (app in primo piano, app aperte
   e relativi loghi) e l’host del servizio Windows.
@@ -104,7 +108,8 @@ bandiere stanno nel sito. Per Attività usa il feed condiviso e le fonti indicat
 - `public/assets/fx.js`: la cornice e l’effetto del profilo.
 - `public/assets/icons.js`: le icone dei marchi in linea (simpleicons, CC0; devicon, MIT).
 - `public/art/social-pixel/`: gli adesivi pixel 48×48 dei profili social (`discord.png`, `instagram.png`, …, `telegram.png`), usati in «Altri social», nella scheda Social e nella ricerca rapida; i marchi non sociali restano SVG in linea.
-- `public/art/adesso-pixel/`: tredici adesivi pixel 48×48 della scheda «adesso» (finestra attiva, cambio e ritorno app, sessione di lavoro, dispositivi connessi o scollegati, uscita audio, ascolto e pausa, pila dei dischi, dal vivo, tempo trascorso, utilizzo), usati da `adesso-live.js` accanto a loghi e foto veri.
+- `public/art/adesso-pixel/`: tredici adesivi pixel 48×48 in PNG trasparente della scheda «adesso» (finestra attiva, cambio e ritorno app, sessione di lavoro, dispositivi connessi o scollegati, uscita audio, ascolto e pausa, pila dei dischi, dal vivo, tempo trascorso, utilizzo), nello stesso stile (contorno navy, riempimenti chiari, azzurro acciaio), usati da `adesso-live.js` accanto a loghi e foto veri.
+- `public/art/sticker/`: venti sticker fotorealistici in PNG trasparente (sito, brand, esclamazioni, meme, musica), generati con gpt-image-2 su Replicate e ritagliati con chroma key; usati dal cartoncino «adesso» (brano nuovo) e sparsi sulla home.
 - `public/assets/media.js`: l’elenco delle catture, **generato** da `npm run media`.
 - `public/media/p/<progetto>/`: le catture vere dei progetti in funzione, tutte
   16:9: `cover.webp` (1280 × 720, la miniatura viva), `film.mp4` con `film.webp`

@@ -29,8 +29,22 @@
   background-origin: padding-box;
   background-clip: padding-box;
   box-shadow: none;
-  color: #050505;
+  --ink: #050505;
+  color: var(--ink);
 }
+/* Il foglio tinto prende il colore della striscia Spotify qui sotto: stessa
+   ricerca di colori dalla copertina (--g1/--g2), stesse righe verticali.
+   Se il colore è scuro l'inchiostro diventa chiaro, così la scritta non è
+   nera su nero. */
+.adesso-live .al-card.is-tinta {
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .07) 0 2px, transparent 2px 6px),
+    linear-gradient(176deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 46%, rgba(0, 0, 0, .22)),
+    linear-gradient(100deg, var(--g1, #c69a67), var(--g2, #b09a76));
+  background-position: center;
+  background-size: auto;
+}
+.adesso-live .al-card.is-scuro { --ink: #f6f1e6; }
 .adesso-live .al-head { display: flex; flex-wrap: nowrap; align-items: flex-start; gap: 12px 16px; }
 .adesso-live .al-heading { display: flex; min-width: 0; flex: 1 1 auto; flex-direction: column; align-items: flex-start; }
 .adesso-live .al-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
@@ -122,7 +136,7 @@
   transform-origin: left center;
 }
 .adesso-live .al-direct__dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: currentColor; animation: al-pulse 1.6s ease-in-out infinite; }
-.adesso-live .al-direct[data-state="off"] { color: #6b6b6b; }
+.adesso-live .al-direct[data-state="off"] { color: color-mix(in srgb, var(--ink) 55%, transparent); }
 .adesso-live .al-direct[data-state="off"] .al-direct__dot { animation: none; }
 .adesso-live .al-stamps { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 10px; margin-top: 12px; }
 .adesso-live .status-line[data-status="location"] {
@@ -195,14 +209,14 @@
 .adesso-live .al-empty {
   max-width: 100%;
   margin: 34px 0 0 1px;
-  color: #050505;
+  color: var(--ink);
   font: 400 clamp(12px, 1.8cqi, 13px)/1.2 var(--pz-marker);
   text-transform: uppercase;
   rotate: -1deg;
   transform-origin: left center;
 }
 .adesso-live .al-discord { margin-top: 22px; }
-.adesso-live .al-discord-game + .al-discord-game { margin-top: 16px; padding-top: 14px; border-top: 1px dashed rgba(27, 25, 22, .28); }
+.adesso-live .al-discord-game + .al-discord-game { margin-top: 16px; padding-top: 14px; border-top: 1px dashed color-mix(in srgb, var(--ink) 30%, transparent); }
 .adesso-live .al-discord-game .al-track__lines { flex: 1; }
 .adesso-live .al-discord-game .al-track__lines b { font: 400 clamp(22px, 3cqi, 28px)/1.05 var(--pz-fa); text-transform: lowercase; overflow-wrap: anywhere; }
 .adesso-live .al-foot {
@@ -212,7 +226,7 @@
   gap: 6px;
   margin-top: auto;
   padding-top: 20px;
-  color: #050505;
+  color: var(--ink);
   font: 400 12px/1.2 var(--pz-mac);
 }
 .adesso-live .al-presence-devices { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -239,8 +253,8 @@
 .adesso-live .al-section-title {
   margin: 0 0 8px;
   padding-bottom: 4px;
-  border-bottom: 1px dashed rgba(27, 25, 22, .28);
-  color: rgba(27, 25, 22, .76);
+  border-bottom: 1px dashed color-mix(in srgb, var(--ink) 30%, transparent);
+  color: color-mix(in srgb, var(--ink) 76%, transparent);
   font: 400 12px/1.2 var(--pz-mac);
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -254,15 +268,13 @@
   margin: 0 0 12px;
   padding: 0;
   border: 0;
-  color: rgba(27, 25, 22, .82);
+  color: color-mix(in srgb, var(--ink) 82%, transparent);
   font: 400 clamp(11px, 1.9cqi, 13px)/1.2 var(--pz-mac);
   letter-spacing: .12em;
   text-transform: uppercase;
 }
 .adesso-live .al-app__title { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 7px; white-space: nowrap; }
-.adesso-live .al-app__session { width: 21px; height: 21px; margin-top: -3px; rotate: -5deg; }
-.adesso-live .al-app__session[hidden] { display: none; }
-.adesso-live .al-app__leader { flex: 1 1 auto; min-width: 14px; height: 0; border-bottom: 2px dotted rgba(27, 25, 22, .46); translate: 0 2px; }
+.adesso-live .al-app__leader { flex: 1 1 auto; min-width: 14px; height: 0; border-bottom: 2px dotted color-mix(in srgb, var(--ink) 46%, transparent); translate: 0 2px; }
 .adesso-live .al-app__count {
   flex: 0 0 auto;
   min-width: 26px;
@@ -412,7 +424,34 @@
 .adesso-live .al-device[data-state="connected"] .al-device__icon { opacity: 1; }
 .adesso-live .al-device[data-state="disconnected"] .al-device__icon { opacity: .42; }
 .adesso-live .al-device[data-state="unknown"] .sub { font-style: italic; }
-.adesso-live .al-music { margin-top: 16px; padding-top: 12px; border-top: 1px dashed rgba(27, 25, 22, .28); }
+/* Tutta la sezione Spotify è un cartone a righe come il nastro dell'app in
+   primo piano: due tonalità prese dalla palette della copertina, con le righine
+   verticali bianche sopra. Sotto ci stanno tutte le info del brano. */
+.adesso-live .al-music {
+  position: relative;
+  margin-top: 16px;
+  padding: 12px 16px 13px;
+  color: #fff;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .08) 0 2px, transparent 2px 6px),
+    linear-gradient(176deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, 0) 44%, rgba(0, 0, 0, .24)),
+    linear-gradient(100deg, var(--g1, #d9c9a8), var(--g2, #b09a76));
+  clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 10%, 100% 20%, calc(100% - 5px) 30%, 100% 40%, calc(100% - 5px) 50%, 100% 60%, calc(100% - 5px) 70%, 100% 80%, calc(100% - 5px) 90%, 100% 100%, 0 100%, 5px 90%, 0 80%, 5px 70%, 0 60%, 5px 50%, 0 40%, 5px 30%, 0 20%, 5px 10%);
+  filter: drop-shadow(3px 4px 0 rgba(27, 25, 22, .24));
+  rotate: -1deg;
+  transform-origin: 50% 0;
+}
+.adesso-live .al-music.is-new { animation: al-banner-change .8s cubic-bezier(.2, 1.3, .3, 1); }
+.adesso-live .al-music .al-section-title { color: #fff; border-bottom-color: rgba(255, 255, 255, .45); text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+.adesso-live .al-music .al-section-head h3 svg { color: #fff; }
+.adesso-live .al-music .al-track__lines b { color: #fff; text-shadow: 0 2px 3px rgba(0, 0, 0, .4); }
+.adesso-live .al-music .al-artists { color: rgba(255, 255, 255, .96); text-shadow: 0 1px 2px rgba(0, 0, 0, .4); }
+.adesso-live .al-music .al-album, .adesso-live .al-music .al-output { color: rgba(255, 255, 255, .88); }
+.adesso-live .al-music .al-timeline { margin-top: 10px; }
+.adesso-live .al-music .al-timeline__track { background: rgba(0, 0, 0, .3); }
+.adesso-live .al-music .al-timeline__fill { background: #fff; }
+.adesso-live .al-music .al-timeline small { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .4); }
+.adesso-live.is-compact .al-music { margin-top: 12px; padding: 10px 12px 11px; }
 .adesso-live .al-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .adesso-live .al-section-head h3 { display: flex; align-items: center; gap: 6px; }
 .adesso-live .al-section-head h3 svg { width: 16px; height: 16px; }
@@ -437,8 +476,8 @@
 .adesso-live .al-track__lines b { min-width: 0; font: 400 clamp(20px, 3cqi, 26px)/1.05 var(--pz-fa); text-transform: lowercase; }
 .adesso-live .al-track__lines a { color: inherit; text-decoration: none; overflow-wrap: anywhere; }
 .adesso-live .al-track__lines a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
-.adesso-live .al-artists { color: var(--pz-penna); font: 400 14px/1.2 var(--pz-marker); overflow-wrap: anywhere; }
-.adesso-live .al-album, .adesso-live .al-output { color: var(--pz-testo); font: 400 12px/1.2 var(--pz-mac); overflow-wrap: anywhere; }
+.adesso-live .al-artists { color: color-mix(in srgb, var(--ink) 84%, transparent); font: 400 14px/1.2 var(--pz-marker); overflow-wrap: anywhere; }
+.adesso-live .al-album, .adesso-live .al-output { color: color-mix(in srgb, var(--ink) 72%, transparent); font: 400 12px/1.2 var(--pz-mac); overflow-wrap: anywhere; }
 .adesso-live .al-output { display: inline-flex; align-items: center; gap: 5px; }
 .adesso-live .al-output__pixel { flex: 0 0 auto; width: 16px; height: 16px; }
 .adesso-live .al-output[hidden] { display: none; }
@@ -471,59 +510,32 @@
   0% { opacity: 0; translate: 0 10px; }
   100% { opacity: 1; translate: 0 0; }
 }
-/* Cartone colorato sotto la canzone: macchie di colore dalla copertina e
-   particelle calcolate dal brano (stesso brano, stesse particelle). */
-.adesso-live .al-groove {
-  position: relative;
-  height: 34px;
-  margin-top: 10px;
-  border-radius: 3px;
-  overflow: hidden;
-  rotate: -0.5deg;
-  background: var(--g1, #b9a88a);
-  box-shadow: 2px 3px 0 rgba(27, 25, 22, .18);
-}
-.adesso-live .al-groove::before {
-  content: '';
+/* Sticker "brano nuovo": compare in alto a destra del cartoncino quando
+   parte una canzone mai sentita, poi svanisce. */
+.adesso-live .al-sticker {
   position: absolute;
-  inset: -12%;
-  background:
-    radial-gradient(55% 130% at var(--m1x, 25%) var(--m1y, 30%), var(--g2, #8a7a5c) 0%, transparent 70%),
-    radial-gradient(45% 150% at var(--m2x, 75%) var(--m2y, 70%), var(--g3, #6b5d44) 0%, transparent 70%);
-  animation: al-groove-sway 9s ease-in-out infinite alternate;
+  top: -16px;
+  right: -12px;
+  width: 86px;
+  height: auto;
+  z-index: 6;
+  pointer-events: none;
+  rotate: 9deg;
+  filter: drop-shadow(3px 4px 0 rgba(27, 25, 22, .25));
 }
-@keyframes al-groove-sway {
-  0% { translate: -6px 2px; }
-  100% { translate: 6px -2px; }
+.adesso-live .al-sticker.is-pop { animation: al-sticker-pop .55s cubic-bezier(.2, 1.4, .3, 1); }
+.adesso-live .al-sticker.is-out { opacity: 0; transition: opacity .9s ease; }
+@keyframes al-sticker-pop {
+  0% { scale: 0; rotate: -25deg; opacity: 0; }
+  60% { scale: 1.18; opacity: 1; }
+  100% { scale: 1; rotate: 9deg; }
 }
-.adesso-live .al-groove.is-new { animation: al-groove-in .7s cubic-bezier(.2, 1.3, .3, 1); }
-@keyframes al-groove-in {
-  0% { clip-path: inset(0 100% 0 0 round 3px); scale: .98; }
-  100% { clip-path: inset(0 0 0 0 round 3px); scale: 1; }
-}
-.adesso-live .al-groove__particle {
-  position: absolute;
-  left: var(--x, 50%);
-  bottom: -8px;
-  width: var(--s, 4px);
-  height: var(--s, 4px);
-  background: color-mix(in srgb, var(--gp, #fff) 70%, white);
-  box-shadow: 0 0 0 1px rgba(27, 25, 22, .12);
-  opacity: 0;
-  animation: al-particle var(--d, 6s) linear var(--delay, 0s) infinite;
-}
-@keyframes al-particle {
-  0% { opacity: 0; translate: 0 0; rotate: 0deg; }
-  12% { opacity: .95; }
-  80% { opacity: .55; }
-  100% { opacity: 0; translate: var(--drift, 10px) -48px; rotate: 120deg; }
-}
-.adesso-live.is-compact .al-groove { height: 24px; margin-top: 8px; }
+.adesso-live.is-compact .al-sticker { width: 64px; top: -12px; right: -8px; }
 .adesso-live .al-device__icon { position: relative; overflow: visible; }
 .adesso-live .al-device__state { position: absolute; right: -2px; bottom: -2px; width: 14px; height: 14px; }
 .adesso-live .al-device[data-state="disconnected"] .al-device__state { opacity: .82; }
 .adesso-live .al-timeline { margin-top: 12px; }
-.adesso-live .al-timeline__track { height: 5px; overflow: clip; background: rgba(27, 25, 22, .2); }
+.adesso-live .al-timeline__track { height: 5px; overflow: clip; background: color-mix(in srgb, var(--ink) 22%, transparent); }
 .adesso-live .al-timeline__fill { height: 100%; background: var(--pz-rosso); transform-origin: left center; }
 .adesso-live .al-timeline small { display: flex; align-items: center; gap: 5px; width: fit-content; margin-top: 5px; font: 400 11px/1.2 var(--pz-mac); font-variant-numeric: tabular-nums; }
 .adesso-live .al-timeline__pixel { width: 15px; height: 15px; rotate: -4deg; }
@@ -546,6 +558,7 @@
 /* Sotto Giugnoh il cartoncino perde il pannello Discord attorno, non la carta. */
 .adesso-live.is-compact { margin-top: 14px; padding: 0; border-radius: 0; background: none; }
 .adesso-live.is-compact .al-card { max-inline-size: none; min-block-size: 220px; padding: 26px 14px 20px; border: 0; background-position: calc(50% + 3px) 5px; box-shadow: none; }
+.adesso-live.is-compact .al-card.is-tinta { background-position: center; background-size: auto; }
 .adesso-live.is-compact .al-head { gap: 10px 12px; }
 .adesso-live.is-compact .al-title { font-size: 38px; }
 .adesso-live.is-compact .al-devices { display: none; }
@@ -570,6 +583,7 @@
 }
 @media (forced-colors: active) {
   .adesso-live .al-card { border: 1px solid CanvasText; background: Canvas; box-shadow: none; }
+  .adesso-live .al-card.is-tinta { background: Canvas; }
   .adesso-live .al-record, .adesso-live .al-device-chip { border: 1px solid CanvasText; }
   .adesso-live .al-app__logo img, .adesso-live .al-device__icon img { forced-color-adjust: none; }
   .adesso-live .status-dot { forced-color-adjust: none; }
@@ -584,6 +598,23 @@
   }
   .adesso-live .al-app__banner .al-app__logo { border: 1px solid CanvasText; background: Canvas; }
   .adesso-live .al-app__text b { color: CanvasText; text-shadow: none; }
+  .adesso-live .al-music {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+    clip-path: none;
+    filter: none;
+    rotate: none;
+    animation: none;
+  }
+  .adesso-live .al-music .al-section-title,
+  .adesso-live .al-music .al-track__lines b,
+  .adesso-live .al-music .al-artists,
+  .adesso-live .al-music .al-album,
+  .adesso-live .al-music .al-output,
+  .adesso-live .al-music .al-timeline small { color: CanvasText !important; text-shadow: none !important; }
+  .adesso-live .al-music .al-timeline__track { background: CanvasText; }
+  .adesso-live .al-music .al-timeline__fill { background: Canvas; }
   .adesso-live .al-stamps > *,
   .adesso-live .al-onair,
   .adesso-live .al-app__count,
