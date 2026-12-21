@@ -293,7 +293,8 @@
 }
 .adesso-live .al-app__count.is-changed { animation: al-count-pop .5s cubic-bezier(.2, 1.6, .3, 1); }
 @keyframes al-count-pop { 0% { scale: 1; } 35% { scale: 1.45; rotate: -6deg; background: var(--pz-giallo); } 100% { scale: 1; rotate: 2deg; } }
-/* Il nastro blu dell'app in primo piano: logo grande, nome intero, tempo trascorso. */
+/* Il nastro dell'app in primo piano: logo grande, nome intero, tempo trascorso.
+   Il colore è quello dell'app (--app); senza colore app resta il blu. */
 .adesso-live .al-app__banner {
   position: relative;
   display: flex;
@@ -305,7 +306,7 @@
   background:
     repeating-linear-gradient(90deg, rgba(255, 255, 255, .06) 0 2px, transparent 2px 6px),
     linear-gradient(176deg, rgba(255, 255, 255, .32), rgba(255, 255, 255, 0) 44%, rgba(0, 0, 0, .18)),
-    #1d5fc4;
+    var(--app, #1d5fc4);
   clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 10%, 100% 20%, calc(100% - 5px) 30%, 100% 40%, calc(100% - 5px) 50%, 100% 60%, calc(100% - 5px) 70%, 100% 80%, calc(100% - 5px) 90%, 100% 100%, 0 100%, 5px 90%, 0 80%, 5px 70%, 0 60%, 5px 50%, 0 40%, 5px 30%, 0 20%, 5px 10%);
   filter: drop-shadow(3px 4px 0 rgba(27, 25, 22, .24));
   rotate: -1.1deg;
@@ -313,6 +314,10 @@
   animation: al-tape-sway 5.5s ease-in-out infinite;
 }
 .adesso-live .al-app__banner.is-changed { animation: al-tape-sway 5.5s ease-in-out infinite, al-banner-change .8s cubic-bezier(.2, 1.3, .3, 1); }
+/* Il nastro prende il colore dell'app (--app); se quel colore è chiaro la
+   scritta sul nastro diventa scura, non bianca su bianco. */
+.adesso-live .al-app__banner.is-chiaro .al-app__text b { color: #1b1916; text-shadow: none; }
+.adesso-live .al-app__banner.is-chiaro .al-app__time { background: rgba(0, 0, 0, .16); color: #1b1916; }
 @keyframes al-tape-sway { 0%, 100% { rotate: -1.1deg; } 50% { rotate: -.5deg; } }
 @keyframes al-banner-change {
   0% { scale: 1.04; filter: drop-shadow(3px 4px 0 rgba(27, 25, 22, .24)) brightness(1.4); }

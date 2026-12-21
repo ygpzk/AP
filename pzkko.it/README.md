@@ -82,7 +82,9 @@ bandiere stanno nel sito. Per Attività usa il feed condiviso e le fonti indicat
   condiviso e cartoncino «adesso», lo stesso in `#attivita` e nella scheda
   sotto `Giugnoh`. La riga APERTE SUL PC mostra il conteggio, il nastro con il
   logo, il nome intero e il tempo trascorso dell'app in primo piano e, sotto, i
-  loghi delle altre app aperte un poco meno opachi. Al cambio di brano il
+  loghi delle altre app aperte un poco meno opachi. Il nastro si tinge del
+  colore dell'app (il colore del marchio, o campionando la PNG del logo; se è
+  chiaro la scritta sul nastro diventa scura). Al cambio di brano il
   cartoncino ricorda la canzone precedente per alcuni secondi e anima il
   passaggio: la copertina uscente scivola via mentre entra quella nuova.
   La striscia Spotify (`.al-music`) è un cartone a righe tinto con la palette

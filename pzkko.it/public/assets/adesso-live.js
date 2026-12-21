@@ -297,6 +297,70 @@ export function monta(root, {
     return `generic:${app?.id || app?.icon || 'app'}`
   }
 
+  // Il colore dell'app: dal marchio se è conosciuto (ICONS porta il colore),
+  // altrimenti dal pixel più vistoso della PNG del suo logo (il più saturo,
+  // saltando trasparenti, bianchi, neri e grigi: la media li slaverebbe).
+  // Senza logo vero è null. I fallimenti non si cachano in eterno: si riprova
+  // dopo mezzo minuto, come le copertine rotte.
+  const appColorCache = new Map(), appColorKo = new Map()
+  const APP_COLOR_RIPROVA_MS = 30000
+  function appColor(app) {
+    const mark = appBrand(app)
+    if (mark && ICONS[mark]?.[0]) return `#${ICONS[mark][0]}`
+    const custom = appCustomIcon(app)
+    if (!custom) return null
+    if (appColorCache.has(custom)) return appColorCache.get(custom)
+    if (Date.now() - (appColorKo.get(custom) || 0) < APP_COLOR_RIPROVA_MS) return null
+    const promise = new Promise((resolve) => {
+      const image = new Image()
+      image.onload = () => {
+        let color = null
+        try {
+          const canvas = document.createElement('canvas')
+          canvas.width = 24
+          canvas.height = 24
+          const context = canvas.getContext('2d', { willReadFrequently: true })
+          context.drawImage(image, 0, 0, 24, 24)
+          const { data } = context.getImageData(0, 0, 24, 24)
+          let best = 0, pick = null
+          for (let i = 0; i < data.length; i += 4) {
+            if (data[i + 3] < 200) continue
+            const r = data[i] / 255, g = data[i + 1] / 255, b = data[i + 2] / 255
+            const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2
+            const s = max === min ? 0 : (max - min) / (1 - Math.abs(2 * l - 1))
+            if (s < .35 || l > .93 || l < .07) continue
+            const viva = s * (1 - Math.abs(l - .55) * 1.4)
+            if (viva > best) { best = viva; pick = [data[i], data[i + 1], data[i + 2]] }
+          }
+          if (pick) color = rgb(pick)
+        } catch { color = null }
+        if (color) { appColorCache.set(custom, color); appColorKo.delete(custom) }
+        else { appColorCache.delete(custom); appColorKo.set(custom, Date.now()) }
+        resolve(color)
+      }
+      image.onerror = () => { appColorCache.delete(custom); appColorKo.set(custom, Date.now()); resolve(null) }
+      image.src = custom
+    })
+    appColorCache.set(custom, promise)
+    return promise
+  }
+
+  // Il nastro dell'app in primo piano si tinge del colore dell'app; se il
+  // colore è chiaro la scritta sul nastro diventa scura.
+  async function paintAppBanner(app) {
+    const key = app ? appIconKey(app) : 'empty'
+    let color = app ? appColor(app) : null
+    if (color && typeof color.then === 'function') color = await color
+    if (logoKey !== key) return // è cambiata l'app nel frattempo
+    if (color) {
+      appBanner.style.setProperty('--app', color)
+      appBanner.classList.toggle('is-chiaro', !isDarkPalette([color]))
+    } else {
+      appBanner.style.removeProperty('--app')
+      appBanner.classList.remove('is-chiaro')
+    }
+  }
+
   // Logo vero: marchio SVG se conosciuto, altrimenti la PNG estratta dal
   // sistema. Il segnaposto compare solo quando manca davvero il logo.
   function fillAppIcon(host, app, { pixelFallback = false } = {}) {
@@ -602,6 +666,11 @@ export function monta(root, {
       appLogo.classList.toggle('is-generic', !foreground)
       appLogo.classList.toggle('is-pixel', Boolean(foreground) && !realIcon)
       if (foreground) fillAppIcon(appLogo, foreground, { pixelFallback: true })
+      paintAppBanner(foreground)
+    } else if (foreground && appCustomIcon(foreground) && !appBanner.style.getPropertyValue('--app')) {
+      // l'app non è cambiata ma il nastro è ancora senza colore: riprova a leggerlo
+      // (appColor ha il suo mezzo minuto di pazienza tra un tentativo e l'altro)
+      paintAppBanner(foreground)
     }
     // Il tempo sotto il nome riparte quando cambia l'app in primo piano.
     const appId = foreground ? String(foreground.id || foreground.icon || foreground.name || '') : ''
