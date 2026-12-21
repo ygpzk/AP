@@ -32,8 +32,9 @@
   --ink: #050505;
   color: var(--ink);
 }
-/* Il foglio tinto prende il colore della striscia Spotify qui sotto: stessa
-   ricerca di colori dalla copertina (--g1/--g2), stesse righe verticali.
+/* Il foglio tinto prende l'esatto colore opposto della palette della
+   copertina (--g1/--g2 arrive dalla stessa ricerca di colori della striscia
+   Spotify qui sotto); senza musica resta del colore verde della pagina (--p).
    Se il colore è scuro l'inchiostro diventa chiaro, così la scritta non è
    nera su nero. */
 .adesso-live .al-card.is-tinta {

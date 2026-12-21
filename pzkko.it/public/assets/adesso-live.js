@@ -105,6 +105,11 @@ const isDarkPalette = (colors) => {
   const media = parsed.reduce((somma, [r, g, b]) => somma + (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255, 0) / parsed.length
   return media < 0.42
 }
+// L'esatto colore opposto (complementare) di un colore: 255 - ogni canale.
+const complement = (color) => {
+  const parsed = parseColor(color)
+  return parsed ? rgb(parsed.map((canale) => Math.round(255 - canale))) : color
+}
 
 // Palette dalla copertina: tre colori distinti campionati su una miniatura.
 // Le copertine sono servite con CORS aperto (mzstatic e scdn), quindi il
@@ -427,13 +432,14 @@ export function monta(root, {
     music.style.setProperty('--g2', palette[1] || palette[0])
     music.style.setProperty('--g3', palette[2] || palette[1] || palette[0])
     music.style.setProperty('--gp', palette[1] || palette[0])
-    // Anche il foglio del cartoncino prende il colore della copertina, con la
-    // stessa ricerca di colori della striscia sotto; se il colore è scuro la
-    // scritta (l'inchiostro) diventa bianca.
-    card.style.setProperty('--g1', palette[0])
-    card.style.setProperty('--g2', palette[1] || palette[0])
+    // Il foglio del cartoncino prende l'esatto colore opposto della palette
+    // della copertina (la stessa ricerca di colori della striscia sotto); se il
+    // colore opposto è scuro la scritta (l'inchiostro) diventa bianca.
+    const foglio = [complement(palette[0]), complement(palette[1] || palette[0])]
+    card.style.setProperty('--g1', foglio[0])
+    card.style.setProperty('--g2', foglio[1])
     card.classList.add('is-tinta')
-    card.classList.toggle('is-scuro', isDarkPalette([palette[0], palette[1] || palette[0]]))
+    card.classList.toggle('is-scuro', isDarkPalette(foglio))
   }
 
   // Sticker "brano nuovo": quando parte una canzone mai sentita da questo
@@ -695,7 +701,15 @@ export function monta(root, {
       if (songKey) {
         seedGroove(songKey, track?.artworkUrl || '')
         if (isNewSong(songKey)) popSticker(songKey)
-      } else { grooveKey = ''; grooveArtwork = ''; card.classList.remove('is-tinta', 'is-scuro') }
+      } else {
+        // Senza musica il foglio resta del colore verde della pagina.
+        grooveKey = ''
+        grooveArtwork = ''
+        card.style.setProperty('--g1', 'var(--p, #0eef0e)')
+        card.style.setProperty('--g2', 'var(--p, #0eef0e)')
+        card.classList.add('is-tinta')
+        card.classList.remove('is-scuro')
+      }
     }
     lastSong = hasTrack ? track : null
     if (previousSong && Date.now() - previousSongAt > SONG_MEMORY_MS) previousSong = null

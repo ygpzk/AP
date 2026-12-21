@@ -87,8 +87,9 @@ bandiere stanno nel sito. Per Attività usa il feed condiviso e le fonti indicat
   passaggio: la copertina uscente scivola via mentre entra quella nuova.
   La striscia Spotify (`.al-music`) è un cartone a righe tinto con la palette
   della copertina (estratta via canvas, con fallback dal seed del brano), e il
-  foglio intero del cartoncino prende lo stesso colore con la stessa ricerca:
-  se il colore è scuro la scritta sul foglio diventa bianca. Quando parte un
+  foglio intero del cartoncino prende l'esatto colore opposto della stessa
+  palette; senza musica resta del colore verde della pagina (`--p`). Se il
+  colore del foglio è scuro la scritta diventa bianca. Quando parte un
   brano mai sentito da quel browser compare uno
   sticker a caso tra i 20 di `/art/sticker/` (scelto dall'hash del brano,
   brani visti in localStorage) per sette secondi, poi svanisce; altri sticker
