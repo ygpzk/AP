@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": "2026-12-22T17:06:31+00:00",
+  "updated": "2026-12-22T19:06:29+00:00",
   "accounts": [
     {
       "username": "albertoxpecchini",
@@ -11,8 +11,8 @@
       "private": false,
       "verified": false,
       "stats": {
-        "followers": 12291,
-        "following": 171,
+        "followers": 12290,
+        "following": 172,
         "likes": 227691,
         "videos": 0
       },
@@ -96,6 +96,10 @@
         {
           "t": "2026-12-21T17:06:29+00:00",
           "f": 12291
+        },
+        {
+          "t": "2026-12-22T19:06:29+00:00",
+          "f": 12290
         }
       ],
       "stories": [
@@ -108,10 +112,10 @@
           "at": "2026-12-22T16:07:04+00:00",
           "until": "2026-12-23T16:07:04+00:00",
           "stats": {
-            "views": 46,
-            "likes": 1,
+            "views": 104,
+            "likes": 3,
             "comments": 0,
-            "shares": 0
+            "shares": 2
           },
           "durata": 5.5
         }
@@ -165,8 +169,8 @@
           "cover": "albertoxpecchini/r/7721453993305607457.webp",
           "author": "nadir_vr",
           "stats": {
-            "views": 114500,
-            "likes": 5591
+            "views": 116700,
+            "likes": 5686
           },
           "url": "https://www.tiktok.com/@nadir_vr/video/7721453993305607457"
         },
@@ -180,8 +184,8 @@
           "cover": "albertoxpecchini/r/7720967234255883572.webp",
           "author": "valuefiixh8",
           "stats": {
-            "views": 569000,
-            "likes": 169300
+            "views": 576500,
+            "likes": 171000
           },
           "url": "https://www.tiktok.com/@valuefiixh8/video/7720967234255883572"
         },
@@ -195,7 +199,7 @@
           "cover": "albertoxpecchini/r/7713996415902534945.webp",
           "author": "youngglux",
           "stats": {
-            "views": 2624,
+            "views": 2633,
             "likes": 367
           },
           "url": "https://www.tiktok.com/@youngglux/video/7713996415902534945"
@@ -210,7 +214,7 @@
           "cover": "albertoxpecchini/r/7720668324773776679.webp",
           "author": "bettaaaspammmm____",
           "stats": {
-            "views": 122500,
+            "views": 123400,
             "likes": 23800
           },
           "url": "https://www.tiktok.com/@bettaaaspammmm____/video/7720668324773776679"
@@ -225,8 +229,8 @@
           "cover": "albertoxpecchini/r/7713831963806813473.webp",
           "author": "programmatixdipendenze",
           "stats": {
-            "views": 153300,
-            "likes": 26900
+            "views": 153400,
+            "likes": 27000
           },
           "url": "https://www.tiktok.com/@programmatixdipendenze/video/7713831963806813473"
         },
@@ -240,7 +244,7 @@
           "cover": "albertoxpecchini/r/7717697302822948135.webp",
           "author": "fede.fiani_",
           "stats": {
-            "views": 179800,
+            "views": 179900,
             "likes": 25200
           },
           "url": "https://www.tiktok.com/@fede.fiani_/video/7717697302822948135"
@@ -255,8 +259,8 @@
           "cover": "albertoxpecchini/r/7718035540351700257.webp",
           "author": "farpa_flow",
           "stats": {
-            "views": 38400,
-            "likes": 7136
+            "views": 38500,
+            "likes": 7138
           },
           "url": "https://www.tiktok.com/@farpa_flow/video/7718035540351700257"
         },
@@ -301,7 +305,7 @@
           "author": "anqqssia",
           "stats": {
             "views": 2200000,
-            "likes": 555000
+            "likes": 556200
           },
           "url": "https://www.tiktok.com/@anqqssia/video/7715790668404247841"
         },
@@ -330,8 +334,8 @@
           "cover": "albertoxpecchini/r/7716616784748530974.webp",
           "author": "cgdstudiosroblox",
           "stats": {
-            "views": 478600,
-            "likes": 62200
+            "views": 479800,
+            "likes": 62300
           },
           "url": "https://www.tiktok.com/@cgdstudiosroblox/video/7716616784748530974"
         },
@@ -359,7 +363,7 @@
           "cover": "albertoxpecchini/r/7717345332266274081.webp",
           "author": "gspamm222_",
           "stats": {
-            "views": 622000,
+            "views": 622600,
             "likes": 90400
           },
           "url": "https://www.tiktok.com/@gspamm222_/photo/7717345332266274081"
@@ -375,7 +379,7 @@
           "author": "jkl.qp",
           "stats": {
             "views": 2100000,
-            "likes": 578100
+            "likes": 578200
           },
           "url": "https://www.tiktok.com/@jkl.qp/video/7713606241255263496"
         },
@@ -389,8 +393,8 @@
           "cover": "albertoxpecchini/r/7707380169186643231.webp",
           "author": "flipp32009",
           "stats": {
-            "views": 144000,
-            "likes": 34500
+            "views": 144100,
+            "likes": 34600
           },
           "url": "https://www.tiktok.com/@flipp32009/video/7707380169186643231"
         },
@@ -404,7 +408,7 @@
           "cover": "albertoxpecchini/r/7710369637745118478.webp",
           "author": "bunuy",
           "stats": {
-            "views": 311600,
+            "views": 311800,
             "likes": 60900
           },
           "url": "https://www.tiktok.com/@bunuy/video/7710369637745118478"
@@ -420,7 +424,7 @@
           "author": "mothertucker4",
           "stats": {
             "views": 1700000,
-            "likes": 296500
+            "likes": 296600
           },
           "url": "https://www.tiktok.com/@mothertucker4/video/7716978319194934542"
         },
@@ -434,7 +438,7 @@
           "cover": "albertoxpecchini/r/7717039472466070823.webp",
           "author": "gabbo3224",
           "stats": {
-            "views": 672800,
+            "views": 672900,
             "likes": 141800
           },
           "url": "https://www.tiktok.com/@gabbo3224/video/7717039472466070823"
@@ -449,8 +453,8 @@
           "cover": "albertoxpecchini/r/7714331103468752161.webp",
           "author": "naty.flammi",
           "stats": {
-            "views": 196700,
-            "likes": 48800
+            "views": 196800,
+            "likes": 48900
           },
           "url": "https://www.tiktok.com/@naty.flammi/video/7714331103468752161"
         },
@@ -464,7 +468,7 @@
           "cover": "albertoxpecchini/r/7700733394765892897.webp",
           "author": "euconcerts",
           "stats": {
-            "views": 189600,
+            "views": 189700,
             "likes": 37500
           },
           "url": "https://www.tiktok.com/@euconcerts/video/7700733394765892897"
@@ -479,7 +483,7 @@
           "cover": "albertoxpecchini/r/7714679642837339431.webp",
           "author": "editingmentecatti",
           "stats": {
-            "views": 71600,
+            "views": 71700,
             "likes": 12400
           },
           "url": "https://www.tiktok.com/@editingmentecatti/video/7714679642837339431"
@@ -494,8 +498,8 @@
           "cover": "albertoxpecchini/r/7715050594825948436.webp",
           "author": "aldvxxx",
           "stats": {
-            "views": 874500,
-            "likes": 128800
+            "views": 876000,
+            "likes": 129000
           },
           "url": "https://www.tiktok.com/@aldvxxx/video/7715050594825948436"
         },
@@ -509,7 +513,7 @@
           "cover": "albertoxpecchini/r/7713119255910272289.webp",
           "author": "the0rdered",
           "stats": {
-            "views": 112700,
+            "views": 112800,
             "likes": 23500
           },
           "url": "https://www.tiktok.com/@the0rdered/video/7713119255910272289"
@@ -539,8 +543,8 @@
           "cover": "albertoxpecchini/r/7711071784019250465.webp",
           "author": "language_inspo",
           "stats": {
-            "views": 969100,
-            "likes": 183100
+            "views": 970000,
+            "likes": 183300
           },
           "url": "https://www.tiktok.com/@language_inspo/video/7711071784019250465"
         },
@@ -554,7 +558,7 @@
           "cover": "albertoxpecchini/r/7713049146004917518.webp",
           "author": "flyingwithlucas",
           "stats": {
-            "views": 299200,
+            "views": 299300,
             "likes": 70700
           },
           "url": "https://www.tiktok.com/@flyingwithlucas/video/7713049146004917518"
@@ -1883,7 +1887,7 @@
           "url": "https://www.tiktok.com/@julibenianova/photo/7462876678985977111"
         }
       ],
-      "synced": "2026-12-22T17:06:31+00:00"
+      "synced": "2026-12-22T19:06:29+00:00"
     }
   ]
 }
