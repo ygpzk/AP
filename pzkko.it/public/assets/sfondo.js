@@ -538,9 +538,22 @@ function largDoghe() { const v = parseFloat(getComputedStyle(amb).backgroundSize
 // ─── il disegno ──────────────────────────────────────────────────────────────
 let giro = 0, ultimo = null, pianoUsato = null
 const pausa = () => new Promise((ok) => setTimeout(ok, 0))
+
+// La tela dei graffiti copre al massimo i primi due schermi: su telefono lo sfondo
+// scorre col documento (sfondo.css) e la pagina è lunga, e una canvas alta quanto
+// tutto il documento peserebbe troppo in memoria. Il muro dipinto via CSS copre
+// tutto il resto. L'altezza di riferimento è il viewport di layout (stabile quando
+// su iPhone la barra dell'indirizzo va e viene), non innerHeight.
+function misure() {
+  const VH = document.documentElement.clientHeight || innerHeight
+  const W = amb.clientWidth || innerWidth
+  const H = Math.min(amb.clientHeight || VH, VH * 2)
+  return { W, H, D: Math.min(2, devicePixelRatio || 1) }
+}
+
 async function disegna() {
   const mio = ++giro
-  const W = amb.clientWidth || innerWidth, H = amb.clientHeight || innerHeight, D = Math.min(2, devicePixelRatio || 1)
+  const { W, H, D } = misure()
   const K = colori(), piano = progetta(W, H)
   await risorse(piano)
   if (mio !== giro) return
@@ -592,7 +605,7 @@ if (amb) {
   new MutationObserver(() => { if (ultimo && colori().chiave !== ultimo.chiave) programma(120) }).observe(root, { attributes: true, attributeFilter: ['style'] })
   addEventListener('resize', () => {
     if (!ultimo) return
-    const W = amb.clientWidth, H = amb.clientHeight, D = Math.min(2, devicePixelRatio || 1)
+    const { W, H, D } = misure()
     if (Math.abs(W - ultimo.W) > 60 || H > ultimo.H * 1.12 || H < ultimo.H * 0.75 || D !== ultimo.D) programma(400)
   })
   const via = () => (window.requestIdleCallback ? requestIdleCallback(() => programma(0), { timeout: 1500 }) : programma(200))

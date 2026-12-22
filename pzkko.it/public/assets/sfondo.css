@@ -25,6 +25,19 @@
 [data-theme=dark] .ambient::after { opacity: .8; }
 @media (prefers-reduced-motion: reduce) { .ambient__muro, .ambient::after { transition: none; } }
 
+/* Su telefono lo sfondo non sta fisso dietro la pagina: scorre col documento.
+   Un layer fixed a tutto schermo (con la tela dei graffiti sopra) su iPhone si
+   ri-compone a ogni fotogramma dello scroll e lo fa scattare; nel flusso del
+   documento si dipinge una volta sola e lo scroll se lo porta dietro.
+   La tela dei graffiti copre i primi due schermi (o tutta la pagina, se è più
+   corta) e se ne va scorrendo: il muro dipinto via CSS copre tutto il resto.
+   Le misure della canvas le dà sfondo.js (misure()), con lo stesso limite. */
+@media (max-width: 899px) {
+  body { position: relative; display: flow-root; }
+  .ambient { position: absolute; inset: 0; height: auto; }
+  .ambient__muro { inset: 0 0 auto; height: min(200lvh, 100%); }
+}
+
 /* la riga in fondo poggia sulla serranda: le serve un fondo suo per leggersi */
 .foot { width: fit-content; max-width: calc(100% - 32px); padding: 6px 16px; border-radius: 12px;
   background: color-mix(in oklab, var(--ov) 80%, var(--modal-bg)); box-shadow: var(--shadow-sm); }
