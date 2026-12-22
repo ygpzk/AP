@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": "2026-12-22T07:10:50+00:00",
+  "updated": "2026-12-22T12:10:46+00:00",
   "accounts": [
     {
       "username": "albertoxpecchini",
@@ -413,8 +413,8 @@
         "@albertoxpecchini"
       ],
       "stats": {
-        "followers": 198,
-        "following": 156,
+        "followers": 197,
+        "following": 155,
         "posts": 0
       },
       "avatar": "pzkko/avatar-3cdd00a92873.webp",
@@ -434,6 +434,10 @@
         {
           "t": "2026-12-22T04:10:48+00:00",
           "f": 198
+        },
+        {
+          "t": "2026-12-22T12:10:46+00:00",
+          "f": 197
         }
       ],
       "highlights": [
@@ -1344,7 +1348,7 @@
           ]
         }
       ],
-      "synced": "2026-12-22T07:10:50+00:00",
+      "synced": "2026-12-22T12:10:46+00:00",
       "stories": []
     }
   ]
