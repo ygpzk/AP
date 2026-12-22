@@ -1,4 +1,5 @@
 import { elapsedPlayback, playbackClock, spotifyPosition } from './spotify-time.js'
+import { inScrollActive, quandoFerma } from './pausa-scroll.js'
 
 export function seedOf(value) {
   let seed = 2166136261
@@ -144,6 +145,9 @@ export function createMusic(box, { brand, playing, paused, showCover, showDisc, 
   function frame(ora) {
     raf = 0
     if (!vinyl) return
+    // col dito che scorre il vinile sta fermo: il loop rAF si riaccende a scroll finito
+    // (pausa-scroll.js), come le miniature — durante lo scroll non deve disegnare niente
+    if (inScrollActive()) return
     const dt = Math.min(0.1, Math.max(0, (ora - ultimoFrame) / 1000))
     ultimoFrame = ora
     const target = vuole() ? GIRI : 0
@@ -154,9 +158,11 @@ export function createMusic(box, { brand, playing, paused, showCover, showDisc, 
     if (velocita || vuole()) raf = requestAnimationFrame(frame)
   }
   function avvia() {
-    if (!raf && vinyl && (vuole() || velocita)) { ultimoFrame = performance.now(); raf = requestAnimationFrame(frame) }
+    if (!raf && vinyl && !inScrollActive() && (vuole() || velocita)) { ultimoFrame = performance.now(); raf = requestAnimationFrame(frame) }
   }
   function ferma() { if (raf) cancelAnimationFrame(raf); raf = 0 }
+  // a scroll finito il vinile riparte (se c'è ancora qualcosa da far girare)
+  const sbloccaScroll = quandoFerma(() => avvia())
 
   function face(front) {
     record.classList.toggle('is-front', front)
@@ -376,6 +382,7 @@ export function createMusic(box, { brand, playing, paused, showCover, showDisc, 
       clearTimeout(hideTimer); hideTimer = 0; hideToken++
       document.removeEventListener('visibilitychange', hide)
       reduced.removeEventListener?.('change', suMotion)
+      sbloccaScroll()
       ferma()
       vinyl = null
       stop()

@@ -16,6 +16,8 @@
 // la scheda non si vede o la pagina è in secondo piano; con «movimento ridotto»
 // resta un fotogramma fisso, senza glitch.
 
+import { inScrollActive, quandoFerma } from './pausa-scroll.js'
+
 const SCALA = 2
 const FPS = 24
 const ORE = 2
@@ -490,7 +492,8 @@ export function accendi(dentro, { quandoCambia, tema: fisso } = {}) {
 
   function giro(adesso) {
     raf = 0
-    if (spento || !visibile || fermo.matches) return
+    // durante lo scroll la scena sta ferma: il loop riparte a scroll finito (pausa-scroll.js)
+    if (spento || !visibile || fermo.matches || inScrollActive()) return
     raf = requestAnimationFrame(giro)
     if (adesso - ultimo < 1000 / FPS - 2) return
     const dt = Math.min(0.1, (adesso - ultimo) / 1000 || 0.04)
@@ -499,7 +502,8 @@ export function accendi(dentro, { quandoCambia, tema: fisso } = {}) {
     fotogramma?.(t, dt)
     stampa(dt)
   }
-  const parti = () => { if (!raf && !spento && visibile && !fermo.matches) { ultimo = performance.now(); raf = requestAnimationFrame(giro) } }
+  const parti = () => { if (!raf && !spento && visibile && !fermo.matches && !inScrollActive()) { ultimo = performance.now(); raf = requestAnimationFrame(giro) } }
+  const sbloccaScroll = quandoFerma(() => parti())
 
   function metti(nuovo, opzioni = {}) {
     if (!nuovo) return
@@ -535,6 +539,7 @@ export function accendi(dentro, { quandoCambia, tema: fisso } = {}) {
   function spegni() {
     spento = true
     cancelAnimationFrame(raf)
+    sbloccaScroll()
     clearInterval(orologio)
     clearTimeout(cambio)
     occhio.disconnect()

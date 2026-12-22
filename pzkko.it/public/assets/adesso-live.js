@@ -3,6 +3,7 @@ import { deviceIcon } from './chat-icons.js'
 import { ICONS } from './icons.js'
 import { createMusic, getPalette, seedOf } from './adesso-music.js'
 import { playbackClock } from './spotify-time.js'
+import { inScrollActive } from './pausa-scroll.js'
 
 // Testi del cartoncino, incluse le azioni della custodia per tastiera e touch.
 const labels = {
@@ -38,7 +39,9 @@ let timer
 function schedule() {
   clearInterval(timer)
   if (!clocks.size || document.hidden) return
-  const pulse = () => { const now = Date.now(); for (const tick of clocks) tick(now) }
+  // durante lo scroll i testi non si riscrivono: niente ridipinte sotto il dito.
+  // Il tempo si riallinea da solo al primo tick dopo che il dito si ferma.
+  const pulse = () => { if (inScrollActive()) return; const now = Date.now(); for (const tick of clocks) tick(now) }
   pulse()
   timer = setInterval(pulse, 1000)
 }

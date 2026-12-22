@@ -9,6 +9,7 @@ import { I18N, LINGUE, caricaLingua } from './i18n.js'
 import { ICONS } from './icons.js'
 import { MEDIA } from './media.js'
 import { mountFrame, mountParallax, mountEffect } from './fx.js'
+import { inScrollActive, quandoFerma } from './pausa-scroll.js'
 import * as chiSono from './chisono.js'
 import { monta as montaAdesso } from './adesso-live.js'
 import { provare } from './provare.js'
@@ -688,7 +689,18 @@ function wireMedia(root) {
     } else if (heavy) (autoIO ??= makeAutoIO()).observe(el)
   }
 }
-const makeAutoIO = () => new IntersectionObserver((es) => { for (const e of es) e.isIntersecting && !modal ? playMedia(e.target) : stopMedia(e.target) }, { threshold: 0.7 })
+// i video delle copertine partono solo a scroll fermo: durante lo scroll il decoder
+// competerebbe col dito e su telefono lo scroll scatta
+const autoVisibili = new Set()
+const makeAutoIO = () => new IntersectionObserver((es) => {
+  for (const e of es) {
+    if (e.isIntersecting) autoVisibili.add(e.target)
+    else autoVisibili.delete(e.target)
+    if (e.isIntersecting && !modal && !inScrollActive()) playMedia(e.target)
+    else stopMedia(e.target)
+  }
+}, { threshold: 0.7 })
+quandoFerma(() => { if (!modal) for (const el of autoVisibili) if (el.isConnected) playMedia(el) })
 
 // ─── le schede a destra ──────────────────────────────────────────────────────
 const TABS = ['board', 'projects', 'chat', 'activity', 'social', 'studio']
@@ -704,7 +716,13 @@ function moveInk() {
   if (!tab || !ink) return
   ink.style.width = `${tab.offsetWidth}px`
   ink.style.transform = `translateX(${tab.offsetLeft}px)`
-  tab.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+  // solo la striscia dei tab scorre in orizzontale: scrollIntoView trascinerebbe su e giù
+  // anche la finestra, e su telefono la pagina salta mentre cambi scheda
+  const strip = tab.parentElement
+  if (strip && strip.scrollWidth > strip.clientWidth + 1) {
+    const r = tab.getBoundingClientRect(), sr = strip.getBoundingClientRect()
+    if (r.left < sr.left || r.right > sr.right) strip.scrollTo({ left: strip.scrollLeft + (r.left - sr.left) - (sr.width - r.width) / 2, behavior: reduced ? 'auto' : 'smooth' })
+  }
 }
 function showTab(k, { focus = false, url = true } = {}) {
   if (!TABS.includes(k)) return
@@ -1450,26 +1468,36 @@ function placeCard() {
   const h = card.offsetHeight
   card.style.setProperty('--card-top', `${Math.round(h + top + 20 > innerHeight ? Math.min(top, innerHeight - h - 20) : top)}px`)
 }
-let ticking = false, panelTop = 0
-// la posizione del pannello la misuriamo una volta (e quando cambia il layout): durante lo
-// scroll confrontare scrollY con un numero è gratis, getBoundingClientRect a ogni fotogramma
-// forzerebbe il layout e su telefono si sente
-function misuraPanel() { panelTop = $('#panel').getBoundingClientRect().top + scrollY }
-function onScroll() {
-  if (ticking) return
-  ticking = true
-  requestAnimationFrame(() => {
-    ticking = false
-    const bar = $('#bar'), panel = $('#panel')
-    bar.classList.toggle('is-stuck', panel.scrollTop > 0 || scrollY > panelTop + 1)
-  })
+// La «sentinella» è un filo di 1px in cima al pannello: quando scavalla sopra il bordo
+// dello scrollport, la barra è agganciata. Lo stato si aggiorna con IntersectionObserver
+// (scatta solo ai cambi di stato, niente handler a ogni fotogramma dello scroll) e a
+// scroll finito (pausa-scroll.js, col suo timer dove manca scrollend), così nemmeno le
+// saltuarie istantanee (Home, Fine, scrollIntoView) la perdono. E non può sbagliarsi col
+// layout che si muove (widget live, immagini che caricano, cambio scheda): la misura la
+// fa il browser, non un numero scritto qui una volta sola. Funziona sia con lo scroll
+// della finestra (telefono) sia con quello interno del pannello (computer).
+const barEl = $('#bar'), panelEl = $('#panel')
+const sentinella = document.createElement('div')
+sentinella.className = 'bar-sentinel'
+sentinella.setAttribute('aria-hidden', 'true')
+panelEl.insertBefore(sentinella, panelEl.firstChild)
+function aggiornaStuck() {
+  const rootTop = wide.matches ? panelEl.getBoundingClientRect().top : 0
+  barEl.classList.toggle('is-stuck', sentinella.getBoundingClientRect().top < rootTop - 1)
 }
-misuraPanel()
-addEventListener('scroll', onScroll, { passive: true })
-$('#panel').addEventListener('scroll', onScroll, { passive: true })
-addEventListener('resize', () => { placeCard(); moveInk(); misuraPanel() })
-new ResizeObserver(() => { placeCard(); misuraPanel() }).observe($('#card'))
-document.fonts?.ready.then(() => { moveInk(); misuraPanel() })
+let ioBar = null
+function observaBar() {
+  ioBar?.disconnect()
+  ioBar = new IntersectionObserver(aggiornaStuck, { root: wide.matches ? panelEl : null })
+  ioBar.observe(sentinella)
+}
+observaBar()
+wide.addEventListener?.('change', observaBar)
+quandoFerma(aggiornaStuck)
+aggiornaStuck()
+addEventListener('resize', () => { placeCard(); moveInk(); aggiornaStuck() })
+new ResizeObserver(() => { placeCard(); aggiornaStuck() }).observe($('#card'))
+document.fonts?.ready.then(() => { moveInk(); aggiornaStuck() })
 
 // ─── il conto (19.11): si entra con l'email e un codice, niente password (accesso/accesso.js). Nella scheda c'è il tasto:
 // verde «Entra» per chi non ha un conto, il nome e i $pzk per chi è dentro (col menu: novità, regalo di instagram, esci).

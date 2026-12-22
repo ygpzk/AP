@@ -284,6 +284,9 @@ a.conn:hover { background: var(--box-2); }
   }
 }
 .bar.is-stuck { border-radius: 0 0 14px 14px; box-shadow: var(--shadow-sm); }
+/* il filo che dice ad app.js quando la barra è agganciata: sta in cima al pannello,
+   fuori dal flusso, e scavalla il bordo dello scrollport quando la barra si aggancia */
+.bar-sentinel { position: absolute; top: 0; left: 0; right: 0; height: 1px; pointer-events: none; }
 .tabs { position: relative; display: flex; gap: 26px; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
 .tab { position: relative; padding: 18px 0 15px; font-size: 16px; font-weight: 500; color: var(--muted); background: none; border: 0; cursor: pointer; white-space: nowrap; transition: color .15s; }
@@ -296,6 +299,10 @@ a.conn:hover { background: var(--box-2); }
   .tabs { gap: 20px; }
   .tab { padding: 16px 0 13px; font-size: 15px; }
   .tabpanel { padding: 14px 12px 16px; }
+  /* su telefono il blur si rilegge a ogni fotogramma dello scroll e lo fa scattare:
+     i bottoni e i chip stanno sopra fondi che scorrono, quindi sfondo pieno e basta */
+  .ctrl { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(10, 8, 14, .72); }
+  .chip { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(10, 8, 14, .78); }
 }
 
 .grid2 { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
