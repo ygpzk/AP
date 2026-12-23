@@ -1,25 +1,10 @@
-// La petizione di pzkko.it, «pzkko.it è un bel sito?» (il foglio con le bic legate allo spago, sul muro della home): le
-// firme vere, salvate e uguali per tutti. Chi firma lascia il nome (2–32 caratteri) e la penna con cui firma (blu,
-// nera, rossa); l'ora la mette il server. Chi guarda vede le ultime firme sul foglio, con la data e l'ora di Mantova.
-//
-// Dove sta: `pzkko/firme.json` sul server dei dati di pzkko (C:\pzkko-server, dietro il tunnel: _server.mjs; fino al
-// 28.10 su Vercel Blob, tolto dal codice il 29.10), come il database di Better Call Pekko (api/bcp.js): riscritto solo
-// se l'ETag è ancora quello, così due firme nello stesso istante non si cancellano (chi perde riprova). Senza il server,
-// online, la funzione risponde «offline» (il foglio si vede, ma non si firma); in locale (il server di npm run
-// serve, o FIRME_STORE=memory) le firme stanno in memoria finché il server non si ferma.
-//
-// Protezioni: campo trappola e tempo minimo da quando il foglio si è avvicinato, limite di frequenza per IP (in memoria,
-// l'IP non si salva), lo stesso nome una volta al giorno, niente link, numeri di telefono o parolacce nei nomi.
-// Moderazione: con FIRME_ADMIN_KEY impostata nel progetto, `{ a: 'via', key, id }` cancella una firma
-// (node tools/pzkko/firme.mjs via <id>).
-
 import { createHash, timingSafeEqual } from 'node:crypto'
 import { archivioServer, intestazioniJson, ipDi, origineAmmessa, serverGiu, serverOpzioni, troppeRichieste } from './_server.mjs'
 
 const PATH = process.env.FIRME_BLOB_PATH || 'pzkko/firme.json'
 const MAX_BODY = 2 * 1024
-const CAP = 5000 // firme in tutto: oltre, il foglio è pieno
-const MOSTRA = 300 // quante se ne mandano a chi guarda (le ultime)
+const CAP = 5000
+const MOSTRA = 300
 const PENNE = ['blu', 'nera', 'rossa']
 const MINUTO = 60 * 1000, GIORNO = 24 * 60 * MINUTO
 const chiaveIp = (ip) => createHash('sha256').update(String(ip)).digest('base64url').slice(0, 22)
@@ -34,8 +19,6 @@ const json = (res, status, body, cache = 'no-store') => {
   res.end(JSON.stringify(body))
 }
 
-// ── l'archivio: il server di pzkko, oppure la memoria (in locale), oppure niente ─────
-// (in memoria: su globalThis, perché il server di prova reimporta questo file a ogni richiesta)
 const memoria = (globalThis.__pzkkoFirme ??= { db: null, etag: 0 })
 const vuoto = () => ({ firme: [] })
 
@@ -51,7 +34,6 @@ async function backend() {
   return null
 }
 
-/** Legge, applica `cambia` e riscrive; se qualcuno ha scritto nel frattempo, riprova coi dati nuovi. */
 async function aggiorna(store, cambia) {
   for (let i = 0; i < 9; i++) {
     const { db, etag } = await store.read()
@@ -65,17 +47,10 @@ async function aggiorna(store, cambia) {
 
 const pubblico = (db) => ({ totale: db.firme.length, firme: db.firme.slice(-MOSTRA).map(({ id, n, t, c }) => ({ id, n, t, c })) })
 
-// ── i nomi ───────────────────────────────────────────────────────────────────
-// lettere di qualunque alfabeto, spazi, punto, apostrofo e trattino; qualche cifra sì (un soprannome), un numero di
-// telefono no; niente emoji, link, indirizzi
 const pulisci = (s) => String(s ?? '').normalize('NFC').replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, '').replace(/\s+/g, ' ').trim()
 const FORMA = /^[\p{L}\p{M}][\p{L}\p{M}\p{N} .'’-]*$/u
 const LINK = /(https?|www|\.(com|it|net|org|io|xyz|ly|me|tk|ru|info)\b|@|\/)/i
-// le parole che sul foglio non vanno: per pezzi (dentro una parola, anche con spazi o punti in mezzo) e intere (le corte,
-// che dentro altre parole sono innocue). Il confronto è sul nome senza accenti, in minuscolo, coi numeri letti come
-// lettere (c4zz0, s3x)
 const PEZZI = ['cazz', 'stronz', 'puttan', 'vaffanc', 'fanculo', 'coglion', 'pompin', 'bocchin', 'mignott', 'zoccol', 'ricchion', 'froci', 'porcodio', 'diocane', 'dioporco', 'diomaiale', 'porcamadonna', 'madonnaputtana', 'troiad', 'nigger', 'nigga', 'faggot', 'fuck', 'cunt', 'bitch', 'whore', 'pedofil', 'hitler', 'heilhit']
-// (niente cognomi veri: Negri, Negro, Finocchio, Mussolini sono persone, e il filtro non respinge nessuno per il suo nome)
 const INTERE = ['culo', 'figa', 'fica', 'troia', 'troie', 'merda', 'cesso', 'shit', 'dick', 'cock', 'sex', 'porn', 'porno', 'nazi', 'kkk', 'pene', 'tette']
 const LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', $: 's', '€': 'e' }
 const brutto = (nome) => {
@@ -96,7 +71,6 @@ function valida(nome) {
   return null
 }
 
-// ── il limite di frequenza (in memoria, per istanza; l'IP non si salva da nessuna parte) ──
 const visti = (globalThis.__pzkkoFirmeIp ??= new Map())
 function troppe(ip, now) {
   const k = chiaveIp(ip)
@@ -139,8 +113,6 @@ export default async function handler(req, res) {
     if (!store) return json(res, 503, { ok: false, offline: true, errore: 'la petizione è in pausa: riprova più tardi' }, 'public, s-maxage=30')
     if (req.method === 'GET' || req.method === 'HEAD') {
       const { db } = await store.read()
-      // venti secondi di cache sulla rete di Vercel (e cinque minuti di riuso mentre si rinfresca): tante visite, poche
-      // letture del Blob, che sul piano gratuito sono contate. Chi firma vede subito la sua firma (gliela dà la POST)
       return json(res, 200, { ok: true, ...pubblico(db) }, 'public, max-age=0, s-maxage=20, stale-while-revalidate=300')
     }
 
@@ -162,7 +134,6 @@ export default async function handler(req, res) {
     }
     if (body.a !== 'firma') return json(res, 400, { ok: false, errore: 'richiesta sbagliata' })
 
-    // le trappole per i bot: il campo che una persona non vede (si finge di aver firmato) e la fretta
     if (body.sito) return json(res, 200, { ok: true, ...pubblico((await store.read()).db) })
     if (typeof body.aperto !== 'number' || !Number.isFinite(body.aperto) || now - body.aperto < 2500 || body.aperto > now + 60_000) {
       return json(res, 429, { ok: false, errore: 'con calma: leggi il foglio, prima' })
@@ -177,7 +148,6 @@ export default async function handler(req, res) {
       if (db.firme.length >= CAP) return { errore: 'il foglio è pieno' }
       const k = chiave(nome)
       if (db.firme.some((f) => now - f.t < GIORNO && chiave(f.n) === k)) return { errore: 'questo nome ha già firmato oggi' }
-      // in tutta l'ultima ora, al massimo 120 firme: se arrivano a valanga è una macchina
       if (db.firme.filter((f) => now - f.t < 60 * MINUTO).length >= 120) return { errore: 'troppe firme tutte insieme: riprova fra un po’' }
       const firma = { id: now.toString(36) + Math.random().toString(36).slice(2, 6), n: nome, t: now, c }
       db.firme.push(firma)

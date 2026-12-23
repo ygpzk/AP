@@ -1,16 +1,3 @@
-/* poeta.css — il corpo di «Poeta» (09 · il motto del muro).
- *
- * La scena è il retro del laboratorio: a sinistra il poster giallo strappato e
- * attaccato col nastro, sotto i comandi; a destra il foglio «come funziona»
- * (con lo stato vero dell'IA locale) e il quaderno del corpus.
- *
- * Tutto sta dentro .lab-dlg[data-lab="poeta"]: lab.css si carica anche nel
- * profilo e non deve cambiare. I pezzi comuni (tasti, pannelli, badge, stato)
- * restano quelli di lab.css/pzk-stile.css; qui prendono la faccia del poster.
- */
-
-/* ── la scena: poster a sinistra, note a destra ─────────────────────────────────────────────────────────────── */
-
 .lab-dlg[data-lab="poeta"] .lab-poeta {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
@@ -23,8 +10,6 @@
   flex-direction: column;
   min-width: 0;
 }
-
-/* ── il poster: carta gialla, strappo in basso, nastro agli angoli ──────────────────────────────────────────── */
 
 .lab-dlg[data-lab="poeta"] .lab-pannello.lab-poeta-quadro {
   position: relative;
@@ -40,7 +25,6 @@
   transform: rotate(-.9deg);
   filter: drop-shadow(0 1px .5px rgba(0, 0, 0, .45)) drop-shadow(0 13px 16px rgba(0, 0, 0, .28));
 }
-/* lo strappo vero è l'immagine della carta: il bordo inferiore resta irregolare anche quando il poster cresce */
 .lab-dlg[data-lab="poeta"] .lab-poeta-quadro::before {
   content: '';
   position: absolute;
@@ -56,7 +40,6 @@
   rotate: 0deg;
   background: none;
 }
-/* la grana della carta e una piega leggerissima, per non farlo sembrare un rettangolo pieno */
 .lab-dlg[data-lab="poeta"] .lab-poeta-quadro::after {
   content: '';
   position: absolute;
@@ -84,7 +67,6 @@
   gap: 12px;
   min-width: 0;
 }
-/* il numero 09: Anton vuoto, come lo stencil dei volantini */
 .lab-dlg[data-lab="poeta"] .lab-poeta-num {
   flex: none;
   color: transparent;
@@ -93,7 +75,6 @@
   letter-spacing: .01em;
   transform: rotate(-2deg);
 }
-/* il timbro rosso del titolo */
 .lab-dlg[data-lab="poeta"] .lab-poeta-timbro {
   display: inline-block;
   padding: 3px 8px 2px;
@@ -107,7 +88,6 @@
   mix-blend-mode: multiply;
   opacity: .86;
 }
-/* il badge del modello: un secondo timbro, in alto a destra */
 .lab-dlg[data-lab="poeta"] .lab-badge.lab-poeta-modello {
   flex: none;
   margin-top: 4px;
@@ -122,8 +102,6 @@
   mix-blend-mode: multiply;
   opacity: .9;
 }
-
-/* il motto: Anton, grande ma capace di stare nella carta anche quando l'IA scrive lungo */
 .lab-dlg[data-lab="poeta"] .lab-motto {
   margin: auto 0;
   padding: 18px 0;
@@ -151,8 +129,6 @@
 @keyframes poeta-motto-entra {
   from { opacity: 0; transform: translateY(9px) rotate(-1.6deg) scale(.97); }
 }
-
-/* la firma a pennarello e la data, in fondo al poster */
 .lab-dlg[data-lab="poeta"] .lab-poeta-fondo {
   display: flex;
   flex: none;
@@ -177,8 +153,6 @@
   white-space: nowrap;
   transform: rotate(1deg);
 }
-
-/* ── i comandi, appena sotto il poster ─────────────────────────────────────────────────────────────────────── */
 
 .lab-dlg[data-lab="poeta"] .lab-poeta-comandi {
   display: flex;
@@ -208,7 +182,6 @@
   padding: 6px 12px 5px;
   font-size: 12.5px;
 }
-/* il feedback locale della copia: verde per un attimo, senza perdere il focus */
 .lab-dlg[data-lab="poeta"] [data-copia].is-fatto {
   border-color: var(--pzk-verde);
   background: var(--pzk-verde);
@@ -216,8 +189,6 @@
   box-shadow: 0 2px 0 #14562e;
   transform: translateY(1px);
 }
-
-/* ── la colonna destra: il retro del laboratorio ───────────────────────────────────────────────────────────── */
 
 .lab-dlg[data-lab="poeta"] .lab-poeta-note {
   display: flex;
@@ -227,8 +198,6 @@
   min-height: 0;
   height: 100%;
 }
-
-/* «come funziona»: il foglio con lo stato dell'IA in evidenza */
 .lab-dlg[data-lab="poeta"] .lab-pannello.lab-poeta-come {
   position: relative;
   flex: none;
@@ -295,7 +264,6 @@
   font: 400 13px/1.35 var(--pzk-marker);
   overflow-wrap: anywhere;
 }
-/* i tre stati veri, colorati dal motore con data-ia */
 .lab-dlg[data-lab="poeta"][data-ia="pronta"] .lab-poeta-ia {
   border-left-color: var(--pzk-verde);
   background: rgba(35, 134, 74, .07);
@@ -320,8 +288,6 @@
   background: var(--pzk-penna);
   box-shadow: 0 0 0 3px rgba(20, 70, 160, .16);
 }
-
-/* la scheda tecnica: due righe da leggere in un colpo */
 .lab-dlg[data-lab="poeta"] .lab-poeta-scheda {
   display: flex;
   flex-wrap: wrap;
@@ -366,8 +332,6 @@
   mix-blend-mode: multiply;
   opacity: .8;
 }
-
-/* ── il quaderno del corpus: una pagina strappata, con le righe ────────────────────────────────────────────── */
 
 .lab-dlg[data-lab="poeta"] .lab-pannello.lab-poeta-quaderno {
   position: relative;
@@ -442,7 +406,6 @@
   font: 400 10.5px/1.3 var(--pzk-mac);
   transform: rotate(-.4deg);
 }
-/* il bordo di sotto non è una linea: è carta strappata */
 .lab-dlg[data-lab="poeta"] .lab-poeta-strappo {
   position: absolute;
   left: -1px;
@@ -458,8 +421,6 @@
   filter: drop-shadow(0 1px .5px rgba(40, 30, 10, .2));
   pointer-events: none;
 }
-
-/* ── schermi più stretti: prima il poster, poi le note ─────────────────────────────────────────────────────── */
 
 @media (max-width: 1100px) {
   .lab-dlg[data-lab="poeta"] .lab-poeta {

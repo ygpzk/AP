@@ -1,0 +1,28 @@
+name: Verifica dei siti
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verifica-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verifica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/cache@v5
+        with:
+          path: albertopecchini.it/node_modules/.cache/ap-varianti
+          key: varianti-${{ hashFiles('albertopecchini.it/public/media/**') }}
+          restore-keys: varianti-
+      - run: npm run verifica

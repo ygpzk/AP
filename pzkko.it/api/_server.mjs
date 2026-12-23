@@ -1,40 +1,22 @@
-// Il server dei dati sul pc di pzkko (28.10, C:\pzkko-server\server.mjs): dalla notte del 28.10 Vercel Blob è bloccato
-// su tutto l'account (le soglie gratuite del piano Hobby superate), e i file JSON che stavano lì stanno là. Questo è il
-// pezzo delle funzioni: un archivio ({ etag(), read(), write(db, etag) }), con le richieste al
-// server invece che a Blob.
-//
-// Si accende con due variabili nel progetto Vercel: PZKKO_SERVER_URL (l'indirizzo del tunnel, https) e
-// PZKKO_SERVER_SECRET (il segreto di C:\pzkko-server\config\config.json). Ogni richiesta è firmata (HMAC-SHA256 su metodo,
-// indirizzo, ora, un nonce, la lunghezza e l'impronta del corpo, le condizioni) e ogni risposta pure: una risposta senza
-// la firma giusta (un server finto, un tunnel che risponde da sé, un segreto sbagliato) è un errore, mai un file vuoto.
-//
-// Se il server non risponde (il pc spento, il tunnel giù), per 15 secondi archivio() dà null e le funzioni rispondono
-// «in pausa» come quando l'archivio non c'è, invece di aspettare ogni volta. La lettura manda l'ETag dell'ultima copia
-// che la funzione ha già (x-pzk-if-none-match): se è quella, il server risponde 304 senza rimandare il file.
-// (Comincia per _ : Vercel non ne fa una funzione.)
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 
 const stato = (globalThis.__pzkkoServer ??= { copie: new Map(), giuFino: 0, limiti: new Map() })
 const PAUSA = 15_000
 
-// ── le guardie delle funzioni (uguali per tutti i ponti) ─────────────────────
 const sha = (b) => createHash('sha256').update(b).digest('hex')
 const impronta = (s) => createHash('sha256').update(String(s)).digest('base64url').slice(0, 22)
-/** L'IP vero, corto e senza sorprese: x-real-ip, poi il primo di x-forwarded-for. */
 export function ipDi(req) {
   const grezzo = String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0].trim().slice(0, 64)
   return /^[0-9a-fA-F:.]{2,64}$/.test(grezzo) ? grezzo : 'ip'
 }
-/** Solo richieste dello stesso sito: un'altra origine (o un modulo cross-site) non entra. */
 export function origineAmmessa(req) {
   const sec = String(req.headers['sec-fetch-site'] || '').toLowerCase()
   if (sec === 'cross-site') return false
   const origin = String(req.headers.origin || '')
-  if (!origin) return true // curl, server-to-server, vecchi browser
+  if (!origin) return true
   const host = String(req.headers.host || req.headers['x-forwarded-host'] || '').toLowerCase()
   try { return new URL(origin).host.toLowerCase() === host } catch { return false }
 }
-/** Un tetto per IP, in memoria (per istanza): non è un database, è una diga contro le valanghe. */
 export function troppeRichieste(chiave, max = 120, finestra = 60_000) {
   const now = Date.now(), k = impronta(chiave)
   const v = (stato.limiti.get(k) ?? []).filter((t) => now - t < finestra)
@@ -43,7 +25,6 @@ export function troppeRichieste(chiave, max = 120, finestra = 60_000) {
   if (stato.limiti.size > 10_000) for (const x of [...stato.limiti.keys()].slice(0, 2000)) stato.limiti.delete(x)
   return v.length > max
 }
-/** Le intestazioni di una risposta JSON delle funzioni. */
 export function intestazioniJson(res, cache = 'no-store') {
   res.setHeader('Content-Type', 'application/json; charset=utf-8')
   res.setHeader('Cache-Control', cache)
@@ -56,21 +37,16 @@ export function intestazioniJson(res, cache = 'no-store') {
   res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'; sandbox")
 }
 
-// le variabili come vengono incollate nel pannello di Vercel (29.10: il segreto giusto con un carattere in più, e nessuna
-// firma tornava): il segreto è sempre 43 caratteri base64url (32 byte, installa.ps1), e si pesca anche fra virgolette,
-// «PZKKO_SERVER_SECRET=», la riga del JSON o le due righe incollate insieme; l'indirizzo è il primo https://host
 const SEGRETO = /(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])/
 const INDIRIZZO = /https:\/\/[A-Za-z0-9.-]+(:\d+)?|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?/
 const segretoDi = (v) => { const s = String(v ?? '').trim(); return SEGRETO.exec(s)?.[0] ?? s }
 
-/** { url, segreto } se il server è configurato (https, o http solo verso questo computer), se no null. */
 export function serverOpzioni() {
   const url = INDIRIZZO.exec(String(process.env.PZKKO_SERVER_URL ?? ''))?.[0] ?? ''
   const segreto = segretoDi(process.env.PZKKO_SERVER_SECRET)
   if (segreto.length < 32 || !url) return null
   return { url, segreto }
 }
-/** Il server non ha risposto da poco: meglio dire subito «in pausa». */
 export const serverGiu = () => Date.now() < stato.giuFino
 
 const errore = (msg, extra = {}) => Object.assign(new Error(`server dei dati: ${msg}`), extra)
@@ -105,20 +81,12 @@ async function chiama({ url, segreto }, metodo, nome, { corpo = null, ifMatch = 
   const b = /^[A-Za-z0-9_-]{43}$/.test(data) ? Buffer.from(data, 'base64url') : null
   if (!b || b.length !== attesa.length || !timingSafeEqual(b, attesa)) {
     stato.giuFino = Date.now() + PAUSA
-    // (del segreto si dice solo quanto è lungo e se è un segreto pulito: basta a capire se è stato incollato male)
     throw errore(`risposta senza la firma giusta (HTTP ${r.status}: il segreto o l'ora non tornano, o non è il server di pzkko; il segreto qui è di ${segreto.length} caratteri${SEGRETO.test(segreto) && segreto.length === 43 ? '' : ', non i 43 di installa.ps1'})`, { offline: true })
   }
   stato.giuFino = 0
   return { status: r.status, etag, testo }
 }
 
-/**
- * IL PONTE (31.10, pzkko: «tutti i dati degli account nel mio server … nessun codice accessibile da fuori»): la banca
- * (i conti, i giochi, lo zaino, la borsa, i giocatori) gira sul pc di pzkko, dentro C:\pzkko-server, e il suo codice non
- * sta in questo repository. Le funzioni /api/wallet, /api/borsa e /api/giocatori fanno solo da passaggio: portano la
- * richiesta del browser al server (POST /v1/api/<nome>, firmata come le altre, con l'indirizzo di chi chiede, che così il
- * server può usare per i limiti) e ne riportano la risposta, la cui firma si controlla prima di consegnarla.
- */
 export async function ponte(nome, req, res, { max = 16 * 1024 } = {}) {
   const manda = (status, body, cache = 'no-store') => {
     res.statusCode = status
@@ -160,11 +128,6 @@ export async function ponte(nome, req, res, { max = 16 * 1024 } = {}) {
   return manda(status, d.corpo ?? '{}', cache)
 }
 
-/**
- * IL CONTROLLO (11.11.2026, pzkko: «un informatore che dice che i sistemi vanno sempre connessi dal mio pc»): per
- * /api/stato, una chiamata firmata qualsiasi in sola lettura (GET /v1/salute, o la GET pubblica di una funzione della
- * banca attraverso /v1/api/<nome>), con un'attesa più corta. Dà { status, ms, json } o lancia come le altre.
- */
 export async function chiedi(indirizzo, { corpo = null, attesa = 6_000 } = {}) {
   const opz = serverOpzioni()
   if (!opz) throw errore('non configurato', { spento: true })
@@ -175,7 +138,6 @@ export async function chiedi(indirizzo, { corpo = null, attesa = 6_000 } = {}) {
   return { status: r.status, ms: Date.now() - t0, json }
 }
 
-/** L'archivio del file `nome` (es. pzkko/wallet.json) sul server: { etag(), read() → { db, etag }, write(db, etag) → bool }. */
 export function archivioServer(nome, vuoto, opz = serverOpzioni()) {
   if (!opz) return null
   return {
@@ -196,9 +158,6 @@ export function archivioServer(nome, vuoto, opz = serverOpzioni()) {
       stato.copie.set(nome, { etag: r.etag, testo })
       return { db, etag: r.etag }
     },
-    // (come con Blob: senza etag si crea soltanto, con l'etag si sostituisce soltanto quella versione; false = qualcuno ha
-    // scritto nel frattempo, aggiorna() rilegge e riprova. Una scrittura che non ha risposta non si ripete: potrebbe essere
-    // passata, e rifarla due volte rifarebbe due volte un invio)
     async write(db, etag) {
       const testo = JSON.stringify(db)
       const r = await chiama(opz, 'PUT', nome, { corpo: testo, ...(etag ? { ifMatch: etag } : { ifNoneMatch: '*' }) })

@@ -4,19 +4,20 @@
   "type": "module",
   "description": "pzkko.it: il profilo di Discord dal vivo, la chat col bot pzk e i progetti veri (il muro, il cercapersone, i tavoli) che girano dentro il sito.",
   "scripts": {
-    "build": "node scripts/guard.mjs && tailwindcss -i src/site.css -o public/assets/site.css --minify",
-    "check": "node scripts/guard.mjs",
-    "csp": "node scripts/csp.mjs --write",
-    "dev": "tailwindcss -i src/site.css -o public/assets/site.css --watch",
-    "media": "node scripts/media.mjs",
-    "preview": "node scripts/preview.mjs",
-    "serve": "node scripts/dev.mjs"
+    "build": "node strumenti/immagini.mjs && tailwindcss -i stili/sito.css -o public/risorse/sito.css --minify && npm run check",
+    "check": "node strumenti/controlla.mjs",
+    "csp": "node strumenti/sicurezza.mjs --write",
+    "dev": "node strumenti/immagini.mjs && tailwindcss -i stili/sito.css -o public/risorse/sito.css --watch",
+    "media": "node strumenti/immagini.mjs",
+    "preview": "npm run build && node strumenti/anteprima.mjs",
+    "serve": "npm run build && node scripts/dev.mjs"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12.0"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.1.0",
-    "tailwindcss": "^4.1.0"
+    "tailwindcss": "^4.1.0",
+    "@dimforge/rapier3d-compat": "0.21.0"
   }
 }

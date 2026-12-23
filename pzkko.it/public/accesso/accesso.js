@@ -1,27 +1,6 @@
-// L'ACCESSO DI PZKKO.IT (19.11: «riprogetta i login e i register e i recupera password … no password, solo codici
-// di verifica via email … tutto molto stile discord … deve essere super facile … appena entri invita molto bene il visitatore
-// ad entrare in questo mondo, poi ricordali delle novità … se mi segue su instagram avrà 2000pzk in regalo,
-// ovviamente dovrà scrivere prima il suo ig, poi a me arriva una notifica … e poi se mi segue inviali il premio»).
-//
-// Un riquadro solo, come quelli di Discord, che fa tutto e che aprono il profilo, la chat, il cercapersone e i tavoli:
-// - invito(): l'invito, come quelli dei server di Discord (chi invita, quanti membri, la banca accesa o no, cosa c'è dentro);
-// - accedi(): l'email → il codice casuale di quattro cifre arrivato per posta (dieci minuti) → il nome, solo se il conto è nuovo. Accedere
-//   e registrarsi sono la stessa strada, e la password da recuperare non c'è: ogni volta arriva un codice;
-// - novita(): le novità, come il «Novità» di Discord (una volta per versione, dopo l'accesso o all'arrivo di chi è già dentro);
-// - premio(): il regalo per chi mi segue su Instagram: si scrive il proprio nome, la banca avvisa
-//   pzkko, che guarda fra i follower e decide; decidi(biglietto) è la sua parte (pzkko.it/?premio=…, dal tasto della lettera);
-// - arrivo(): quello che la pagina fa da sola quando si entra nel sito.
-// Tutto passa dalla banca sul pc di pzkko (games/pzk.js: codice, accedi, chiediPremio): se il pc è spento qui non si entra.
-// I testi in italiano e in inglese (le altre lingue del profilo vedono l'inglese).
-//
-// 25.11 (pzkko: «rifai tutti i popup di pzkko con il mio stile pzk, invoglia la gente a usare le mie app»): il riquadro è
-// un foglio del muro (accesso.css), e dentro l'invito e le novità ci sono le app vere coi loro tasti. Un tasto d'app chiude
-// il riquadro e chiede alla pagina di aprirla (l'evento «pzkko-apri», che il profilo raccoglie); dove nessuno lo raccoglie
-// (il muro e le pagine vecchie) si va alla scheda del progetto sul profilo.
-import * as pzk from '../games/pzk.js'
+import * as pzk from '../giochi/pzk.js'
 
-const NOVITA = { v: '2026-11-25', foto: '/media/p/calcolatrice/cover.webp' } // la versione delle novità: cambiala e tornano fuori
-// le app che l'invito mette in vetrina: [progetto, cosa apre, nome]. Le catture arrivano da media.js
+const NOVITA = { v: '2026-11-25', foto: '/media/p/calcolatrice/copertina.webp' }
 const VETRINA = [['zero', 'qui:zero', 'PZK Zero'], ['parole', 'qui:parole', 'Parole'], ['giochini', 'qui:roulette', 'Roulette'], ['trivia', 'qui:trivia', 'Trivia']]
 const FICHE = { '$': 'f500', '♠': 'f100', '@': 'f25', '♥': 'f5' }
 const K_NOVITA = 'pzkko-novita-profilo', K_EMAIL = 'pzkko-email', K_INVITO = 'pzkko-invito', K_REGALO = 'pzkko-regalo-poi', K_PREMI = 'pzkko-regali-visti'
@@ -33,7 +12,6 @@ const dep = { get(k) { try { return localStorage.getItem(k) } catch { return nul
 const it = () => (document.documentElement.lang || 'it').toLowerCase().startsWith('it')
 const premioTxt = () => pzk.fmt(pzk.PREMIO_IG)
 
-// ── i testi ──
 const IT = {
   chiudi: 'Chiudi', indietro: 'Indietro', avanti: 'Avanti', capito: 'Capito', rete: 'La banca non risponde: riprova fra poco.',
   inv: { da: 'pzkko ti ha invitato a entrare', accesa: 'banca accesa', pausa: 'banca in pausa', membri: (n) => `${n} ${n === 1 ? 'membro' : 'membri'}`,
@@ -46,7 +24,6 @@ const IT = {
   nome: { t: 'Come ti chiami?', s: 'È il nome che gli altri vedono in classifica. Da 2 a 20 lettere.', campo: 'Nome', vai: 'Crea il conto', corto: 'Almeno 2 lettere.' },
   ben: { t: (n) => `Benvenuto, ${n}!`, s: (i, p) => `Sul tuo conto ci sono <b>${p} $pzk</b>. Il tuo indirizzo è <code>${i}</code>: serve per farti mandare $pzk dagli amici.`, punti: ['Soldi, zaino e livelli si salvano da soli, nella banca.', 'La prossima volta scrivi l’email e ti arriva un codice nuovo.'] },
   nov: { t: 'Novità', quando: '25 novembre 2026',
-    // una voce è il testo, oppure [testo, cosa apre, scritta del tasto]
     sez: [['verde', 'Giochi e app nuovi', [['<b>pzkmaps.</b> Sei su una strada, da qualche parte nel mondo: indovina dove.', 'qui:pzkmaps', 'gioca'], ['<b>Angoli.</b> Un minuto per indovinare quanto è largo l’angolo, in gradi centesimali.', 'qui:angoli', 'gioca'], ['<b>Calcolatrice.</b> Quella scientifica del geometra: gon, triangoli, coordinate.', 'qui:calcolatrice', 'apri'], ['<b>Le app del cercapersone, da sole.</b> Miniera, Borsa $pzk, Cucina del Mincio, Codice C, Rapina.', 'qui:app:miniera', 'prova']]],
       ['blu', 'Sul sito', ['<b>Tutto in stile pzk.</b> Accesso, ricerca, schede e menu sono fogli del muro, come i tavoli.', '<b>Instagram in bacheca.</b> Le storie in evidenza, senza account.']],
       ['rosa', 'Regali', [`<b>${'{P}'} $pzk</b> se mi segui su Instagram.`]]] },
@@ -83,7 +60,6 @@ const EN = {
 const T = () => (it() ? IT : EN)
 const conP = (s) => s.replaceAll('{P}', premioTxt())
 
-// ── il riquadro: un <dialog> solo (sta sopra a tutto, anche al cercapersone aperto), i passi ci entrano uno alla volta ──
 let dlg = null, scatola = null, allaChiusura = null, orologio = 0
 const stile = new Promise((ok) => {
   if (document.querySelector('link[data-accesso]')) return ok()
@@ -100,7 +76,6 @@ async function apri() {
   dlg.className = 'ax'
   dlg.innerHTML = '<div class="ax-box" tabindex="-1"></div>'
   scatola = dlg.firstElementChild
-  // i tasti restano qui: sotto ci sono le scorciatoie del profilo e i tasti del cercapersone
   for (const ev of ['keydown', 'keyup', 'keypress']) dlg.addEventListener(ev, (e) => e.stopPropagation())
   dlg.addEventListener('pointerdown', (e) => { dlg.dataset.giu = e.target === dlg ? '1' : '' })
   dlg.addEventListener('click', (e) => { if ((e.target === dlg && dlg.dataset.giu) || e.target.closest('[data-chiudi]')) chiudi() })
@@ -109,7 +84,6 @@ async function apri() {
   dlg.showModal()
 }
 function chiudi() { if (!aperto()) return; dlg.classList.add('via'); setTimeout(() => dlg?.close(), 140) }
-/** Mette un passo nel riquadro. `largo`: il riquadro delle novità. → la scatola, per attaccarci i tasti */
 function passo(html, { largo = false, classe = '' } = {}) {
   clearInterval(orologio)
   scatola.className = `ax-box ${largo ? 'largo' : ''} ${classe}`
@@ -118,7 +92,6 @@ function passo(html, { largo = false, classe = '' } = {}) {
   requestAnimationFrame(() => primo?.focus({ preventScroll: true }))
   return scatola
 }
-/** Un tasto d'app: chiude il riquadro e chiede alla pagina di aprire l'app; se nessuno risponde, la scheda sul profilo. */
 function apriApp(app, chiave = String(app).replace(/^qui:(app:)?/, '')) {
   chiudi()
   setTimeout(() => {
@@ -144,10 +117,8 @@ const errore = (b, t) => {
 }
 const occupa = (b, si) => { const t = b.querySelector('.ax-b'); if (t) { t.disabled = si; t.classList.toggle('gira', si); t.setAttribute('aria-busy', String(si)) } }
 
-// ── l'invito ──
 const IG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg>'
-const avatar = () => document.querySelector('#avatar')?.currentSrc || '/me.png'
-/** L'invito a entrare, come quello di un server di Discord. → si chiude quando si chiude il riquadro ({ ok }: dentro o no) */
+const avatar = () => document.querySelector('#avatar')?.currentSrc || '/ritratto.png'
 export async function invito() {
   if (pzk.conto()) return { ok: true }
   await apri()
@@ -164,7 +135,6 @@ export async function invito() {
       <button type="button" class="ax-link" data-chiudi>${esc(t.ospite)}</button>
       <p class="ax-nota">${esc(t.nota)}</p>
     </div>`, { classe: 'invito' })
-  // i numeri veri: quanti conti ci sono, e se la banca (il pc di pzkko) risponde
   fetch(API, { signal: AbortSignal.timeout?.(12_000) }).then((r) => r.json()).catch(() => null).then((d) => {
     if (scatola !== b || !b.querySelector('[data-banca]')) return
     const su = !!d?.ok, banca = b.querySelector('[data-banca]')
@@ -172,7 +142,6 @@ export async function invito() {
     banca.classList.add(su ? 'su' : 'giu')
     if (su && Number.isFinite(d.conti) && d.conti > 0) { const m = b.querySelector('[data-membri]'); m.hidden = false; m.querySelector('b').textContent = t.membri(d.conti) }
   })
-  // la vetrina: le app vere, con la loro cattura; un clic e si gioca, anche da ospite
   vetrina(b.querySelector('[data-vetrina]'))
   return new Promise((fatto) => {
     allaChiusura = () => fatto({ ok: !!pzk.conto() })
@@ -180,10 +149,9 @@ export async function invito() {
   })
 }
 
-/** Le polaroid delle app nell'invito: la cattura vera (media.js) o, senza cattura, i colori del progetto (config.js). */
 async function vetrina(box) {
   if (!box) return
-  const [{ MEDIA }, { PROJECTS }] = await Promise.all([import('/assets/media.js'), import('/assets/config.js')]).catch(() => [{}, {}])
+  const [{ MEDIA }, { PROJECTS }] = await Promise.all([import('/risorse/immagini.js'), import('/risorse/impostazioni.js')]).catch(() => [{}, {}])
   if (!MEDIA || !box.isConnected) return
   box.querySelector('ul').innerHTML = VETRINA.map(([k, app, nome]) => {
     const m = MEDIA[k], art = PROJECTS?.find((p) => p.key === k)?.art ?? []
@@ -193,9 +161,7 @@ async function vetrina(box) {
   box.addEventListener('click', (e) => { const x = e.target.closest('[data-app]'); if (x) apriApp(x.dataset.app, x.dataset.chiave) })
 }
 
-// ── entrare: l'email, il codice, il nome ──
 const S = { email: '', fino: 0, nuovo: false }
-/** Entra o crea il conto. → quando il riquadro si chiude: { ok, nuovo } */
 export async function accedi() {
   if (pzk.conto()) return { ok: true, nuovo: false }
   await apri()
@@ -301,7 +267,6 @@ function passoNome(codice) {
     errore(b, d?.errore ?? T().rete); f.nome.select()
   })
 }
-/** Dentro. Il conto nuovo: il benvenuto, le novità, il regalo. Chi torna: le novità se non le ha viste, il regalo se non l'ha chiesto. */
 function dopoAccesso(nuovo) {
   S.nuovo = nuovo
   document.dispatchEvent(new CustomEvent('pzkko-accesso', { detail: { nuovo } }))
@@ -319,7 +284,6 @@ function dopoAccesso(nuovo) {
   b.querySelector('[data-avanti]').addEventListener('click', novita)
 }
 
-// ── le novità ──
 function passoNovita(poi, avanti) {
   const t = T().nov
   dep.set(K_NOVITA, NOVITA.v)
@@ -337,14 +301,12 @@ function passoNovita(poi, avanti) {
   b.querySelector('[data-poi]').addEventListener('click', () => (poi ? poi() : chiudi()))
   for (const x of b.querySelectorAll('.ax-gioca')) x.addEventListener('click', () => apriApp(x.dataset.app))
 }
-/** Le novità, da sole. */
 export async function novita() { await apri(); passoNovita(null, false); return new Promise((fatto) => { allaChiusura = fatto }) }
 export const novitaDaVedere = () => dep.get(K_NOVITA) !== NOVITA.v
 
-// ── il regalo di instagram ──
 function passoRegalo(messaggio = '', forza = false) {
   const t = T().reg, s = pzk.seguo(), P = premioTxt()
-  dep.set(K_REGALO, '1') // (proposto una volta: poi resta nel menu del conto e nella chat)
+  dep.set(K_REGALO, '1')
   if (s?.stato === 'dato' || (s?.stato === 'attesa' && !forza)) {
     const b = passo(`<div class="ax-reg fatto"><div class="ax-dono ${s.stato}" aria-hidden="true">${s.stato === 'dato' ? '✓' : '…'}</div>
         <h2>${esc(s.stato === 'dato' ? t.tDato : t.tAttesa)}</h2><p class="ax-s">${s.stato === 'dato' ? t.dato(P) : t.attesa(esc(s.ig))}</p>
@@ -377,23 +339,19 @@ function passoRegalo(messaggio = '', forza = false) {
     passoRegalo()
   })
 }
-/** Il regalo per chi mi segue su instagram: chi non ha un conto prima entra. */
 export async function premio() {
   if (!pzk.conto()) {
     await apri()
     return new Promise((fatto) => { allaChiusura = () => fatto({ ok: !!pzk.conto() }); S.nuovo = false; dep.set(K_REGALO, ''); passoEmail(T().reg.serve) })
   }
-  await pzk.sincronizza().catch(() => {}) // (lo stato di adesso: pzkko può aver deciso un minuto fa)
+  await pzk.sincronizza().catch(() => {})
   await apri(); passoRegalo()
   return new Promise((fatto) => { allaChiusura = () => fatto({ ok: true }) })
 }
 
-// ── la parte di pzkko: il tasto della lettera (pzkko.it/?premio=…) ──
 const banca = (body) => fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout?.(25_000) }).then((r) => r.json()).catch(() => ({ ok: false, errore: IT.rete }))
-/** L'elenco dei regali da decidere (solo il conto di pzkko): il tasto «regali» del sito, e l'arrivo quando ne arriva uno.
- *  Le richieste ci sono anche se la lettera non è partita: la posta della banca può essere giù, la richiesta no. */
 export async function premi() {
-  if (!pzk.conto()) return premio() // senza conto prima si entra (e si chiede il regalo)
+  if (!pzk.conto()) return premio()
   await apri()
   const chiuso = new Promise((fatto) => { allaChiusura = fatto })
   const t = T().premi
@@ -441,18 +399,12 @@ export async function decidi(biglietto) {
     if (scatola !== b) return
     if (!r.ok) { for (const x of b.querySelectorAll('.ax-b')) x.disabled = false; return errore(b, r.errore ?? IT.rete) }
     fine(si ? t.dato(esc(r.nome), P) : t.detto(esc(r.nome)))
-    if (pzk.conto()) pzk.sincronizza().catch(() => {}) // (se il conto è quello aperto qui, il saldo si vede subito)
+    if (pzk.conto()) pzk.sincronizza().catch(() => {})
   }
   b.querySelector('[data-si]').addEventListener('click', () => scegli(true))
   b.querySelector('[data-no]').addEventListener('click', () => scegli(false))
 }
 
-/**
- * ALL'ARRIVO NEL SITO (lo chiama il profilo quando la pagina è ferma). Col tasto della lettera: la decisione di pzkko. Chi
- * non ha un conto: l'invito, una volta per visita e non più di una volta ogni dodici ore. Chi ce l'ha: le novità, se non le
- * ha ancora viste, e i regali di instagram da decidere quando ne arriva uno nuovo (solo il conto di pzkko). Gli strumenti che
- * fotografano la pagina non vedono niente (navigator.webdriver), se non con ?invito.
- */
 export async function arrivo() {
   const q = new URLSearchParams(location.search), biglietto = q.get('premio')
   if (biglietto) {
@@ -463,7 +415,7 @@ export async function arrivo() {
   if ((navigator.webdriver && !forza) || document.querySelector('dialog[open]')) return
   if (pzk.conto()) {
     if (novitaDaVedere()) return novita()
-    await pzk.sincronizza().catch(() => {}) // (25.11: i regali da decidere arrivano dalla banca: si guardano adesso)
+    await pzk.sincronizza().catch(() => {})
     const ultimo = pzk.premi().reduce((m, x) => Math.max(m, Number(x.t) || 0), 0)
     if (ultimo && ultimo > (Number(dep.get(K_PREMI)) || 0)) { dep.set(K_PREMI, String(ultimo)); return premi() }
     return

@@ -1,14 +1,4 @@
-// voce.js — «Parla col muro»: il muro obbedisce alla voce (e alla tastiera).
-//
-// Tecnologia: Web Speech (SpeechRecognition per capire, SpeechSynthesis per
-// rispondere) e Canvas 2D per il muro. Il riconoscimento vocale di Chrome usa
-// il servizio del browser: l'audio può uscire dal dispositivo. Tutto il resto
-// (ordini, disegno, voce sintetica) resta qui. Per questo c'è sempre la riga di
-// testo: funziona anche senza microfono, e senza mandare niente a nessuno.
-//
-//   apri()  apre il muro
-
-import { creaDialogo } from '../../shell.js'
+import { creaDialogo } from '../../cornice.js'
 
 const COLORI = {
   rosso: '#ff2d55', red: '#ff2d55',
@@ -193,7 +183,6 @@ function costruisci() {
   let grana = null
   const accumuli = Object.create(null)
 
-  // ── il muro ───────────────────────────────────────────────────────────────
 
   function creaStelle() {
     stelle = Array.from({ length: 90 }, () => ({
@@ -205,7 +194,6 @@ function costruisci() {
     }))
   }
 
-  // la grana della calce: un rumore morbido, fatto una volta e riusato a ogni giro
   function creaGrana() {
     const c = document.createElement('canvas')
     c.width = Math.max(1, Math.round(W / 2))
@@ -392,7 +380,6 @@ function costruisci() {
       scossa = Math.max(0, scossa - dt)
     }
 
-    // il muro: calce calda, non nera. Il colore scelto lo vela appena, come una luce sulla parete.
     const grad = ctx.createLinearGradient(0, 0, 0, H)
     grad.addColorStop(0, mescola('#514939', colore, .07))
     grad.addColorStop(.52, mescola('#463f31', colore, .12))
@@ -400,7 +387,6 @@ function costruisci() {
     ctx.fillStyle = grad
     ctx.fillRect(-24, -24, W + 48, H + 48)
 
-    // il filo di luce che arriva da sinistra in alto
     const luce = ctx.createRadialGradient(W * .16, -H * .2, 8, W * .16, -H * .2, H * 1.18)
     luce.addColorStop(0, 'rgba(255, 241, 203, .2)')
     luce.addColorStop(.55, 'rgba(255, 236, 190, .06)')
@@ -408,7 +394,6 @@ function costruisci() {
     ctx.fillStyle = luce
     ctx.fillRect(-24, -24, W + 48, H + 48)
 
-    // le macchie della calce: chiazze chiare e ombre, come un muro vissuto
     const macchie = [
       [.2, .24, .42, 'rgba(255, 242, 208, .055)'],
       [.78, .7, .36, 'rgba(16, 13, 9, .10)'],
@@ -425,7 +410,6 @@ function costruisci() {
       ctx.fillRect(-24, -24, W + 48, H + 48)
     }
 
-    // le passate di frattazzo: righe larghe e storte, non una griglia
     ctx.lineWidth = 2
     for (let y = H * .16, riga = 0; y < H; y += Math.max(74, H / 5.6), riga++) {
       ctx.beginPath()
@@ -438,7 +422,6 @@ function costruisci() {
       ctx.stroke()
     }
 
-    // la grana della calce
     if (grana) {
       ctx.save()
       ctx.globalAlpha = .09
@@ -446,24 +429,20 @@ function costruisci() {
       ctx.restore()
     }
 
-    // lo zoccolo in fondo: il muro ha un pavimento
     const zoccolo = Math.max(12, Math.round(H * .035))
     ctx.fillStyle = 'rgba(14, 11, 8, .22)'
     ctx.fillRect(0, H - zoccolo, W, zoccolo)
     ctx.fillStyle = 'rgba(255, 244, 214, .10)'
     ctx.fillRect(0, H - zoccolo, W, 1.5)
 
-    // la vignetta: gli angoli si perdono nel buio della stanza
     const vignetta = ctx.createRadialGradient(W * .5, H * .46, Math.min(W, H) * .3, W * .5, H * .46, Math.max(W, H) * .78)
     vignetta.addColorStop(0, 'rgba(8, 7, 5, 0)')
     vignetta.addColorStop(1, 'rgba(8, 7, 5, .44)')
     ctx.fillStyle = vignetta
     ctx.fillRect(-24, -24, W + 48, H + 48)
 
-    // con le stelle il muro diventa un pezzo di cielo: la luna, la notte, le stelle
     const notte = effetti.has('stelle')
     if (!notte) {
-      // l'interruttore della luce, sul bordo del muro: una placca vera
       const sx = W - 36
       const sy = H * .54
       ctx.save()
@@ -524,7 +503,6 @@ function costruisci() {
       }
     }
 
-    // le particelle nuove
     const rate = rid ? .35 : 1
     const aggiungi = (tipo, quante) => {
       accumuli[tipo] = (accumuli[tipo] || 0) + dt * quante * rate
@@ -641,7 +619,6 @@ function costruisci() {
     if (!document.hidden) disegna(dt)
   }
 
-  // ── gli ordini ────────────────────────────────────────────────────────────
 
   function trascrivi(chi, testo) {
     const riga = document.createElement('p')
@@ -664,7 +641,7 @@ function costruisci() {
       aggiornaMic()
       window.speechSynthesis.cancel()
       if (ascolto) {
-        try { rec?.stop() } catch { /* già fermo */ }
+        try { rec?.stop() } catch {   }
       }
       const u = new SpeechSynthesisUtterance(testo)
       u.lang = lingua
@@ -712,7 +689,6 @@ function costruisci() {
 
     const scrivi = originale.match(/\b(?:scrivi|write|say|dici)\b[\s:,-]+(.+)/i)
     if (scrivi?.[1]) {
-      // «scrivi …» è tutto il messaggio: il resto della frase non è un altro ordine
       const valore = scrivi[1].trim().slice(0, 120)
       testo = { valore, fino: tempo + (ridotto() ? 6 : 5) }
       const risposta = `ho scritto ${valore}`
@@ -835,7 +811,6 @@ function costruisci() {
     if (spegniMic) setTimeout(() => { if (ascolto) fermaAscolto() }, 1800)
   }
 
-  // ── il microfono ──────────────────────────────────────────────────────────
 
   function creaRiconoscitore() {
     if (!SR) return null
@@ -871,7 +846,6 @@ function costruisci() {
         stato.textContent = 'permesso negato: resta la riga di testo'
         d.nota('microfono non permesso', 'male')
       } else if (codice === 'no-speech' || codice === 'aborted') {
-        // il browser si è fermato per silenzio: onend riparte
       } else if (codice === 'network') {
         erroreForte = true
         fermaAscolto()
@@ -892,7 +866,7 @@ function costruisci() {
         clearTimeout(riavvio)
         riavvio = setTimeout(() => {
           if (ascolto && !parlando && !erroreForte) {
-            try { r.start() } catch { /* riproverà al prossimo giro */ }
+            try { r.start() } catch {   }
           }
         }, 260)
       }
@@ -925,7 +899,6 @@ function costruisci() {
       rec.lang = lingua
       rec.start()
     } catch {
-      // start() mentre è già acceso: va bene, resta acceso
     }
   }
 
@@ -934,15 +907,14 @@ function costruisci() {
     parlando = false
     erroreForte = false
     clearTimeout(riavvio)
-    try { rec?.stop() } catch { /* già fermo */ }
-    try { window.speechSynthesis?.cancel() } catch { /* niente voce */ }
+    try { rec?.stop() } catch {   }
+    try { window.speechSynthesis?.cancel() } catch {   }
     aggiornaMic()
     mic.classList.remove('is-on')
     mic.setAttribute('aria-pressed', 'false')
     d.nota('microfono spento')
   }
 
-  // ── i comandi a schermo ───────────────────────────────────────────────────
 
   for (const [nome, hex] of NOMI_COLORI) {
     const b = document.createElement('button')
@@ -983,7 +955,7 @@ function costruisci() {
   mic.addEventListener('click', () => {
     if (ascolto) fermaAscolto()
     else {
-      try { speechSynthesis?.cancel() } catch { /* niente voce */ }
+      try { speechSynthesis?.cancel() } catch {   }
       parlando = false
       avviaAscolto()
     }
@@ -992,7 +964,7 @@ function costruisci() {
   linguaSel.addEventListener('change', () => {
     lingua = linguaSel.value
     if (rec) {
-      try { rec.stop() } catch { /* già fermo */ }
+      try { rec.stop() } catch {   }
       rec = null
     }
     if (ascolto) {
@@ -1007,13 +979,12 @@ function costruisci() {
     rispostaBtn.setAttribute('aria-pressed', String(voceAttiva))
     rispostaBtn.textContent = `risponde: ${voceAttiva ? 'sì' : 'no'}`
     if (!voceAttiva) {
-      try { window.speechSynthesis?.cancel() } catch { /* niente voce */ }
+      try { window.speechSynthesis?.cancel() } catch {   }
       parlando = false
       aggiornaMic()
     }
   })
 
-  // ── accensione ────────────────────────────────────────────────────────────
 
   const osservatore = new ResizeObserver(ridimensiona)
   osservatore.observe(tela)
@@ -1036,9 +1007,9 @@ function costruisci() {
     osservatore.disconnect()
     ascolto = false
     clearTimeout(riavvio)
-    try { rec?.abort?.() } catch { /* già fermo */ }
-    try { rec?.stop() } catch { /* già fermo */ }
-    try { window.speechSynthesis?.cancel() } catch { /* niente voce */ }
+    try { rec?.abort?.() } catch {   }
+    try { rec?.stop() } catch {   }
+    try { window.speechSynthesis?.cancel() } catch {   }
   })
 
   ultimo = performance.now()

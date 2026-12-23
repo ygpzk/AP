@@ -1,8 +1,3 @@
-/* battito.css — il corpo di «Battito» (la radio chiptune).
- * Un mobile di lamiera verde con il vetro ai fosfori, la fascia di crema coi tasti e due manopole vere.
- * Le regole comuni stanno in lab.css; qui tutto resta dentro la finestra di battito. */
-
-/* ── il mobile: una lamiera verde, avvitata agli angoli ───────────────────────────────────────────────────────── */
 .lab-dlg[data-lab='battito'] .lab-battito { height: 100%; min-height: 0; }
 
 .lab-dlg[data-lab='battito'] .bt-radio {
@@ -50,8 +45,6 @@
 .lab-dlg[data-lab='battito'] .bt-vite--2 { right: 4px; top: 4px; }
 .lab-dlg[data-lab='battito'] .bt-vite--3 { left: 4px; bottom: 4px; }
 .lab-dlg[data-lab='battito'] .bt-vite--4 { right: 4px; bottom: 4px; }
-
-/* ── il vetro del display: bpm grande, tacca, i sedici passi, la spia ───────────────────────────────────────── */
 .lab-dlg[data-lab='battito'] .bt-display {
   grid-area: display;
   display: flex;
@@ -107,8 +100,6 @@
   text-transform: uppercase;
   color: rgba(204, 255, 0, .62);
 }
-
-/* la scala del tempo: una riga di tacche e la lancetta rossa che si muove con la manopola */
 .lab-dlg[data-lab='battito'] .bt-scala {
   position: relative;
   display: flex;
@@ -191,8 +182,6 @@
   background: var(--bt-rosso);
   box-shadow: 0 0 8px rgba(255, 60, 50, .9), inset 0 0 2px #fff;
 }
-
-/* ── lo schermo dell'oscilloscopio: la cornice, la targhetta, l'invito ──────────────────────────────────────── */
 .lab-dlg[data-lab='battito'] .bt-scope {
   grid-area: scope;
   display: flex;
@@ -260,8 +249,6 @@
   color: rgba(204, 255, 0, .6);
 }
 .lab-dlg[data-lab='battito'] .bt-radio.is-on .bt-scope__invito { opacity: 0; }
-
-/* ── la fascia di crema: il tasto di trasporto, le due manopole, i tasti della melodia ──────────────────────── */
 .lab-dlg[data-lab='battito'] .bt-fronte {
   grid-area: fronte;
   position: relative;
@@ -295,7 +282,6 @@
   gap: 12px 16px;
   min-width: 0;
 }
-/* la griglia del piccolo altoparlante, fra le manopole e i tasti */
 .lab-dlg[data-lab='battito'] .bt-griglia {
   align-self: center;
   justify-self: end;
@@ -312,8 +298,6 @@
   pointer-events: none;
 }
 .lab-dlg[data-lab='battito'] .bt-trasporto { display: flex; flex-direction: column; gap: 7px; width: 140px; min-width: 0; }
-
-/* il tasto di trasporto: una vera chiave della radio, che va giù quando è in onda */
 .lab-dlg[data-lab='battito'] .bt-play {
   display: flex;
   align-items: center;
@@ -370,8 +354,6 @@
 @media (hover: hover) {
   .lab-dlg[data-lab='battito'] .bt-secondario:hover { background: #fffdf5; color: #1c1710; }
 }
-
-/* le manopole: un range trasparente sopra un cerchio di lamiera, con la lancetta che gira */
 .lab-dlg[data-lab='battito'] .bt-manopole { display: flex; align-items: flex-start; justify-content: flex-start; gap: 16px; min-width: 0; }
 .lab-dlg[data-lab='battito'] .bt-manopola {
   display: flex;
@@ -444,8 +426,6 @@
   outline: 3px solid var(--pzk-giallo);
   outline-offset: 3px;
 }
-
-/* i tasti della melodia: otto chiavi di calcolatrice, con il numero grande e la nota */
 .lab-dlg[data-lab='battito'] .bt-tastiera { display: flex; flex-direction: column; justify-content: center; min-width: 0; min-height: 0; }
 .lab-dlg[data-lab='battito'] .lab-pads {
   display: grid;
@@ -511,8 +491,6 @@
   55% { transform: translateY(5px) scale(.985); }
   100% { transform: translateY(4px); }
 }
-
-/* ── la targhetta di carta incollata sotto la radio: i comandi e il libretto ─────────────────────────────────── */
 .lab-dlg[data-lab='battito'] .bt-targhetta {
   grid-area: targhetta;
   position: relative;
@@ -559,13 +537,9 @@
   font-size: 10.5px;
   color: #6a6152;
 }
-
-/* la griglia dell'altoparlante è un lusso da scrivania larga: sotto i 1150 si toglie */
 @media (max-width: 1150px) {
   .lab-dlg[data-lab='battito'] .bt-griglia { display: none; }
 }
-
-/* il foglio stretto (tablet in piedi): i comandi vanno in colonna accanto ai tasti, senza pestarsi */
 @media (min-width: 821px) and (max-width: 1000px) {
   .lab-dlg[data-lab='battito'] .bt-comandi { grid-template-columns: 1fr; gap: 8px; }
   .lab-dlg[data-lab='battito'] .bt-griglia { display: none; }
@@ -580,8 +554,6 @@
   .lab-dlg[data-lab='battito'] .lab-pad b { font-size: 28px; }
   .lab-dlg[data-lab='battito'] .lab-pad span { font-size: 11px; }
 }
-
-/* ── il telefono: si comanda prima, si guarda lo schermo dopo; il mobile resta intero ───────────────────────── */
 @media (max-width: 820px) {
   .lab-dlg[data-lab='battito'] .bt-radio {
     grid-template-columns: 1fr;
@@ -617,8 +589,6 @@
   .lab-dlg[data-lab='battito'] .bt-targhetta__nota { flex: 1 1 100%; }
   .lab-dlg[data-lab='battito'] .bt-targhetta .bt-targhetta__libretto { font-size: 10px; }
 }
-
-/* i telefoni bassi (iPhone SE, landscape): si stringe tutto quel tanto che basta, senza coprire niente */
 @media (max-width: 820px) and (max-height: 760px) {
   .lab-dlg[data-lab='battito'] .bt-display { gap: 4px; padding: 6px 9px; }
   .lab-dlg[data-lab='battito'] .bt-marca { font-size: 14px; }
@@ -641,8 +611,6 @@
   .lab-dlg[data-lab='battito'] .bt-display__piede { font-size: 7.5px; }
   .lab-dlg[data-lab='battito'] .bt-targhetta__libretto { display: none; }
 }
-
-/* il foglio di battito prende l'altezza del muro, come un vero mobile appoggiato sopra */
 @media (min-width: 821px) and (min-height: 681px) {
   .lab-dlg[data-lab='battito'] .lab-dentro { height: min(calc(100dvh - 110px), 800px); }
 }

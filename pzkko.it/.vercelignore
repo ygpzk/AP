@@ -1,7 +1,11 @@
 node_modules
+dist
+.env*
 .vercel
-public/assets/site.css
+**/*.md
+**/*.test.*
+public/risorse/sito.css
+public/risorse/immagini.js
+public/giochi/roulette/librerie/rapier.mjs
+supabase
 public/direttaos/DirettaOS-Setup.exe
-
-# I test non devono diventare endpoint Vercel
-api/**/*.test.mjs

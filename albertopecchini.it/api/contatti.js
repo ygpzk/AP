@@ -1,29 +1,9 @@
-// Ricezione dei moduli di contatto: /contatti/ (modulo «contatti») e
-//
-// Funzione serverless Vercel, runtime Node. Il percorso è /api/contatti e gira
-// sotto lo stesso dominio del sito: nessuna dipendenza da installare e i dati
-// non transitano da moduli ospitati altrove.
-//
-// Catena di controlli, dalla più economica alla più costosa:
-//   1. metodo e dimensione del corpo
-//   2. campo trappola (honeypot) e tempo di compilazione
-//   3. limite di frequenza per indirizzo IP (in memoria)
-//   4. validazione dei campi, speculare a quella del browser
-//   5. verifica del gettone Cloudflare Turnstile
-//   6. consegna: email via Resend + notifica WhatsApp via CallMeBot
-//
-// Se una delle due consegne fallisce ma l'altra riesce, la richiesta è servita:
-// il messaggio è comunque arrivato. Fallisce solo se non arriva da nessuna parte.
-
 export const config = { runtime: 'nodejs' }
 
-const MAX_BODY = 16 * 1024 // 16 KB: il modulo ne produce meno di 3
-const MIN_FILL_SECONDS = 3 // sotto questa soglia ha compilato un bot
-const RATE_LIMIT = { max: 5, windowMs: 60 * 60 * 1000 } // 5 invii l'ora per IP
+const MAX_BODY = 16 * 1024
+const MIN_FILL_SECONDS = 3
+const RATE_LIMIT = { max: 5, windowMs: 60 * 60 * 1000 }
 
-// I due moduli: stesse regole, voci diverse. `extra` è il campo facoltativo a
-// scelta chiusa (budget per i progetti, urgenza per l'assistenza). Le voci
-// devono coincidere con quelle di src/data/site.js e src/data/assistenza.js.
 const FORMS = {
   contatti: {
     subject: 'Richiesta dal sito',
@@ -43,10 +23,6 @@ const FORMS = {
   },
 }
 
-// ── Limite di frequenza ──────────────────────────────────────────────────────
-// Memoria dell'istanza: si azzera a ogni avvio a freddo. Non è una barriera
-// invalicabile, ma ferma il caso reale (lo stesso mittente che insiste) senza
-// aggiungere un database. Turnstile copre il resto.
 
 const hits = new Map()
 
@@ -63,7 +39,6 @@ function rateLimited(ip) {
   return false
 }
 
-// ── Validazione ──────────────────────────────────────────────────────────────
 
 const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 
@@ -85,17 +60,14 @@ function validate(body) {
   if (data.extra && !form.extra.options.includes(data.extra)) data.extra = ''
   if (data.messaggio.length < 20) errors.push('messaggio')
   if (body.privacy !== true && body.privacy !== 'on' && body.privacy !== 'true') errors.push('privacy')
-  // Un ritorno a capo infilato nel nome non deve poter alterare le intestazioni
-  // della email in uscita.
   if (/[\r\n]/.test(data.nome + data.email + data.tipo)) errors.push('nome')
   return { data, errors, form }
 }
 
-// ── Verifica Turnstile ───────────────────────────────────────────────────────
 
 async function verifyTurnstile(token, ip) {
   const secret = process.env.TURNSTILE_SECRET_KEY
-  if (!secret) return { ok: true, skipped: true } // non configurato: non blocca il modulo
+  if (!secret) return { ok: true, skipped: true }
   if (!token) return { ok: false, reason: 'gettone mancante' }
   try {
     const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
@@ -107,13 +79,10 @@ async function verifyTurnstile(token, ip) {
     const json = await res.json()
     return { ok: json.success === true, reason: (json['error-codes'] || []).join(', ') }
   } catch {
-    // Cloudflare irraggiungibile: meglio far passare la richiesta che perderla.
-    // Gli altri filtri (trappola, tempo, frequenza) restano attivi.
     return { ok: true, degraded: true }
   }
 }
 
-// ── Composizione del messaggio ───────────────────────────────────────────────
 
 const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ESCAPES[c])
@@ -163,7 +132,6 @@ const emailText = (d, meta, form) =>
     .filter((line) => line !== null)
     .join('\n')
 
-// CallMeBot passa il testo in una query: niente HTML, solo il grassetto di WhatsApp.
 const whatsappText = (d, form) =>
   [
     `*${form.subject}*`,
@@ -179,7 +147,6 @@ const whatsappText = (d, form) =>
     .filter((line) => line !== null)
     .join('\n')
 
-// ── Consegna ─────────────────────────────────────────────────────────────────
 
 async function sendEmail(d, meta, form) {
   const key = process.env.RESEND_API_KEY
@@ -192,7 +159,6 @@ async function sendEmail(d, meta, form) {
     body: JSON.stringify({
       from: process.env.CONTACT_FROM || 'Sito Alberto Pecchini <onboarding@resend.dev>',
       to: [to],
-      // Rispondere alla notifica scrive direttamente a chi ha compilato il modulo.
       reply_to: `${d.nome} <${d.email}>`,
       subject: `${form.subject} — ${d.tipo}`,
       html: emailHtml(d, meta, form),
@@ -215,7 +181,6 @@ async function sendWhatsApp(d, form) {
   return { ok: true }
 }
 
-// ── Gestore ──────────────────────────────────────────────────────────────────
 
 const json = (res, status, body) => {
   res.statusCode = status
@@ -246,9 +211,6 @@ export default async function handler(req, res) {
     return json(res, 405, { ok: false, error: 'Metodo non consentito.' })
   }
 
-  // Solo il modulo di questo sito. `Sec-Fetch-Site` lo dicono i browser;
-  // `Origin` è la seconda rete. Se un client vecchio non manda né l'uno né
-  // l'altro restano trappola, tempo minimo, Turnstile e limite per IP.
   const secFetch = String(req.headers['sec-fetch-site'] || '')
   if (secFetch && secFetch !== 'same-origin' && secFetch !== 'same-site') {
     return json(res, 403, { ok: false, error: 'Richiesta non consentita.' })
@@ -269,8 +231,6 @@ export default async function handler(req, res) {
   }
   if (!body || typeof body !== 'object') return json(res, 400, { ok: false, error: 'Richiesta non leggibile.' })
 
-  // Trappole per i bot: rispondo «ricevuto» senza consegnare nulla, così chi
-  // compila in automatico non capisce di essere stato scartato e non riprova.
   if (body.sito) return json(res, 200, { ok: true })
   if (typeof body._t === 'number' && Date.now() - body._t < MIN_FILL_SECONDS * 1000) return json(res, 200, { ok: true })
 

@@ -5,19 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>€ che gira</title>
-<style>
-  /* livello web per Camo / OBS (13.11.2026): € nero 3D che gira, loop di 8 s.
-     sfondo trasparente; ?verde → fondo verde euroshit su tutta la finestra */
-  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
-  body { display: grid; place-items: center; }
-  img { width: 100vmin; height: 100vmin; object-fit: contain; display: block; }
+<style>html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body { display: grid; place-items: center; grid-template: 100% / 100%; }
+  span {
+    display: block;
+    color: #080808;
+    font: 900 110vmin/1 Arial, sans-serif;
+    transform-origin: 50% 49%;
+    text-shadow: 0.3vmin 0 #333, 0.7vmin 0 #272727, 1.1vmin 0 #222, 1.5vmin 0 #191919, 2vmin 0 #111;
+    animation: ruota 8s linear infinite;
+  }
+  @keyframes ruota {
+    from { transform: perspective(350vmin) rotateY(0deg); }
+    to { transform: perspective(350vmin) rotateY(360deg); }
+  }
   .verde body { background: radial-gradient(ellipse at 50% 45%, #2bff3a 0, #00ff14 55%, #00b40e 100%); }
 </style>
 </head>
 <body>
-<img src="euro.webp" alt="€">
-<!-- CSP: l'impronta SHA-256 di questo script sta in vercel.json (script-src).
-     Se cambi la riga qui sotto, aggiornala, altrimenti la pagina resta senza il verde. -->
+<span aria-label="Euro" role="img">€</span>
+
 <script>if (new URLSearchParams(location.search).has('verde')) document.documentElement.className = 'verde'</script>
 </body>
 </html>

@@ -4,7 +4,7 @@ param([string]$IconDirectory)
 # per prima. Non legge né restituisce il titolo della finestra, il percorso
 # completo o altri dati del documento aperto.
 Add-Type -AssemblyName System.Drawing
-Add-Type -Path (Join-Path $PSScriptRoot 'ForegroundNative.cs')
+Add-Type -Path (Join-Path $PSScriptRoot 'finestra-attiva.cs')
 
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)

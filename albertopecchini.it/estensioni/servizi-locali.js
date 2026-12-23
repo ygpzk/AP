@@ -1,0 +1,31 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { loadEnv } from 'vite'
+
+export default function apiDev() {
+  return {
+    name: 'api-dev',
+    apply: 'serve',
+    configureServer(server) {
+      const env = loadEnv(server.config.mode, server.config.root, '')
+      for (const [key, value] of Object.entries(env)) if (!(key in process.env)) process.env[key] = value
+
+      server.middlewares.use(async (req, res, next) => {
+        const match = /^\/api\/([a-z0-9-]+)\/?(?:\?|$)/.exec(req.url || '')
+        const file = match && path.resolve(server.config.root, 'api', `${match[1] === 'email-ai' ? 'posta-ia' : match[1]}.js`)
+        if (!file || !fs.existsSync(file)) return next()
+        const loopback = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress)
+        const inoltrata = ['x-forwarded-for', 'x-forwarded-host', 'x-real-ip', 'forwarded'].some((h) => h in req.headers)
+        const site = req.headers['sec-fetch-site']
+        const sameOrigin = site ? site === 'same-origin' : !req.headers.origin
+        if (loopback && !inoltrata && sameOrigin && process.env.EMAIL_TOOL_KEY) req.headers['x-email-key'] = process.env.EMAIL_TOOL_KEY
+        try {
+          const mod = await server.ssrLoadModule(file)
+          await mod.default(req, res)
+        } catch (error) {
+          next(error)
+        }
+      })
+    },
+  }
+}

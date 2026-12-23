@@ -1,14 +1,3 @@
-// /api/vetrina (25.11.2026, pzkko: «metti la zona app aperte con le icone in live», «in ufficio / in giro per il mondo»,
-// e la musica dal suo Spotify invece che da Lanyard). Il dato lo prepara il pc di pzkko e lo lascia nel server dei dati
-// (pzkko/vetrina.json, le immagini in pzkko/vetrina-immagini.json); qui si legge attraverso il ponte firmato e si passa
-// solo il risultato: dove è, i nomi e le icone delle app aperte, il brano che suona.
-//   GET /api/vetrina/            { ok, luogo, app: [{ n, i, su, str? }], musica, agg }   (sempre fresco: no-store)
-//                                (26.11: `str` è la chiave dello strumento che quell'app sta facendo usare, se il pc lo
-//                                sa: «javascript», «autocad»… Solo la chiave: mai titoli di finestre o nomi di file.)
-//   GET /api/vetrina/?img=<id>   l'icona o la copertina (png/jpeg), per sempre: l'id è l'impronta del contenuto
-//   GET /api/vetrina/?biglietto=1 { ok, url, biglietto } per il canale diretto (Server-Sent Events) sul pc:
-//                                così il brano cambia nel browser appena Spotify cambia, senza aspettare il CDN.
-// Se il pc non scrive da 3 minuti (spento, o il ponte giù): niente app, niente musica, «in giro per il mondo».
 import { createHmac } from 'node:crypto'
 import { archivioServer, ipDi, origineAmmessa, serverGiu, serverOpzioni, troppeRichieste } from './_server.mjs'
 
@@ -30,7 +19,6 @@ function intestazioni(res, tipo, cache) {
   res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'; sandbox")
 }
 
-/** Il risultato e basta, con i campi controllati uno per uno. */
 export function pulisci(d, adesso = Date.now()) {
   const fresco = Number.isFinite(d?.t) && adesso - d.t < FRESCO
   if (!fresco) return { ok: true, luogo: 'giro', app: [], musica: null, agg: ora(d?.t) }
@@ -49,15 +37,11 @@ export default async function handler(req, res) {
     res.end(req.method === 'HEAD' ? undefined : JSON.stringify(corpo))
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.setHeader('Allow', 'GET, HEAD'); return manda(405, { ok: false, errore: 'solo GET' }) }
-  // (26.11: la vetrina è nata dopo la patch: anche lei accetta solo lo stesso sito,
-  // come gli altri ponti; una pagina di fuori non deve poter chiedere il biglietto)
   if (!origineAmmessa(req)) return manda(403, { ok: false, errore: 'origine non ammessa' })
   if (troppeRichieste(`vetrina:${ipDi(req)}`, 240)) return manda(429, { ok: false, errore: 'troppe richieste: aspetta un momento' })
   let q
   try { q = new URL(req.url || '/', 'http://x').searchParams } catch { return manda(400, { ok: false, errore: 'richiesta sbagliata' }) }
 
-  // il biglietto del canale diretto: vale dieci minuti per aprire /v1/live sul pc, poi il browser ne chiede un altro.
-  // (È lo stesso schema del canale dei conti: id «vetrina», scadenza in base 36, firma HMAC col segreto del server.)
   if (q.get('biglietto') !== null) {
     const opz = serverOpzioni()
     if (!opz) return manda(200, { ok: false }, 'no-store')
@@ -87,7 +71,6 @@ export default async function handler(req, res) {
   }
 
   const arch = archivioServer(FILE, vuoto)
-  // (il server non ha risposto da poco: non si aspetta il timeout a ogni caricamento della pagina)
   if (!arch || serverGiu()) return manda(200, pulisci(null), 'no-store')
   try {
     const { db } = await arch.read()

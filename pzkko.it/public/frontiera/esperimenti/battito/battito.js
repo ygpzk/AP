@@ -1,13 +1,4 @@
-// battito.js — «Battito»: una radio chiptune che si genera da sola.
-//
-// Tecnologia: Web Audio API (oscillatori, rumore, convolver per la stanza,
-// analyser per l'oscilloscopio) e Web MIDI, se c'è un controller collegato.
-// Il sequencer lavora con un lookahead di 120 ms: il timer non deve essere
-// preciso, perché le note vengono messe in coda con il tempo dell'AudioContext.
-//
-//   apri()  apre la radio
-
-import { creaDialogo } from '../../shell.js'
+import { creaDialogo } from '../../cornice.js'
 
 const SCALA = [110.0, 130.81, 146.83, 164.81, 196.0, 220.0, 261.63, 293.66, 329.63, 392.0, 440.0, 523.25]
 const PAD = [220.0, 261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33]
@@ -136,8 +127,6 @@ function costruisci() {
   let midi = null
   let pattern = generaPattern()
 
-  // La manopola è un range vero (resta usabile da tastiera): qui si calcola solo
-  // l'angolo della lancetta e, per il bpm, la posizione della tacca sul display.
   function giraManopola(range) {
     const min = Number(range.min)
     const max = Number(range.max)
@@ -189,7 +178,6 @@ function costruisci() {
     analyser.fftSize = 2048
     dati = new Uint8Array(analyser.fftSize)
 
-    // una stanza piccola, generata al volo: 1,8 secondi di coda
     const conv = ctx.createConvolver()
     const len = Math.floor(ctx.sampleRate * 1.8)
     const ir = ctx.createBuffer(2, len, ctx.sampleRate)
@@ -371,7 +359,6 @@ function costruisci() {
     const p = e.target.closest('[data-nota]')
     if (p) premi(p)
   })
-  // Invio e barra spaziatrice su un tasto non passano dal pointerdown: il click da tastiera ha detail 0.
   d.corpo.addEventListener('click', (e) => {
     if (e.detail !== 0) return
     const p = e.target.closest('[data-nota]')
@@ -431,7 +418,6 @@ function costruisci() {
     const w = scope.width, h = scope.height
     ctx2d.fillStyle = '#05070a'
     ctx2d.fillRect(0, 0, w, h)
-    // griglia
     ctx2d.strokeStyle = 'rgba(204,255,0,.08)'
     ctx2d.lineWidth = 1
     for (let x = 0; x <= w; x += w / 12) {

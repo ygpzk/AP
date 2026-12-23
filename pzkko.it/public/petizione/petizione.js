@@ -1,15 +1,3 @@
-// La petizione di pzkko.it, «pzkko.it è un bel sito?» (index.html, #petizione): il foglio attaccato alla saracinesca
-// con le firme vere (api/firme.mjs) e le tre bic legate allo spago. Toccandolo il foglio si stacca dal muro e si
-// avvicina; si sceglie la penna (la blu è senza cappuccio, alle altre salta via quando si comincia), si scrive il nome e
-// la penna lo scrive davvero sul foglio, con la data, l'ora e lo scarabocchio della firma; poi il foglio torna al suo
-// posto, con la firma nuova in fondo, e la vede chiunque apra la pagina.
-//
-// L'animazione: il foglio grande è già della sua misura finale e parte rimpicciolito e storto sopra quello del muro
-// (FLIP: solo transform e opacity, che il browser compone sulla scheda grafica senza ridisegnare la pagina), così resta
-// nitido dall'inizio alla fine e non scatta; mentre è aperto la scena 3D sotto si riposa (evento pzkko-petizione, che
-// ascoltano anche scena/fogli.js e scena/penne.js per togliere e rimettere il foglio e le penne 3D). Le penne sono
-// pendoli smorzati; quella che scrive tiene la punta sulla scrittura disegnata da firme.js, inclinata come in una mano,
-// con lo spago che si allenta e si tende.
 import { caratteri, chiedi, firme as stato, ascolta, aggiorna, disegna, data, ora, PENNE, INCHIOSTRO, COLONNE } from './firme.js'
 
 const root = document.documentElement
@@ -19,21 +7,17 @@ const suona = (nome, d = {}) => window.pzkkoSuono?.evento(nome, d)
 const avvisa = (fase) => document.dispatchEvent(new CustomEvent('pzkko-petizione', { detail: { fase } }))
 const limita = (x, a, b) => Math.min(b, Math.max(a, x))
 const morbida = (x) => { x = limita(x, 0, 1); return x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2 }
-const RIGHE = 10 // sul muro (le ultime dieci firme)
-const VICINE = 60 // sul foglio da vicino, scorrendo
+const RIGHE = 10
+const VICINE = 60
 const CHIAVE = 'pzkko-firma'
 const mia = () => { try { return JSON.parse(localStorage.getItem(CHIAVE) || 'null') } catch { return null } }
 const ricorda = (f) => { try { localStorage.setItem(CHIAVE, JSON.stringify({ id: f.id, n: f.n, t: f.t, c: f.c })) } catch {} }
 
-// le penne, in frazioni della larghezza del foglio (le stesse del CSS di .penna in index.html): i perni sotto lo scotch,
-// lo spago, la penna. Il pendolo: lungo ~27 cm fino a metà penna su un foglio di ~42 cm, ω² = g/L ≈ 36
 const PERNI = [0.53, 0.625, 0.72], PERNO_Y = 0.915, SPAGO = 0.46, PENNA = 0.36, W2 = 36, SMORZA = 0.85
 const LARGA = { blu: 50 / 642, nera: 60 / 642, rossa: 60 / 642 }
-// il cappuccio della nera e della rossa, dentro la loro immagine (art/penne/penne.json, tools/pzkko/penne.mjs)
 const TAPPO = { x: 4 / 60, y: 418 / 642, w: 52 / 60, h: 220 / 642 }
-const INCLINA = 0.44 // la penna in mano: il fusto inclinato in avanti di ~25°
+const INCLINA = 0.44
 
-// ── il foglio sul muro ───────────────────────────────────────────────────────
 let muro = null
 export function prepara(el = document.getElementById('petizione')) {
   if (!el || muro) return
@@ -57,14 +41,12 @@ export function prepara(el = document.getElementById('petizione')) {
   if ('ResizeObserver' in window) new ResizeObserver(() => caratteri().then(disegnaMuro)).observe(tela)
   chiedi()
   pendoli(el)
-  // pzkko.it/#petizione: il foglio si apre da solo, quando la strada è arrivata
   if (location.hash === '#petizione') {
     const quando = () => (root.classList.contains('scena-carico') ? setTimeout(quando, 400) : setTimeout(apri, 600))
     quando()
   }
 }
 
-// le penne del muro di sempre (nella scena 3D sono modelli): il puntatore che ci passa sopra le fa dondolare
 function pendoli(el) {
   const penne = [...el.querySelectorAll('.penna')].map((p) => ({ el: p, img: p.querySelector('img'), a: 0, v: 0, dentro: false }))
   let va = false, t0 = 0
@@ -100,9 +82,6 @@ function pendoli(el) {
       p.dentro = su
     }
   }, { passive: true })
-  // (6.11, pzkko: «le penne si muovono sempre»): anche scorrendo. Quando la pagina scorre con le penne in vista
-  // prendono una spinta, ognuna la sua, come appese davvero: col dito non c'è un puntatore che ci passi sopra. Al più
-  // una spinta ogni 0,15 s; ferme, non chiedono niente
   let ys = scrollY, ts = 0
   addEventListener('scroll', () => {
     const dy = scrollY - ys, t = performance.now()
@@ -116,7 +95,6 @@ function pendoli(el) {
   }, { passive: true })
 }
 
-// ── il foglio da vicino ──────────────────────────────────────────────────────
 const SCHELETRO = `
 <div class="pv-velo"></div>
 <div class="pv-foglio vol c-bianco petizione">
@@ -151,7 +129,6 @@ const SCHELETRO = `
 
 let aperta = null
 
-/** Avvicina il foglio. penna: quella toccata sul muro ('blu', 'nera', 'rossa'), o la blu. */
 export async function apri(penna) {
   if (aperta || !muro) return
   const t0 = Date.now()
@@ -169,14 +146,11 @@ export async function apri(penna) {
   aperta = { pv, altro: false }
   let scelta = PENNE.includes(penna) ? penna : 'blu', scrivendo = false, chiusa = false, smetti = () => {}
 
-  // ── le misure: il foglio grande ha la proporzione di quello del muro, ci stanno sotto le penne appese ──
   const ow = muro.offsetWidth, oh = muro.offsetHeight, pr = oh / ow
   const vw = innerWidth, vh = innerHeight
   const W = Math.round(limita(Math.min(600, vw - 24, (vh - 24) / (PERNO_Y * pr + SPAGO + PENNA + 0.03)), 240, 600))
   foglio.style.width = `${W}px`
-  // le misure del titolo e il colore del pennarello: le stesse del foglio del muro (stanno nel suo stile in linea)
   for (const v of ['--ts', '--marker-c', '--titolo']) { const x = muro.style.getPropertyValue(v); if (x) foglio.style.setProperty(v, x) }
-  // la sera: il foglio da vicino è un po' più scuro, come la strada
   const notte = Number(window.pzkkoPagina?.luci?.notte) || 0
   foglio.style.setProperty('--sera', String(1 - 0.28 * notte))
   document.body.appendChild(pv)
@@ -184,14 +158,12 @@ export async function apri(penna) {
   const sx = Math.round((vw - W) / 2), sy = Math.round(Math.max(10, (vh - alto) / 2))
   foglio.style.left = `${sx}px`; foglio.style.top = `${sy}px`
 
-  // dov'è il foglio del muro sullo schermo (ruotato, e con la vetrina della scena 3D anche ingrandito)
   const dalMuro = () => {
     const r = muro.getBoundingClientRect(), rot = parseFloat(getComputedStyle(muro).getPropertyValue('--pr')) || 0, rad = (rot * Math.PI) / 180
     const k = r.width / (ow * Math.abs(Math.cos(rad)) + oh * Math.abs(Math.sin(rad)))
     return `translate(${(r.left + r.width / 2 - (sx + W / 2)).toFixed(1)}px, ${(r.top + r.height / 2 - (sy + H / 2)).toFixed(1)}px) rotate(${rot}deg) scale(${((ow * k) / W).toFixed(4)})`
   }
 
-  // ── le righe: una tela con le firme (le ultime VICINE) e, in fondo, la riga in cui si scrive ──
   const rh = righe.clientHeight / RIGHE
   foglio.style.setProperty('--rh', `${rh}px`)
   const dpr = Math.min(3, window.devicePixelRatio || 1)
@@ -209,7 +181,6 @@ export async function apri(penna) {
     tela.style.height = `${n * rh}px`
     tela.width = Math.round(righe.clientWidth * dpr); tela.height = Math.round(n * rh * dpr)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    // la propria firma, ripassata con l'evidenziatore
     const mio = io ? lista.findIndex((f) => f.id === io.id) : -1
     if (mio >= 0) { ctx.fillStyle = 'rgba(255, 226, 60, .38)'; ctx.fillRect(righe.clientWidth * 0.085, mio * rh + rh * 0.18, righe.clientWidth * 0.9, rh * 0.68) }
     disegna(ctx, lista, { x: 0, y: 0, w: righe.clientWidth, h: lista.length * rh || rh, righe: Math.max(1, lista.length), primo })
@@ -233,7 +204,6 @@ export async function apri(penna) {
   const colore = () => { campo.style.color = INCHIOSTRO[PENNE.indexOf(scelta)]; campo.style.caretColor = INCHIOSTRO[PENNE.indexOf(scelta)] }
   colore()
 
-  // ── le penne: pendoli, finché una non va a scrivere ──
   const perno = (i) => ({ x: PERNI[i] * W, y: PERNO_Y * H }), L = SPAGO * W, LP = PENNA * W
   const casoV = () => (Math.random() < 0.5 ? -1 : 1) * (0.7 + Math.random() * 0.9)
   const penne = PENNE.map((nome, i) => {
@@ -245,7 +215,6 @@ export async function apri(penna) {
     const img = (src, cls) => { const im = new Image(); im.src = src; im.alt = ''; im.className = cls; im.decoding = 'async'; im.draggable = false; b.appendChild(im); return im }
     const chiusa = img(`/art/penne/${nome}.webp`, 'pv-chiusa'), apertaImg = nome === 'blu' ? null : img(`/art/penne/${nome}-aperta.webp`, 'pv-aperta')
     $('.pv-penne').appendChild(b)
-    // il cappuccio che salta via: un pezzo a sé sopra il foglio
     let tappo = null
     if (apertaImg) {
       tappo = new Image(); tappo.src = `/art/penne/tappo-${nome}.webp`; tappo.alt = ''; tappo.className = 'pv-tappo'
@@ -258,7 +227,6 @@ export async function apri(penna) {
   segna()
   const posa = (p) => {
     p.b.style.transform = `translate(${(p.x - p.w / 2).toFixed(2)}px, ${p.y.toFixed(2)}px) rotate(${p.ang.toFixed(4)}rad)`
-    // lo spago: dritto se è teso, se no si incurva verso il basso quanto è lento
     const q = perno(p.i), d = Math.hypot(p.x - q.x, p.y - q.y)
     if (d >= L * 0.995) spaghi[p.i].setAttribute('d', `M${q.x.toFixed(1)} ${q.y.toFixed(1)}L${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
     else {
@@ -267,9 +235,7 @@ export async function apri(penna) {
     }
   }
   const appesa = (p) => { const q = perno(p.i); p.x = q.x - L * Math.sin(p.a); p.y = q.y + L * Math.cos(p.a); p.ang = p.a }
-  // la penna in mano: la punta in (tx, ty), il fusto inclinato; il punto dello spago è in cima
   const inMano = (p, tx, ty, ang) => { p.x = tx + LP * Math.sin(ang); p.y = ty - LP * Math.cos(ang); p.ang = ang }
-  // dove sta, sul foglio grande, un punto della tela delle righe
   const sulFoglio = (pt) => {
     let x = pt.x, y = pt.y - righe.scrollTop
     for (let e = righe; e && e !== foglio; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop }
@@ -286,7 +252,6 @@ export async function apri(penna) {
         p.a += p.v * dt
         appesa(p)
       } else if (p.modo === 'va' || p.modo === 'torna') {
-        // da dove era a dove va, morbida; finita, scrive (o torna a pendere, con lo slancio)
         p.t += dt / p.durata
         const u = morbida(p.t), a = p.da, b = p.verso()
         p.x = a.x + (b.x - a.x) * u; p.y = a.y + (b.y - a.y) * u; p.ang = a.ang + (b.ang - a.ang) * u
@@ -295,14 +260,12 @@ export async function apri(penna) {
           else { const q = perno(p.i); p.a = Math.atan2(-(p.x - q.x), p.y - q.y); p.v = ridotto.matches ? 0 : (p.a >= 0 ? 1 : -1) * 1.6; p.modo = 'appesa'; p.fatto?.() }
         }
       } else if (p.modo === 'scrive' && p.punta) {
-        // la punta insegue la scrittura con una molla rigida (fra un pezzo e l'altro si alza e ci va in fretta)
         const k = 1 - Math.exp(-dt * (p.salta ? 16 : 34))
         p.tx += (p.punta.x - p.tx) * k; p.ty += (p.punta.y - p.ty) * k
         inMano(p, p.tx, p.ty - (p.salta ? W * 0.012 : 0), INCLINA + 0.05 * Math.sin(now / 95) + (p.salta ? -0.05 : 0))
       }
       posa(p)
     }
-    // il cappuccio che salta via: lanciato, gira, cade e sparisce
     for (const p of penne) {
       const tp = p.tappo
       if (!tp || !tp.vola) continue
@@ -315,7 +278,6 @@ export async function apri(penna) {
   }
   for (const p of penne) appesa(p), posa(p)
   giro = requestAnimationFrame(passo)
-  // scegliere la penna: la si tocca, dondola, e il nome si scrive del suo colore
   for (const p of penne) p.b.addEventListener('click', () => {
     if (scrivendo) return
     if (p.modo === 'appesa') p.v += (Math.random() < 0.5 ? -1 : 1) * 1.8
@@ -324,7 +286,6 @@ export async function apri(penna) {
     if (!modulo.hidden && matchMedia('(pointer: fine)').matches) campo.focus({ preventScroll: true })
   })
 
-  // ── firmare: la penna va alla riga mentre il server risponde; se va bene scrive, se no torna e lo dice ──
   const controlla = (n) => {
     if (n.length < 2) return 'scrivi il tuo nome'
     if ([...n].length > 32) return 'al massimo 32 lettere'
@@ -332,7 +293,6 @@ export async function apri(penna) {
     if (!/^[\p{L}\p{M}][\p{L}\p{M}\p{N} .'’-]*$/u.test(n)) return 'solo lettere: niente simboli né emoji'
     return null
   }
-  // dove comincia la riga nuova: la punta della penna all'inizio del nome (poi la scrittura vera la porta dove serve)
   const inizio = () => sulFoglio({ x: righe.clientWidth * (COLONNE[0] + COLONNE[1] * 0.05), y: nuova * rh + rh * 0.52 })
   const vaiAScrivere = (p) => new Promise((ok) => {
     const s = inizio()
@@ -340,7 +300,6 @@ export async function apri(penna) {
     p.verso = () => ({ x: s.x + LP * Math.sin(INCLINA), y: s.y - LP * Math.cos(INCLINA), ang: INCLINA })
     p.tx = s.x; p.ty = s.y; p.punta = s
     p.t = 0; p.durata = ridotto.matches ? 0.01 : 0.5; p.modo = 'va'; p.fatto = ok
-    // il cappuccio salta via
     if (p.tappo) {
       const c = Math.cos(p.ang), sn = Math.sin(p.ang), cx = (TAPPO.x + TAPPO.w / 2 - 0.5) * p.w, cy = (TAPPO.y + TAPPO.h / 2) * LP
       const x = p.x + cx * c - cy * sn - (TAPPO.w * p.w) / 2, y = p.y + cx * sn + cy * c - (TAPPO.h * LP) / 2
@@ -355,12 +314,10 @@ export async function apri(penna) {
     p.verso = () => { const q = perno(p.i); return { x: q.x - L * Math.sin(0.25), y: q.y + L * Math.cos(0.25), ang: 0.25 } }
     p.t = 0; p.durata = ridotto.matches ? 0.01 : 0.6; p.modo = 'torna'; p.salta = false
     p.fatto = () => {
-      // il cappuccio torna al suo posto, con un clic
       if (p.tappo) { p.chiusa.style.visibility = ''; p.apertaImg.style.visibility = 'hidden'; suona('tappo', { chiude: true }) }
       ok()
     }
   })
-  // scrive la firma sulla riga nuova: il nome, la data, l'ora, lo scarabocchio, ognuno col suo tempo
   const scrivi = (f, p) => new Promise((ok) => {
     const dn = limita(0.3 + 0.085 * [...f.n].length, 0.9, 3.2), pezzi = [dn, 0.62, 0.46, 0.85], T = pezzi.reduce((a, b) => a + b, 0)
     const tempi = []
@@ -368,8 +325,6 @@ export async function apri(penna) {
     for (const d of pezzi) { tempi.push([acc / T, (acc + d) / T]); acc += d }
     let k = -1, tPezzo = 0, pausa = 0, fatto = 0, ult = performance.now()
     const riga = nuova * rh, w = righe.clientWidth
-    // la tela com'era prima di scrivere: a ogni fotogramma si rimette la fascia della riga (con quel che ci sporge delle
-    // righe vicine) e sopra si scrive la riga nuova fin dove è arrivata
     const prima = document.createElement('canvas')
     prima.width = tela.width; prima.height = tela.height
     prima.getContext('2d').drawImage(tela, 0, 0)
@@ -417,7 +372,6 @@ export async function apri(penna) {
     nota.classList.remove('si')
     righe.scrollTop = righe.scrollHeight
     const p = penne.find((x) => x.nome === scelta)
-    // (il server vuole almeno 2,5 s da quando il foglio si è avvicinato: chi scrive in fretta aspetta un attimo)
     const attesa = Math.max(0, 2600 - (Date.now() - t0))
     const risposta = new Promise((r) => setTimeout(r, attesa)).then(() => fetch('/api/firme/', {
       method: 'POST', headers: { 'content-type': 'application/json' },
@@ -453,7 +407,6 @@ export async function apri(penna) {
   altro.addEventListener('click', () => { aperta.altro = true; altro.hidden = true; nota.classList.remove('si'); disegnaTutto(); righe.scrollTop = righe.scrollHeight; campo.focus({ preventScroll: true }) })
   campo.addEventListener('input', () => { if (nota.classList.contains('no')) nota.classList.remove('si') })
 
-  // ── aprire e chiudere ──
   const chiudi = async () => {
     if (chiusa) return
     chiusa = true
@@ -463,13 +416,10 @@ export async function apri(penna) {
     const via = foglio.animate([{ transform: 'none' }, { transform: dalMuro() }], { duration: durata, easing: 'cubic-bezier(.55,0,.22,1)', fill: 'forwards' })
     velo.animate([{ opacity: 1 }, { opacity: 0 }], { duration: durata * 0.9, easing: 'ease-in', fill: 'forwards' })
     chiudiB.style.visibility = 'hidden'
-    // (il foglio del muro non si sposta mentre si torna: la scena 3D, ferma da quando il foglio si è avvicinato, si
-    // risveglia solo a «chiusa», con la vetrina dov'era)
     await via.finished.catch(() => {})
     muro.style.visibility = ''
     avvisa('chiusa')
     suona('attacca')
-    // (due fotogrammi: la scena ridisegna il foglio 3D al suo posto, poi quello grande sparisce sopra di lui)
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
     await pv.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ridotto.matches ? 0 : 150, fill: 'forwards' }).finished.catch(() => {})
     cancelAnimationFrame(giro)
@@ -482,7 +432,6 @@ export async function apri(penna) {
   const tasti = (e) => {
     if (e.key === 'Escape') { e.preventDefault(); if (!scrivendo) chiudi() }
     else if (e.key === 'Tab') {
-      // il fuoco resta nel foglio
       const giri = [...pv.querySelectorAll('button:not([hidden]):not([disabled]), input:not([disabled]):not(.pv-trappola)')].filter((x) => x.offsetParent || x === chiudiB)
       if (!giri.length) return
       const i = giri.indexOf(document.activeElement), j = e.shiftKey ? (i <= 0 ? giri.length - 1 : i - 1) : (i + 1) % giri.length
@@ -492,11 +441,9 @@ export async function apri(penna) {
   addEventListener('keydown', tasti, true)
   velo.addEventListener('click', () => { if (!scrivendo) chiudi() })
   chiudiB.addEventListener('click', () => { if (!scrivendo) chiudi() })
-  // la pagina sotto non scorre (scorre solo l'elenco delle firme)
   const ferma = (e) => { if (!e.target.closest?.('.pv-righe')) e.preventDefault() }
   pv.addEventListener('wheel', ferma, { passive: false })
   pv.addEventListener('touchmove', ferma, { passive: false })
-  // la tastiera del telefono che sale: il foglio sale con lei, quanto basta a vedere la riga
   const vv = window.visualViewport
   if (vv) {
     const alza = () => {
@@ -511,11 +458,9 @@ export async function apri(penna) {
 
   disegnaTutto()
   righe.scrollTop = righe.scrollHeight
-  // le firme arrivate dopo (se il foglio si è aperto prima della risposta), e i caratteri
   smetti = ascolta(() => { if (!scrivendo && !chiusa) { disegnaTutto(); righe.scrollTop = righe.scrollHeight } })
   caratteri().then(() => { if (!scrivendo && !chiusa) disegnaTutto() })
 
-  // il volo: dal muro al centro, nitido (il foglio è già della sua misura), con un filo di rimbalzo
   muro.style.visibility = 'hidden'
   avvisa('apre')
   suona('foglio', { a: 0.75 })

@@ -1,16 +1,6 @@
-// IL PORTAFOGLIO (29.11): il wallet dei $pzk rifatto come un pezzo del muro di pzkko: un foglio di carta
-// spillato alla saracinesca, il saldo scritto grande come un tabellone a led e, sopra il foglio, una moneta
-// da 1 $pzk vera in 3D (three.js, lo stesso motore della roulette e di testa o croce) che gira e si può
-// trascinare. Dentro ci sono i dati del conto: nome, indirizzo, quando è nato, l'email, gli EUR€, il cambio,
-// la borsa e le ultime mosse.
-//
-// Si apre dal tasto del wallet in home (serranda/index.html, #wallet-muro), da #wallet o con l'evento
-// pzkko-wallet di games/pzk.js. Il modulo si carica da solo appena la pagina è tranquilla, ma three.js e la
-// moneta arrivano solo al primo clic: il muro resta leggero. I soldi restano quelli di games/pzk.js, e le
-// conversioni/gli invii si fanno nell'app Account del cercapersone (pzk.apriWallet).
-import * as pzk from '../games/pzk.js'
-import { banner } from '../wallet/banner.js'
-import { descriviMossa } from '../telefono/app/account.js'
+import * as pzk from '../giochi/pzk.js'
+import { banner } from '../borsellino/copertina.js'
+import { descriviMossa } from '../telefono/programmi/conto.js'
 
 const RIDOTTO = matchMedia('(prefers-reduced-motion: reduce)')
 const fmt = pzk.fmt
@@ -24,9 +14,6 @@ const data = (t, corto = false) => valida(t)
   : '—'
 const ora = (t) => valida(t) ? new Date(t).toLocaleTimeString('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' }) : '--:--'
 
-// ── il tasto del wallet in home: il pannello a led (wallet/banner.js) ────────────────────────────────────
-// la batteria del banner: dalle 7 alle 19 si scarica da 100 % a 2 %, poi si carica fino alle 7. È la stessa
-// del vecchio wallet (wallet/wallet.js), ma qui non serve tutta la parte del portafoglio di pelle.
 const oraMantova = () => {
   const o = window.pzkkoOrologio
   const ms = o?.perGioco?.() ?? o?.adesso?.() ?? Date.now()
@@ -41,7 +28,6 @@ const batteria = () => {
 }
 export function prepara(bottone) { banner(bottone, { batteria }); caricaCSS() }
 
-// ── lo stato della pagina ────────────────────────────────────────────────────────────────────────────────
 let dlg = null, S = null, aperto = false, ultimoFuoco = null
 let cssPronta = null, scenaMoneta = null, monetaInCorso = false, borsaDati = null, borsaQuando = 0, timer = 0, timerVoce = 0, timerChiudi = 0
 let mostrato = null, animaSaldo = 0
@@ -73,7 +59,6 @@ function statoBanca() {
   return ['attesa', 'mi collego…']
 }
 
-// ── il foglio: la costruzione una volta sola ─────────────────────────────────────────────────────────────
 function costruisci() {
   dlg = el('dialog', 'pf')
   dlg.setAttribute('aria-labelledby', 'pf-titolo')
@@ -187,7 +172,6 @@ function costruisci() {
   RIDOTTO.addEventListener?.('change', () => { if (!scenaMoneta) return; scenaMoneta.ferma(); if (aperto) scenaMoneta.avvia() })
 }
 
-// ── il numero grande: conta su, come un tabellone vero ───────────────────────────────────────────────────
 function mostraSaldo(n) {
   if (!S) return
   const a = Number(n) || 0
@@ -275,7 +259,6 @@ function posaMosse(c) {
   }
 }
 
-// ── il conto / le azioni ────────────────────────────────────────────────────────────────────────────────
 async function fai(cosa) {
   if (cosa === 'copia') {
     const c = pzk.conto()
@@ -296,7 +279,6 @@ async function fai(cosa) {
   }
 }
 
-// ── la borsa: il cambio e la linea delle 24 ore ──────────────────────────────────────────────────────────
 async function borsa(forza = false) {
   if (!S) return
   if (!forza && borsaDati && Date.now() - borsaQuando < 60000) return disegnaBorsa()
@@ -338,9 +320,8 @@ function disegnaBorsa() {
   if (cap?.pzk != null) S.minmax.innerHTML += ` · cap <b>${fmt(cap.pzk)}</b>`
 }
 
-// ── la moneta in 3D (three.js, caricato solo al primo clic) ──────────────────────────────────────────────
 let threeP = null
-const three = () => (threeP ??= import('../games/roulette/lib/three.js'))
+const three = () => (threeP ??= import('../giochi/roulette/librerie/three.js'))
 
 async function avviaMoneta() {
   if (!S?.moneta || monetaInCorso) return
@@ -356,7 +337,7 @@ async function avviaMoneta() {
       ]).catch(() => {}),
       new Promise((ok) => setTimeout(ok, 1800)),
     ])
-    if (!aperto || scenaMoneta) return // l'hanno chiuso mentre arrivava three.js
+    if (!aperto || scenaMoneta) return
     scenaMoneta = moneta3D(THREE, S.moneta)
     scenaMoneta.avvia()
   } catch (e) {
@@ -493,7 +474,6 @@ function ambiente(THREE, renderer) {
   return t
 }
 
-// ── le facce della moneta: si disegnano su una tela (oro, incisione, scritta) ────────────────────────────
 function tela(px = 1024) {
   const c = document.createElement('canvas'); c.width = c.height = px
   return [c, c.getContext('2d')]
@@ -527,7 +507,6 @@ function faccia(THREE, lato) {
   const oro = g.createRadialGradient(390, 330, 40, 512, 512, 560)
   oro.addColorStop(0, '#ffe6a1'); oro.addColorStop(.38, '#e6bf6d'); oro.addColorStop(.72, '#c99a44'); oro.addColorStop(1, '#91682b')
   g.fillStyle = oro; g.fillRect(0, 0, 1024, 1024)
-  // le righe della brunitura, appena visibili
   g.save(); g.globalAlpha = .12; g.strokeStyle = '#6f4e1d'; g.lineWidth = 2
   for (let i = 0; i < 120; i++) { g.beginPath(); g.arc(512, 512, 300 + Math.random() * 190, Math.random() * 6.28, Math.random() * 6.28); g.stroke() }
   g.restore()
@@ -553,7 +532,6 @@ function faccia(THREE, lato) {
     g.restore()
     g.font = '400 28px "Anton", sans-serif'; g.fillStyle = 'rgba(43,27,6,.8)'; g.textAlign = 'center'
     g.fillText('SOLO PER GIOCARE · 2026', 512, 664)
-    // il bollino della banca
     g.save(); g.translate(512, 330); g.rotate(-.04); g.strokeStyle = 'rgba(179,18,31,.7)'; g.lineWidth = 4
     g.beginPath(); g.arc(0, 0, 52, 0, Math.PI * 2); g.stroke()
     g.font = '400 17px "Anton", sans-serif'; g.fillStyle = 'rgba(179,18,31,.8)'; g.textAlign = 'center'; g.textBaseline = 'middle'
@@ -561,7 +539,6 @@ function faccia(THREE, lato) {
   } else {
     arco(g, 'UNA MONETA DI NIENTE', 442, -Math.PI / 2, 1, fontArco, ink, .28)
     arco(g, 'SOLO PER GIOCARE', 442, Math.PI / 2, -1, fontArco, ink, .28)
-    // la lumachina di pzkko: la spirale del guscio, il corpo e le antenne
     g.save(); g.translate(512, 490); g.strokeStyle = ink; g.lineWidth = 24; g.lineCap = 'round'; g.lineJoin = 'round'
     g.beginPath()
     for (let i = 0; i <= 360; i++) { const a = (i / 360) * Math.PI * 5.6, r = 5 + a * 7.6; const x = Math.cos(a) * r, y = Math.sin(a) * r; i ? g.lineTo(x, y) : g.moveTo(x, y) }
@@ -576,7 +553,6 @@ function faccia(THREE, lato) {
     stella(g, 512, 250, 15, rosso)
     g.restore()
   }
-  // il rilievo: la stessa incisione in grigio, per il bump map (le scritte scure sono incassate)
   const [b, bg] = tela(1024)
   bg.filter = 'grayscale(1) contrast(1.08)'
   bg.drawImage(c, 0, 0)
@@ -610,9 +586,7 @@ function costa(THREE) {
   return new THREE.Mesh(geo, mat)
 }
 
-// ── apri / chiudi ───────────────────────────────────────────────────────────────────────────────────────
 export async function apri(sezione = null) {
-  // le vecchie sezioni del wallet (conto, cambio, invia) restano nell'app Account del cercapersone
   if ({ entra: 1, conto: 1, converti: 1, cambio: 1, invia: 1, altro: 1 }[sezione]) return pzk.apriWallet(sezione)
   await caricaCSS()
   if (!dlg) costruisci()

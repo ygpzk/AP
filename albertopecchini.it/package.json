@@ -8,15 +8,10 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "node tools/privacy.mjs dist",
-    "email": "node tools/email-generator/cli.js",
-    "email:new": "node tools/email-generator/cli.js new",
-    "email:list": "node tools/email-generator/cli.js list",
-    "email:profiles": "node tools/email-generator/cli.js profiles",
-    "email:theme": "node tools/email-generator/cli.js theme"
+    "check": "node strumenti/riservatezza.mjs dist"
   },
   "engines": {
-    "node": ">=20.19.0"
+    "node": ">=22.12.0"
   },
   "devDependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

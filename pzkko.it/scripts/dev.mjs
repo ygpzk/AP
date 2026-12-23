@@ -1,5 +1,3 @@
-// pzkko.it in locale: i file di public/ e le funzioni di api/ come su Vercel.
-// Uso: npm run serve  (porta 5080; la banca è quella vera sul pc, se D:\pzkko-server è acceso)
 import { createServer } from 'node:http'
 import { readFile, stat } from 'node:fs/promises'
 import { readFileSync, existsSync } from 'node:fs'
@@ -7,11 +5,13 @@ import { join, extname, normalize, dirname, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const radice = join(dirname(fileURLToPath(import.meta.url)), '..')
+const confSito = JSON.parse(readFileSync(join(radice, 'vercel.json'), 'utf8'))
+const percorsi = new Map(confSito.rewrites.map(({ source, destination }) => [source, destination]))
 const pub = join(radice, 'public')
 const porta = +(process.argv[2] || 5080)
 let preview, isPreviewRequest
 if (process.platform === 'win32' && process.env.ACTIVITY_STATE_FILE && process.env.ACTIVITY_CONFIG && process.env.ACTIVITY_PREVIEW !== '0') {
-  const local = await import('./activity-preview.mjs')
+  const local = await import('../strumenti/attivita-locale.mjs')
   const config = JSON.parse(readFileSync(process.env.ACTIVITY_CONFIG, 'utf8'))
   preview = local.createPreview({
     web: config.spotifySource === 'web',
@@ -19,7 +19,6 @@ if (process.platform === 'win32' && process.env.ACTIVITY_STATE_FILE && process.e
   })
   isPreviewRequest = local.isPreviewRequest
 }
-// il segreto resta sul pc: si legge dal file del server, non si scrive da nessuna parte
 const conf = process.env.PZKKO_SERVER_CONFIG || 'D:/pzkko-server/config/config.json'
 if (!process.env.PZKKO_SERVER_SECRET && existsSync(conf)) {
   const c = JSON.parse(readFileSync(conf, 'utf8'))
@@ -56,7 +55,6 @@ const SICUREZZA = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'SAMEORIGIN',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
-  // (26.11) il laboratorio accende microfono, camera, MIDI e sensori solo per sé: le altre origini restano fuori.
   'Permissions-Policy': 'camera=(self), microphone=(self), midi=(self), xr-spatial-tracking=(self), accelerometer=(self), gyroscope=(self), magnetometer=(self), geolocation=(), payment=(), usb=()',
   'Cross-Origin-Resource-Policy': 'same-origin',
 }
@@ -79,11 +77,10 @@ createServer(async (req, res) => {
       return await funzioni.get(f)(req, res)
     } catch (e) { console.error(e); res.writeHead(e.statusCode || 500, SICUREZZA); return res.end('{"ok":false}') }
   }
-  // Community è offline: i vecchi indirizzi tornano alla Batteria.
   if (p === '/community' || p === '/community/') { res.writeHead(308, { ...SICUREZZA, Location: '/#bacheca' }); return res.end() }
   if (p === '/studio' || p === '/studio/') { res.writeHead(308, { ...SICUREZZA, Location: '/#studio' }); return res.end() }
   const radicePub = normalize(pub)
-  let file = normalize(join(radicePub, p))
+  let file = normalize(join(radicePub, percorsi.get(p) ?? p))
   if (file !== radicePub && !file.startsWith(radicePub + sep)) { res.writeHead(403, SICUREZZA); return res.end() }
   if (/(^|[\\/])(\.env|\.git|\.vercel)([\\/]|$)/i.test(file)) { res.writeHead(404, SICUREZZA); return res.end() }
   try {

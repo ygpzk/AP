@@ -1,0 +1,193 @@
+#panel-studio .lab__card[data-lab="diario"] {
+  --dr-riga: 26px; --dr-carta: #fbf6e8; --dr-rigo: rgba(20, 70, 160, .24); --dr-margine: rgba(179, 18, 31, .45);
+  --dr-fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .9' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .33 0 0 0 0 .18 0 0 0 -2.1 1.08'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23f)'/%3E%3C/svg%3E");
+  --dr-chiazze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' seed='21' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .47 0 0 0 0 .2 0 0 0 -2.4 1.25'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23c)' opacity='.32'/%3E%3C/svg%3E");
+}
+#panel-studio .lab-diario__quaderno {
+  position: relative; isolation: isolate; container-type: inline-size; margin: 26px 8px 22px; padding: 0; transform: rotate(-.45deg);
+}
+#panel-studio .lab-diario__defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+#panel-studio .lab-diario__copertina {
+  position: absolute; z-index: 0; inset: -4px -7px -13px -7px; border-radius: 4px 4px 6px 6px; pointer-events: none;
+  background:
+    radial-gradient(14px 12px at 0 100%, rgba(190, 200, 225, .45), transparent 70%),
+    radial-gradient(14px 12px at 100% 100%, rgba(190, 200, 225, .45), transparent 70%),
+    linear-gradient(100deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, 0) 30%, rgba(0, 0, 0, .18)),
+    linear-gradient(rgba(12, 22, 58, .38), rgba(12, 22, 58, .38)),
+    url(diario/tela.webp) 0 0 / 128px 128px, #1d2b55;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), inset 0 -2px 3px rgba(0, 0, 0, .35), 0 2px 2px rgba(0, 0, 0, .3), 0 22px 26px -16px rgba(0, 0, 0, .6);
+}
+#panel-studio .lab-diario__carta {
+  position: absolute; z-index: 1; inset: 0; border-radius: 2px 2px 3px 3px; pointer-events: none;
+  background:
+    radial-gradient(130% 95% at 50% 42%, rgba(255, 255, 255, 0) 58%, rgba(160, 120, 50, .16)),
+    radial-gradient(9px 7px at 86% 71%, rgba(150, 100, 40, .16), transparent 80%),
+    radial-gradient(6px 5px at 12% 18%, rgba(150, 100, 40, .14), transparent 80%),
+    radial-gradient(5px 4px at 71% 9%, rgba(150, 100, 40, .12), transparent 80%),
+    var(--dr-chiazze) 0 0 / 420px 420px, url(diario/carta.webp) 0 0 / 256px 256px, var(--dr-carta);
+  box-shadow:
+    inset 0 0 0 1px rgba(60, 45, 20, .12), inset 0 1px 0 rgba(255, 255, 255, .8),
+    0 2px 0 -.5px #f3ecda, 0 2px 0 .5px rgba(60, 45, 20, .16),
+    0 4px 0 -.5px #ede5d0, 0 4px 0 .5px rgba(60, 45, 20, .16),
+    0 6px 0 -.5px #e7ddc5, 0 6px 0 .5px rgba(60, 45, 20, .2),
+    0 8px 6px -2px rgba(0, 0, 0, .28);
+}
+#panel-studio .lab-diario__carta::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--dr-fibre) 0 0 / 240px 240px; opacity: .22; mix-blend-mode: multiply; }
+#panel-studio .lab-diario__carta::after {
+  content: ""; position: absolute; left: 0; bottom: 0; width: 22px; height: 22px; border-radius: 0 0 0 3px;
+  background: linear-gradient(45deg, #2a3660 0 50%, #efe6cf 50%, #fbf6e8 72%, #e3d8bc);
+  box-shadow: 2px -2px 3px -1px rgba(0, 0, 0, .25);
+}
+#panel-studio .lab-diario__spirale {
+  position: absolute; z-index: 5; left: 12px; right: 12px; top: -16px; height: 32px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='32'%3E%3Cdefs%3E%3ClinearGradient id='m' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23303236'/%3E%3Cstop offset='.35' stop-color='%23d8dadf'/%3E%3Cstop offset='.55' stop-color='%23f7f8fa'/%3E%3Cstop offset='.8' stop-color='%23767a82'/%3E%3Cstop offset='1' stop-color='%232a2c30'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse cx='10' cy='24.6' rx='3.1' ry='2.6' fill='%23171410' fill-opacity='.85'/%3E%3Cellipse cx='10' cy='25.4' rx='3.1' ry='1.6' fill='%23fff' fill-opacity='.35'/%3E%3Cpath d='M7.2 25.2C5.4 17 6.2 6.6 10.4 4.4c3.4-1.7 5 2.6 4.4 9' fill='none' stroke='%231c1d20' stroke-width='3.4' stroke-linecap='round'/%3E%3Cpath d='M7.2 25.2C5.4 17 6.2 6.6 10.4 4.4c3.4-1.7 5 2.6 4.4 9' fill='none' stroke='url(%23m)' stroke-width='2.3' stroke-linecap='round'/%3E%3Cpath d='M8.8 25.4C7.4 18 8.2 8.4 11.6 6.2' fill='none' stroke='%231c1d20' stroke-width='2.6' stroke-linecap='round' stroke-opacity='.8'/%3E%3Cpath d='M8.8 25.4C7.4 18 8.2 8.4 11.6 6.2' fill='none' stroke='url(%23m)' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 20px 32px space no-repeat;
+  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, .32)) drop-shadow(0 0 .5px rgba(0, 0, 0, .4));
+}
+#panel-studio .lab-diario__segnalibro {
+  position: absolute; z-index: 4; right: 15px; top: -4px; bottom: -13px; width: 9px; pointer-events: none;
+  background:
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, .16) 0 1px, rgba(255, 255, 255, .07) 1px 2px, transparent 2px 3px),
+    linear-gradient(90deg, #6d0911, #b3121f 30%, #d8333f 50%, #a8111d 72%, #6d0911);
+  box-shadow: 2px 1px 2px rgba(0, 0, 0, .28), -1px 0 1px rgba(0, 0, 0, .12);
+}
+#panel-studio .lab-diario__caffe { position: absolute; z-index: 2; left: -30px; bottom: 50px; width: 122px; height: 122px; pointer-events: none; mix-blend-mode: multiply; opacity: .62; transform: rotate(18deg); background: url(diario/caffe.webp) center / contain no-repeat; }
+#panel-studio .lab-diario__modulo {
+  position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 26px; min-width: 0; padding: 28px 44px 10px 74px;
+  border-bottom: 3px double var(--dr-margine);
+}
+#panel-studio .lab-diario__intestazione { flex: 0 1 auto; min-width: 0; margin-right: auto; color: var(--pzk-ink); font: 400 30px/1 var(--pzk-fa); letter-spacing: .01em; text-transform: lowercase; overflow-wrap: anywhere; }
+#panel-studio .lab-diario__campo { position: relative; display: grid; gap: 2px; min-width: 0; max-width: 100%; }
+#panel-studio .lab-diario__campo small { color: var(--pzk-matita); font: 400 10.5px/1 var(--pzk-mac); letter-spacing: .14em; text-transform: uppercase; }
+#panel-studio .lab-diario__campo em {
+  min-width: 3.4em; padding: 0 4px 1px; overflow: hidden; border-bottom: 1px dotted rgba(22, 22, 22, .45); color: var(--pzk-penna);
+  font: 400 17px/1.25 var(--pzk-marker); font-style: normal; white-space: nowrap; text-overflow: ellipsis;
+}
+#panel-studio .lab-diario__inchiostro { position: absolute; z-index: -1; right: -26px; top: 4px; width: 28px; height: 28px; pointer-events: none; mix-blend-mode: multiply; opacity: .9; transform: rotate(-20deg); background: url(diario/inchiostro.webp) center / contain no-repeat; }
+#panel-studio .lab-diario__colonne {
+  position: relative; z-index: 3; display: grid; grid-template-columns: 62px 40px minmax(0, 1fr); align-items: center; height: 22px; padding-right: 44px;
+  border-bottom: 1px solid rgba(20, 70, 160, .4); color: var(--pzk-matita); font: 400 10px/22px var(--pzk-mac); letter-spacing: .14em; text-transform: uppercase;
+}
+#panel-studio .lab-diario__colonne span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#panel-studio .lab-diario__colonne span:first-child { justify-self: end; padding-right: 9px; }
+#panel-studio .lab-diario__colonne span:nth-child(2) { justify-self: center; }
+#panel-studio .lab-diario__colonne span:last-child { padding-left: 8px; }
+#panel-studio .lab-diario__pagina { position: relative; z-index: 3; }
+#panel-studio .lab-diario {
+  position: relative; display: block; min-height: calc(var(--dr-riga) * 6); max-height: calc(var(--dr-riga) * 12); margin: 0; padding: 0 44px var(--dr-riga) 0; overflow: auto; list-style: none;
+  overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(20, 70, 160, .35) transparent;
+  background:
+    linear-gradient(90deg, transparent 63px, var(--dr-margine) 63px 64.3px, transparent 64.3px 67px, var(--dr-margine) 67px 68.3px, transparent 68.3px),
+    linear-gradient(90deg, transparent 102px, rgba(20, 70, 160, .16) 102px 103px, transparent 103px),
+    repeating-linear-gradient(180deg, transparent 0 calc(var(--dr-riga) - 1px), var(--dr-rigo) calc(var(--dr-riga) - 1px) var(--dr-riga));
+  background-attachment: local;
+}
+#panel-studio .lab-diario__riga {
+  position: relative; display: grid; grid-template-columns: 62px 40px minmax(0, 1fr); align-items: start; min-height: var(--dr-riga);
+  padding: 0; font: 400 15px/var(--dr-riga) var(--pzk-marker); transition: background-color .3s;
+}
+@media (hover: hover) {
+  #panel-studio .lab-diario__riga:hover { background: linear-gradient(90deg, transparent 70px, rgba(255, 212, 0, .14) 70px); }
+}
+#panel-studio .lab-diario__riga time {
+  position: relative; justify-self: end; padding-right: 8px; color: var(--pzk-penna);
+  font: 400 15px/var(--dr-riga) var(--pzk-marker); letter-spacing: .02em; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+#panel-studio .lab-diario__riga i { display: flex; justify-content: center; height: var(--dr-riga); color: var(--pzk-penna); }
+#panel-studio .lab-diario__riga i svg {
+  flex: none; width: 30px; height: 30px; margin-top: -2px; overflow: visible; opacity: .88; mix-blend-mode: multiply;
+  filter: url(#lab-diario-gomma); transform: rotate(var(--g));
+}
+#panel-studio .lab-diario__x { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+#panel-studio .lab-diario__riga span { min-width: 0; padding-left: 8px; color: var(--pzk-ink); overflow-wrap: anywhere; }
+#panel-studio .lab-diario__riga span::first-letter { text-transform: uppercase; }
+#panel-studio .lab-diario__riga mark {
+  padding: 0 3px; border-radius: 2px 6px 3px 5px; background: var(--pzk-evidenzia); color: inherit;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; mix-blend-mode: multiply;
+}
+#panel-studio .lab-diario__riga[data-tipo="inizio"] i { color: var(--pzk-penna); }
+#panel-studio .lab-diario__riga[data-tipo="stato"][data-v="online"] i { color: var(--pzk-verde); }
+#panel-studio .lab-diario__riga[data-tipo="stato"][data-v="idle"] i { color: var(--pzk-arancio); }
+#panel-studio .lab-diario__riga[data-tipo="stato"][data-v="dnd"] i { color: var(--pzk-rosso); }
+#panel-studio .lab-diario__riga[data-tipo="stato"][data-v="offline"] i { color: var(--pzk-matita); }
+#panel-studio .lab-diario__riga[data-tipo="musica"] i { color: var(--pzk-rosso); }
+#panel-studio .lab-diario__riga[data-tipo="app"] i { color: var(--pzk-penna); }
+#panel-studio .lab-diario__riga[data-tipo="luogo"] i { color: var(--pzk-verde); }
+#panel-studio .lab-diario__riga[data-tipo="gioco"] i { color: var(--pzk-arancio); }
+#panel-studio .lab-diario__riga[data-tipo="custom"] i { color: var(--pzk-ink); }
+#panel-studio .lab-diario__riga[data-v="no"] i { opacity: .8; }
+#panel-studio .lab-diario__riga[data-v="no"] span { color: var(--pzk-matita); }
+#panel-studio .lab-diario__riga.is-ultima time::after {
+  content: ""; position: absolute; left: -6px; right: 1px; top: 1px; bottom: 0; border: 2px solid rgba(179, 18, 31, .72);
+  border-radius: 52% 46% 55% 44% / 58% 50% 52% 44%; transform: rotate(-4deg); pointer-events: none; mix-blend-mode: multiply;
+}
+#panel-studio .lab-diario__giorno {
+  height: var(--dr-riga); padding-left: 76px; color: var(--pzk-rosso); font: 400 14px/calc(var(--dr-riga) + 4px) var(--pzk-marker);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#panel-studio .lab-diario__giorno::first-letter { text-transform: uppercase; }
+#panel-studio .lab-diario__riga + .lab-diario__giorno { margin-top: var(--dr-riga); }
+#panel-studio .lab-diario__vuoto { min-height: calc(var(--dr-riga) * 3); padding: 0 0 0 76px; color: var(--pzk-matita); font: 400 15px/var(--dr-riga) var(--pzk-marker); overflow-wrap: anywhere; }
+#panel-studio .lab-diario__vuoto--attesa { animation: lab-diario-respira 1.6s ease-in-out infinite alternate; }
+#panel-studio .lab-diario__vuoto--errore { color: var(--pzk-rosso); }
+#panel-studio .lab-diario__riga.is-nuova { animation: lab-diario-evidenzia 2.4s ease-out both; }
+#panel-studio .lab-diario__riga.is-nuova i svg { animation: lab-diario-timbra .5s cubic-bezier(.2, 1.5, .4, 1) .05s both; }
+#panel-studio .lab-diario__riga.is-nuova time { animation: lab-diario-entra .35s ease-out both; }
+#panel-studio .lab-diario__riga.is-nuova span { animation: lab-diario-scrivi .9s steps(16, end) .3s both; }
+#panel-studio [data-strappo="1"] .lab-diario { z-index: 6; overflow: hidden; animation: lab-diario-vola .7s cubic-bezier(.5, 0, .75, .3) forwards; background-color: var(--dr-carta); }
+#panel-studio [data-strappo="nuova"] .lab-diario { animation: lab-diario-pagina .5s ease-out both; }
+#panel-studio .lab-diario__brandello {
+  position: absolute; z-index: 7; left: var(--x); top: 52%; width: 12px; height: 9px; pointer-events: none;
+  background: linear-gradient(180deg, var(--dr-carta) 60%, rgba(20, 70, 160, .5) 60% 70%, var(--dr-carta) 70%);
+  clip-path: polygon(0 20%, 30% 0, 60% 18%, 100% 4%, 88% 60%, 100% 100%, 50% 82%, 12% 100%);
+  animation: lab-diario-cade .95s var(--t) cubic-bezier(.4, 0, .7, .6) both;
+}
+#panel-studio .lab-diario__piede { position: relative; z-index: 4; display: flex; justify-content: flex-end; min-height: 64px; padding: 0 40px 0 76px; }
+#panel-studio .lab-diario__lumachina {
+  display: block; width: 116px; margin: -30px 0 -6px; rotate: -2deg;
+  filter: drop-shadow(0 2px 2px rgba(40, 30, 10, .3)) drop-shadow(0 8px 8px rgba(40, 30, 10, .16));
+}
+#panel-studio .lab-diario__lumaca { --st-mascotte-l: 100%; }
+#panel-studio .lab-diario__lumachina.is-salta { animation: lab-diario-salta .6s cubic-bezier(.3, 1.4, .5, 1); }
+#panel-studio .lab-diario__avviso {
+  display: grid; gap: 7px; min-width: 0; max-width: 560px; margin: 4px 8px 0; padding: 8px 12px 9px; border: 2px dashed var(--pzk-rosso);
+  background: var(--pzk-foglietto); color: var(--pzk-rosso); font: 400 15px/1.25 var(--pzk-marker); overflow-wrap: anywhere; transform: rotate(-.6deg);
+}
+#panel-studio .lab-diario__avviso[hidden] { display: none; }
+#panel-studio .lab-diario__conto { position: relative; display: block; height: 5px; border-radius: 3px; background: rgba(179, 18, 31, .14); overflow: hidden; }
+#panel-studio .lab-diario__conto i { position: absolute; inset: 0; background: var(--pzk-rosso); transform-origin: 0 50%; animation: lab-diario-conto 3s linear forwards; }
+#panel-studio .lab-diario__comandi { margin: 12px 8px 0; }
+@keyframes lab-diario-timbra { 0% { opacity: 0; transform: rotate(calc(var(--g) + 24deg)) scale(2.3); } 60% { opacity: 1; transform: rotate(var(--g)) scale(.92); } 100% { opacity: .9; transform: rotate(var(--g)) scale(1); } }
+@keyframes lab-diario-scrivi { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes lab-diario-entra { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes lab-diario-evidenzia { 0%, 30% { background-color: rgba(255, 212, 0, .28); } 100% { background-color: rgba(255, 212, 0, 0); } }
+@keyframes lab-diario-respira { from { opacity: .45; } to { opacity: 1; } }
+@keyframes lab-diario-conto { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes lab-diario-vola {
+  0% { transform: none; opacity: 1; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+  22% { transform: translate(-2px, -6px) rotate(-1.5deg); opacity: 1; clip-path: polygon(0 3%, 8% 0, 17% 4%, 29% 1%, 41% 5%, 55% 0, 68% 4%, 80% 1%, 92% 5%, 100% 2%, 100% 100%, 0 100%); }
+  100% { transform: translate(46px, 190px) rotate(17deg); opacity: 0; clip-path: polygon(0 3%, 8% 0, 17% 4%, 29% 1%, 41% 5%, 55% 0, 68% 4%, 80% 1%, 92% 5%, 100% 2%, 100% 100%, 0 100%); }
+}
+@keyframes lab-diario-pagina { from { opacity: 0; transform: translateY(-10px) rotate(.6deg); } to { opacity: 1; transform: none; } }
+@keyframes lab-diario-cade { 0% { opacity: 0; transform: none; } 10% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), 170px) rotate(var(--r)); } }
+@keyframes lab-diario-salta { 0% { transform: none; } 30% { transform: translateY(-12px) scale(.97, 1.04); } 60% { transform: translateY(0) scale(1.05, .94); } 80% { transform: scale(.99, 1.02); } 100% { transform: none; } }
+#panel-studio [data-fermo="1"], #panel-studio [data-fermo="1"] *, #panel-studio [data-fermo="1"] *::before, #panel-studio [data-fermo="1"] *::after { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  #panel-studio .lab__card[data-lab="diario"] *, #panel-studio .lab__card[data-lab="diario"] *::before, #panel-studio .lab__card[data-lab="diario"] *::after { animation: none !important; transition: none !important; }
+}
+@container (max-width: 400px) {
+  #panel-studio .lab-diario__modulo { padding: 26px 36px 8px 16px; gap: 6px 16px; }
+  #panel-studio .lab-diario__intestazione { flex-basis: 100%; font-size: 26px; }
+  #panel-studio .lab-diario__colonne { grid-template-columns: 52px 36px minmax(0, 1fr); padding-right: 36px; }
+  #panel-studio .lab-diario { padding-right: 36px; background:
+    linear-gradient(90deg, transparent 53px, var(--dr-margine) 53px 54.3px, transparent 54.3px 57px, var(--dr-margine) 57px 58.3px, transparent 58.3px),
+    linear-gradient(90deg, transparent 88px, rgba(20, 70, 160, .16) 88px 89px, transparent 89px),
+    repeating-linear-gradient(180deg, transparent 0 calc(var(--dr-riga) - 1px), var(--dr-rigo) calc(var(--dr-riga) - 1px) var(--dr-riga));
+    background-attachment: local; }
+  #panel-studio .lab-diario__riga { grid-template-columns: 52px 36px minmax(0, 1fr); font-size: 14px; }
+  #panel-studio .lab-diario__riga time { font-size: 14px; padding-right: 6px; }
+  #panel-studio .lab-diario__riga i svg { width: 26px; height: 26px; margin-top: 0; }
+  #panel-studio .lab-diario__giorno, #panel-studio .lab-diario__vuoto { padding-left: 64px; }
+  #panel-studio .lab-diario__piede { padding: 0 32px 0 12px; min-height: 52px; }
+  #panel-studio .lab-diario__lumachina { width: 92px; margin-top: -22px; }
+  #panel-studio .lab-diario__caffe { width: 96px; height: 96px; left: -26px; }
+}

@@ -1,6 +1,3 @@
-/* Le app singole (telefono/schermo.js, 19.11): lo schermo di pzk os steso piatto in una finestra, coi tasti dello zero
-   sotto. Il vestito è quello del cercapersone zero: il guscio bianco, il vetro nero, i tasti arancioni. */
-
 .sch{position:fixed;inset:0;margin:auto;width:min(840px,calc(100vw - 24px));height:fit-content;max-width:none;max-height:none;padding:0;border:0;background:none;overflow:visible;color:#1b1a18;
   font:400 14px/1.3 var(--font-sans,"gg sans","Noto Sans",system-ui,sans-serif);--arancio:#ff8a1a;--arancio-giu:#d96c00;--guscio:#f3f1ec}
 .sch::backdrop{background:rgba(10,8,14,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
@@ -40,10 +37,7 @@
 .sch__ok{width:64px;height:64px;border-radius:50%;font-size:17px !important;letter-spacing:.02em}
 .sch :focus-visible{outline:3px solid #5865f2;outline-offset:2px}
 .sch__scrivi{position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px}
-
-/* le finestre basse: lo schermo non esce (largo al più il doppio dell'altezza che resta) */
 @media (max-height:640px){.sch{width:min(840px,calc(100vw - 24px),calc((100dvh - 210px) * 2 + 56px))}}
-/* sul telefono: tutta la larghezza, i tasti grandi, niente scritta della tastiera */
 @media (max-width:640px){
   .sch{width:calc(100vw - 12px)}
   .sch__corpo{padding:12px 10px 14px;border-radius:22px;gap:10px}

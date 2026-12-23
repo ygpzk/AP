@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "npm install",
+  "installCommand": "npm ci --workspace=pzkko.it --include=dev --no-audit --no-fund",
   "buildCommand": "npm run build",
   "outputDirectory": "public",
   "cleanUrls": true,
@@ -154,7 +154,7 @@
       ]
     },
     {
-      "source": "/manifest.webmanifest",
+      "source": "/sito.webmanifest",
       "headers": [
         {
           "key": "Cache-Control",
@@ -199,7 +199,7 @@
       ]
     },
     {
-      "source": "/assets/(.*)",
+      "source": "/risorse/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -208,7 +208,7 @@
       ]
     },
     {
-      "source": "/me.png",
+      "source": "/ritratto.png",
       "headers": [
         {
           "key": "Cache-Control",
@@ -288,9 +288,23 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-0fuyVicKuv7tFmHQUDCMthBNJ40izT344e/1FkgA8rs=' 'sha256-Aoc4MmsVaIszKBo1vTKadu3wwIKrInkYyG/VfAxRZtc=' 'sha256-Du+OJKJSbdUgz5nrHeWWINvez6XKDDU/tyj/5c2uvwo=' 'sha256-NYWQ8pu7WmEwIfN9TH64qRUtd4ktc6kNpNODvjDyO4w=' 'sha256-OXmLHwvbvD5IW3xzaf0YHkgbBKRsa9KSMFNraF1fCpI=' 'sha256-P80Sgt+KtpHzg+JCTuwZ/CY0na2tthXrn5MkI+Akpqc=' 'sha256-X4gInuo167C7I9YvLN87AcLupVGNs7R6fHVwUFX/JzM=' 'sha256-dK8ZJSczlPmvwGBE1uUFduk3CKz/GXT4BhuPqABmV0Y=' 'sha256-gylv18ylmMTkVqWHU5tZ/3nQ/a28EHL6lPz+ltryeJw=' 'sha256-m75/m7enboELz+m0/I07DgWwjCQ2Gqq4TXsOHC7U3JI=' 'sha256-wHWjdfu7Z9KBM23x5nC7y4k3mEWpvXC+Zjt7TJrJz68='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.discordapp.com https://media.discordapp.net https://images.igdb.com https://i.scdn.co https://*.mzstatic.com https://*.dzcdn.net https://dcdn.dstn.to https://tile.openstreetmap.org https://thumb.wikimedia.org https://upload.wikimedia.org https://i.imgur.com; font-src 'self'; connect-src 'self' https://api.lanyard.rest wss://api.lanyard.rest wss://*.supabase.co https://desktop-inpvhr2.tail6c90b3.ts.net https://dcdn.dstn.to https://discord.com https://cdn.discordapp.com https://media.discordapp.net https://tiles.openfreemap.org https://api.bigdatacloud.net https://godbolt.org https://wandbox.org; media-src 'self' blob:; worker-src 'self' blob:; frame-src 'self' https://www.google.com https://maps.google.com https://consent.google.com; manifest-src 'self'; upgrade-insecure-requests"
+          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Aoc4MmsVaIszKBo1vTKadu3wwIKrInkYyG/VfAxRZtc=' 'sha256-Du+OJKJSbdUgz5nrHeWWINvez6XKDDU/tyj/5c2uvwo=' 'sha256-InPJthGbrTUdyuDoRX22NDgDAGl8HrEnGBeGpytEMj0=' 'sha256-NYWQ8pu7WmEwIfN9TH64qRUtd4ktc6kNpNODvjDyO4w=' 'sha256-TydzGx9drv350q3w7qOou32olojiRZXpFk3cVJuyjdE=' 'sha256-k9xuLUtAJ1Fveynh5LclyAF4RMAF/+WnBHvOYbA0VWo=' 'sha256-o2lwXcVPf92+S3SrMqGIZ7rP+9HNEIZEyr8wNBRitgU=' 'sha256-pbw+J3RkuPJl+m+r9oeUWMhAolsgNaLM8paoiXDo3kk=' 'sha256-uIFBSzrS6TryDsMO+g5C8LdbB68Icw+YZKOgzu+nZ/E=' 'sha256-zby0Q8oMJ9Sbok0sgMIr/7dIOSDB6b5VEt0MFi66yeM='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.discordapp.com https://media.discordapp.net https://images.igdb.com https://i.scdn.co https://*.mzstatic.com https://*.dzcdn.net https://dcdn.dstn.to https://tile.openstreetmap.org https://thumb.wikimedia.org https://upload.wikimedia.org https://i.imgur.com; font-src 'self'; connect-src 'self' https://api.lanyard.rest wss://api.lanyard.rest wss://*.supabase.co https://desktop-inpvhr2.tail6c90b3.ts.net https://dcdn.dstn.to https://discord.com https://cdn.discordapp.com https://media.discordapp.net https://tiles.openfreemap.org https://api.bigdatacloud.net https://godbolt.org https://wandbox.org; media-src 'self' blob:; worker-src 'self' blob:; frame-src 'self' https://www.google.com https://maps.google.com https://consent.google.com; manifest-src 'self'; upgrade-insecure-requests"
         }
       ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/manifest.webmanifest",
+      "destination": "/sito.webmanifest"
+    },
+    {
+      "source": "/serranda/manifest.webmanifest",
+      "destination": "/serranda/sito.webmanifest"
+    },
+    {
+      "source": "/me.png",
+      "destination": "/ritratto.png"
     }
   ]
 }

@@ -5,7 +5,7 @@ $ErrorActionPreference = 'Stop'
 if ($Spotify) { . (Join-Path $PSScriptRoot 'spotify-local.ps1') -Timeline -Library }
 $names = $Enabled.Split(',')
 if ($names -match '^(presence|session|fullscreen)$') {
-  try { Add-Type -Path (Join-Path $PSScriptRoot 'SessionNative.cs') } catch {}
+  try { Add-Type -Path (Join-Path $PSScriptRoot 'sessione.cs') } catch {}
 }
 if ($names -contains 'battery') { try { Add-Type -AssemblyName System.Windows.Forms } catch {} }
 
