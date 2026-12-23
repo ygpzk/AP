@@ -1,14 +1,4 @@
-// zaino.js — «Zaino»: file che restano nel browser, su questo dispositivo.
-//
-// Tecnologia: Origin Private File System (OPFS), la cartella privata che il
-// browser dà a ogni sito. I file non vengono caricati da nessuna parte: si
-// scrivono nel disco del dispositivo, dentro lo spazio del sito, e si possono
-// scaricare o togliere. La quota la decide il browser; `persist()` chiede che
-// non venga cancellata per fare spazio.
-//
-//   apri()  apre lo zaino
-
-import { creaDialogo, scarica, byte, quando } from '../../shell.js'
+import { creaDialogo, scarica, byte, quando } from '../../cornice.js'
 
 let ui = null
 
@@ -319,7 +309,6 @@ function costruisci() {
       quotaPct.textContent = totale
         ? (usati > 0 && pct < 0.01 ? '< 0,01%' : `${pct.toFixed(2).replace('.', ',')}%`)
         : '—'
-      // anche una manciata di byte deve lasciare un segno sul righello
       quotaBarra.style.width = totale && usati ? `${Math.max(0.6, pct)}%` : '0%'
       if (quotaTrack) {
         quotaTrack.setAttribute('aria-valuenow', pct.toFixed(2))
@@ -396,7 +385,6 @@ function costruisci() {
     }
   }
 
-  // ── i gesti ────────────────────────────────────────────────────────────────
   const scegli = () => { if (!occupato) fileInput.click() }
   drop.addEventListener('click', scegli)
   drop.addEventListener('keydown', (e) => {

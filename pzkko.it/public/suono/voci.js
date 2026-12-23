@@ -1,15 +1,7 @@
-// Gli strumenti dei suoni della strada: suono.js decide quando e da dove, qui si dice come suonano. Tutto sintetizzato
-// col Web Audio, niente file da scaricare: oscillatori e rumori filtrati, accesi e spenti col loro inviluppo. Le cose
-// fatte di mille pezzi (la pioggia sulla lamiera e nelle pozze, i grilli, le cicale, i tuoni, la carta, la lamiera
-// battuta) si calcolano qui una volta in un tampone e poi si suonano; le campane in un OfflineAudioContext, la stessa
-// sintesi fuori dal tempo vero. Ogni strumento suona all'istante t dentro out, il punto da cui viene (suono.js gli dà
-// la distanza, il lato e l'eco); quelli che passano da un lato all'altro (il motorino, i rondoni) hanno il lato dentro.
-// Funziona anche in un OfflineAudioContext: tools/pzkko/suono/ascolta.mjs ci registra le prove.
 const TAU = Math.PI * 2
 export const caso = (a, b) => a + Math.random() * (b - a)
 export const scegli = (a) => a[Math.floor(Math.random() * a.length)]
 const liscia = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x) }
-// una curva di frequenze da pochi punti [u, f], u da 0 a 1, morbida fra un punto e l'altro
 export const curva = (punti, n = 32) => {
   const v = new Float32Array(n)
   for (let i = 0, j = 0; i < n; i++) {
@@ -22,11 +14,7 @@ export const curva = (punti, n = 32) => {
 }
 const fisso = (f) => new Float32Array([f, f])
 
-// le campane: i parziali di una campana da chiesa rispetto alla «prima» (rapporto, ampiezza, quanto dura rispetto al
-// ronzio): il ronzio un'ottava sotto, la terza minore, la quinta, la nominale (l'ottava sopra, la nota del colpo), e
-// sopra quelli che si spengono presto. Ognuno sono due toni vicinissimi, che battono: il «uaon uaon» delle campane vere
 const PARZIALI = [[0.5, 0.35, 1], [1, 0.42, 0.72], [1.19, 0.45, 0.52], [1.5, 0.2, 0.42], [2, 0.62, 0.36], [2.51, 0.14, 0.22], [2.66, 0.18, 0.2], [3.01, 0.1, 0.16], [4.17, 0.07, 0.11], [5.43, 0.04, 0.08], [6.8, 0.025, 0.06]]
-// la lamiera della saracinesca battuta: i modi di un pannello di doghe (frequenza, ampiezza, costante di tempo)
 const LAMIERA = [[118, 1, 0.22], [252, 0.7, 0.16], [389, 0.55, 0.12], [611, 0.45, 0.09], [893, 0.3, 0.06], [1302, 0.22, 0.045], [1847, 0.14, 0.03], [2690, 0.08, 0.02]]
 
 export function strumenti(c) {
@@ -44,11 +32,8 @@ export function strumenti(c) {
   }
   const filtro = (tipo, f, q = 0.7, g = 0) => { const b = c.createBiquadFilter(); b.type = tipo; b.frequency.value = f; b.Q.value = q; b.gain.value = g; return b }
   const guadagno = (v = 1) => { const g = c.createGain(); g.gain.value = v; return g }
-  // collega in fila e dà l'ultimo
   const fila = (...n) => { for (let i = 1; i < n.length; i++) n[i - 1].connect(n[i]); return n.at(-1) }
 
-  // ── i rumori: 4 secondi che si ripetono senza giunta (il filtro gira due volte sul giro: al secondo ha dimenticato da
-  // dove era partito, e la fine si attacca all'inizio). Bianco, rosa (il filtro di Paul Kellet) e marrone ──
   const rumore = (tipo, canali) => tampone(4, canali, (d) => {
     const n = d.length, w = new Float32Array(n)
     for (let i = 0; i < n; i++) w[i] = Math.random() * 2 - 1
@@ -72,17 +57,11 @@ export function strumenti(c) {
     return s
   }
 
-  // ── i mattoni ──
-  // un soffio di rumore filtrato, che sale in att e cala con la costante tau: le ali dei piccioni, gli schizzi, le
-  // scintille del neon, le stecche della tapparella, le onde del traffico di là
   const soffio = (out, t, { a = 0.3, att = 0.002, tau = 0.01, filtri = [], tipo = 'bianco', rate = 1 } = {}) => {
     const s = fonte(R[tipo], t, { rate, fine: t + att + tau * 6 }), g = guadagno(0)
     fila(s, ...filtri, g, out)
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + att); g.gain.setTargetAtTime(0, t + att, tau)
   }
-  // un tono: la curva delle frequenze in d secondi, con le sue armoniche [k, ampiezza]; sale in att, tiene e cala in rel
-  // (o, con cala, scende da subito con quella costante: le cose percosse); vibrato (quanto, vf: quante volte al secondo)
-  // e tremolo [frequenza, profondità, per quanti secondi]
   const tono = (out, t, d, cv, { tipo = 'sine', a = 0.3, att = 0.02, rel = 0.05, cala = 0, armoniche = [[1, 1]], vibrato = 0, vf = 5, tremolo = null } = {}) => {
     const g = guadagno(0), fine = t + d + 0.02
     g.connect(out)
@@ -110,8 +89,6 @@ export function strumenti(c) {
     return g
   }
 
-  // ── l'eco della strada: la coda (gli acuti si spengono prima) e le prime riflessioni del palazzo di fronte, a 12 m:
-  // 70 ms andata e ritorno, e poi l'eco che rimbalza fra le due facciate, sempre più debole ──
   const eco = () => {
     const n = c.createConvolver()
     n.buffer = tampone(1.8, 2, (d, k) => {
@@ -129,8 +106,6 @@ export function strumenti(c) {
     return n
   }
 
-  // ── la goccia della condensa sulla soglia bagnata: il «plic» della bolla, un fischio che sale veloce, e il colpetto
-  // dell'urto. Più grave e grossa: quella che cade dalla gronda dopo la pioggia ──
   const goccia = (out, t, { f = caso(850, 1500), a = 0.35 } = {}) => {
     const o = c.createOscillator(), g = guadagno(0), d = caso(0.03, 0.055)
     o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * caso(1.7, 2.4), t + d)
@@ -143,13 +118,10 @@ export function strumenti(c) {
     soffio(out, t, { a: a * 0.25, att: 0.001, tau: 0.008, tipo: 'rosa', filtri: [filtro('bandpass', 1400, 0.8)] })
   }
 
-  // ── gli uccelli ──
-  // il passero: «cip», «ciup», qualche volta doppio; uno o due che chiacchierano
   const cip = (out, t, f, d, forma, a) => {
     const cv = curva(forma === 'su' ? [[0, f * 0.82], [1, f * 1.2]] : forma === 'giu' ? [[0, f * 1.25], [1, f * 0.85]] : [[0, f * 0.86], [0.45, f * 1.3], [1, f * 0.95]], 12)
     const hp = filtro('highpass', 1900)
     hp.connect(out)
-    // (la ruvidezza: una modulazione veloce sulla frequenza)
     tono(hp, t, d, cv, { tipo: 'triangle', a, att: 0.006, rel: d * 0.4, vibrato: caso(0.03, 0.08), vf: caso(60, 160) })
   }
   const passeri = (out, t, { n = Math.round(caso(4, 12)), a = 0.22 } = {}) => {
@@ -163,7 +135,6 @@ export function strumenti(c) {
     }
     return u - t
   }
-  // la tortora dal collare: «u-UUU-u», tre note, la seconda lunga e forte; quattro o cinque volte
   const tortora = (out, t, { volte = Math.round(caso(3, 6)), a = 0.2 } = {}) => {
     const f = caso(380, 460), arm = [[1, 1], [2, 0.12], [3, 0.03]]
     let u = t
@@ -175,7 +146,6 @@ export function strumenti(c) {
     }
     return u - t
   }
-  // il piccione: «hrrooo-oo», col tremolo ruvido all'inizio; ogni tanto vola via battendo le ali
   const piccioni = (out, t, { a = 0.2, vola = Math.random() < 0.3 } = {}) => {
     const f = caso(270, 340), n = Math.round(caso(2, 5))
     let u = t
@@ -195,7 +165,6 @@ export function strumenti(c) {
       u += passo; passo *= caso(0.93, 1.03)
     }
   }
-  // la cornacchia grigia: «craa», rauca, due o tre volte
   const cornacchia = (out, t, { a = 0.16, volte = Math.round(caso(2, 4)) } = {}) => {
     let u = t
     for (let i = 0; i < volte; i++) {
@@ -208,7 +177,6 @@ export function strumenti(c) {
     }
     return u - t
   }
-  // i rondoni (da fine aprile ad agosto): un gruppo che passa gridando, strilli acuti e ruvidi, da un lato all'altro
   const rondoni = (out, t, { a = 0.1, verso = scegli([-1, 1]) } = {}) => {
     const p = c.createStereoPanner(), dur = caso(1.6, 2.6)
     p.connect(out)
@@ -221,7 +189,6 @@ export function strumenti(c) {
     }
     return dur + 0.8
   }
-  // il merlo (all'alba e al tramonto, in primavera): una frase di note di flauto che scivolano, e in fondo il cinguettio
   const merlo = (out, t, { a = 0.18 } = {}) => {
     const base = caso(1700, 2300), n = Math.round(caso(3, 7)), salti = [1, 1.12, 1.25, 1.33, 1.5, 0.89, 0.75, 1.68]
     let u = t
@@ -237,13 +204,10 @@ export function strumenti(c) {
     }
     return u - t
   }
-  // la civetta, di notte: «chiù», un lamento che sale e ricade
   const civetta = (out, t, { a = 0.18 } = {}) => {
     tono(out, t, 0.5, curva([[0, 1150], [0.55, caso(1580, 1700)], [1, 1380]]), { a, att: 0.06, rel: 0.18, armoniche: [[1, 1], [2, 0.05]], vibrato: 0.006, vf: 18 })
     return 0.5
   }
-  // l'allocco (d'autunno e d'inverno è il suo momento): «huuu…», una pausa, «hu, hu-hu-hu-huuuuu» col vibrato; a volte
-  // risponde la femmina, «chiuìk»
   const allocco = (out, t, { a = 0.22 } = {}) => {
     const f = caso(380, 440), arm = [[1, 1], [2, 0.04]]
     tono(out, t, 0.85, curva([[0, f * 0.97], [0.2, f * 1.02], [1, f * 0.97]]), { a, att: 0.08, rel: 0.25, armoniche: arm })
@@ -257,8 +221,6 @@ export function strumenti(c) {
     }
     return u - t + 3
   }
-  // i grilli (le sere d'estate): ognuno canta a gruppi di tre o quattro impulsi, ogni periodo secondi (lo dice la
-  // temperatura, la legge di Dolbear: suono.js); un tampone di 6 s che si ripete, già col suo lato per ognuno
   const grilli = (periodo, sec = 6) => {
     const n = Math.round(sec * sr), L = Math.round(0.016 * sr), passo = Math.round(0.03 * sr)
     const voci = Array.from({ length: 6 }, () => {
@@ -273,7 +235,6 @@ export function strumenti(c) {
       }
     }), 0.8)
   }
-  // le cicale (i pomeriggi caldi d'estate): il frinire, una raspa veloce su un fischio acuto, che cresce e cala piano
   const cicale = (sec = 6) => {
     const giro = (f) => Math.max(1, Math.round(f * sec)) / sec
     const voci = Array.from({ length: 3 }, () => ({ f: giro(caso(4300, 6000)), am: giro(caso(90, 180)), onda: giro(caso(0.2, 0.4)), fi: Math.random() * TAU, lato: [caso(0.2, 1), caso(0.2, 1)] }))
@@ -290,9 +251,7 @@ export function strumenti(c) {
     }), 0.8)
   }
 
-  // ── le campane: si calcolano una volta (OfflineAudioContext), poi si suonano ──
   const campane = new Map()
-  // la campana di prima f (il colpo si sente un'ottava sopra, la nominale), lunga sec
   const campana = (f, sec = 9) => {
     if (campane.has(f)) return campane.get(f)
     const R0 = 44100, oc = new OfflineAudioContext(1, Math.round(sec * R0), R0)
@@ -302,7 +261,6 @@ export function strumenti(c) {
       g.gain.setValueAtTime(0, 0); g.gain.linearRampToValueAtTime(a / 2, 0.002 + 0.001 * r); g.gain.setTargetAtTime(0, 0.004, (sec * k) / 4.5)
       o.connect(g).connect(oc.destination); o.start(0)
     }
-    // il battaglio: un colpo di rumore, acuto
     const b = oc.createBuffer(1, 2205, R0), d = b.getChannelData(0)
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / 260) * 0.5
     const s = oc.createBufferSource(), bp = oc.createBiquadFilter()
@@ -317,8 +275,6 @@ export function strumenti(c) {
     fila(s, guadagno(a), out); s.start(Math.max(t, c.currentTime))
   })
 
-  // ── i tuoni: lo schianto (solo se è vicino), poi il rombo che rotola, a ondate, sempre più grave. Calcolati in un
-  // tampone, quattro per tipo e poi riusati ──
   const tuoni = new Map()
   const tuono = (vicino = 0.5) => {
     const chiave = Math.round(vicino * 3) + ':' + Math.floor(Math.random() * 3)
@@ -335,7 +291,6 @@ export function strumenti(c) {
     ondata(t, 1, vicino > 0.6 ? 0.004 : 0.09, 0.25 + 0.5 * (1 - vicino))
     for (let i = 0, k = Math.round(caso(3, 8)); i < k; i++) { t += caso(0.15, 0.9) * (1 + i * 0.15); ondata(t, caso(0.25, 0.85) * Math.exp(-t / 3), caso(0.04, 0.3), caso(0.3, 1.4)) }
     ondata(0.1, 0.25, 0.4, 2.2)
-    // (in fondo sfuma: tagliato, il rombo finiva con uno scatto)
     for (let i = 0; i < n; i++) env[i] *= liscia((sec - i / sr) / 2)
     const b = picco(tampone(sec, 2, (d) => {
       let y1 = 0, y2 = 0, s1 = 0, m = 0, xp = 0, a = 0
@@ -354,9 +309,6 @@ export function strumenti(c) {
     return b
   }
 
-  // ── la pioggia: le gocce sulla lamiera (ognuna fa suonare due o tre modi del metallo, acuti e cortissimi) e nelle
-  // pozzanghere (la bolla che fischia salendo, o uno schizzo). Tamponi stereo che si ripetono: scritti girando intorno
-  // al fondo, così non hanno giunta ──
   const lamiera = (densita, sec) => picco(tampone(sec, 2, (d) => {
     const n = d.length
     for (let j = 0, q = Math.round(densita * sec); j < q; j++) {
@@ -383,7 +335,6 @@ export function strumenti(c) {
     }
   }), 0.9)
 
-  // ── la saracinesca battuta: il colpo (i modi del pannello) e le doghe che ballano nelle guide; il vento le fa sbattere ──
   const metalli = []
   const metallo = () => {
     if (metalli.length < 3) metalli.push(picco(tampone(1.4, 1, (d) => {
@@ -405,7 +356,6 @@ export function strumenti(c) {
     colpo(out, t, { a: a * 0.5, rate: caso(1.6, 2.6), fine: 0.12 })
     soffio(out, t, { a, att: 0.0005, tau: 0.004, filtri: [filtro('bandpass', caso(1500, 3200), 3)] })
   }
-  // (la saracinesca bussata col dito sta più sotto, fra le cose che si toccano: bussa)
   const sbatte = (out, t, { a = 0.2, n = Math.round(caso(4, 14)) } = {}) => {
     let u = t
     for (let i = 0; i < n; i++) {
@@ -415,7 +365,6 @@ export function strumenti(c) {
     }
   }
 
-  // ── la carta: un tampone di crepitio (rumore a scatti) per il foglio che si alza e il tagliando strappato ──
   let crepitio = null
   const crepita = () => (crepitio ??= tampone(1.5, 1, (d) => {
     let e = 0
@@ -432,7 +381,6 @@ export function strumenti(c) {
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a * 0.5, t + 0.02); g.gain.linearRampToValueAtTime(a, t + d * 0.85); g.gain.linearRampToValueAtTime(0, t + d)
     for (let i = 0; i < 5; i++) soffio(out, t + caso(0, d), { a: a * 0.5, att: 0.0005, tau: 0.0012, filtri: [filtro('highpass', 2200)] })
   }
-  // il pomodoro del caricamento che scoppia: lo schiaffo, lo spiaccicato che scende, gli schizzi che ricadono
   const splat = (out, t, { a = 0.45 } = {}) => {
     soffio(out, t, { a, att: 0.003, tau: 0.06, tipo: 'rosa', filtri: [filtro('lowpass', 700)] })
     const s = fonte(R.bianco, t, { fine: t + 0.5 }), bp = filtro('bandpass', 1800, 5), g = guadagno(0)
@@ -442,9 +390,6 @@ export function strumenti(c) {
     for (let i = 0; i < 5; i++) goccia(out, t + caso(0.12, 0.5), { f: caso(500, 1200), a: caso(0.08, 0.18) })
   }
 
-  // ── la gente e le cose della città ──
-  // il motorino: un 50 a due tempi in un'altra strada, a D metri, che passa da un lato all'altro (il variatore lo tiene
-  // su di giri: «neeee», col Doppler); dura qualche secondo
   const motorino = (out, t, { durata = caso(7, 11), verso = scegli([-1, 1]), D = caso(18, 35), a = 0.22 } = {}) => {
     const n = Math.ceil(durata * 30), giri = new Float32Array(n), vol = new Float32Array(n), lato = new Float32Array(n)
     const v = caso(9, 14), f0 = caso(95, 130), L = v * durata
@@ -462,7 +407,6 @@ export function strumenti(c) {
     for (const o of [o1, o2]) { o.start(t); o.stop(t + durata + 0.05) }
     return durata
   }
-  // il clacson di qualcuno, lontano: due toni a una terza, uno o due colpi
   const clacson = (out, t, { a = 0.12 } = {}) => {
     const f = caso(380, 460), bp = filtro('bandpass', 1400, 0.8)
     bp.connect(out)
@@ -470,8 +414,6 @@ export function strumenti(c) {
     for (const d of scegli([[0.25], [0.12, 0.3], [0.6], [0.1, 0.1]])) { tono(bp, u, d, fisso(f), { tipo: 'square', a, att: 0.01, rel: 0.03, armoniche: [[1, 1], [1.26, 0.8]] }); u += d + 0.1 }
     return u - t
   }
-  // la tapparella di qualcuno al palazzo di fronte: la cinghia che scorre sul rullo (lo scatto delle stecche, il rombo
-  // del cassonetto). Giù va da sola e finisce con un colpo; su la si tira a strattoni
   const tapparella = (out, t, { giu = Math.random() < 0.5, a = 0.22 } = {}) => {
     const tratti = giu ? [[caso(1.6, 2.8), caso(14, 20), 1.25]] : Array.from({ length: Math.round(caso(3, 6)) }, () => [caso(0.35, 0.6), caso(9, 13), 1])
     let u = t
@@ -489,9 +431,6 @@ export function strumenti(c) {
     return u - t + 0.3
   }
 
-  // ── l'auto che passa: il fruscio delle gomme sull'asfalto (bagnato: più acuto e sibilante), il motore sotto. dop è la
-  // curva del Doppler (1 = ferma) lunga T secondi da t; suono.js le dà il volume e il lato. Col neon sotto, i tamarri:
-  // la cassa e il basso dai finestrini chiusi, e la targa che vibra ──
   const auto = (out, t, T, dop, { bagnato = 0.5, neon = false, giri = caso(30, 46) } = {}) => {
     const s = fonte(R.rosa, t, { fine: t + T + 0.05 }), bp = filtro('bandpass', 1000, 0.55)
     bp.frequency.setValueCurveAtTime(dop.map((d) => (700 + 700 * bagnato) * d), t, T)
@@ -514,7 +453,6 @@ export function strumenti(c) {
     }
   }
   const stridio = (out, t, { a = 0.04 } = {}) => tono(out, t, caso(0.35, 0.7), curva([[0, 3000], [1, caso(2700, 3300)]], 8), { a, att: 0.05, rel: 0.12, vibrato: 0.01, vf: 7, armoniche: [[1, 1], [2.02, 0.2]] })
-  // un'auto ferma col motore al minimo (la regia la mette dove vuole): ferma(t) la fa ripartire e andare via
   const minimo = (out) => {
     const t = c.currentTime, o = c.createOscillator(), g = guadagno(0), lp = filtro('lowpass', 200)
     o.type = 'sawtooth'; o.frequency.value = caso(23, 28)
@@ -531,9 +469,6 @@ export function strumenti(c) {
     }
   }
 
-  // ── quello che ronza sempre ──
-  // il trasformatore dell'insegna: 50 Hz e le sue armoniche pari (il nucleo vibra a 100), più lo sfrigolio del gas nei
-  // tubi; suono.js li muove con lo sfarfallio della pagina
   const ronzio = (out) => {
     const re = new Float32Array(33), im = new Float32Array(33)
     for (let h = 1; h <= 32; h++) im[h] = (h % 2 ? 0.05 : 1) / h ** 0.8
@@ -545,7 +480,6 @@ export function strumenti(c) {
     return { ronza: gH.gain, sfrigola: gZ.gain }
   }
   const scintilla = (out, t, a = caso(0.04, 0.14)) => soffio(out, t, { a, att: 0.0005, tau: caso(0.001, 0.005), filtri: [filtro('highpass', 2500)] })
-  // il condizionatore dello split, fuori vista: il compressore e la ventola
   const split = (out) => {
     const s = fonte(R.marrone, c.currentTime), o = c.createOscillator(), g = guadagno(0), gV = guadagno(0.7)
     const re = new Float32Array(9), im = new Float32Array(9)
@@ -556,7 +490,6 @@ export function strumenti(c) {
     o.start(); l.start()
     return { g: g.gain }
   }
-  // il PC del negozio: la ventola, l'alimentatore, il disco a 7200 giri (120 Hz)
   const ventola = (out) => {
     const s = fonte(R.rosa, c.currentTime), g = guadagno(0), lp = filtro('lowpass', 900)
     const o = c.createOscillator(), gd = guadagno(0), h = c.createOscillator()
@@ -587,29 +520,19 @@ export function strumenti(c) {
     tono(out, t, 0.04, fisso(spazio ? 140 : caso(220, 300)), { a: a * 0.5, att: 0.001, cala: 0.007 })
     soffio(out, t + caso(0.07, 0.11), { a: a * 0.5, att: 0.0005, tau: 0.0015, filtri: [filtro('bandpass', f * 1.2, 2)] })
   }
-  // quattro note di legno morbide quando arriva la scrivania (non è il suono di Ubuntu: è suo)
   const accesso = (out, t, { a = 0.14 } = {}) => {
     for (const [u, f, k] of [[0, 659.3, 1], [0.16, 987.8, 0.9], [0.32, 830.6, 0.9], [0.5, 1318.5, 0.6]]) tono(out, t + u, 1.2, fisso(f), { a: a * k, att: 0.004, cala: 0.22, armoniche: [[1, 1], [3.9, 0.12], [9.2, 0.04]] })
   }
 
-  // ── le cose che si toccano (22.10) ────────────────────────────────────────
-  // I corpi percossi: i modi di un corpo (frequenza, ampiezza, costante di tempo), ognuno due toni vicinissimi che
-  // battono, più il colpo (un rumore che si spegne subito: più lungo, più sordo), calcolati una volta in un tampone; tre
-  // varianti un filo diverse, suonate a caso: due colpi di fila non sono mai uguali
   const CORPI = {
-    // la saracinesca: il rombo grave del telo di doghe (corto: le doghe sono lente nelle guide), poi la lamiera
     saracinesca: { modi: [[52, 1, 0.22], [74, 0.8, 0.2], [109, 0.7, 0.16], [158, 0.55, 0.13], [231, 0.5, 0.11], [325, 0.42, 0.09], [452, 0.38, 0.075], [618, 0.3, 0.06], [847, 0.26, 0.05], [1163, 0.2, 0.038], [1590, 0.15, 0.028], [2210, 0.1, 0.02], [3080, 0.07, 0.013], [4300, 0.05, 0.009]], colpo: 0.5, tc: 0.002, sec: 1.1 },
-    // la lastra della porta, che si flette (i modi bassi) e canta un attimo (gli acuti)
     vetro: { modi: [[96, 0.7, 0.075], [148, 0.65, 0.065], [229, 0.55, 0.055], [347, 0.45, 0.045], [523, 0.35, 0.035], [786, 0.26, 0.028], [1170, 0.2, 0.022], [1730, 0.15, 0.018], [2640, 0.14, 0.014], [3960, 0.11, 0.01], [5870, 0.07, 0.007]], colpo: 0.35, tc: 0.0008, sec: 0.5 },
     alluminio: { modi: [[410, 0.6, 0.05], [690, 0.55, 0.04], [1050, 0.5, 0.035], [1540, 0.4, 0.03], [2280, 0.3, 0.02], [3310, 0.2, 0.014], [4720, 0.12, 0.009]], colpo: 0.4, tc: 0.0008, sec: 0.4 },
-    // il tubo d'acciaio del maniglione: canta a lungo
     acciaio: { modi: [[310, 0.3, 0.06], [1180, 0.5, 0.35], [2650, 0.45, 0.28], [4370, 0.3, 0.2], [6290, 0.18, 0.12], [8410, 0.1, 0.08]], colpo: 0.3, tc: 0.0006, sec: 1.5 },
-    // la lattina schiacciata: alluminio sottile, smorzato dalle pieghe
     lattina: { modi: [[480, 0.5, 0.03], [1220, 0.6, 0.05], [2130, 0.55, 0.04], [3320, 0.45, 0.03], [4870, 0.3, 0.02], [6740, 0.2, 0.012]], colpo: 0.5, tc: 0.0007, sec: 0.4 },
     ghisa: { modi: [[176, 0.8, 0.35], [404, 0.65, 0.3], [741, 0.5, 0.25], [1215, 0.38, 0.18], [1850, 0.25, 0.12], [2700, 0.15, 0.08]], colpo: 0.6, tc: 0.003, sec: 1.6 },
     ottone: { modi: [[920, 0.35, 0.05], [2080, 0.6, 0.18], [3540, 0.5, 0.14], [5260, 0.35, 0.1], [7400, 0.2, 0.06]], colpo: 0.4, tc: 0.0006, sec: 0.9 },
     legno: { modi: [[190, 0.6, 0.04], [310, 0.55, 0.035], [520, 0.45, 0.03], [780, 0.35, 0.022], [1180, 0.25, 0.015], [1750, 0.15, 0.01]], colpo: 0.6, tc: 0.002, sec: 0.35 },
-    // la lamiera smaltata del cartello stradale: sottile e larga, i modi bassi lunghi
     smalto: { modi: [[88, 0.7, 0.4], [131, 0.6, 0.35], [197, 0.5, 0.3], [296, 0.45, 0.25], [520, 0.35, 0.2], [910, 0.3, 0.15], [1480, 0.25, 0.12], [2390, 0.18, 0.09], [3610, 0.12, 0.06]], colpo: 0.35, tc: 0.001, sec: 1.8 },
     pietra: { modi: [[920, 0.5, 0.012], [1580, 0.45, 0.01], [2650, 0.35, 0.007], [4100, 0.2, 0.005]], colpo: 0.8, tc: 0.0025, sec: 0.15 },
     plastica: { modi: [[1850, 0.5, 0.012], [3100, 0.45, 0.01], [4800, 0.3, 0.007]], colpo: 0.6, tc: 0.0006, sec: 0.12 },
@@ -634,7 +557,6 @@ export function strumenti(c) {
     }
     return scegli(v)
   }
-  // un corpo in out all'istante t: quanto forte, più acuto o più grave (rate), tagliato dopo fine secondi, coi suoi filtri
   const batti = (out, t, nome, { a = 0.4, rate = 1, fine = 0, filtri = [] } = {}) => {
     const s = c.createBufferSource(), g = guadagno(a)
     s.buffer = corpo(nome); s.playbackRate.value = rate
@@ -643,10 +565,6 @@ export function strumenti(c) {
     return s
   }
 
-  // la saracinesca bussata, rifatta: il colpo delle nocche (il tonfo morbido della mano, lo schiocco), il rombo del telo
-  // di doghe e la lamiera, poi le doghe che ballano nelle guide e si urtano, sempre più fitte e più piano (come una cosa
-  // che rimbalza). alto, da 0 (in fondo) a 1 (in cima): in basso, dove la barra è chiusa col lucchettone, è più secca e
-  // balla meno; a metà rimbomba di più; in alto balla di più
   const bussa = (out, t, { a = 0.5, alto = 0.5 } = {}) => {
     const basso = 1 - Math.min(1, alto * 2.5)
     soffio(out, t, { a: a * 0.5, att: 0.002, tau: 0.012, tipo: 'rosa', filtri: [filtro('lowpass', 700)] })
@@ -660,9 +578,6 @@ export function strumenti(c) {
     }
   }
 
-  // il campanello del negozio: dentro, dietro la porta, il campanello elettrico che trilla finché il dito tiene (il
-  // martelletto batte la campana venticinque volte al secondo, l'elettrocalamita ronza sotto). Il tampone si ripete
-  // senza giunta (ogni colpo che sfora la fine ricomincia dall'inizio); il pulsante scatta giù e su (in out, il citofono)
   let trillo = null
   const campanella = () => (trillo ??= picco(tampone(1.2, 1, (d) => {
     const n = d.length, f0 = caso(1150, 1350), P = [[1, 1, 0.32], [2.76, 0.5, 0.18], [5.4, 0.25, 0.09], [8.93, 0.12, 0.05]]
@@ -689,8 +604,6 @@ export function strumenti(c) {
       },
     }
   }
-  // il citofono che si apre e nessuno parla: lo scatto, il fruscio della linea (la banda del telefono), il ronzio della
-  // rete, lo scatto che chiude
   const risponde = (out, t, { d = caso(1.2, 2.4) } = {}) => {
     clic(out, t, 0.16)
     const s = fonte(R.rosa, t, { fine: t + d + 0.1 }), g = guadagno(0), o = c.createOscillator(), go = guadagno(0)
@@ -700,26 +613,20 @@ export function strumenti(c) {
     clic(out, t + d, 0.18)
     return d
   }
-  // la piastra del citofono: alluminio, un colpetto
   const citofono = (out, t, { a = 0.35 } = {}) => {
     batti(out, t, 'alluminio', { a, rate: caso(1.3, 1.6), fine: 0.2 })
     soffio(out, t, { a: a * 0.3, att: 0.0004, tau: 0.0012, filtri: [filtro('bandpass', 3000, 1)] })
   }
-  // bussare sul vetro della porta: il tonfo del vetro che si flette, lo schiocco delle nocche, il vetro che canta un
-  // attimo, e a volte la porta che balla nel telaio (è chiusa a chiave)
   const vetro = (out, t, { a = 0.45 } = {}) => {
     soffio(out, t, { a: a * 0.35, att: 0.001, tau: 0.008, tipo: 'rosa', filtri: [filtro('lowpass', 900)] })
     soffio(out, t, { a: a * 0.4, att: 0.0003, tau: 0.0009, filtri: [filtro('bandpass', 3800, 0.8)] })
     batti(out, t, 'vetro', { a, rate: caso(0.9, 1.12) })
     if (Math.random() < 0.35) batti(out, t + caso(0.02, 0.04), 'alluminio', { a: a * 0.15, rate: caso(1.3, 1.6), fine: 0.08 })
   }
-  // i profili d'alluminio della porta: vuoti, un «tonc» metallico
   const telaio = (out, t, { a = 0.42 } = {}) => {
     soffio(out, t, { a: a * 0.3, att: 0.0005, tau: 0.002, filtri: [filtro('bandpass', 2400, 1)] })
     batti(out, t, 'alluminio', { a, rate: caso(0.92, 1.1) })
   }
-  // il maniglione: la porta è chiusa a chiave, la si tira e sbatte sulla serratura (avanti, e indietro più piano), il
-  // vetro trema nel telaio, il tubo d'acciaio canta
   const maniglione = (out, t, { a = 0.5 } = {}) => {
     batti(out, t, 'acciaio', { a: a * 0.35, rate: caso(0.95, 1.05) })
     const sbatti = (u, k) => {
@@ -729,19 +636,16 @@ export function strumenti(c) {
     }
     sbatti(t + 0.04, 1); sbatti(t + caso(0.13, 0.18), 0.55)
   }
-  // il lucchettone d'ottone coricato per terra: il colpo dell'ottone, il ferro che lo tiene, due sobbalzi
   const lucchetto = (out, t, { a = 0.45 } = {}) => {
     batti(out, t, 'ottone', { a, rate: caso(0.92, 1.08) })
     batti(out, t + caso(0.02, 0.05), 'acciaio', { a: a * 0.35, rate: caso(0.6, 0.75), fine: 0.4 })
     for (let i = 0, u = t + 0.07; i < 3; i++, u += caso(0.03, 0.06)) batti(out, u, 'ottone', { a: a * 0.15 * (1 - i * 0.3), rate: caso(1.2, 1.5), fine: 0.05 })
   }
-  // il tasto di gomma del portachiavi, e le chiavi che tintinnano sull'anello
   const portachiavi = (out, t, { a = 0.35 } = {}) => {
     tono(out, t, 0.04, fisso(caso(300, 380)), { a: a * 0.4, att: 0.001, cala: 0.008 })
     soffio(out, t, { a: a * 0.3, att: 0.0005, tau: 0.002, filtri: [filtro('bandpass', 2000, 1.5)] })
     for (let i = 0, u = t + 0.02; i < 4; i++, u += caso(0.025, 0.07)) batti(out, u, 'ottone', { a: a * caso(0.08, 0.18), rate: caso(1.4, 2), fine: 0.12 })
   }
-  // la lattina schiacciata: il colpo dell'alluminio sottile, poi rotola un filo sulla pietra (lo sfrigolio) e ballonzola
   const lattina = (out, t, { a = 0.4 } = {}) => {
     soffio(out, t, { a: a * 0.4, att: 0.0003, tau: 0.001, filtri: [filtro('highpass', 2500)] })
     batti(out, t, 'lattina', { a, rate: caso(0.9, 1.1) })
@@ -750,27 +654,22 @@ export function strumenti(c) {
     g.gain.setValueAtTime(0, t + 0.04); g.gain.linearRampToValueAtTime(a * 0.08, t + 0.08); g.gain.setTargetAtTime(0, t + 0.1, d * 0.35)
     for (let i = 0, u = t + caso(0.08, 0.14); i < 3; i++, u += caso(0.06, 0.12)) batti(out, u, 'lattina', { a: a * 0.3 * (1 - i * 0.28), rate: caso(1.05, 1.3), fine: 0.06 })
   }
-  // la carta bagnata incollata alle lastre: un risucchio molle, l'acqua che schiocca sotto, una goccia
   const cartaBagnata = (out, t, { a = 0.35 } = {}) => {
     soffio(out, t, { a: a * 0.5, att: 0.008, tau: 0.04, tipo: 'rosa', filtri: [filtro('bandpass', 700, 0.8)] })
     soffio(out, t + 0.02, { a: a * 0.25, att: 0.003, tau: 0.02, filtri: [filtro('bandpass', 1800, 1.5)] })
     goccia(out, t + caso(0.05, 0.12), { f: caso(600, 900), a: a * 0.3 })
   }
-  // il pacchetto di sigarette: il cartoncino, il cellophane che crocchia
   const pacchetto = (out, t, { a = 0.35 } = {}) => {
     batti(out, t, 'cartone', { a: a * 0.5, rate: caso(1.3, 1.6) })
     const d = caso(0.18, 0.28), s = fonte(crepita(), t, { fine: t + d + 0.02, rate: caso(1.3, 1.7) }), g = guadagno(0)
     fila(s, filtro('highpass', 3200), g, out)
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a * 0.9, t + 0.01); g.gain.setTargetAtTime(0, t + 0.02, d * 0.4)
   }
-  // la scatola del ramen: il cartone vuoto, un fruscio, il manico di ferro che tintinna
   const cartone = (out, t, { a = 0.4 } = {}) => {
     batti(out, t, 'cartone', { a, rate: caso(0.9, 1.1) })
     fruscio(out, t + 0.01, { a: a * 0.25 })
     batti(out, t + caso(0.01, 0.03), 'acciaio', { a: a * 0.08, rate: caso(1.8, 2.3), fine: 0.25 })
   }
-  // i grissini: il film del pacchetto che crocchia (più secco del cellophane) e dentro i grissini che si urtano; ogni
-  // tanto uno si rompe
   const grissini = (out, t, { a = 0.3 } = {}) => {
     const d = caso(0.2, 0.32), s = fonte(crepita(), t, { fine: t + d + 0.02, rate: caso(1.6, 2.1) }), g = guadagno(0)
     fila(s, filtro('highpass', 2200), filtro('peaking', 5000, 1, 4), g, out)
@@ -781,7 +680,6 @@ export function strumenti(c) {
     }
     if (Math.random() < 0.2) { const u = t + caso(0.06, 0.15); soffio(out, u, { a: a * 0.9, att: 0.0005, tau: 0.004, filtri: [filtro('bandpass', 2200, 1.2)] }); soffio(out, u + 0.006, { a: a * 0.5, att: 0.0005, tau: 0.01, filtri: [filtro('highpass', 3000)] }) }
   }
-  // la pozzanghera: lo schiaffo dell'acqua, la bolla che fischia salendo (il «plop»), gli schizzi che ricadono
   const pozza = (out, t, { a = 0.45 } = {}) => {
     soffio(out, t, { a: a * 0.5, att: 0.001, tau: 0.012, tipo: 'rosa', filtri: [filtro('lowpass', 1100)] })
     soffio(out, t, { a: a * 0.35, att: 0.002, tau: 0.03, filtri: [filtro('bandpass', 3500, 0.7)] })
@@ -791,7 +689,6 @@ export function strumenti(c) {
     fila(o, g, out); o.start(u); o.stop(u + 0.15)
     for (let i = 0, n = Math.round(caso(3, 6)); i < n; i++) goccia(out, t + caso(0.06, 0.35), { f: caso(900, 2200), a: a * caso(0.08, 0.2) })
   }
-  // la pietra del marciapiede: un colpo sordo e un filo di sabbia; la neve che si schiaccia
   const pietra = (out, t, { a = 0.35 } = {}) => {
     batti(out, t, 'pietra', { a, rate: caso(0.9, 1.1) })
     soffio(out, t + 0.004, { a: a * 0.15, att: 0.004, tau: 0.03, filtri: [filtro('bandpass', 5000, 1)] })
@@ -801,21 +698,15 @@ export function strumenti(c) {
     fila(s, filtro('lowpass', 2500), filtro('highpass', 300), g, out)
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + 0.03); g.gain.setTargetAtTime(0, t + 0.04, d * 0.4)
   }
-  // il chiusino di ghisa, un po' lento nel telaio: il colpo pesante, e il coperchio che dondola e ricade (ton… tonc)
   const chiusino = (out, t, { a = 0.5 } = {}) => {
     soffio(out, t, { a: a * 0.4, att: 0.002, tau: 0.02, tipo: 'rosa', filtri: [filtro('lowpass', 500)] })
     batti(out, t, 'ghisa', { a, rate: caso(0.95, 1.05) })
     batti(out, t + caso(0.13, 0.2), 'ghisa', { a: a * 0.45, rate: caso(1.02, 1.1), fine: 0.6 })
   }
-  // il muro del palazzo: l'intonaco, sordo
   const muro = (out, t, { a = 0.4 } = {}) => {
     batti(out, t, 'intonaco', { a, rate: caso(0.9, 1.1) })
     soffio(out, t + 0.003, { a: a * 0.1, att: 0.004, tau: 0.02, filtri: [filtro('bandpass', 4500, 1)] })
   }
-  // toccare un foglio attaccato alla saracinesca: la carta che schiocca contro la lamiera (il tonfo della lamiera dietro,
-  // appena, lo schiocco della carta) e un fruscio. Le cose che non sono carta (data-suono in index.html): la carta lucida
-  // dei poster, il cartoncino, lo scontrino termico che crocchia, l'asse di legno delle zucche, il cartello di lamiera
-  // smaltata appeso al fil di ferro; la petizione, con le penne che ballano
   const carta = (out, t, { tipo = '', a = 0.4 } = {}) => {
     if (tipo === 'legno') return legno(out, t, { a })
     if (tipo === 'cartello') return cartello(out, t, { a })
@@ -828,14 +719,11 @@ export function strumenti(c) {
     g.gain.setValueAtTime(0, t + 0.004); g.gain.linearRampToValueAtTime(a * (termica ? 0.5 : 0.25), t + 0.012); g.gain.linearRampToValueAtTime(0, t + d)
     if (tipo === 'petizione') penne(out, t + 0.03, { n: 3, a: a * 0.6 })
   }
-  // l'asse delle zucche: un «toc» di legno, e l'asse attaccata col nastro che ballonzola contro la lamiera
   const legno = (out, t, { a = 0.45 } = {}) => {
     soffio(out, t, { a: a * 0.4, att: 0.0008, tau: 0.004, tipo: 'rosa', filtri: [filtro('bandpass', 900, 0.8)] })
     batti(out, t, 'legno', { a, rate: caso(0.92, 1.08) })
     batti(out, t + caso(0.03, 0.05), 'legno', { a: a * 0.25, rate: caso(1.1, 1.25), fine: 0.08 })
   }
-  // il cartello di rivalta, lamiera smaltata appesa al fil di ferro: il «tang» che ondeggia (la lamiera sottile si
-  // piega avanti e indietro: il suono va su e giù), il fil di ferro che sfrega, il cartello che ricade sulla saracinesca
   const cartello = (out, t, { a = 0.45 } = {}) => {
     const s = c.createBufferSource(), l = c.createOscillator(), lg = guadagno(0.03), g = guadagno(a)
     s.buffer = corpo('smalto'); s.playbackRate.value = caso(0.95, 1.05)
@@ -850,16 +738,12 @@ export function strumenti(c) {
     batti(out, u, 'saracinesca', { a: a * 0.3, rate: caso(1.3, 1.6), fine: 0.3 })
     batti(out, u, 'smalto', { a: a * 0.3, rate: caso(1.1, 1.2), fine: 0.4 })
   }
-  // le bic che dondolano e si urtano, o battono sulla lamiera: tic di plastica
   const penne = (out, t, { n = Math.round(caso(1, 3)), a = 0.3 } = {}) => {
     for (let i = 0, u = t; i < n; i++, u += caso(0.05, 0.14)) {
       batti(out, u, 'plastica', { a: a * caso(0.5, 1), rate: caso(0.85, 1.25) })
       if (Math.random() < 0.4) batti(out, u + 0.002, 'saracinesca', { a: a * 0.05, rate: caso(2, 2.6), fine: 0.06 })
     }
   }
-  // la biro che scrive sul foglio attaccato alla saracinesca: lo sfrigolio della sfera sulla carta (rumore acuto, mosso
-  // dai tratti: le lettere, la penna che si alza fra una parola e l'altra), sotto il tamburo cupo della carta che batte
-  // sulla lamiera. La firma: più veloce, a occhielli, senza pause
   const penna = (out, t, { durata = 1, n = 6, tipo = 'scrive' } = {}) => {
     const N = Math.max(16, Math.ceil(durata * 120)), firma = tipo === 'firma', forma = new Float32Array(N)
     let fase = 0, pausa = 0
@@ -877,15 +761,12 @@ export function strumenti(c) {
     g.gain.setValueCurveAtTime(forma.map((v) => v * 0.16), t, durata)
     g2.gain.setValueCurveAtTime(forma.map((v) => v * 0.09), t, durata)
   }
-  // il cappuccio della bic: «pop» quando salta via (e da qualche parte ricade), «clic» quando torna
   const tappo = (out, t, { chiude = false, a = 0.3 } = {}) => {
     if (chiude) { batti(out, t, 'plastica', { a, rate: 1.3 }); batti(out, t + 0.018, 'plastica', { a: a * 0.6, rate: 1.6 }); return }
     tono(out, t, 0.05, curva([[0, 900], [1, 480]], 6), { a: a * 0.6, att: 0.002, cala: 0.012 })
     soffio(out, t, { a: a * 0.4, att: 0.0005, tau: 0.003, filtri: [filtro('bandpass', 2400, 1)] })
     batti(out, t + caso(0.25, 0.4), 'plastica', { a: a * 0.4, rate: caso(0.9, 1.1) })
   }
-  // il foglio della petizione che si stacca dal muro (lo scotch che cede, l'aria) e torna (giù: il fruscio al contrario);
-  // attacca: il palmo che lo ripreme sullo scotch, due volte
   const foglio = (out, t, { a = 0.6, giu = false } = {}) => {
     const d = 0.32, s = fonte(R.rosa, t, { fine: t + d + 0.05 }), bp = filtro('bandpass', giu ? 2400 : 600, 0.9), g = guadagno(0)
     bp.frequency.setValueAtTime(giu ? 2400 : 600, t); bp.frequency.exponentialRampToValueAtTime(giu ? 500 : 2600, t + d)
@@ -900,8 +781,6 @@ export function strumenti(c) {
     }
   }
 
-  // ── virtual (games/virtual/): i suoni della partita sullo schermino, piccoli e un po' «a 8 bit» come lo schermo ──
-  // il fischietto dell'arbitro: un tono acuto con la pallina che rotola dentro (tremolo), uno o due colpi
   const fischietto = (out, t, { a = 0.22, colpi = 1 } = {}) => {
     for (let i = 0; i < colpi; i++) {
       const u = t + i * 0.28, d = i === colpi - 1 ? caso(0.3, 0.45) : 0.16
@@ -909,24 +788,20 @@ export function strumenti(c) {
       soffio(out, u, { a: a * 0.4, att: 0.002, tau: d * 0.6, filtri: [filtro('bandpass', 3000, 6)] })
     }
   }
-  // il boato dei tifosi al gol: rumore rosa che sale di colpo e scende piano, con un «ooo» di voci sotto
   const boato = (out, t, { a = 0.5, d = 2.4 } = {}) => {
     const s = fonte(R.rosa, t, { fine: t + d + 0.1 }), g = guadagno(0), bp = filtro('bandpass', 900, 0.6)
     fila(s, bp, filtro('highshelf', 3000, 0.7, -6), g, out)
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + 0.12); g.gain.setTargetAtTime(0, t + 0.5, d * 0.35)
     for (const f of [180, 230, 290]) tono(out, t + 0.03, d * 0.7, curva([[0, f * 0.96], [0.3, f], [1, f * 0.9]]), { tipo: 'sawtooth', a: a * 0.05, att: 0.1, rel: d * 0.3, vibrato: 0.02, vf: 5 })
   }
-  // l'«uuuh» del palo: le voci che salgono e cadono deluse, più corto del boato
   const uuuh = (out, t, { a = 0.35 } = {}) => {
     const s = fonte(R.rosa, t, { fine: t + 1 }), g = guadagno(0)
     fila(s, filtro('bandpass', 700, 0.8), g, out)
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a * 0.8, t + 0.25); g.gain.linearRampToValueAtTime(0, t + 0.9)
     for (const f of [200, 250]) tono(out, t, 0.8, curva([[0, f * 0.9], [0.35, f * 1.08], [1, f * 0.8]]), { tipo: 'sawtooth', a: a * 0.05, att: 0.15, rel: 0.4 })
-    batti(out, t, 'alluminio', { a: a * 0.5, rate: caso(1.1, 1.3), fine: 0.3 }) // il palo che vibra
+    batti(out, t, 'alluminio', { a: a * 0.5, rate: caso(1.1, 1.3), fine: 0.3 })
   }
-  // la fiche posata sul foglio delle quote: un colpetto di plastica
   const fiche = (out, t, { a = 0.3 } = {}) => { batti(out, t, 'plastica', { a, rate: caso(0.95, 1.1) }); batti(out, t + 0.03, 'plastica', { a: a * 0.4, rate: caso(1.3, 1.5) }) }
-  // la vincita: tre note che salgono, a 8 bit
   const vinta = (out, t, { a = 0.22 } = {}) => { for (const [i, f] of [523, 659, 784].entries()) tono(out, t + i * 0.09, 0.1, fisso(f), { tipo: 'square', a, att: 0.004, rel: 0.03 }); tono(out, t + 0.3, 0.3, fisso(1046), { tipo: 'square', a, att: 0.004, rel: 0.15 }) }
 
   return {

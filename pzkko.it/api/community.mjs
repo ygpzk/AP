@@ -1,6 +1,3 @@
-// Community è offline. L'endpoint resta solo per rispondere ai vecchi indirizzi
-// con 410 Gone: non legge inviti, non contatta Discord e non espone alcun dato.
-
 import { intestazioniJson } from './_server.mjs'
 
 export default function handler(req, res) {

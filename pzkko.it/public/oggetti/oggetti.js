@@ -1,13 +1,9 @@
-// La pagina /oggetti/ (26.10, la voce «oggetti» della barra): tutto quello che finisce nello zaino, dai dati veri della chat
-// (chat/testi.js e chat/oggetti.js: lo shop per reparto, i pesci, gli animali, i reperti) e del profilo (le facce con la
-// rarità e il prezzo). Quelli che hai già (lo zaino di questa scheda, o del conto) sono segnati. Si cerca per nome.
-
-import { NEGOZIO, PESCI, ANIMALI, REPERTI } from '../chat/testi.js'
-import { REPARTI } from '../chat/oggetti.js'
-import { src, esiste } from '../chat/icone.js'
-import * as zaino from '../chat/zaino.js'
-import { fmt } from '../games/pzk.js'
-import { facce } from '../telefono/app/profilo.js'
+import { NEGOZIO, PESCI, ANIMALI, REPERTI } from '../messaggi/testi.js'
+import { REPARTI } from '../messaggi/oggetti.js'
+import { src, esiste } from '../messaggi/icone.js'
+import * as zaino from '../messaggi/zaino.js'
+import { fmt } from '../giochi/pzk.js'
+import { facce } from '../telefono/programmi/profilo.js'
 
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const nome = (x) => (x.nome ?? x.id).replace(/^(un’|un |una |uno |il |la |l’|i |le |gli )/i, '')
@@ -49,5 +45,5 @@ function filtra() {
 }
 
 document.querySelector('.cerca').addEventListener('input', filtra)
-zaino.ascolta(disegna) // col conto lo zaino arriva dal server un attimo dopo
+zaino.ascolta(disegna)
 disegna()

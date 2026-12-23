@@ -1,13 +1,4 @@
-// boomerang.js — «Boomerang»: tre secondi di webcam in loop, con la cornice pzk.
-//
-// Tecnologia: getUserMedia per la webcam, Canvas 2D per la cornice e
-// MediaRecorder su canvas.captureStream() per il filmato. Il video si crea nel
-// browser, resta un Blob in memoria e si scarica solo se lo chiedi: nessun
-// fotogramma viene caricato da nessuna parte.
-//
-//   apri()  apre la cabina
-
-import { creaDialogo, scarica } from '../../shell.js'
+import { creaDialogo, scarica } from '../../cornice.js'
 
 const W = 720
 const H = 720
@@ -217,9 +208,6 @@ function costruisci() {
     bStato.classList.toggle('lab-badge--male', tipo === 'male')
   }
 
-  // Il conto alla rovescia vive nel DOM, sopra la tela: è scenografico ma NON viene
-  // registrato (dentro il canvas restano solo cornice, ora e adesivo). Il numero è
-  // decorativo perché a parlare ai lettori di schermo è già .lab-stato.
   function battiConteggio(n) {
     ultimoConteggio = n
     contaNum.textContent = String(n)
@@ -272,18 +260,15 @@ function costruisci() {
   }
 
   function disegnaCornice(now) {
-    // bordo esterno lime
     ctx.strokeStyle = '#ccff00'
     ctx.lineWidth = 16
     rettangolo(14, 14, W - 28, H - 28, 30)
     ctx.stroke()
-    // filo viola dentro
     ctx.strokeStyle = 'rgba(157,0,255,.9)'
     ctx.lineWidth = 2
     rettangolo(28, 28, W - 56, H - 56, 22)
     ctx.stroke()
 
-    // angoli
     ctx.strokeStyle = '#ccff00'
     ctx.lineWidth = 7
     ctx.lineCap = 'round'
@@ -293,7 +278,6 @@ function costruisci() {
     }
     ctx.lineCap = 'butt'
 
-    // barra in basso
     ctx.fillStyle = 'rgba(7,9,11,.82)'
     ctx.fillRect(0, H - 74, W, 74)
     ctx.fillStyle = '#ccff00'
@@ -309,7 +293,6 @@ function costruisci() {
     ctx.fillStyle = 'rgba(204,255,0,.9)'
     ctx.fillText(ora, W - 36, H - 42)
 
-    // adesivo in alto a destra
     ctx.save()
     ctx.translate(W - 74, 74)
     ctx.rotate(-0.22)
@@ -330,9 +313,6 @@ function costruisci() {
     ctx.stroke()
     ctx.restore()
 
-    // Il conto alla rovescia e il pallino REC stanno nel badge del pannello,
-    // non nella tela: così il video salvato resta pulito (la cornice sì, il
-    // contagiri no).
   }
 
   function disegnaVideo() {
@@ -392,8 +372,6 @@ function costruisci() {
         d.nota('webcam accesa · premi registra 3s', 'ok')
       }
       stato('webcam accesa', 'ok')
-      // il tasto che ha aperto la webcam sparisce sotto il poster: il focus va
-      // sull'azione successiva, non sul body
       if (supportoRec) bRegistra.focus({ preventScroll: true })
       else bSpegni.focus({ preventScroll: true })
       cancelAnimationFrame(raf)
@@ -446,7 +424,6 @@ function costruisci() {
 
   function registra() {
     if (!attivo || registrando || !supportoRec) return
-    // se c'è un vecchio loop, lo tolgo
     pulisciLoop()
     chunks = []
     const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4']

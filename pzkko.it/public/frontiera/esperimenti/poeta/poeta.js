@@ -1,19 +1,4 @@
-// poeta.js — «Poeta»: un motto per il muro, generato sul dispositivo.
-//
-// Due strade, la stessa faccia:
-//   1. la Prompt API di Chrome (LanguageModel), se il modello locale è già
-//      pronto: il motto lo scrive l'IA del browser, senza rete;
-//   2. una catena di Markov a due parole costruita con le frasi qui sotto:
-//      funziona ovunque, non scarica niente, non chiama nessuno.
-//
-//   apri()  apre il poeta
-//
-// Agganci aggiunti il 27.11 (solo grafica, niente motore):
-//   [data-data]           la data di oggi in fondo al poster;
-//   [data-copia-etichetta] l'etichetta del tasto copia («copiato ✓» per un attimo);
-//   [data-ia] sul <dialog> lo stato vero dell'IA locale: pronta | scaricare | markov.
-
-import { creaDialogo, copia } from '../../shell.js'
+import { creaDialogo, copia } from '../../cornice.js'
 
 const CORPUS = [
   'il muro non chiede permesso',
@@ -156,7 +141,6 @@ function costruisci() {
   const dataEl = q('[data-data]')
   const corpusEl = q('[data-corpus]')
 
-  // la data del poster: quella di oggi, scritta a macchina in fondo al foglio
   try {
     const oggi = new Date()
     const due = (n) => String(n).padStart(2, '0')
@@ -250,9 +234,6 @@ function costruisci() {
     if (avevaFocus) bGenera.focus({ preventScroll: true })
   }
 
-  // Il motto può essere lungo (l'IA arriva a 180 caratteri): se serve, cala il
-  // corpo di un paio di punti alla volta, così la carta non lo lascia fuori.
-  // Non tocca il testo: cambia solo la misura del blockquote.
   function adattaMotto() {
     if (!motto.isConnected) return
     motto.style.fontSize = ''
@@ -320,7 +301,6 @@ function costruisci() {
         bCopia.classList.remove('is-fatto')
       }, 1500)
     }
-    // la copia di riserva crea una textarea per copiare: il focus torna al tasto
     if (document.activeElement !== bCopia) bCopia.focus({ preventScroll: true })
   })
 
@@ -339,7 +319,6 @@ function costruisci() {
   return d
 }
 
-// ── la catena di Markov ─────────────────────────────────────────────────────
 
 function costruisciCatena(frasi) {
   const mappa = new Map()

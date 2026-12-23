@@ -1,9 +1,3 @@
-// /api/copertina?id=<applicationId>: nome e copertina nativa del gioco dalla pagina
-// pubblica discord.com/game. Serve aggirare il CORS della pagina, non un account:
-// non ci sono token, cookie o dati del profilo. La risposta contiene solo dati
-// pubblici del gioco e resta in cache 24 ore; se la pagina non responde si usa
-// l'hash dell'application RPC come riserva.
-
 import { intestazioniJson, ipDi, origineAmmessa, troppeRichieste } from './_server.mjs'
 
 const RPC = 'https://discord.com/api/v9/oauth2/applications/'

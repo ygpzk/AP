@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "installCommand": "npm ci",
+  "installCommand": "npm ci --workspace=albertopecchini.it --include=dev --no-audit --no-fund",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "cleanUrls": true,
@@ -20,17 +20,17 @@
     },
     {
       "source": "/portfolio/rivalta-sul-mincio/",
-      "destination": "/portfolio/rivaltasulmincio-it/",
+      "destination": "/portfolio/",
       "permanent": true
     },
     {
       "source": "/portfolio/rivaltasulmincio.it",
-      "destination": "/portfolio/rivaltasulmincio-it/",
+      "destination": "/portfolio/",
       "permanent": true
     },
     {
       "source": "/portfolio/rivaltasulmincio.it/",
-      "destination": "/portfolio/rivaltasulmincio-it/",
+      "destination": "/portfolio/",
       "permanent": true
     },
     {
@@ -52,13 +52,18 @@
       "source": "/portfolio/grafica/",
       "destination": "/portfolio/",
       "permanent": true
+    },
+    {
+      "source": "/portfolio/rivaltasulmincio-it/",
+      "destination": "/portfolio/",
+      "permanent": true
     }
   ],
   "functions": {
     "api/contatti.js": {
       "maxDuration": 30
     },
-    "api/email-ai.js": {
+    "api/posta-ia.js": {
       "maxDuration": 60
     }
   },
@@ -265,6 +270,24 @@
           "value": "accelerometer=(), autoplay=(self), bluetooth=(), browsing-topics=(), camera=(), clipboard-read=(), clipboard-write=(self), display-capture=(), encrypted-media=(), fullscreen=(self), gamepad=(), geolocation=(), gyroscope=(), hid=(), identity-credentials-get=(), idle-detection=(), interest-cohort=(), local-fonts=(), magnetometer=(), microphone=(), midi=(), otp-credentials=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(self), serial=(), speaker-selection=(), usb=(), web-share=(self), xr-spatial-tracking=()"
         }
       ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/email-ai",
+      "destination": "/api/posta-ia"
+    },
+    {
+      "source": "/api/email-ai/",
+      "destination": "/api/posta-ia"
+    },
+    {
+      "source": "/site.webmanifest",
+      "destination": "/sito.webmanifest"
+    },
+    {
+      "source": "/icon-512.png",
+      "destination": "/icona-512.png"
     }
   ]
 }

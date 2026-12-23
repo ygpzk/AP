@@ -1,20 +1,7 @@
-// Il messaggio d'ingresso (23.10.2026 notte): entrando nella home (solo lì), una volta per versione, esce lo SCONTRINO delle novità e
-// di tutto quello che c'è sul sito, stampato in Fake Receipt come quello dello shop del cercapersone. Si chiude toccando
-// fuori o con Esc (niente «×»); niente animazioni (pzkko: niente transizioni non chieste). Parte solo a pagina caricata
-// e quando il browser è libero, così non rallenta l'apertura; se è aperta un'altra finestra (un gioco) aspetta; se il 3D
-// si sta preparando aspetta che la strada si veda. Gli strumenti che fotografano la pagina non lo vedono
-// (navigator.webdriver), se non con ?novita, che lo fa vedere sempre (anche a chi l'ha già letto).
-//
-// Per una versione nuova: VERSIONE, NOME e le righe di NOVITA (e di C_E_ANCHE, se il sito ha cose nuove per sempre).
-// Dalla 3.0.1 alla 4.0.0 c'era anche «come si accende il 3D»; dalla 4.1.0 (6.11) il sito è solo in 2D e non c'è più.
-
-// La 4.1.0 (6.11): la saracinesca alleggerita, i social rifatti, solo 2D. (La 4.0.0, 1.11, «chiocciola zero»: il
-// cercapersone zero per tutti, la banca sul server, virtual, la miniera e le app di pzk os.)
 export const VERSIONE = '4.1.0'
 export const NOME = 'serranda leggera'
-const CHIAVE = 'pzkko-novita' // l'ultima versione di cui si è letto lo scontrino
+const CHIAVE = 'pzkko-novita'
 
-// [cosa, prezzo]: le novità di questa versione
 const NOVITA = [
   ['la saracinesca alleggerita: restano i social e la petizione', 'nuovo'],
   ['i volantini dei social rifatti: più piccoli, ognuno col suo carattere', 'nuovo'],
@@ -24,7 +11,6 @@ const NOVITA = [
   ['i giochi si aprono dai gadget (in alto) e dal cercapersone', 'spostati'],
   ['la strada in 3D è spenta: il sito è solo in 2D', 'addio'],
 ]
-// [cosa, prezzo]: quello che c'è sul sito
 const C_E_ANCHE = [
   ['il muro: i social coi tagliandi da strappare, e la petizione', 'incluso'],
   ['sei giochi coi $pzk: roulette, blackjack, mine, dado, testa o croce, virtual', 'incluso'],
@@ -56,7 +42,6 @@ function stile() {
 
 const righe = (l) => `<ul>${l.map(([cosa, prezzo]) => `<li><span>${esc(cosa)}</span><b>${esc(prezzo)}</b></li>`).join('')}</ul>`
 
-/** Apre lo scontrino (anche se l'hai già letto). */
 export async function apri() {
   await stile()
   const ora = new Date()
@@ -82,7 +67,6 @@ export async function apri() {
     <p class="bv-pie">grazie e arrivederci<br>conservare lo scontrino</p>
   </article>`
   document.body.appendChild(d)
-  // fuori dallo scontrino (il dialog è grande quanto la finestra, lo scontrino sta nel mezzo) si chiude; Esc pure
   d.addEventListener('click', (e) => { if (e.target === d) d.close() })
   d.addEventListener('close', () => { segna(); d.remove() }, { once: true })
   d.showModal()
@@ -91,11 +75,10 @@ export async function apri() {
 
 async function forseApri() {
   const forza = new URLSearchParams(location.search).has('novita')
-  if (!/^\/(index\.html)?$/.test(location.pathname)) return // solo sulla home (la storia e la 404 nascono da index.html e hanno la stessa riga)
+  if (!/^\/(index\.html)?$/.test(location.pathname)) return
   if (!forza && (navigator.webdriver || letto() === VERSIONE)) return
   if (document.readyState !== 'complete') await new Promise((r) => addEventListener('load', r, { once: true }))
   await libero()
-  // se il 3D si sta preparando, quando la strada si vede; se c'è un'altra finestra aperta (un gioco), quando si chiude
   for (let i = 0; i < 120; i++) {
     const r = document.documentElement
     const occupato = (r.classList.contains('scena-carico') && !r.classList.contains('scena-vista')) || document.querySelector('dialog[open]')

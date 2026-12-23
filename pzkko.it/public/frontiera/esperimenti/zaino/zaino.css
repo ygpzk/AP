@@ -1,15 +1,3 @@
-/* zaino.css — «Zaino»: la scatola di cartone dove i file restano sul dispositivo.
- *
- * Tutto sta dentro .lab-dlg[data-lab="zaino"]: lab.css si carica anche nel profilo
- * e non deve cambiare. La scena è a due colonne (scatola a sinistra, inventario a
- * destra), con la nota «dove finiscono» in fondo; sul telefono diventa una colonna:
- * scatola, tasti, inventario, nota.
- *
- * Pezzi: la bocca di cartone con le alette e le cuciture, l'etichetta attaccata
- * col nastro, la freccia a pennarello, il righello della quota, il sigillo della
- * protezione e il foglio d'inventario con le righe dei file.
- */
-
 .lab-dlg[data-lab="zaino"] {
   --zn-cartone: #c9a46d;
   --zn-cartone-scuro: #75552c;
@@ -18,8 +6,6 @@
   --zn-filo: rgba(255, 240, 205, .62);
   --zn-verde: #23864a;
 }
-
-/* ── la scena ─────────────────────────────────────────────────────────────────────────────────────────────────── */
 
 .lab-dlg[data-lab="zaino"] .lab-corpo {
   padding: 8px 24px 12px;
@@ -36,8 +22,6 @@
   min-width: 0;
 }
 
-/* ── la scatola di cartone: la bocca dove si buttano i file ───────────────────────────────────────────────────── */
-
 .lab-dlg[data-lab="zaino"] .lab-zaino-drop {
   position: relative;
   grid-area: bocca;
@@ -53,7 +37,6 @@
   isolation: isolate;
   -webkit-tap-highlight-color: transparent;
 }
-/* l'ombra per terra, come un pacco appoggiato al muro */
 .lab-dlg[data-lab="zaino"] .lab-zaino-drop::before {
   content: '';
   position: absolute;
@@ -66,7 +49,6 @@
   background: radial-gradient(ellipse at 50% 50%, rgba(60, 40, 10, .26), rgba(60, 40, 10, 0) 70%);
   pointer-events: none;
 }
-/* il timbro che compare quando stai per lasciare qualcosa */
 .lab-dlg[data-lab="zaino"] .lab-zaino-drop::after {
   content: 'lascia qui' / '';
   position: absolute;
@@ -101,8 +83,6 @@
   transition: transform .24s cubic-bezier(.22, 1, .36, 1), filter .24s;
   pointer-events: none;
 }
-
-/* la bocca: un taglio scuro in cima alla scatola */
 .lab-dlg[data-lab="zaino"] .zn-gola {
   position: absolute;
   top: 20px;
@@ -115,8 +95,6 @@
   box-shadow: inset 0 10px 16px rgba(0, 0, 0, .55);
   transition: background .2s, filter .2s;
 }
-
-/* le due alette aperte; al drag-over si aprono di più */
 .lab-dlg[data-lab="zaino"] .zn-flap {
   position: absolute;
   top: 8px;
@@ -155,8 +133,6 @@
   .lab-dlg[data-lab="zaino"] .lab-zaino-drop:hover .zn-flap--sx { transform: rotate(-11deg); }
   .lab-dlg[data-lab="zaino"] .lab-zaino-drop:hover .zn-flap--dx { transform: rotate(11deg); }
 }
-
-/* il davanti della scatola: cartone, cuciture e piega */
 .lab-dlg[data-lab="zaino"] .zn-fronte {
   position: absolute;
   top: 46px;
@@ -182,7 +158,6 @@
   border-radius: 1px;
   pointer-events: none;
 }
-/* la piega orizzontale in basso, come il cartone ripiegato */
 .lab-dlg[data-lab="zaino"] .zn-fronte::after {
   content: '';
   position: absolute;
@@ -193,8 +168,6 @@
   border-top: 1.5px dashed rgba(255, 240, 205, .5);
   pointer-events: none;
 }
-
-/* i segni di spedizione sul cartone: un timbro e un codice a barre */
 .lab-dlg[data-lab="zaino"] .zn-bollo {
   position: absolute;
   top: 58px;
@@ -226,8 +199,6 @@
   opacity: .7;
   pointer-events: none;
 }
-
-/* la freccia a pennarello che entra nella bocca */
 .lab-dlg[data-lab="zaino"] .zn-freccia {
   position: absolute;
   top: -44px;
@@ -249,8 +220,6 @@
   stroke-linejoin: round;
 }
 .lab-dlg[data-lab="zaino"] .zn-freccia path:first-child { stroke-dasharray: 7 6; }
-
-/* l'etichetta di spedizione: il testo grande, attaccato col nastro */
 .lab-dlg[data-lab="zaino"] .zn-etichetta {
   position: absolute;
   bottom: 24px;
@@ -302,8 +271,6 @@
   text-decoration: none;
   border-bottom: 2px solid currentColor;
 }
-
-/* il drag-over: si apre la bocca, si illumina e l'etichetta si stacca */
 .lab-dlg[data-lab="zaino"] .lab-zaino-drop.is-over { --zn-alza: -6px; }
 .lab-dlg[data-lab="zaino"] .lab-zaino-drop.is-over .zn-gola {
   background: linear-gradient(#2a1b06, #6b4a10 58%, #a77a1a);
@@ -327,8 +294,6 @@
   opacity: .5;
   cursor: not-allowed;
 }
-
-/* il focus: all'apertura la finestra punta qui; la tastiera disegna il giro giallo */
 .lab-dlg[data-lab="zaino"] .lab-zaino-drop:focus { outline: none; }
 .lab-dlg[data-lab="zaino"] .lab-zaino-drop:focus:not(:focus-visible) .zn-etichetta {
   box-shadow:
@@ -340,8 +305,6 @@
   outline: 3px solid var(--pzk-giallo);
   outline-offset: 5px;
 }
-
-/* ── i tasti e il sigillo ──────────────────────────────────────────────────────────────────────────────────────── */
 
 .lab-dlg[data-lab="zaino"] .zn-comandi {
   grid-area: comandi;
@@ -402,8 +365,6 @@
   border-color: var(--zn-verde);
 }
 
-/* ── l'inventario: il foglio con l'elenco e il righello della quota ───────────────────────────────────────────── */
-
 .lab-dlg[data-lab="zaino"] .zn-inventario {
   grid-area: inv;
   display: flex;
@@ -411,7 +372,6 @@
   min-width: 0;
   padding: 14px 16px 10px;
 }
-/* il timbro d'archivio resta dietro al foglio: è il vuoto che diventa carta */
 .lab-dlg[data-lab="zaino"] .zn-inventario > * {
   position: relative;
   z-index: 1;
@@ -440,7 +400,6 @@
   font: 400 10px/1.1 var(--pzk-mac);
   letter-spacing: .18em;
 }
-/* con l'inventario pieno il timbro sparirebbe dietro le righe: meglio toglierlo */
 .lab-dlg[data-lab="zaino"] .zn-inventario:has(.lab-zaino-lista li:nth-child(3)) .zn-timbro-pannello {
   display: none;
 }
@@ -481,7 +440,6 @@
   font: 400 21px/.9 var(--pzk-fa);
   letter-spacing: .02em;
 }
-/* il righello: tacche ogni 10% e riempimento a tratteggio rosso */
 .lab-dlg[data-lab="zaino"] .lab-barra {
   position: relative;
   height: 15px;
@@ -518,8 +476,6 @@
   transform: rotate(-2deg);
   mix-blend-mode: multiply;
 }
-
-/* le righe dei file: icona, nome, misura e data, azioni a destra */
 .lab-dlg[data-lab="zaino"] .lab-zaino-lista {
   flex: 0 1 auto;
   min-height: 0;
@@ -575,8 +531,6 @@
   padding: 4px 8px 3px;
   font-size: 11.5px;
 }
-
-/* il cartellino del tipo: la piega e un colore per i formati più comuni */
 .lab-dlg[data-lab="zaino"] .lab-zaino-icona {
   position: relative;
   display: grid;
@@ -619,8 +573,6 @@
 .lab-dlg[data-lab="zaino"] .lab-zaino-icona[data-tipo="CSV"] {
   background-color: #fbf7e8;
 }
-
-/* lo zaino vuoto: un disegno a matita e una nota, non un tratteggio */
 .lab-dlg[data-lab="zaino"] .zn-vuoto {
   position: relative;
   display: flex;
@@ -661,8 +613,6 @@
   opacity: .8;
   mix-blend-mode: multiply;
 }
-
-/* le promesse dello zaino: tre bollini in fondo al foglio, solo quando ci sono file */
 .lab-dlg[data-lab="zaino"] .zn-promesse {
   display: flex;
   flex-wrap: wrap;
@@ -688,8 +638,6 @@
   margin-right: 4px;
   color: var(--zn-verde);
 }
-
-/* la riga in fondo al foglio: il posto dove finiscono */
 .lab-dlg[data-lab="zaino"] .zn-inventario__fondo {
   display: flex;
   flex: none;
@@ -711,8 +659,6 @@
   background: var(--zn-verde);
   opacity: .75;
 }
-
-/* ── la nota «dove finiscono»: un foglietto attaccato in fondo ────────────────────────────────────────────────── */
 
 .lab-dlg[data-lab="zaino"] .zn-dove {
   position: relative;
@@ -755,8 +701,6 @@
   color: var(--pzk-ink);
   font-weight: 400;
 }
-
-/* ── il telefono e le finestre basse: una colonna, nell'ordine giusto ─────────────────────────────────────────── */
 
 @media (max-width: 820px) {
   .lab-dlg[data-lab="zaino"] .lab-corpo {
@@ -804,8 +748,6 @@
   .lab-dlg[data-lab="zaino"] .zn-etichetta b { font-size: 24px; }
   .lab-dlg[data-lab="zaino"] .zn-etichetta > span { font-size: 11px; }
 }
-
-/* ── niente movimento per chi lo chiede ────────────────────────────────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
   .lab-dlg[data-lab="zaino"] .zn-scatola,

@@ -2,16 +2,16 @@ import { open, mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/prom
 import os from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { collectActivitySnapshot } from '../collector.mjs'
-import { TTL } from '../contract.mjs'
-import { readStarlinkDevices } from '../sources/starlink.mjs'
-import { createSpotifyReader } from '../sources/spotify-oauth.mjs'
-import { readForegroundApp } from './foreground.mjs'
-import { createLocalSpotifyReader } from './spotify-local.mjs'
-import { createCoverResolver } from './spotify-cover.mjs'
-import { createConfiguredPublisher } from './publisher.mjs'
-import { uploadActivityIcon } from './icons.mjs'
-import { createSessionProbe, createSensorReader, selectedSensors } from './session.mjs'
+import { collectActivitySnapshot } from '../raccolta.mjs'
+import { TTL } from '../formato.mjs'
+import { readStarlinkDevices } from '../fonti/starlink.mjs'
+import { createSpotifyReader } from '../fonti/accesso-spotify.mjs'
+import { readForegroundApp } from './in-primo-piano.mjs'
+import { createLocalSpotifyReader } from './spotify-locale.mjs'
+import { createCoverResolver } from './copertina-spotify.mjs'
+import { createConfiguredPublisher } from './invio.mjs'
+import { uploadActivityIcon } from './icone.mjs'
+import { createSessionProbe, createSensorReader, selectedSensors } from './sessione.mjs'
 
 const DEFAULT_POLL_MS = 1000
 const DEFAULT_HEARTBEAT_MS = 10_000
@@ -52,7 +52,6 @@ function iconRelayUrl(publishUrl) {
   }
 }
 
-/** Legge una configurazione locale esplicita; non cerca credenziali in altri file. */
 export async function loadConfig(env = process.env) {
   let file = {}
   if (env.ACTIVITY_CONFIG) file = JSON.parse(await readFile(env.ACTIVITY_CONFIG, 'utf8'))
@@ -77,14 +76,8 @@ export async function loadConfig(env = process.env) {
   config.iconDirectory = path.resolve(config.iconDirectory || path.join(config.stateDir, 'icons'))
   config.pollMs = Number.isFinite(config.pollMs) ? Math.max(1000, Math.min(15_000, config.pollMs)) : DEFAULT_POLL_MS
   config.heartbeatMs = Number.isFinite(config.heartbeatMs) ? Math.max(10_000, Math.min(120_000, config.heartbeatMs)) : DEFAULT_HEARTBEAT_MS
-  // Spotify in development mode ha un quota giornaliero condiviso tra le app
-  // dello stesso account: interrogarlo a ogni giro (1/s) lo esaurisce in poche
-  // ore e poi risponde 429 per ore. Si legge a intervalli propri: sotto il TTL
-  // della sezione finché c'è un brano caricato, più di rado senza musica.
   config.spotifyPollMs = interval(config.spotifyPollMs, 10_000, 5_000, TTL.spotify - 5_000)
   config.spotifyIdlePollMs = interval(config.spotifyIdlePollMs, 60_000, 30_000, 300_000)
-  // «local» legge il titolo della finestra di Spotify dal PC, senza Web API né
-  // quota; «web» usa la Web API con OAuth e rispetta il quota giornaliero.
   config.spotifySource = config.spotifySource === 'web' ? 'web' : 'local'
   return config
 }
@@ -130,8 +123,6 @@ function fingerprint(snapshot) {
   const sections = {}
   for (const [key, section] of Object.entries(snapshot.sections)) {
     const data = section.data
-    // Il timer avanza nei browser: non pubblicare ogni secondo solo perché
-    // progressMs e observedAt cambiano. Titolo, pausa e gli altri dati contano.
     sections[key] = key === 'spotify' && data && typeof data === 'object'
       ? { ...data, progressMs: 0, observedAt: 0 }
       : data
@@ -167,10 +158,6 @@ async function heartbeat(file, now) {
   } finally { await rm(temporary, { force: true }) }
 }
 
-/**
- * Una raccolta atomica. Il file di stato contiene solo snapshot pubblici;
- * configuración e token restano nella configurazione locale del collector.
- */
 export async function collectOnce({
   mode = 'session',
   config,
@@ -205,7 +192,6 @@ export async function collectOnce({
     const results = await Promise.allSettled(keys.map((key) => readings[key]))
     const deviceResult = results[keys.indexOf('devices')]
     if (deviceResult.status === 'rejected') throw deviceResult.reason
-    // Non ereditare sensori disattivati da uno snapshot precedente.
     const updates = { sensors: null }
     for (const key of ['pc', 'app', 'spotify', 'sensors']) {
       const index = keys.indexOf(key)
@@ -234,11 +220,6 @@ export async function collectOnce({
   } finally { await release() }
 }
 
-/**
- * Legge la finestra attiva e le app aperte, caricando i loghi reali di tutte le
- * app. In locale l'API legge la stessa cartella icone; verso Supabase o un relay
- * remoto i loghi vengono caricati una volta sola e ritentati dopo un errore.
- */
 export function createSessionAppReader({
   config,
   uploaded = new Set(),
@@ -247,8 +228,6 @@ export function createSessionAppReader({
   readApp = readForegroundApp,
   uploadIcon = uploadActivityIcon,
 } = {}) {
-  // In locale l'API legge la stessa cartella icone; per il sito online i loghi
-  // vanno nel relay remoto o direttamente in Supabase, una volta sola.
   const targets = []
   if (config.localIcons !== true) targets.push({ endpoint: config.iconPublishUrl, token: config.writeToken })
   if (config.remotePublishUrl && config.remoteIconPublishUrl && config.remoteWriteToken) {
@@ -281,7 +260,6 @@ export function createSessionAppReader({
     }
     if (entries.length) {
       const first = entries[0]
-      // Il tempo trascorso riparte solo quando cambia l'app in primo piano.
       const key = `${first.id || ''}|${first.name || ''}|${first.icon || ''}`
       if (key !== foregroundKey) {
         foregroundKey = key
@@ -305,16 +283,6 @@ export function createSessionAppReader({
   }
 }
 
-/**
- * Spotify in development mode conta un quota giornaliero condiviso tra tutte
- * le app dello stesso account: leggerlo a ogni giro del collector (1/s) lo
- * esaurisce in poche ore e Spotify risponde 429 per ore. Il gate distanzia le
- * letture: sotto il TTL della sezione finché c'è un brano caricato, così il
- * sito lo mostra continuo, e più rado quando non suona nulla. Le letture
- * saltate rifiutano: collectOnce conserva la sezione precedente, che scade da
- * sé. Un 429 allunga l'attesa del retry-after richiesto e ogni errore diverso
- * viene loggato una volta, così resta traccia nel log del collector.
- */
 export function createSpotifyGate({ readSpotify, config, now = Date.now, log = console.error }) {
   const playing = config.spotifyPollMs ?? 10_000
   const idle = config.spotifyIdlePollMs ?? 60_000
@@ -344,7 +312,6 @@ export function createSpotifyGate({ readSpotify, config, now = Date.now, log = c
   }
 }
 
-/** Loop dello stesso executable: --mode service oppure --mode session. */
 export async function runCollector({
   mode = 'session',
   config,
@@ -356,8 +323,6 @@ export async function runCollector({
   now = Date.now,
 } = {}) {
   if (!config) throw new TypeError('Configurazione collector richiesta')
-  // La fonte web ha un quota giornaliero e passa dal gate; quella locale legge
-  // il PC a ogni giro, come gli altri sensori della sessione.
   const web = config.spotifySource === 'web'
   const sensors = selectedSensors(config.sensors)
   const probe = createSessionProbe({ sensors, spotify: !web && !readSpotify, signal })
@@ -385,8 +350,6 @@ export async function runCollector({
       failures = 0
     } catch {
       failures++
-      // Non pubblicare una risposta parziale dopo un errore del router. Il
-      // heartbeat della sessione resta fresco finché il processo è vivo.
     }
     if (mode === 'session') await heartbeat(path.join(config.stateDir, 'session.json'), now()).catch(() => {})
     await delay(Math.min(config.pollMs * 2 ** Math.min(failures, 4), 30_000), signal)

@@ -1,24 +1,8 @@
-// La luce sullo zero è quella del sito (29.10, pzkko: «la luce che spara addosso al modello deve essere = a quella del sito
-// quindi non sta luce pazzesca anche di notte… fai i riflessi identici delle auto, lampioni… è come se fossi lì quindi luci
-// lì e luci qui»). Il cercapersone sta appeso alla saracinesca di pzkko: quello che illumina il muro illumina anche lui.
-// - Il sole dove sta davvero sopra Mantova a quest'ora (lo stesso calcolo NOAA di scena/luci.js, copiato qui per non
-//   caricare la scena intera), con l'ora della pagina (window.pzkkoOrologio: anche quella finta della regia).
-// - La sera e la notte della pagina (window.pzkkoPagina.luci: notte, lampioni, insegna, l'auto che passa coi fari —
-//   auto-x dove sta, auto-l quanto abbaglia, auto-c il colore — e il neon), le stesse variabili che accendono il muro.
-// - L'ambiente per i riflessi: un cielo disegnato con l'ora (il sole, l'orizzonte arancione dei lampioni di notte, la
-//   striscia calda dei fari dove passa l'auto).
-// (23.11, pzkko: «fallo sempre chiaro, è sempre scuro senza luce»): zero.js ora usa sempre la luce di giorno, e di qui
-// prende solo l'auto che passa (stato().auto); il cielo lo disegna con lo stato fisso di giorno. Non fotografa più la
-// scena della home per i riflessi: di sera era la strada buia, e il cercapersone diventava scuro con lei.
-//
-//   stato() → { sole: { el, az, dir }, giorno, notte, lampioni, insegna, auto: { x, l, c, neon } }
-//   cielo(stato) → la tela equirettangolare (256 × 128) dell'ambiente disegnato
-import * as T from './lib/three.js'
+import * as T from './librerie/three.js'
 
 const LAT = 45.1564, LON = 10.7914, RAD = Math.PI / 180
-const FACCIATA = 200 * RAD // dove guarda la facciata (azimut da nord), come in scena/luci.js
+const FACCIATA = 200 * RAD
 
-/** Altezza e azimut del sole (radianti) all'istante ms, a Mantova (NOAA, come scena/luci.js). */
 export function sole(ms) {
   const t = (ms / 86400000 + 2440587.5 - 2451545) / 36525
   const L0 = (((280.46646 + t * (36000.76983 + t * 0.0003032)) % 360) + 360) % 360
@@ -40,15 +24,12 @@ export function sole(ms) {
   az = ha > 0 ? (az + Math.PI) % (2 * Math.PI) : (3 * Math.PI - az) % (2 * Math.PI)
   return { el: Math.PI / 2 - zen, az }
 }
-/** Dal cielo (altezza, azimut) al mondo dello zero: +z verso chi guarda (la strada), +x a destra, +y in su. */
 export function direzione(el, az) {
   const E = Math.cos(el) * Math.sin(az), N = Math.cos(el) * Math.cos(az)
   return new T.Vector3(-E * Math.cos(FACCIATA) + N * Math.sin(FACCIATA), Math.sin(el), E * Math.sin(FACCIATA) + N * Math.cos(FACCIATA))
 }
 
 const v = (l, k, d = 0) => { const x = Number(l?.[k]); return Number.isFinite(x) ? x : d }
-/** Lo stato della luce adesso: il sole, la sera, i lampioni, l'auto. */
-// come scena/luci.js: ?ora=HH:MM e ?notte=0..1 nell'indirizzo comandano sopra tutto (per provare la sera senza aspettarla)
 const Q = new URLSearchParams(location.search)
 const oraChiesta = (() => { const o = Q.get('ora'); if (!o) return null; const [h, m] = o.split(':').map(Number); const roma = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Rome' })); const scarto = Date.now() - roma.getTime(); const inizio = new Date(roma.getFullYear(), roma.getMonth(), roma.getDate(), h || 0, m || 0).getTime() + scarto, da = Date.now(); return () => inizio + (Date.now() - da) })()
 const nottePar = Q.get('notte') !== null ? Math.max(0, Math.min(1, Number(Q.get('notte')) || 0)) : null
@@ -57,9 +38,9 @@ export function stato() {
   const s = sole(ms)
   const l = window.pzkkoPagina?.luci ?? {}
   const notte = nottePar ?? Math.max(0, Math.min(1, v(l, 'notte')))
-  const crepuscolo = Math.max(0, Math.min(1, (6 * RAD - s.el) / (12 * RAD))) // da 6° sopra a 6° sotto l'orizzonte
+  const crepuscolo = Math.max(0, Math.min(1, (6 * RAD - s.el) / (12 * RAD)))
   const buio = Math.max(notte, crepuscolo)
-  const el = s.el - 60 * RAD * notte // (di notte chiesta dalla pagina il sole va sotto)
+  const el = s.el - 60 * RAD * notte
   const giorno = Math.max(0, Math.min(1, Math.sin(el) * 3)) * (1 - notte) ** 1.5
   const c = String(l['auto-c'] ?? '255,226,170').split(',').map((x) => Number(x) / 255)
   return {
@@ -69,14 +50,12 @@ export function stato() {
   }
 }
 
-// ── il cielo disegnato: una tela equirettangolare per i riflessi quando la scena 3D non c'è ──
 const tela = document.createElement('canvas')
 tela.width = 256; tela.height = 128
 export function cielo(s) {
   const g = tela.getContext('2d'), W = tela.width, H = tela.height
   const mix = (a, b, t) => a.map((x, i) => Math.round(x + (b[i] - x) * t))
   const rgb = (c) => `rgb(${c[0]},${c[1]},${c[2]})`
-  // il cielo: azzurro di giorno, grigio-blu al crepuscolo, quasi nero di notte con l'orizzonte arancione dei lampioni
   const alto = mix(mix([92, 140, 205], [20, 26, 48], s.buio), [8, 10, 20], s.notte)
   const oriz = mix(mix([205, 215, 225], [120, 90, 70], s.buio), mix([22, 23, 30], [64, 58, 52], s.lampioni), s.notte)
   const terra = mix([70, 70, 72], [14, 15, 19], s.buio)
@@ -86,7 +65,6 @@ export function cielo(s) {
   gr = g.createLinearGradient(0, H / 2, 0, H)
   gr.addColorStop(0, rgb(mix(oriz, terra, 0.5))); gr.addColorStop(0.15, rgb(terra)); gr.addColorStop(1, rgb(mix(terra, [0, 0, 0], 0.5)))
   g.fillStyle = gr; g.fillRect(0, H / 2, W, H / 2)
-  // (la tela equirettangolare: u = l'azimut attorno a +z … qui basta che il sole stia davanti-sopra e l'auto davanti-sotto)
   const d = s.sole.dir
   if (s.giorno > 0) {
     const u = (Math.atan2(d.x, d.z) / (2 * Math.PI) + 0.5) * W, vv = (0.5 - Math.asin(Math.max(-1, Math.min(1, d.y))) / Math.PI) * H
@@ -96,14 +74,12 @@ export function cielo(s) {
     g.fillStyle = sg; g.fillRect(u - r, vv - r, 2 * r, 2 * r)
   }
   if (s.notte > 0.05) {
-    // la lampada a muro sopra la saracinesca (in alto, un po' a sinistra) e i lampioni della strada
     const u = W * 0.45, vv = H * 0.2, r = 22
     const lg = g.createRadialGradient(u, vv, 0, u, vv, r)
     lg.addColorStop(0, `rgba(255,228,192,${0.8 * s.lampioni * s.notte})`); lg.addColorStop(1, 'rgba(255,228,192,0)')
     g.fillStyle = lg; g.fillRect(u - r, vv - r, 2 * r, 2 * r)
   }
   if (s.auto.l > 0.02) {
-    // i fari dell'auto che passa: una striscia calda bassa, davanti, dove sta l'auto (auto-x: 0 a sinistra, 1 a destra)
     const u = W * (0.5 + (s.auto.x - 0.5) * 0.5), vv = H * 0.6, r = 30
     const ag = g.createRadialGradient(u, vv, 0, u, vv, r)
     const c = s.auto.c.map((x) => Math.round(x * 255))

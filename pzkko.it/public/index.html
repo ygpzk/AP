@@ -21,25 +21,25 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="preload" href="/media/profilo/avatar.webp" as="image" fetchpriority="high">
+<link rel="manifest" href="/sito.webmanifest">
+<link rel="preload" href="/media/profilo/profilo.webp" as="image" fetchpriority="high">
 <link rel="preload" href="/fonts/ggsans-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/ggsans-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/dn-jellybean.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/sfondo.css">
+<link rel="stylesheet" href="/risorse/sito.css">
+<link rel="stylesheet" href="/risorse/sfondo.css">
 <link rel="preconnect" href="https://cdn.discordapp.com">
 <link rel="preconnect" href="https://api.lanyard.rest" crossorigin>
 <link rel="preconnect" href="https://dcdn.dstn.to" crossorigin>
 <link rel="preconnect" href="https://discord.com" crossorigin>
 <link rel="preconnect" href="https://i.scdn.co">
-<link rel="modulepreload" href="/assets/config.js">
-<link rel="modulepreload" href="/assets/i18n.js">
-<link rel="modulepreload" href="/assets/i18n/it.js">
-<link rel="modulepreload" href="/assets/i18n/en.js">
-<script src="/assets/tema.js"></script>
-<script type="module" src="/assets/app.js"></script>
-<script type="module" src="/assets/sfondo.js"></script>
+<link rel="modulepreload" href="/risorse/impostazioni.js">
+<link rel="modulepreload" href="/risorse/lingue.js">
+<link rel="modulepreload" href="/risorse/lingue/it.js">
+<link rel="modulepreload" href="/risorse/lingue/en.js">
+<script src="/risorse/tema.js"></script>
+<script type="module" src="/risorse/avvio.js"></script>
+<script type="module" src="/risorse/sfondo.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","mainEntity":{"@type":"Person","name":"pzkko","url":"https://pzkko.it/","mainEntityOfPage":"https://pzkko.it/","sameAs":["https://pzkko.it/","https://github.com/ygpzk","https://www.instagram.com/pzkko/","https://x.com/ygpzk","https://www.threads.com/@pzkko","https://www.twitch.tv/pzkko","https://kick.com/pzkko","https://discord.com/users/459791358899519498"]}}</script>
 </head>
 <body>
@@ -53,11 +53,11 @@
       <div class="banner"><img id="banner" alt="" draggable="false"></div>
       <div class="controls">
         <button id="search-btn" class="ctrl" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><kbd>Ctrl K</kbd></button>
-        <button id="lang-btn" class="ctrl" type="button" aria-haspopup="menu" aria-expanded="false"><img id="lang-flag" src="/assets/flags/it.png" alt="" width="20" height="15"><span id="lang-code">IT</span></button>
+        <button id="lang-btn" class="ctrl" type="button" aria-haspopup="menu" aria-expanded="false"><img id="lang-flag" src="/risorse/bandiere/it.png" alt="" width="20" height="15"><span id="lang-code">IT</span></button>
         <button id="theme-btn" class="ctrl" type="button"></button>
       </div>
       <button class="avatar" id="avatar-box" type="button">
-        <img id="avatar" class="avatar__img" src="/media/profilo/avatar.webp" alt="" width="120" height="120" fetchpriority="high" decoding="async" draggable="false">
+        <img id="avatar" class="avatar__img" src="/media/profilo/profilo.webp" alt="" width="120" height="120" fetchpriority="high" decoding="async" draggable="false">
         <img id="deco" class="avatar__deco" alt="" hidden draggable="false">
         <span id="status" class="avatar__status"></span>
       </button>
@@ -77,7 +77,6 @@
         <div class="box">
           <section class="sec"><h2 class="sec__h" id="h-since">Membro da</h2><p class="sec__p" id="since"></p></section>
         </div>
-        <div class="box only-wide"><section class="sec"><h2 class="sec__h" id="h-conns">Collegamenti</h2><ul class="conns" id="conns"></ul></section></div>
         <div class="box only-wide"><section class="sec"><h2 class="sec__h" id="h-socials" style="margin-bottom:8px">Altri social</h2><div class="icons" id="social-icons"></div></section></div>
       </div>
       <div class="fx" id="fx" aria-hidden="true"></div>

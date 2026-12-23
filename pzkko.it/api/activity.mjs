@@ -1,7 +1,7 @@
 import { timingSafeEqual } from 'node:crypto'
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { cleanSnapshot } from '../activity/contract.mjs'
+import { cleanSnapshot } from '../activity/formato.mjs'
 
 const TABLE = 'activity_state'
 const TOKEN = process.env.ACTIVITY_WRITE_TOKEN || ''

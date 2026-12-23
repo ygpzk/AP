@@ -1,10 +1,5 @@
-// La frase dell'informatore (11.11.2026, pzkko: «un informatore che dice che i sistemi vanno sempre connessi dal mio
-// pc»): da quello che risponde /api/stato/ (api/stato.mjs) a «● sistemi operativi · connessi dal pc di pzkko ·
-// controllato 2 min fa». Lo usa stato/informatore.js.
-
 export const API = '/api/stato/'
 
-// un controllo più vecchio di così non dice più com'è adesso: il pallino diventa grigio
 const VECCHIO = 20 * 60_000
 
 export function quando(agg, ora = Date.now()) {
@@ -19,7 +14,6 @@ export function quando(agg, ora = Date.now()) {
 
 const elenco = (v) => (v.length < 2 ? v.join('') : `${v.slice(0, -1).join(', ')} e ${v[v.length - 1]}`)
 
-/** → { tono: 'su'|'parziale'|'spento'|'ignoto', testo, titolo } */
 export function frase(d, ora = Date.now()) {
   if (!d || !d.ok || typeof d.agg !== 'number') return { tono: 'ignoto', testo: 'stato dei sistemi: il controllo non risponde', titolo: '' }
   const visto = `controllato ${quando(d.agg, ora)}`
@@ -53,11 +47,6 @@ export async function carica(url = API) {
   }
 }
 
-/**
- * Riempie gli elementi `[data-stato]`: il pallino (`.stato__punto`) e il testo (`.stato__testo`), con `data-tono` sul
- * contenitore per i colori. Niente animazioni: il testo si riscrive una volta al minuto («2 min fa» → «3 min fa») e il
- * controllo si richiede ogni 5 minuti, e solo con la scheda in vista.
- */
 export function informa(radice = document, url = API) {
   const el = [...radice.querySelectorAll('[data-stato]')]
   if (!el.length) return

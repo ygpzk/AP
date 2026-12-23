@@ -1,0 +1,91 @@
+:where(#panel-studio, .lab-pip) { --st-ink: #161616; --st-matita: #5a544c; --st-tenue: #7a7266; }
+:where(#panel-studio, .lab-pip) .st-mascotte {
+  display: block; width: var(--st-mascotte-l, 100%); height: var(--st-mascotte-a, auto); max-width: 100%;
+  object-fit: contain; object-position: 50% 100%;
+}
+:where(#panel-studio, .lab-pip) .st-spia {
+  flex: 0 0 auto; display: inline-block; width: 12px; height: 12px; border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #cfcabd, #8e887c 60%, #5d584f);
+  box-shadow: inset 0 -1px 2px rgba(0, 0, 0, .45), 0 0 0 2px rgba(255, 253, 246, .9), 0 0 0 3px rgba(22, 22, 22, .3);
+  vertical-align: -1px;
+}
+:where(#panel-studio, .lab-pip) .st-spia[data-tono="verde"] {
+  background: radial-gradient(circle at 34% 28%, #9cf2b8, #23864a 58%, #0d4425);
+  box-shadow: inset 0 -1px 2px rgba(0, 0, 0, .35), 0 0 0 2px rgba(255, 253, 246, .9), 0 0 0 3px rgba(22, 22, 22, .3), 0 0 9px 1px rgba(35, 134, 74, .55);
+}
+:where(#panel-studio, .lab-pip) .st-spia[data-tono="giallo"] {
+  background: radial-gradient(circle at 34% 28%, #ffe59a, #c96a00 58%, #6b3500);
+  box-shadow: inset 0 -1px 2px rgba(0, 0, 0, .35), 0 0 0 2px rgba(255, 253, 246, .9), 0 0 0 3px rgba(22, 22, 22, .3), 0 0 9px 1px rgba(201, 106, 0, .5);
+}
+:where(#panel-studio, .lab-pip) .st-spia[data-tono="rosso"] {
+  background: radial-gradient(circle at 34% 28%, #ff9ba1, #b3121f 58%, #5d0810);
+  box-shadow: inset 0 -1px 2px rgba(0, 0, 0, .35), 0 0 0 2px rgba(255, 253, 246, .9), 0 0 0 3px rgba(22, 22, 22, .3), 0 0 9px 1px rgba(179, 18, 31, .5);
+}
+:where(#panel-studio, .lab-pip) .st-lumaca {
+  position: relative; display: inline-block; flex: 0 0 auto; width: var(--st-lumaca-l, 40px); aspect-ratio: 460 / 498; line-height: 0;
+}
+:where(#panel-studio, .lab-pip) .st-lumaca img { display: block; width: 100%; height: 100%; }
+:where(#panel-studio, .lab-pip) .st-lumaca i {
+  position: absolute; inset: 0; mix-blend-mode: multiply;
+  background: var(--st-guscio, linear-gradient(135deg, #e8853a 8%, #c96a00 52%, #8f3d00 94%));
+  -webkit-mask: url(/art/chiocciola/lumaca-guscio.webp) 0 0 / 100% 100% no-repeat;
+  mask: url(/art/chiocciola/lumaca-guscio.webp) 0 0 / 100% 100% no-repeat;
+}
+:where(#panel-studio, .lab-pip) .st-lumaca[data-senza="1"] i { display: none; }
+:where(#panel-studio, .lab-pip) .st-stato {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 3px 9px; margin: 0;
+  color: var(--st-ink); font: 400 23px/1.05 "Anton", Impact, sans-serif; letter-spacing: .01em; text-transform: lowercase;
+}
+:where(#panel-studio, .lab-pip) .st-stato span {
+  color: var(--st-matita); font: 400 12.5px/1.25 "Special Elite", "Courier New", monospace; text-transform: none; letter-spacing: 0;
+}
+:where(#panel-studio, .lab-pip) .st-stato b { font-weight: 400; }
+#panel-studio .lab__stato, #panel-studio .st-timbro {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 9px 3px; border: 2.5px solid currentColor; border-radius: 3px;
+  background: rgba(255, 255, 255, .78); color: var(--pzk-matita); box-shadow: none;
+  font: 400 11.5px/1.15 var(--pzk-mac); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap;
+  transform: rotate(-3deg); mix-blend-mode: multiply;
+}
+#panel-studio .lab__stato::before, #panel-studio .st-timbro::before {
+  content: ""; flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: .85;
+}
+#panel-studio .lab__stato[data-tono="ok"], #panel-studio .st-timbro[data-tono="ok"] { color: var(--pzk-verde); }
+#panel-studio .lab__stato[data-tono="no"], #panel-studio .st-timbro[data-tono="no"] { color: var(--pzk-rosso); }
+#panel-studio .lab__stato[data-tono="attesa"], #panel-studio .st-timbro[data-tono="attesa"] { color: var(--pzk-arancio); }
+#panel-studio .lab__stato[data-tono="acceso"], #panel-studio .st-timbro[data-tono="acceso"] {
+  color: var(--pzk-foglietto); background: var(--pzk-rosso); border-color: var(--pzk-rosso); mix-blend-mode: normal;
+}
+#panel-studio .lab__azioni { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 14px; }
+#panel-studio :is(.lab__bottone, .lab__bottone--fantasma) {
+  --t-h: 36px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  box-sizing: border-box; min-height: var(--t-h); padding: 0 13px;
+  border: 0; border-radius: 0;
+  font: 400 19px/1 var(--pzk-fa); letter-spacing: .012em; text-transform: lowercase; text-decoration: none; white-space: nowrap;
+  cursor: pointer; rotate: -1.5deg; transform: none;
+  transition: translate .16s cubic-bezier(.22, 1, .36, 1), background .12s, color .12s, box-shadow .12s, opacity .15s;
+}
+#panel-studio .lab__bottone:not(.lab__bottone--fantasma) {
+  background: var(--pzk-ink); color: #fff; box-shadow: 3px 3px 0 rgba(0, 0, 0, .18);
+}
+#panel-studio .lab__bottone--fantasma {
+  padding: 0 11px; border: 2px solid var(--pzk-ink); border-radius: 2px;
+  background: var(--pzk-foglietto); color: var(--pzk-ink); box-shadow: 2px 3px 0 rgba(0, 0, 0, .16);
+  font-size: 17px;
+}
+@media (hover: hover) {
+  #panel-studio .lab__bottone:not(.lab__bottone--fantasma):not(:disabled):hover { translate: 0 -2px; box-shadow: 3px 5px 0 rgba(0, 0, 0, .16); }
+  #panel-studio .lab__bottone--fantasma:not(:disabled):hover { translate: 0 -2px; background: #fff; box-shadow: 2px 5px 0 rgba(0, 0, 0, .14); }
+}
+#panel-studio :is(.lab__bottone, .lab__bottone--fantasma):not(:disabled):active { translate: 0 2px; box-shadow: 1px 1px 0 rgba(0, 0, 0, .2); }
+#panel-studio .lab__bottone:not(.lab__bottone--fantasma):is([aria-pressed="true"], [data-on="1"]) { background: var(--pzk-rosso); color: #fff; }
+#panel-studio .lab__bottone--fantasma:is([aria-pressed="true"], [data-on="1"]) {
+  background: linear-gradient(transparent 8%, var(--pzk-giallo) 8% 92%, transparent 92%), var(--pzk-foglietto);
+  color: var(--pzk-ink); translate: 0 2px; box-shadow: 0 0 0 rgba(0, 0, 0, .2);
+}
+#panel-studio :is(.lab__bottone, .lab__bottone--fantasma):disabled { opacity: .35; cursor: default; translate: 0 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  #panel-studio :is(.lab__bottone, .lab__bottone--fantasma) { transition: none; }
+}

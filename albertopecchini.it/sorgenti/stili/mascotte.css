@@ -1,0 +1,214 @@
+.masc {
+  position: relative;
+  display: block;
+  width: var(--masc-w, 100%);
+  aspect-ratio: var(--ar);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.masc__body {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 70%;
+}
+
+.masc__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  -webkit-user-drag: none;
+}
+.masc__eye {
+  --k: 0.9;
+  position: absolute;
+  left: calc(var(--x) - var(--rx) * var(--k));
+  top: calc(var(--y) - var(--ry) * var(--k));
+  width: calc(var(--rx) * 2 * var(--k));
+  height: calc(var(--ry) * 2 * var(--k));
+  overflow: hidden;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.masc__pupil {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46%;
+  height: 46%;
+  border-radius: 50%;
+  background: #10110f;
+  translate: -50% -50%;
+  transform: translate(var(--px, 0px), var(--py, 0px));
+  transition: transform 0.1s ease-out;
+}
+.masc.is-idle .masc__pupil {
+  transition-duration: 0.4s;
+}
+.masc__lid {
+  position: absolute;
+  inset: -3% 0 0;
+  background: var(--skin, #8b7d6b);
+  transform: translateY(-101%);
+  transition: transform 0.08s ease-in;
+}
+
+.masc__eye.is-blink .masc__lid {
+  transform: translateY(0);
+}
+
+.masc.is-cross .masc__lid {
+  transform: translateY(-56%);
+  transition-duration: 0.2s;
+}
+
+.masc.is-cross .masc__eye.is-blink .masc__lid {
+  transform: translateY(0);
+}
+.masc__nose {
+  position: absolute;
+  left: calc(var(--x) - var(--rx));
+  top: calc(var(--y) - var(--ry));
+  width: calc(var(--rx) * 2);
+  height: calc(var(--ry) * 2);
+  border-radius: 50%;
+}
+.masc.is-cross .masc__body {
+  animation: masc-wiggle 0.5s ease-in-out infinite;
+}
+
+@keyframes masc-wiggle {
+  0%, 100% { transform: rotate(-1.2deg); }
+  50% { transform: rotate(1.2deg); }
+}
+.masc--crop {
+  overflow: hidden;
+  aspect-ratio: calc(var(--cw) / var(--ch) * var(--ar));
+}
+
+.masc--crop .masc__body {
+  inset: auto;
+  left: calc(-1 * var(--cx) / var(--cw) * 100%);
+  top: calc(-1 * var(--cy) / var(--ch) * 100%);
+  width: calc(100% * 100 / var(--cw));
+  aspect-ratio: var(--ar);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .masc.is-cross .masc__body {
+    animation: none;
+  }
+}
+
+.pup {
+  position: relative;
+  display: block;
+  width: var(--pup-w, 100%);
+  aspect-ratio: var(--ar);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pup__stage {
+  position: absolute;
+  inset: 0;
+}
+
+.pup__part {
+  position: absolute;
+  display: block;
+  isolation: isolate;
+  aspect-ratio: var(--ar);
+  transform-origin: var(--o);
+  transform: rotate(var(--rest, 0deg));
+}
+
+.pup__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: auto;
+  -webkit-user-drag: none;
+}
+.pup__part[data-drag] > .pup__img {
+  touch-action: none;
+}
+
+.pup__pin {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.pup__carry {
+  position: absolute;
+  z-index: -1;
+  display: block;
+  pointer-events: auto;
+}
+
+.pup.is-grab .pup__img {
+  cursor: grab;
+}
+
+.pup.is-poke .pup__img {
+  cursor: pointer;
+}
+
+.pup.is-grabbing,
+.pup.is-grabbing .pup__img {
+  cursor: grabbing;
+}
+
+.pup.is-idle .masc__pupil {
+  transition-duration: 0.4s;
+}
+.pup.is-sly .masc__lid {
+  transform: translateY(-58%);
+  transition-duration: 0.18s;
+}
+
+.pup--vespa .masc__lid {
+  transform: translateY(-101%) rotate(var(--tilt, 0deg));
+}
+
+.pup--vespa .masc__eye[data-eye='0'] { --tilt: 14deg; }
+.pup--vespa .masc__eye[data-eye='1'] { --tilt: -14deg; }
+
+.pup--vespa.is-angry .masc__lid {
+  transform: translateY(-62%) rotate(var(--tilt));
+  transition-duration: 0.15s;
+}
+
+.pup .masc__eye.is-blink .masc__lid {
+  transform: translateY(0) rotate(var(--tilt, 0deg));
+}
+.pup--vespa .pup__part--ala > .pup__img,
+.pup--vespa .pup__part--ala2 > .pup__img {
+  transform-origin: var(--o);
+  animation: pup-buzz 0.07s linear infinite alternate;
+}
+
+.pup--vespa .pup__part--ala2 > .pup__img {
+  animation-delay: -0.035s;
+}
+
+.pup--vespa.is-angry .pup__part--ala > .pup__img,
+.pup--vespa.is-angry .pup__part--ala2 > .pup__img {
+  animation-duration: 0.04s;
+}
+
+@keyframes pup-buzz {
+  from { transform: rotate(-9deg) scaleY(0.9); }
+  to { transform: rotate(7deg) scaleY(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pup--vespa .pup__part--ala > .pup__img,
+  .pup--vespa .pup__part--ala2 > .pup__img {
+    animation: none;
+  }
+}

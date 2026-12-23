@@ -1,10 +1,7 @@
-// La pagina /traguardi/ (26.10, la voce «traguardi» della barra: gli achievement): chat/traguardi.js dice a che punto sei
-// di ognuno; qui si mettono in fila per gruppo, coi fatti accesi e la barretta di quelli da fare.
-
-import { tutti, GRUPPI } from '../chat/traguardi.js'
-import * as zaino from '../chat/zaino.js'
-import * as pzk from '../games/pzk.js'
-import { src, esiste } from '../chat/icone.js'
+import { tutti, GRUPPI } from '../messaggi/traguardi.js'
+import * as zaino from '../messaggi/zaino.js'
+import * as pzk from '../giochi/pzk.js'
+import { src, esiste } from '../messaggi/icone.js'
 
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 

@@ -1,14 +1,3 @@
-// telecamera.js — le cose che servono a Occhio e Boomerang.
-//
-// Un solo posto per accendere la fotocamera, spegnerla, capire perché non si è
-// accesa e disegnare il video dentro un canvas senza deformarlo. Non è un
-// motore: sono cinque funzioni corte, con gli errori già tradotti in italiano.
-// (AR non passa da qui: in WebXR la fotocamera la apre il browser.)
-//
-// Regola: la fotocamera si accende solo dopo un gesto (un tasto). Qui non c'è
-// niente che parta da solo all'apertura della finestra.
-
-/** Il messaggio da mostrare per un errore di getUserMedia. */
 export function messaggioCamera(e) {
   const nome = e?.name || ''
   if (nome === 'NotAllowedError' || nome === 'PermissionDeniedError') {
@@ -29,12 +18,6 @@ export function messaggioCamera(e) {
   return e?.message ? `La fotocamera non si è accesa: ${e.message}` : 'La fotocamera non si è accesa.'
 }
 
-/**
- * Accende la fotocamera dentro un <video> già presente.
- * Prova prima la fotocamera richiesta (posteriore per l'AR, anteriore per il
- * boomerang); se il dispositivo non ne ha una così, ripiega su quella che c'è.
- * @returns {Promise<MediaStream>}
- */
 export async function accendi(video, { davanti = 'environment' } = {}) {
   if (!navigator.mediaDevices?.getUserMedia) {
     const e = new Error('questo browser non ha la fotocamera')
@@ -68,33 +51,24 @@ export async function accendi(video, { davanti = 'environment' } = {}) {
   try {
     await video.play()
   } catch {
-    // Safari a volte rifiuta play() finché non c'è un gesto: il flusso c'è
-    // comunque, e il prossimo tocco lo fa partire.
   }
   return stream
 }
 
-/** Spegne tutte le tracce di uno stream (e stacca il video, se lo passi). */
 export function ferma(stream, video = null) {
   try {
     for (const traccia of stream?.getTracks?.() || []) traccia.stop()
-  } catch { /* niente da fermare */ }
+  } catch {   }
   if (video) {
-    try { video.pause() } catch { /* già fermo */ }
-    try { video.srcObject = null } catch { /* già staccato */ }
+    try { video.pause() } catch {   }
+    try { video.srcObject = null } catch {   }
   }
 }
 
-/** Il video ha abbastanza dati per essere disegnato? */
 export function videoPronto(video) {
   return !!video && video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0
 }
 
-/**
- * Disegna il video dentro un canvas come farebbe object-fit: cover.
- * Riempe tutto il rettangolo, taglia i bordi che avanzano e, se serve,
- * specchia l'immagine (per la webcam frontale).
- */
 export function disegnaCoperto(ctx, video, larghezza, altezza, { specchia = false } = {}) {
   if (!ctx || larghezza <= 0 || altezza <= 0) return false
   ctx.save()

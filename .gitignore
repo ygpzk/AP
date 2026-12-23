@@ -1,11 +1,27 @@
-# File locali: restano sul pc e non si pubblicano.
-*.local.md
-
-# Allegati delle email.
-/albertopecchini.it/tools/email-generator/emails/attachments/
-
-# Email scritte.
-/albertopecchini.it/tools/email-generator/emails/in/
-
-# Moduli npm: si rifanno con npm install.
+*.[mM][dD]
 node_modules/
+dist/
+.env*
+*.local
+.vercel/
+.sunfire/
+.vibe-*
+.temp/
+__pycache__/
+.DS_Store
+.idea/
+.vscode/
+*.log
+*.sw?
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.test.*
+**/__test-*
+opencode.json
+/albertopecchini.it/strumenti/catture/stato.json
+/albertopecchini.it/strumenti/posta/messaggi/
+/pzkko.it/public/risorse/sito.css
+/pzkko.it/public/risorse/immagini.js
+/pzkko.it/public/giochi/roulette/librerie/rapier.mjs

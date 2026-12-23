@@ -1,14 +1,4 @@
-// due.js — «Due schede»: Pong fra due schede dello stesso browser.
-//
-// Tecnologia: BroadcastChannel. La prima scheda che arriva prende il campo e
-// simula la partita; la seconda diventa la racchetta di destra e manda solo la
-// posizione. Se resta sola, il campo gioca contro un muro che insegue la palla.
-// Nessun server, nessun WebSocket, nessun account: le due schede si parlano
-// dentro lo stesso browser.
-//
-//   apri()  apre il campo
-
-import { creaDialogo, copia } from '../../shell.js'
+import { creaDialogo, copia } from '../../cornice.js'
 
 const W = 900
 const H = 520
@@ -118,7 +108,7 @@ function costruisci() {
 
   const canale = new BroadcastChannel(CANALE)
   const id = crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`
-  let ruolo = 'attesa' // attesa · host · ospite
+  let ruolo = 'attesa'
   let ospiteId = null
   let ultimoOspite = 0
   let ultimoStato = 0
@@ -145,8 +135,6 @@ function costruisci() {
 
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n))
 
-  // il velo di attesa vive dentro il campo: si vede solo quando il campo è solo
-  // (e non a partita finita, che ha già il suo velo disegnato dal motore).
   function aggiornaVelo() {
     if (!veloDom) return
     const mostra = ruolo === 'host' && !ospiteId && !S.over && !perso
@@ -173,7 +161,6 @@ function costruisci() {
     aggiornaVelo()
   }
 
-  // il tabellone del cabinato: legge lo stesso punteggio del canvas, senza ridisegnarlo
   function aggiornaPunteggio() {
     if (punteggi[0] && punteggi[0].textContent !== String(S.s1)) punteggi[0].textContent = String(S.s1)
     if (punteggi[1] && punteggi[1].textContent !== String(S.s2)) punteggi[1].textContent = String(S.s2)
@@ -262,13 +249,11 @@ function costruisci() {
     const k = clamp(dt / 16.6667, 0.1, 2.4)
     const mezzo = RAC.h / 2
 
-    // la racchetta sinistra (il campo)
     let v = 0
     if (tasti.su) v -= 1
     if (tasti.giu) v += 1
     S.p1 = clamp(S.p1 + v * 7.4 * k, mezzo, H - mezzo)
 
-    // la racchetta destra: il secondo giocatore, le frecce, o il muro
     if (ospiteId) {
       S.p2 = clamp(S.p2 + (S.p2Target - S.p2) * Math.min(1, 0.4 * k), mezzo, H - mezzo)
     } else {
@@ -291,13 +276,11 @@ function costruisci() {
     if (p.y - p.r < 0) { p.y = p.r; p.vy = Math.abs(p.vy) }
     if (p.y + p.r > H) { p.y = H - p.r; p.vy = -Math.abs(p.vy) }
 
-    // sinistra
     if (p.vx < 0 && p.x - p.r <= MURO + RAC.w && p.x - p.r >= MURO - 10 && Math.abs(p.y - S.p1) <= mezzo + p.r) {
       p.x = MURO + RAC.w + p.r
       p.vx = Math.abs(p.vx) * 1.035
       p.vy = clamp(p.vy + (p.y - S.p1) * 0.12, -7.8, 7.8)
     }
-    // destra
     if (p.vx > 0 && p.x + p.r >= W - MURO - RAC.w && p.x + p.r <= W - MURO + 10 && Math.abs(p.y - S.p2) <= mezzo + p.r) {
       p.x = W - MURO - RAC.w - p.r
       p.vx = -Math.abs(p.vx) * 1.035
@@ -332,7 +315,6 @@ function costruisci() {
     ctx.fillStyle = '#05070a'
     ctx.fillRect(0, 0, W, H)
 
-    // griglia
     ctx.strokeStyle = 'rgba(204,255,0,.055)'
     ctx.lineWidth = 1
     for (let x = 0; x <= W; x += W / 18) {
@@ -342,20 +324,17 @@ function costruisci() {
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke()
     }
 
-    // linea di metà campo
     ctx.setLineDash([10, 12])
     ctx.strokeStyle = 'rgba(255,255,255,.14)'
     ctx.lineWidth = 2
     ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke()
     ctx.setLineDash([])
 
-    // punteggio
     ctx.globalAlpha = 0.18
     testo(String(S.s1), W / 2 - 70, 64, '#ccff00', '800 64px "Lab Sans", sans-serif')
     testo(String(S.s2), W / 2 + 70, 64, '#9d00ff', '800 64px "Lab Sans", sans-serif')
     ctx.globalAlpha = 1
 
-    // racchette
     ctx.shadowColor = 'rgba(204,255,0,.75)'
     ctx.shadowBlur = 16
     ctx.fillStyle = '#ccff00'
@@ -364,7 +343,6 @@ function costruisci() {
     ctx.fillStyle = '#9d00ff'
     rettangolo(W - MURO - RAC.w, S.p2 - RAC.h / 2, RAC.w, RAC.h, 7)
 
-    // palla
     const p = S.palla
     ctx.shadowColor = 'rgba(255,255,255,.9)'
     ctx.shadowBlur = 22
@@ -374,7 +352,6 @@ function costruisci() {
     ctx.fill()
     ctx.shadowBlur = 0
 
-    // chi sei
     if (ruolo === 'host') {
       testo('tu', MURO + RAC.w + 16, S.p1, 'rgba(204,255,0,.9)', '700 11px "Lab Mono", monospace')
       testo(ospiteId ? 'ospite' : 'muro', W - MURO - RAC.w - 16, S.p2, 'rgba(195,150,255,.8)', '700 11px "Lab Mono", monospace', 'right')
@@ -383,7 +360,6 @@ function costruisci() {
       testo('campo', MURO + RAC.w + 16, S.p1, 'rgba(204,255,0,.8)', '700 11px "Lab Mono", monospace')
     }
 
-    // attese e fine partita
     if (ruolo === 'attesa') {
       velo('cerco il campo…')
     } else if (ruolo === 'ospite' && !ultimoStato) {
@@ -430,7 +406,6 @@ function costruisci() {
     disegna()
   }
 
-  // ── i messaggi delle schede ──────────────────────────────────────────────
   canale.onmessage = (e) => {
     const m = e.data
     if (!m || m.id === id) return
@@ -487,7 +462,6 @@ function costruisci() {
     }
   }
 
-  // ── i comandi ────────────────────────────────────────────────────────────
   const punto = (e) => {
     const r = tela.getBoundingClientRect()
     return clamp(((e.clientY - r.top) / Math.max(1, r.height)) * H, RAC.h / 2, H - RAC.h / 2)
@@ -558,7 +532,6 @@ function costruisci() {
     }
   })
 
-  // ── il battito e l'uscita ────────────────────────────────────────────────
   attesaHost = setTimeout(() => { if (ruolo === 'attesa') diventaHost() }, 650)
   invia({ t: 'ciao' })
 

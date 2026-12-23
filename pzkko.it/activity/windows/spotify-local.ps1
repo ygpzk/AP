@@ -5,7 +5,7 @@ param([string]$ProcessName = 'spotify', [switch]$Timeline, [switch]$Library)
 # pausa o fermo. Viene letta solo la finestra di Spotify: nessun altro titolo
 # finestra attraversa questo script. Restituisce solo JSON con artista e brano,
 # oppure "null" quando non c'è nulla in riproduzione.
-if ($Timeline) { . (Join-Path $PSScriptRoot 'spotify-media.ps1') }
+if ($Timeline) { . (Join-Path $PSScriptRoot 'riproduzione-spotify.ps1') }
 
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
@@ -15,7 +15,7 @@ function Get-SpotifySample {
     $media = Get-SpotifyMedia
     if ($media) { return $media }
   }
-  if (-not ('SpotifyWindowNative' -as [type])) { Add-Type -Path (Join-Path $PSScriptRoot 'SpotifyWindowNative.cs') }
+  if (-not ('SpotifyWindowNative' -as [type])) { Add-Type -Path (Join-Path $PSScriptRoot 'finestra-spotify.cs') }
   # Spotify tiene attivi più processi (helper, crash handler, …): quello con la
   # finestra del brano non è necessariamente il primo. Si guardano tutti e si
   # preferisce un titolo di brano a uno che è solo il nome dell'app.

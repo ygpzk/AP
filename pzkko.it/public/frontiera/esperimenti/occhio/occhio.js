@@ -1,16 +1,4 @@
-// occhio.js — «Occhio»: legge QR e codici a barre con la fotocamera.
-//
-// Tecnologia: BarcodeDetector (la lettura la fa il browser, sul dispositivo) e
-// getUserMedia per il video. Se BarcodeDetector non c'è, restano due strade che
-// funzionano lo stesso: incollare un codice a mano o caricare un'immagine in un
-// browser che sa leggerla. Nessuna immagine viene mandata da nessuna parte.
-//
-// Il canvas sopra il video serve solo a disegnare i riquadri: il codice non
-// viene mai copiato dentro il canvas, quindi non finisce negli appunti da solo.
-//
-//   apri()  apre l'occhio
-
-import { creaDialogo, copia } from '../../shell.js'
+import { creaDialogo, copia } from '../../cornice.js'
 import { accendi, ferma, messaggioCamera, videoPronto } from '../../telecamera.js'
 
 const FORMATI = [
@@ -210,7 +198,6 @@ function costruisci() {
     else delete motore.dataset.stato
   }
 
-  // il mirino dice la verità: quando il browser non sa leggere, niente linea che scorre
   function mostraLettore(disponibile) {
     vista.classList.toggle('senza-lettore', !disponibile)
   }
@@ -257,7 +244,7 @@ function costruisci() {
       o.connect(g).connect(audio.destination)
       o.start(ora)
       o.stop(ora + .14)
-    } catch { /* senza audio si legge lo stesso */ }
+    } catch {   }
   }
 
   function preparaTela(larghezza, altezza) {
@@ -393,7 +380,7 @@ function costruisci() {
     mostraUltimo(voce)
     disegnaStoria()
     beep()
-    try { navigator.vibrate?.(60) } catch { /* non tutti vibrano */ }
+    try { navigator.vibrate?.(60) } catch {   }
     d.nota(`letto: ${nomeFormato(formato)}`, 'ok')
   }
 
@@ -409,7 +396,7 @@ function costruisci() {
         disegnaRiquadri(letti)
         for (const c of letti) aggiungi(c)
       })
-      .catch(() => { /* un fotogramma può fallire: il prossimo va bene */ })
+      .catch(() => {   })
       .finally(() => { occupato = false })
   }
 
@@ -432,13 +419,11 @@ function costruisci() {
         ultimoTempo = 0
         ciclo()
       } else {
-        // il video resta visibile: il messaggio sta nella riga del lettore, non sopra lo schermo
         aggiornaMotore('BarcodeDetector non disponibile · codice a mano', 'no')
         mostraLettore(false)
         d.nota('fotocamera accesa · leggi il codice a mano', 'attesa')
       }
       controllaTorcia()
-      // il tasto «accendi» sparisce sotto il mirino: il focus passa a «spegni»
       bottoneSpegni.focus({ preventScroll: true })
     } catch (e) {
       mostraAvviso(messaggioCamera(e), { bottone: true })
@@ -469,7 +454,7 @@ function costruisci() {
 
   function controllaTorcia() {
     let cap = null
-    try { cap = stream?.getVideoTracks?.()[0]?.getCapabilities?.() } catch { /* niente torcia */ }
+    try { cap = stream?.getVideoTracks?.()[0]?.getCapabilities?.() } catch {   }
     bottoneTorcia.hidden = !cap?.torch
   }
 
@@ -508,7 +493,6 @@ function costruisci() {
         d.nota('questo browser non legge le immagini · codice a mano', 'attesa')
         return
       }
-      // l'immagine non viene disegnata nel canvas dei riquadri: la leggo e la dimentico
       const letti = await detector.detect(bmp)
       if (!letti.length) {
         d.nota("nessun codice nell'immagine", 'attesa')
@@ -520,7 +504,7 @@ function costruisci() {
       console.warn('Occhio: immagine non letta', e)
       d.nota("non riesco a leggere questa immagine", 'male')
     } finally {
-      try { bmp?.close() } catch { /* già chiuso */ }
+      try { bmp?.close() } catch {   }
     }
   }
 
@@ -551,8 +535,6 @@ function costruisci() {
     campoMano.value = ''
   })
 
-  // disegna il riquadro anche quando il codice è già stato letto: il video
-  // continua a scorrere e l'ultimo riquadro sparisce appena non c'è più.
   vista.addEventListener('pointerdown', () => {
     if (stream && !detector) nascondiAvviso()
   })
@@ -564,10 +546,9 @@ function costruisci() {
     else aggiornaMotore('BarcodeDetector · pronto', 'ok')
   })
 
-  // chiedere i formati può richiedere un attimo: intanto la finestra è aperta
   d.suPulizia(() => {
     spegniCamera()
-    try { audio?.close() } catch { /* già chiuso */ }
+    try { audio?.close() } catch {   }
   })
 
   disegnaStoria()

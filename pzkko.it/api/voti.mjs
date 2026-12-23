@@ -1,28 +1,15 @@
-// I voti del podcast (29.11.2026, pzkko: «crea un database nel server che memorizza quanti voti; crea la possibilità di
-// mettere anche mezza stella»). Le stelle vanno da mezza a cinque, a passi di mezza. Il browser tiene il proprio voto e
-// l'attesa delle sei ore (podcast.js), il conteggio vero è qui, uguale per tutti: `pzkko/voti.json` sul server dei dati
-// di pzkko (C:\pzkko-server, dietro il tunnel: _server.mjs). Il server non sa chi ha votato: tiene per ogni mezzo punto
-// quanti voti, il totale e la somma, e nient'altro.
-//
-//   GET  /api/voti/              { ok, podcast: { media, voti, conteggi } }
-//   POST /api/voti/ { voto: 4.5 } aggiunge un voto e risponde col riepilogo nuovo.
-//
-// Come firme.mjs: si riscrive solo se l'ETag è ancora quello, così due voti nello stesso istante non si cancellano. Senza
-// il server la funzione dice «in pausa»; il browser tiene il voto da parte e lo manda alla visita dopo. Il limite per IP
-// è in memoria (3 in un'ora, 12 al giorno) e l'IP non si salva.
 import { createHash } from 'node:crypto'
 import { archivioServer, intestazioniJson, ipDi, origineAmmessa, serverGiu, serverOpzioni, troppeRichieste } from './_server.mjs'
 
 const PATH = 'pzkko/voti.json'
 const MAX_BODY = 512
 const SEZIONE = 'podcast'
-const PASSI = Array.from({ length: 10 }, (_, i) => (i + 1) / 2) // 0,5 … 5
+const PASSI = Array.from({ length: 10 }, (_, i) => (i + 1) / 2)
 const ORA = 3_600_000, GIORNO = 24 * ORA
 const intero = (n) => (Number.isSafeInteger(n) && n >= 0 ? n : 0)
 
 const vuoto = () => ({ v: 1, [SEZIONE]: { conteggi: Object.fromEntries(PASSI.map((n) => [n, 0])), totale: 0, somma: 0, aggiornato: 0 } })
 
-// ── il file: i conteggi per mezzo punto, il totale e la somma (i numeri si ricontano sempre da zero) ──────────────
 function pulito(db) {
   const p = db && typeof db === 'object' && db[SEZIONE] && typeof db[SEZIONE] === 'object' ? db[SEZIONE] : {}
   const conteggi = Object.fromEntries(PASSI.map((n) => [n, intero(p.conteggi?.[n])]))
@@ -35,7 +22,6 @@ function pulito(db) {
   }
 }
 
-/** Quello che vede il browser: la media a un decimale, quanti voti e come sono distribuiti. */
 function pubblico(db) {
   const p = pulito(db)[SEZIONE]
   return {
@@ -47,7 +33,6 @@ function pubblico(db) {
   }
 }
 
-// ── l'archivio: il server di pzkko, oppure la memoria (in locale), oppure niente ───────────────────────────────
 const memoria = (globalThis.__pzkkoVoti ??= { db: null, etag: 0 })
 const inMemoria = () => ({
   async read() { return { db: structuredClone(memoria.db ?? vuoto()), etag: String(memoria.etag) } },
@@ -63,7 +48,6 @@ async function backend() {
   return null
 }
 
-/** Legge, applica `cambia` e riscrive; se qualcuno ha scritto nel frattempo, riprova coi dati nuovi. */
 async function aggiorna(store, cambia) {
   for (let i = 0; i < 9; i++) {
     const { db, etag } = await store.read()
@@ -75,7 +59,6 @@ async function aggiorna(store, cambia) {
   throw Object.assign(new Error('troppi voti insieme'), { occupato: true })
 }
 
-// ── il limite di frequenza (in memoria, per istanza; l'IP non si salva da nessuna parte) ────────────────────────
 const visti = (globalThis.__pzkkoVotiIp ??= new Map())
 const chiaveIp = (ip) => createHash('sha256').update(String(ip)).digest('base64url').slice(0, 22)
 function troppe(ip, now) {

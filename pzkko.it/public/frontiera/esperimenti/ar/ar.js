@@ -1,16 +1,4 @@
-// ar.js — «AR»: un adesivo pzk nel mondo vero.
-//
-// Tecnologia: WebXR immersive-ar con hit-test. Il telefono guarda il pavimento,
-// il mirino trovato dal browser dice dove appoggiare l'adesivo, e un tocco lo
-// attacca. Il disegno è WebGL2 puro: un quad con la texture dell'adesivo, una
-// matrice di vista per ogni occhio e il framebuffer che dà il browser.
-//
-// Funziona dove c'è WebXR (Chrome su Android, di solito). Altrove la finestra
-// mostra un adesivo 3D in CSS e spiega come provarci.
-//
-//   apri()  apre la finestra
-
-import { creaDialogo } from '../../shell.js'
+import { creaDialogo } from '../../cornice.js'
 
 let ui = null
 
@@ -124,8 +112,6 @@ function costruisci() {
     d.nota(testo, tipo)
   }
 
-  // Fuori dall'AR lo stato in alto dice il motivo, la vista dice cosa fare: due
-  // frasi diverse, non la stessa scritta ripetuta due volte.
   function fallbackMotivo(motivo, istruzione) {
     bEntra.disabled = true
     bEntra.hidden = false
@@ -139,8 +125,6 @@ function costruisci() {
     d.nota(motivo, 'attesa')
   }
 
-  // ── l'anteprima: un parallasse leggero col puntatore (solo la scena CSS) ────
-  // Il canvas WebXR non si tocca: qui si muovono solo le carte del ripiego.
   const menoMovimento = matchMedia('(prefers-reduced-motion: reduce)')
   let quadro = 0
   let miraX = 0
@@ -170,7 +154,6 @@ function costruisci() {
   vista.addEventListener('pointermove', parallasse)
   vista.addEventListener('pointerleave', quieta)
 
-  // ── il WebGL2 e le texture ─────────────────────────────────────────────────
 
   function creaGl() {
     if (gl) return gl
@@ -284,7 +267,6 @@ function costruisci() {
     x.textAlign = 'center'
     x.textBaseline = 'middle'
     x.fillText('pzk', 256, 264)
-    // una stella in basso a destra
     x.save()
     x.translate(392, 392)
     x.rotate(-0.25)
@@ -331,7 +313,6 @@ function costruisci() {
     return c
   }
 
-  // ── le matrici (colonne prima, come WebGL) ─────────────────────────────────
 
   function moltiplica(a, b) {
     const o = new Float32Array(16)
@@ -377,7 +358,6 @@ function costruisci() {
   }
 
   function billboard(pos, vista, dimensione) {
-    // vista è la matrice occhio→mondo: le sue colonne sono destra, su, dietro
     const s = dimensione
     const m = new Float32Array(16)
     m[0] = vista[0] * s; m[1] = vista[1] * s; m[2] = vista[2] * s; m[3] = 0
@@ -387,7 +367,6 @@ function costruisci() {
     return m
   }
 
-  // ── il disegno ─────────────────────────────────────────────────────────────
 
   function disegnaQuad(mvp, tex, alpha = 1) {
     const g = gl
@@ -410,7 +389,6 @@ function costruisci() {
       return
     }
 
-    // il mirino: l'ultimo punto trovato sul piano
     const risultati = sorgenteHit ? xrFrame.getHitTestResults(sorgenteHit) : []
     if (risultati.length) {
       const p = risultati[0].getPose(spazioLoc)
@@ -428,16 +406,13 @@ function costruisci() {
       const vp = layer.getViewport(view)
       gl.viewport(vp.x, vp.y, vp.width, vp.height)
 
-      // proiezione * vista
-      const vista = view.transform.matrix // occhio → mondo
+      const vista = view.transform.matrix
       const vpMat = moltiplica(view.projectionMatrix, inversaRigida(vista))
 
-      // mirino appoggiato al piano
       if (mirino) {
         const modello = moltiplica(moltiplica(mirino, ruotaX(-Math.PI / 2)), scala(0.24))
         disegnaQuad(moltiplica(vpMat, modello), texture[3], 0.9)
       }
-      // adesivi
       for (const a of adesivi) {
         const modello = billboard(a.pos, vista, 0.2)
         disegnaQuad(moltiplica(vpMat, modello), a.tex, 1)
@@ -446,7 +421,6 @@ function costruisci() {
     ultimoFrame = sessione.requestAnimationFrame(frame)
   }
 
-  // ── la sessione ────────────────────────────────────────────────────────────
 
   async function entra() {
     if (!navigator.xr || !sessione) {
@@ -465,8 +439,6 @@ function costruisci() {
             domOverlay: { root: d.dlg },
           })
         } catch {
-          // senza dom-overlay la sessione può comunque partire: si esce col
-          // gesto di sistema, ma l'AR funziona.
           s = await navigator.xr.requestSession('immersive-ar', {
             requiredFeatures: ['hit-test'],
             optionalFeatures: ['local-floor'],
@@ -556,9 +528,6 @@ function costruisci() {
   d.apri()
   d.nota('controllo la realtà aumentata…', 'attesa')
 
-  // ── la disponibilità ───────────────────────────────────────────────────────
-  // Il controllo viene dopo l'apertura: se il browser non ha proprio WebXR, il
-  // motivo non viene sovrascritto dalla scritta «controllo…».
   const istruzioneRipiego = 'serve un telefono con WebXR: prova da Chrome su Android, oppure apri in una scheda.'
   if (!navigator.xr?.isSessionSupported) {
     fallbackMotivo('questo browser non ha WebXR', istruzioneRipiego)
@@ -577,7 +546,6 @@ function costruisci() {
       fallbackTesto.textContent = 'la realtà aumentata è pronta: premi «entra in AR».'
       notaFondo.textContent = 'dopo «entra in AR» il browser chiede il permesso della fotocamera.'
       d.nota('AR pronta · serve un telefono compatibile', 'ok')
-      // se il controllo era ancora in volo, il focus non resta sul collegamento
       if (document.activeElement === prova) bEntra.focus({ preventScroll: true })
     }).catch(() => fallbackMotivo(
       'non riesco a chiedere la realtà aumentata a questo browser',

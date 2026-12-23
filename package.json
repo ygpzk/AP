@@ -1,19 +1,25 @@
 {
-  "$comment": "Le scorciatoie per i comandi lanciati dalla radice del repository. Il progetto del portfolio è in albertopecchini.it/, quello di pzkko in pzkko.it/.",
   "name": "ap",
-  "version": "1.0.0",
   "private": true,
+  "workspaces": [
+    "albertopecchini.it",
+    "pzkko.it",
+    "albertopecchini.it/strumenti/catture"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
-    "dev": "npm --prefix albertopecchini.it run dev",
-    "build": "npm --prefix albertopecchini.it run build",
-    "preview": "npm --prefix albertopecchini.it run preview",
-    "email": "npm --prefix albertopecchini.it run email --",
-    "email:new": "npm --prefix albertopecchini.it run email:new --",
-    "email:list": "npm --prefix albertopecchini.it run email:list",
-    "email:profiles": "npm --prefix albertopecchini.it run email:profiles",
-    "email:theme": "npm --prefix albertopecchini.it run email:theme",
-    "pzkko:serve": "npm --prefix pzkko.it run serve",
-    "pzkko:build": "npm --prefix pzkko.it run build",
-    "pzkko:check": "npm --prefix pzkko.it run check"
+    "build": "npm run build --workspaces --if-present",
+    "verifica": "npm run build",
+    "alberto": "npm run dev -w albertopecchini.it",
+    "pzkko": "npm run serve -w pzkko.it",
+    "anteprima": "npm run preview -w albertopecchini.it",
+    "anteprima:pzkko": "npm run preview -w pzkko.it",
+    "dev": "npm run alberto",
+    "preview": "npm run anteprima",
+    "pzkko:serve": "npm run pzkko",
+    "pzkko:build": "npm run build -w pzkko.it",
+    "pzkko:check": "npm run check -w pzkko.it"
   }
 }

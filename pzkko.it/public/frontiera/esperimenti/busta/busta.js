@@ -1,17 +1,4 @@
-// busta.js — «Busta»: un messaggio cifrato dentro un link.
-//
-// Tecnologia: Web Crypto (AES-GCM a 256 bit). Se c'è una password, la chiave
-// si ricava con PBKDF2 (210 000 giri, SHA-256) e il link da solo non basta.
-// Senza password, la chiave viaggia nel frammento del link: il frammento non
-// viene mandato al server, quindi il messaggio non passa da nessuna parte.
-//
-// Il formato è: #b1.<modo>.<compresso>.<iv>.<sale>.<chiave>.<cifrato>
-//   modo      k = chiave nel link, p = password
-//   compresso c = gzip, - = no
-//
-//   apri()  apre la busta
-
-import { creaDialogo, copia } from '../../shell.js'
+import { creaDialogo, copia } from '../../cornice.js'
 
 const MAX = 8000
 const ITERAZIONI = 210000
@@ -177,13 +164,11 @@ function costruisci() {
       b.tabIndex = on ? 0 : -1
     }
     for (const p of d.corpo.querySelectorAll('[data-pannello]')) p.hidden = p.dataset.pannello !== nome
-    // il primo campo della scheda aperta è quello che prende il focus all'apertura
     passwordIn.removeAttribute('data-focus')
     messaggio.toggleAttribute('data-focus', nome === 'scrivi')
     linkIn.toggleAttribute('data-focus', nome === 'apri')
   }
 
-  // «copiato ✓» per un attimo, poi torna «copia»
   function confermaCopia(bottone) {
     if (!bottone) return
     if (!bottone.dataset.etichetta) bottone.dataset.etichetta = bottone.textContent
@@ -373,7 +358,6 @@ function costruisci() {
       avviso.textContent = ''
       d.nota('busta aperta', 'ok')
     } catch (e) {
-      // una password sbagliata o un link rovinato sono stati previsti: non sono errori di programma
       const msg = e?.name === 'OperationError' ? 'password sbagliata o busta rovinata' : (e?.message || String(e))
       avviso.textContent = msg
       d.nota('non riesco ad aprire la busta', 'male')
@@ -385,10 +369,9 @@ function costruisci() {
 
   bottoneSigilla.addEventListener('click', sigilla)
   bottoneApri.addEventListener('click', () => apriBusta(false))
-  linkIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') apriBusta(false) })
-  passwordIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') apriBusta(false) })
+  linkIn.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); apriBusta(false) } })
+  passwordIn.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); apriBusta(false) } })
 
-  // se la pagina è stata aperta con una busta nel frammento, vado diretto
   const hashIniziale = location.hash.slice(1)
   let auto = null
   if (hashIniziale.startsWith('b1.')) {
@@ -410,11 +393,9 @@ function costruisci() {
   }
 
   d.suPulizia(() => {
-    // niente da fermare: la crittografia è tutta qui, un colpo e via
     clearTimeout(timerCopia)
   })
 
-  // se la busta vuole la password, il primo campo da riempire è quello
   if (auto?.modo === 'p') {
     linkIn.removeAttribute('data-focus')
     passwordIn.setAttribute('data-focus', '')
@@ -424,7 +405,6 @@ function costruisci() {
   return d
 }
 
-// ── i pezzi di crittografia ─────────────────────────────────────────────────
 
 const enc = new TextEncoder()
 const dec = new TextDecoder()
