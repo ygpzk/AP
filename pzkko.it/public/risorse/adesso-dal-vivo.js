@@ -24,7 +24,7 @@ const names = new Map(Object.entries({
   pwsh: 'PowerShell', spotify: 'Spotify', discord: 'Discord', firefox: 'Firefox', windowsterminal: 'Terminal',
 }))
 const appName = a => names.get(a.id) || a.name || a.id
-const kinds = { 'iphone-16-pro': 'phone-pro', 'iphone-se-1': 'phone-se', desktop: 'desktop', epson: 'printer', lg: 'tv' }
+const kinds = { 'iphone-16-pro': 'phone-pro', 'iphone-se-1': 'phone-se', pavilion: 'laptop', desktop: 'desktop', epson: 'printer', lg: 'tv' }
 const pixel = name => `/art/adesso-pixel/${name}.png`
 const text = (e, s) => { if (e.textContent !== s) e.textContent = s }
 const node = (tag, cls, label = '') => Object.assign(document.createElement(tag), { className: cls, textContent: label })

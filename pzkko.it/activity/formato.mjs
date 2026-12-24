@@ -1,9 +1,10 @@
 export const CONTRACT = 'pzkko.activity.v1'
 
-const DEVICE_ORDER = ['iphone-16-pro', 'iphone-se-1', 'desktop', 'epson', 'lg']
+const DEVICE_ORDER = ['iphone-16-pro', 'iphone-se-1', 'pavilion', 'desktop', 'epson', 'lg']
 const DEVICE_NAMES = {
   'iphone-16-pro': 'iPhone 16 Pro',
   'iphone-se-1': 'iPhone SE',
+  pavilion: 'Pavilion',
   desktop: 'PC',
   epson: 'Epson',
   lg: 'LG',

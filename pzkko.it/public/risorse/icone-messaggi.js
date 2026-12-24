@@ -6,6 +6,7 @@ const imageUrl = (url) => `<img class="pixel-icon" src="${url}" alt="" aria-hidd
 const DEVICE = Object.freeze({
   'phone-pro': '/art/dispositivi/iphone-16-pro.png',
   'phone-se': '/art/dispositivi/iphone-se.png',
+  laptop: '/art/dispositivi/pavilion.png',
   desktop: '/art/dispositivi/pc.png',
   printer: '/art/dispositivi/epson.png',
   tv: '/art/dispositivi/lg.png',
