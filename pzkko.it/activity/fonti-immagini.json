@@ -20,6 +20,15 @@
       "changes": "Rimozione dello sfondo, ritaglio e ridimensionamento a 32×32; iPhone SE di prima generazione argento."
     },
     {
+      "file": "public/art/dispositivi/pavilion.png",
+      "title": "HP Pavilion 15 cs3095nr",
+      "author": "Dienthoaiquangcao68",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:HP_Pavilion_15_cs3095nr.png",
+      "changes": "Ritaglio del portatile, rimozione degli adesivi del negozio e ridimensionamento a 32×32; sfondo trasparente come nell'originale."
+    },
+    {
       "file": "public/art/dispositivi/pc.png",
       "title": "HP Victus 15L Gaming Desktop PC TG02-0013w, Mica Silver",
       "author": "HP Inc.; immagine prodotto distribuita da Walmart",
