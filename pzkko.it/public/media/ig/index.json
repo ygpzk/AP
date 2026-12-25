@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": "2026-12-25T09:10:47+00:00",
+  "updated": "2026-12-25T10:10:47+00:00",
   "accounts": [
     {
       "username": "albertoxpecchini",
@@ -447,7 +447,7 @@
       "stats": {
         "followers": 197,
         "following": 157,
-        "posts": 0
+        "posts": 9
       },
       "avatar": "pzkko/avatar-3cdd00a92873.webp",
       "history": [
@@ -1388,7 +1388,7 @@
           ]
         }
       ],
-      "synced": "2026-12-25T09:10:47+00:00",
+      "synced": "2026-12-25T10:10:47+00:00",
       "stories": []
     }
   ]
