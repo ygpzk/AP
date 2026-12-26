@@ -1,16 +1,13 @@
 {
   "v": 1,
-  "updated": "2026-12-26T11:10:47+00:00",
+  "updated": "2026-12-26T15:10:50+00:00",
   "accounts": [
     {
       "username": "albertoxpecchini",
       "url": "https://www.instagram.com/albertoxpecchini/",
       "private": true,
       "name": "α🕯️",
-      "bio": [
-        "mn–mo–rsm",
-        "@pzkko"
-      ],
+      "bio": [],
       "stats": {
         "followers": 1637,
         "following": 800,
@@ -444,7 +441,7 @@
           ]
         }
       ],
-      "synced": "2026-12-26T11:10:43+00:00",
+      "synced": "2026-12-26T15:10:44+00:00",
       "stories": []
     },
     {
@@ -453,8 +450,8 @@
       "private": true,
       "name": "pekko",
       "bio": [
-        "yungpzkko",
-        "@albertoxpecchini"
+        "@albertoxpecchini",
+        "🍂🍁🍃🎃🌰🌧️"
       ],
       "stats": {
         "followers": 197,
@@ -1400,7 +1397,7 @@
           ]
         }
       ],
-      "synced": "2026-12-25T10:10:47+00:00",
+      "synced": "2026-12-26T15:10:50+00:00",
       "stories": []
     }
   ]
