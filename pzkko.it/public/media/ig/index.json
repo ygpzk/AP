@@ -1,13 +1,15 @@
 {
   "v": 1,
-  "updated": "2026-12-27T22:10:50+00:00",
+  "updated": "2026-12-27T23:10:48+00:00",
   "accounts": [
     {
       "username": "albertoxpecchini",
       "url": "https://www.instagram.com/albertoxpecchini/",
       "private": true,
       "name": "αlberto🕯️",
-      "bio": [],
+      "bio": [
+        "de auditu"
+      ],
       "stats": {
         "followers": 1634,
         "following": 801,
@@ -89,7 +91,7 @@
         }
       ],
       "highlights": [],
-      "synced": "2026-12-27T17:10:42+00:00",
+      "synced": "2026-12-27T23:10:44+00:00",
       "stories": []
     },
     {
