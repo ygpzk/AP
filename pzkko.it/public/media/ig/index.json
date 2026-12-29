@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": "2026-12-29T11:42:10+00:00",
+  "updated": "2026-12-29T12:10:46+00:00",
   "accounts": [
     {
       "username": "albertoxpecchini",
@@ -11,8 +11,8 @@
         "de auditu"
       ],
       "stats": {
-        "followers": 1632,
-        "following": 805,
+        "followers": 1633,
+        "following": 807,
         "posts": 0
       },
       "avatar": "albertoxpecchini/avatar-21a585cc8e52.webp",
@@ -96,10 +96,14 @@
         {
           "t": "2026-12-28T13:10:44+00:00",
           "f": 1632
+        },
+        {
+          "t": "2026-12-29T12:10:43+00:00",
+          "f": 1633
         }
       ],
       "highlights": [],
-      "synced": "2026-12-29T11:41:43+00:00",
+      "synced": "2026-12-29T12:10:43+00:00",
       "stories": []
     },
     {
