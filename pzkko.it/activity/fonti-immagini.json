@@ -20,6 +20,15 @@
       "changes": "Rimozione dello sfondo, ritaglio e ridimensionamento a 32×32; iPhone SE di prima generazione argento."
     },
     {
+      "file": "public/art/dispositivi/ipad.png",
+      "title": "IPad 10.2-inch",
+      "author": "Piscopro",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:IPad_10.2%E2%80%91inch.png",
+      "changes": "Ritaglio del tablet e ridimensionamento a 32×32; sfondo trasparente come nell'originale."
+    },
+    {
       "file": "public/art/dispositivi/pavilion.png",
       "title": "HP Pavilion 15 cs3095nr",
       "author": "Dienthoaiquangcao68",
