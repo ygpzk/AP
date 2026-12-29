@@ -6,7 +6,7 @@ const DEVICE_NAMES = {
   'iphone-se-1': 'iPhone SE',
   'ipad-2021': 'iPad',
   pavilion: 'Pavilion',
-  desktop: 'PC',
+  desktop: 'Victus',
   epson: 'Epson',
   lg: 'LG',
 }

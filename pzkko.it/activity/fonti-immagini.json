@@ -21,12 +21,12 @@
     },
     {
       "file": "public/art/dispositivi/ipad.png",
-      "title": "IPad 10.2-inch",
-      "author": "Piscopro",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:IPad_10.2%E2%80%91inch.png",
-      "changes": "Ritaglio del tablet e ridimensionamento a 32×32; sfondo trasparente come nell'originale."
+      "title": "Apple iPad 10.2-inch (9th generation, 2021) Wi-Fi + Cellular, Space Gray",
+      "author": "Apple; immagine prodotto distribuita da Alza.cz",
+      "license": "Diritti riservati Apple Inc.",
+      "licenseUrl": "https://www.apple.com/ipad/",
+      "sourceUrl": "https://www.alza.cz/EN/ipad-102-64gb-wifi-cellular-space-grey-2021-d6731080.htm",
+      "changes": "Ritaglio del tablet, rimozione dello sfondo bianco e ridimensionamento a 32×32."
     },
     {
       "file": "public/art/dispositivi/pavilion.png",
