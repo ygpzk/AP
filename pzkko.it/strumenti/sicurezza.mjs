@@ -23,7 +23,7 @@ const CONNESSIONI = [
   'https://api.lanyard.rest',
   'wss://api.lanyard.rest',
   'wss://*.supabase.co',
-  'https://desktop-inpvhr2.tail6c90b3.ts.net',
+  'https://pavilion.tail6c90b3.ts.net',
   'https://dcdn.dstn.to',
   'https://discord.com',
   'https://cdn.discordapp.com',
