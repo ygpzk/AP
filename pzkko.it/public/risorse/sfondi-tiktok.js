@@ -9,8 +9,8 @@ const tra = (a, b) => a + R() * (b - a)
 const TAU = Math.PI * 2
 
 const TINTE = {
-  notte: { ciano: '#25f4ee', rosso: '#fe2c55', fondi: 'lighter' },
-  giorno: { ciano: '#00a3ab', rosso: '#e5214c', fondi: 'multiply' },
+  notte: { uno: '#b9fbb1', due: '#0c9335', fondi: 'lighter' },
+  giorno: { uno: '#2ca84d', due: '#0c9335', fondi: 'multiply' },
 }
 
 const battito = (t) => Math.exp(-((t * BPM) / 60 % 1) * 5.5)
@@ -390,8 +390,8 @@ export function accendi(dentro, { quandoCambia, tema: fisso } = {}) {
   canvas.className = 'igc__bg'
   canvas.setAttribute('aria-hidden', 'true')
   const scena = document.createElement('canvas')
-  const ciano = document.createElement('canvas')
-  const rosso = document.createElement('canvas')
+  const primo = document.createElement('canvas')
+  const secondo = document.createElement('canvas')
   const out = canvas.getContext('2d')
   const g = tela(scena)
   const fermo = matchMedia('(prefers-reduced-motion: reduce)')
@@ -418,8 +418,8 @@ export function accendi(dentro, { quandoCambia, tema: fisso } = {}) {
 
   function stampa(dt) {
     const tinta = g.chiaro ? TINTE.giorno : TINTE.notte
-    tingi(ciano, tinta.ciano)
-    tingi(rosso, tinta.rosso)
+    tingi(primo, tinta.uno)
+    tingi(secondo, tinta.due)
     let d = 0.9
     if (!fermo.matches) {
       prossimoGlitch -= dt
@@ -428,9 +428,9 @@ export function accendi(dentro, { quandoCambia, tema: fisso } = {}) {
     }
     out.clearRect(0, 0, canvas.width, canvas.height)
     out.globalCompositeOperation = 'source-over'
-    out.drawImage(ciano, -d, 0)
+    out.drawImage(primo, -d, 0)
     out.globalCompositeOperation = tinta.fondi
-    out.drawImage(rosso, d, 0)
+    out.drawImage(secondo, d, 0)
     out.globalCompositeOperation = 'source-over'
     if (glitch > 0) {
       for (let i = 0; i < 3; i++) {
@@ -443,7 +443,7 @@ export function accendi(dentro, { quandoCambia, tema: fisso } = {}) {
   function prepara() {
     const w = Math.max(8, Math.ceil(casa.clientWidth / SCALA)), h = Math.max(8, Math.ceil(casa.clientHeight / SCALA))
     if (canvas.width !== w || canvas.height !== h || !fotogramma) {
-      for (const c of [canvas, scena, ciano, rosso]) { c.width = w; c.height = h }
+      for (const c of [canvas, scena, primo, secondo]) { c.width = w; c.height = h }
       g.chiaro = eChiaro()
       fotogramma = tema.avvia(g)
       for (let i = 0; i < 36; i++) { t += 0.05; fotogramma(t, 0.05) }

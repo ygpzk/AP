@@ -112,7 +112,7 @@ export const SOCIALS = [
 
 export const PERSONAL_SOCIALS = [
   { key: 'instagram-personale', name: 'Instagram', handle: 'albertoxpecchini', url: 'https://www.instagram.com/albertoxpecchini/', icon: 'instagram' },
-  { key: 'tiktok', name: 'TikTok', handle: 'albertoxpecchini', url: 'https://www.tiktok.com/@albertoxpecchini', icon: 'tiktok', dark: 'ffffff' },
+  { key: 'tiktok', name: 'TikTok', handle: 'pppppekko', url: 'https://www.tiktok.com/@pppppekko', icon: 'tiktok', dark: 'ffffff' },
   { key: 'youtube', name: 'YouTube', handle: 'Giugnoh', url: 'https://www.youtube.com/@Giugnoh', icon: 'youtube' },
   { key: 'pinterest', name: 'Pinterest', handle: 'albertoxpecchini', url: 'https://www.pinterest.com/albertoxpecchini/', icon: 'pinterest' },
   { key: 'soundcloud', name: 'SoundCloud', handle: 'albertoxpecchini', url: 'https://soundcloud.com/albertoxpecchini', icon: 'soundcloud' },
