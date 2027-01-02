@@ -125,9 +125,15 @@ function voce(t, scossa = false) {
 function leaflet() {
   if (globalThis.L?.map) return Promise.resolve(globalThis.L)
   return (Lp ??= new Promise((ok, no) => {
-    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `${LEAFLET}.css`; document.head.appendChild(l)
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `${LEAFLET}.css`
+    let cssPronto = false, scriptPronto = false
+    const pronto = () => { if (cssPronto && scriptPronto) ok(globalThis.L) }
+    l.onload = () => { cssPronto = true; pronto() }
+    l.onerror = () => { Lp = null; l.remove(); no(new Error('stile mappa')) }
+    document.head.appendChild(l)
     const s = document.createElement('script'); s.src = `${LEAFLET}.js`; s.async = true
-    s.onload = () => ok(globalThis.L); s.onerror = () => { Lp = null; no(new Error('mappa')) }
+    s.onload = () => { scriptPronto = true; pronto() }
+    s.onerror = () => { Lp = null; no(new Error('mappa')) }
     document.head.appendChild(s)
   }))
 }

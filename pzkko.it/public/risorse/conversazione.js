@@ -6,19 +6,15 @@ import { COMANDI, PER_NOME, CATEGORIE } from '/messaggi/comandi/indice.js'
 import { eventoCasuale, salutoIniziale } from '/messaggi/comandi/eventi.js'
 import { NEGOZIO, PER_ID } from '/messaggi/testi.js'
 import { prezzoDi } from '/messaggi/mercato.js'
+import { caricaFoglio } from './foglio.js'
 
 const { fmt, pzkHtml, eurHtml, nome, importo, caso, rnd, tra, durata, analizza, dormi } = chat
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const RIDOTTO = matchMedia('(prefers-reduced-motion: reduce)')
-if (!document.querySelector('link[data-dchat-css]')) {
-  const stile = document.createElement('link')
-  stile.rel = 'stylesheet'
-  stile.href = new URL('./conversazione.css', import.meta.url).pathname
-  stile.dataset.dchatCss = '1'
-  const arrivato = new Promise((r) => { stile.addEventListener('load', r); stile.addEventListener('error', r); setTimeout(r, 1500) })
-  document.head.append(stile)
-  await arrivato
-}
+await Promise.all([
+  caricaFoglio(new URL('./conversazione.css', import.meta.url)),
+  caricaFoglio('/messaggi/messaggi.css', { prima: true }),
+])
 const TINTE = { rosso: '#f23f43', verde: '#23a55a', oro: '#f0b232', ambra: '#e67e22', blu: '#5865f2', viola: '#9b59b6', grigio: '#80848e' }
 const TAVOLI = [
   { id: 'roulette', nome: 'Roulette', su: [['rosso', 'rosso', 'rosso'], ['nero', 'nero', 'nero'], ['pari'], ['dispari'], ['basso', '1–18'], ['alto', '19–36']] },

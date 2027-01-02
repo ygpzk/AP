@@ -197,6 +197,85 @@
 }
 .adesso-live .al-device[data-state="disconnected"] img { opacity: .6; filter: grayscale(1); }
 .adesso-live + .activity-extra:not(:empty) { margin-top: 20px; }
+
+/* Un piccolo bollettino dal vivo: carta, timbri e informazioni leggibili. */
+.adesso-live .al-card {
+  border: 1px solid #14201555;
+  box-shadow: inset 0 1px #fffa, inset 0 -2px #15121238,
+    2px 3px 0 #111b1540, 0 11px 22px -12px #0f0b09cc;
+}
+.adesso-live .al-head {
+  padding-bottom: 11px;
+  border-bottom: 1px dashed color-mix(in srgb, currentColor 45%, transparent);
+}
+.adesso-live .al-title { text-shadow: 1px 2px #ffffff42; }
+.adesso-live .al-place {
+  padding: 5px 7px 3px;
+  background: #fffcf2d9;
+  box-shadow: 1px 2px 0 #18251b24;
+}
+.adesso-live .al-pc { rotate: 1deg; font-weight: 600; }
+.adesso-live .al-app__banner {
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 70px;
+  padding-block: 12px;
+  border-inline-start-width: 6px;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--app) 18%, #fffdf4), #fffdf4 68%);
+}
+.adesso-live .al-app__banner::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -20px;
+  top: -60px;
+  width: 140px;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--app) 20%, transparent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 12px color-mix(in srgb, var(--app) 5%, transparent),
+    0 0 0 25px color-mix(in srgb, var(--app) 4%, transparent);
+  pointer-events: none;
+}
+.adesso-live .al-app__logo { width: clamp(42px, 8cqi, 54px); padding: 6px; }
+.adesso-live .al-app__text { display: grid; gap: 3px; min-width: 0; }
+.adesso-live .al-app__eyebrow {
+  font: 700 .625rem/1.1 var(--font-mono, monospace);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: #514d43;
+}
+.adesso-live .al-app__name { overflow-wrap: anywhere; }
+.adesso-live .al-app__time {
+  align-self: center;
+  padding: 6px 7px;
+  background: #ffffffb8;
+  border: 1px solid #211e191c;
+  border-radius: 2px;
+}
+.adesso-live .al-open-app {
+  padding: 4px 8px 4px 4px;
+  background: #fffcf2d9;
+  color: #181914;
+  border: 1px solid #29271424;
+  border-radius: 3px;
+}
+.adesso-live .al-sensors li {
+  background: #fffcf2e8;
+  color: #24231d;
+  border-color: #29271455;
+  box-shadow: 1px 2px #29271420;
+}
+.adesso-live .al-device {
+  min-width: 0;
+  padding: 8px;
+  background: #fffcf2e8;
+  color: #24231d;
+  border: 1px solid #29271424;
+  border-radius: 3px;
+}
+.adesso-live .al-device__name { min-width: 0; overflow-wrap: anywhere; }
+.adesso-live .al-game { box-shadow: 1px 3px 0 #2927142b; }
 @container adesso (min-width: 620px) {
   .adesso-live .al-app:has(.al-open:not([hidden])) { grid-template-columns: minmax(0,1fr) minmax(0,.92fr); gap: 24px; }
   .adesso-live .al-open-apps { gap: 8px 11px; }
@@ -216,3 +295,21 @@
   .adesso-live .al-device .al-sr-only { position: static; clip-path: none; width: auto; height: auto; white-space: normal; }
   .adesso-live .al-device { flex-wrap: wrap; }
 }
+
+/* Stati del widget Adesso: attesa, vecchio dato, non raggiungibile. */
+.adesso-live .al-stato {
+  margin: 0 0 10px;
+  padding: 6px 10px;
+  border: 1px dashed color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: 6px;
+  background: #fffcf2c7;
+  color: #4a4638;
+  font: 600 12px/1.3 var(--font-sans, system-ui, sans-serif);
+}
+.adesso-live .al-stato.is-errore { color: #8f151d; border-color: #8f151d66; background: #fff1ee; }
+.adesso-live .al-stato__riprova { min-height: 28px; margin-left: auto; padding: 3px 9px; font-size: 12px; }
+.adesso-live .al-scheletro { display: grid; gap: 8px; padding: 6px 0 4px; color: #3b372c; }
+.adesso-live .al-scheletro[hidden] { display: none !important; }
+.adesso-live .al-scheletro__righe { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.adesso-live .al-scheletro__righe i { display: block; height: 44px; border-radius: 6px; }
+.adesso-live .al-music-attesa { margin: 0 0 10px; color: #514d43; }

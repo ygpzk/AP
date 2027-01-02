@@ -1,6 +1,7 @@
 import * as pzk from '../giochi/pzk.js'
 import { banner } from '../borsellino/copertina.js'
 import { descriviMossa } from '../telefono/programmi/conto.js'
+import { caricaFoglio } from '../risorse/foglio.js'
 
 const RIDOTTO = matchMedia('(prefers-reduced-motion: reduce)')
 const fmt = pzk.fmt
@@ -26,20 +27,14 @@ const batteria = () => {
   const da = (h >= 19 ? h - 19 : h + 5) / 12
   return { pct: Math.round(2 + 98 * da), carica: true }
 }
-export function prepara(bottone) { banner(bottone, { batteria }); caricaCSS() }
+export function prepara(bottone) { banner(bottone, { batteria }); caricaCSS().catch(() => {}) }
 
 let dlg = null, S = null, aperto = false, ultimoFuoco = null
-let cssPronta = null, scenaMoneta = null, monetaInCorso = false, borsaDati = null, borsaQuando = 0, timer = 0, timerVoce = 0, timerChiudi = 0
+let cssPronta = null, scenaMoneta = null, monetaInCorso = false, occupato = false, borsaDati = null, borsaQuando = 0, timer = 0, timerVoce = 0, timerChiudi = 0
 let mostrato = null, animaSaldo = 0
 
 function caricaCSS() {
-  if (cssPronta) return cssPronta
-  cssPronta = new Promise((ok) => {
-    if (document.querySelector('link[href="/portafoglio/portafoglio.css"]')) return ok()
-    const l = document.createElement('link')
-    l.rel = 'stylesheet'; l.href = '/portafoglio/portafoglio.css'; l.onload = l.onerror = ok
-    document.head.appendChild(l)
-  })
+  if (!cssPronta) cssPronta = caricaFoglio('/portafoglio/portafoglio.css').catch((e) => { cssPronta = null; throw e })
   return cssPronta
 }
 
@@ -160,7 +155,8 @@ function costruisci() {
     puliti: q(dlg, '[data-puliti]'), sporchi: q(dlg, '[data-sporchi]'), tavolo: q(dlg, '[data-tavolo]'), invii: q(dlg, '[data-invii]'),
     tasso: q(dlg, '[data-tasso]'), var: q(dlg, '[data-var]'), grafico: q(dlg, '[data-grafico]'), minmax: q(dlg, '[data-minmax]'), borsaRiga: q(dlg, '[data-borsa-riga]'),
     mosse: q(dlg, '[data-mosse]'), voce: q(dlg, '.pf-voce'), copia: q(dlg, '[data-copia]'), azioni: qa(dlg, '[data-azioni] [data-fai]'),
-    chiudi: q(dlg, '.pf-chiudi'), moneta: q(dlg, '.pf-moneta3d'), scena: q(dlg, '.pf-scena'),
+    chiudi: q(dlg, '.pf-chiudi'), moneta: q(dlg, '.pf-moneta3d'), scena: q(dlg, '.pf-scena'), trascina: q(dlg, '.pf-trascina'),
+    azioneSincronizza: q(dlg, '[data-fai="sincronizza"]'),
   }
   dlg.addEventListener('cancel', (e) => { e.preventDefault(); chiudi() })
   dlg.addEventListener('click', (e) => { if (!e.target.closest('.pf-foglio')) chiudi() })
@@ -267,10 +263,21 @@ async function fai(cosa) {
     return
   }
   if (cosa === 'sincronizza') {
+    if (occupato) return
+    const bottone = S?.azioneSincronizza
+    occupato = true
+    if (bottone) { bottone.disabled = true; bottone.setAttribute('aria-busy', 'true') }
     voce('sincronizzo…')
-    const d = await pzk.sincronizza()
-    if (d?.ok) { voce('conto sincronizzato'); borsa(true) } else voce(d?.errore ?? 'la banca non risponde', true)
-    render()
+    try {
+      const d = await pzk.sincronizza()
+      if (d?.ok) { voce('conto sincronizzato'); borsa(true) } else voce(d?.errore ?? 'la banca non risponde', true)
+    } catch {
+      voce('la banca non risponde: riprova', true)
+    } finally {
+      occupato = false
+      if (bottone?.isConnected) { bottone.disabled = false; bottone.setAttribute('aria-busy', 'false') }
+      render()
+    }
     return
   }
   if (['conto', 'converti', 'invia'].includes(cosa)) {
@@ -321,28 +328,36 @@ function disegnaBorsa() {
 }
 
 let threeP = null
-const three = () => (threeP ??= import('../giochi/roulette/librerie/three.js'))
+const three = () => (threeP ??= import('../giochi/roulette/librerie/three.js').catch((e) => { threeP = null; throw e }))
 
 async function avviaMoneta() {
   if (!S?.moneta || monetaInCorso) return
   monetaInCorso = true
   try {
-    const THREE = await three()
-    await Promise.race([
-      Promise.all([
-        document.fonts.load('400 120px "Bungee"'),
-        document.fonts.load('400 210px "Alfa Slab One"'),
-        document.fonts.load('400 70px "Anton"'),
-        document.fonts.load('400 60px "Permanent Marker"'),
-      ]).catch(() => {}),
-      new Promise((ok) => setTimeout(ok, 1800)),
+    // La moneta statica è già visibile: il 3D arriva quando è pronto, senza bloccare il dialogo.
+    const fontPronti = Promise.all([
+      document.fonts?.load('400 120px "Bungee"'),
+      document.fonts?.load('400 210px "Alfa Slab One"'),
+      document.fonts?.load('400 70px "Anton"'),
+      document.fonts?.load('400 60px "Permanent Marker"'),
+    ]).catch(() => {})
+    const [THREE] = await Promise.all([
+      three(),
+      Promise.race([fontPronti, new Promise((ok) => setTimeout(ok, 180))]),
     ])
     if (!aperto || scenaMoneta) return
     scenaMoneta = moneta3D(THREE, S.moneta)
+    S.scena.classList.add('is-3d')
+    if (S.trascina) S.trascina.textContent = 'trascina la moneta'
     scenaMoneta.avvia()
   } catch (e) {
     console.warn('moneta 3D non disponibile', e)
-    dlg.classList.add('pf--finta')
+    if (aperto && S) {
+      S.scena?.classList.remove('is-3d')
+      dlg?.classList.add('pf--finta')
+      if (S.trascina) S.trascina.textContent = 'moneta statica · 3D non disponibile'
+      voce('moneta 3D non disponibile: resta quella statica')
+    }
   } finally {
     monetaInCorso = false
   }
@@ -594,6 +609,8 @@ export async function apri(sezione = null) {
   const gia = dlg.open
   dlg.classList.remove('chiude')
   dlg.classList.remove('pf--finta')
+  if (S.scena && !scenaMoneta) S.scena.classList.remove('is-3d')
+  if (S.trascina && !scenaMoneta) S.trascina.textContent = 'trascina la moneta'
   if (!gia) {
     ultimoFuoco = document.activeElement
     dlg.showModal()

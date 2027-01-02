@@ -72,3 +72,12 @@
 @media (prefers-reduced-motion: reduce) {
   #panel-studio .lab__card { transition: none; }
 }
+
+/* Scheletri, errore locale e Riprova dello Studio. */
+#panel-studio .lab__errore-blocco { display: grid; gap: 10px; justify-items: start; padding: 8px 0; }
+#panel-studio .lab__riprova { min-height: 34px; padding: 5px 12px; border: 1px solid currentColor; border-radius: 7px; background: transparent; color: var(--pzk-rosso); font: 600 13px/1.2 var(--font-sans, system-ui, sans-serif); cursor: pointer; }
+#panel-studio .lab__riprova:hover, #panel-studio .lab__riprova:focus-visible { background: color-mix(in srgb, currentColor 12%, transparent); }
+#panel-studio .lab__scheletro { display: grid; gap: 8px; padding: 8px 0 4px; color: #5a544c; }
+#panel-studio .lab__scheletro .skeleton-box { aspect-ratio: 16 / 9; width: 100%; max-height: 240px; }
+#panel-studio .lab__card[data-stato="coda"], #panel-studio .lab__card[data-stato="carico"] { pointer-events: none; }
+#panel-studio .studio__stato { padding: 2px 4px 0; }

@@ -71,6 +71,14 @@ const TERRACOTTA = ['#e8853a', '#c96a00', '#8f3d00', '#e8853a']
 const immagine = (id) => esc(immagineVetrina(id))
 const campo = (etichetta, valore, classe = '') => `<div class="lab-pip__campo${classe ? ` ${classe}` : ''}"><small>${esc(etichetta)}</small>${valore}</div>`
 
+// Discord può essere offline anche mentre la vetrina segnala attività reale.
+export function sceneLumacotchi(a) {
+  if (a?.status === 'offline' && (inPrimoPiano(a) || a.track?.isPlaying)) {
+    return sceneDi({ ...a, status: 'online', track: a.track?.isPlaying ? a.track : null })
+  }
+  return sceneDi(a)
+}
+
 function coso(scena, lang, puoStaccare) {
   const tasti = TASTI.map(([id, x]) => {
     const nome = id === 'a' ? t(lang, 'tastoA') : id === 'b' ? t(lang, 'suonoSi') : t(lang, 'tastoC')
@@ -95,7 +103,7 @@ function biglietto(a, lang, puoStaccare) {
   const m = a.track
   const su = inPrimoPiano(a)
   const nome = a.p?.discord_user?.global_name || a.p?.discord_user?.username || 'pzkko'
-  const stato = nomeStato(a.status, lang)
+  const stato = a.status === 'offline' ? 'Discord offline' : nomeStato(a.status, lang)
   const luogo = a.luogo === 'ufficio' ? t(lang, 'ufficio') : a.luogo === 'giro' ? t(lang, 'giro') : ''
 
   let ora = ''
@@ -135,7 +143,7 @@ function biglietto(a, lang, puoStaccare) {
           ${campo(t(lang, 'stato'), `<b class="lab-pip__grosso" data-tono="${esc(tonoStato(a.status))}">${spia(a.status)}${esc(stato)}</b>`)}
           ${luogo ? campo(t(lang, 'luogo'), `<b class="lab-pip__grosso">${esc(luogo)}</b>`) : ''}
         </div>
-        <div class="lab-pip__oggetto">${coso(sceneDi(a)[0], lang, puoStaccare)}</div>
+        <div class="lab-pip__oggetto">${coso(sceneLumacotchi(a)[0], lang, puoStaccare)}</div>
         <div class="lab-pip__resto">
           ${a.custom?.state ? campo(t(lang, 'messaggio'), `<p class="lab-pip__messaggio">${esc(a.custom.state)}</p>`) : ''}
           ${attivita ? campo(t(lang, 'cosaFa'), `<b class="lab-pip__medio">${esc(attivita)}</b>${a.gioco?.details ? `<p class="lab-pip__messaggio">${esc(a.gioco.details)}</p>` : ''}`) : ''}
@@ -169,9 +177,9 @@ export default {
     const supportato = 'documentPictureInPicture' in window
     const audio = suoni()
     let finestra = null, host = null, battitoPip = 0, battito = 0, visibile = false
-    let corrente = api.adesso(), scene = sceneDi(corrente), ultimoHtml = '', scotch = 0
+    let corrente = api.adesso(), scene = sceneLumacotchi(corrente), ultimoHtml = '', scotch = 0
     let timerStacco = 0, timerReazione = 0, muto = false
-    let reazione = null
+    let reazione = null, movimentoVoluto = false
     let tinta = { id: '', g: '' }
     let apre = false, vivo = true, temaOcchio = null
 
@@ -206,7 +214,9 @@ export default {
       if (!px) return
       const s = scenaAdesso()
       if (px.dataset.scena !== s) px.dataset.scena = s
-      dove.querySelector('.lab-pip__coso').dataset.muto = muto ? '1' : '0'
+      const coso = dove.querySelector('.lab-pip__coso')
+      coso.dataset.muto = muto ? '1' : '0'
+      coso.dataset.movimento = movimentoVoluto ? '1' : '0'
       const b = dove.querySelector('[data-tasto="b"]')
       if (b) { b.title = muto ? t(lang, 'suonoNo') : t(lang, 'suonoSi'); b.querySelector('.sr').textContent = b.title }
       for (const g of dove.querySelectorAll('.st-lumaca')) tinta.g ? g.style.setProperty('--st-guscio', tinta.g) : g.style.removeProperty('--st-guscio')
@@ -251,7 +261,7 @@ export default {
 
     const disegna = (a) => {
       corrente = a
-      scene = sceneDi(a)
+      scene = sceneLumacotchi(a)
       const html = biglietto(a, lang, supportato)
       if (html !== ultimoHtml) {
         ultimoHtml = html
@@ -284,13 +294,14 @@ export default {
       }
     }
     function chiama() {
+      movimentoVoluto = true
       const vera = scene[0]
-      if (vera === 'dorme' || vera === 'guscio') { audio.suona(vera === 'dorme' ? 'dorme' : 'no'); scossa(); return }
       audio.suona('bip')
-      reazione = { scena: 'guscio', fino: Date.now() + 1500 }
+      reazione = { scena: vera === 'dorme' || vera === 'guscio' ? 'striscia' : 'guscio', fino: Date.now() + 4000 }
+      scossa()
       for (const d of copie()) sistema(d)
       clearTimeout(timerReazione)
-      timerReazione = setTimeout(() => { reazione = null; for (const d of copie()) sistema(d) }, 1520)
+      timerReazione = setTimeout(() => { reazione = null; for (const d of copie()) sistema(d) }, 4020)
     }
 
     function cicalino(nuovo, zitto = false) {

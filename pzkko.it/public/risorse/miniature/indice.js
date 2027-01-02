@@ -1,6 +1,7 @@
 import * as kit from './strumenti.js'
 import { MEDIA } from '../immagini.js'
 import { inScrollActive, quandoFerma } from '../pausa-scorrimento.js'
+import { caricaFoglio } from '../foglio.js'
 
 const moduli = {'email': 'posta', 'plotter': 'tracciatore', 'pzkmaps': 'mappe', 'synth': 'sintetizzatore', 'trivia': 'domande', 'virtual': 'calcio', 'wrapped': 'riepilogo'}
 const ridotto = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -9,13 +10,6 @@ const vive = new Map()
 let raf = 0, ultimo = 0, fisso = null, avviato = false
 
 const cssUrl = new URL('./miniature.css', import.meta.url).href
-function caricaCss() {
-  if (document.querySelector(`link[href="${cssUrl}"]`)) return
-  const l = document.createElement('link')
-  l.rel = 'stylesheet'
-  l.href = cssUrl
-  document.head.appendChild(l)
-}
 
 const vista = new IntersectionObserver((voci) => {
   for (const v of voci) {
@@ -119,7 +113,7 @@ async function monta(el) {
   if (!chiave || !/^[a-z0-9-]+$/.test(chiave)) return
   el.dataset.miniFatto = '1'
   let crea
-  try { crea = (await import(`./${moduli[chiave] ?? chiave}.js`)).default } catch { return }
+  try { [, crea] = await Promise.all([caricaFoglio(cssUrl), import(`./${moduli[chiave] ?? chiave}.js`).then((m) => m.default)]) } catch { return }
   if (typeof crea !== 'function' || !el.isConnected) return
   const cs = getComputedStyle(el)
   const cv = document.createElement('canvas')
@@ -181,7 +175,6 @@ export function avvia(opz = {}) {
   if (avviato) return
   avviato = true
   if (opz.fisso != null && Number.isFinite(+opz.fisso)) fisso = +opz.fisso
-  caricaCss()
   cerca()
   new MutationObserver((cambi) => {
     for (const c of cambi) for (const n of c.addedNodes) if (n.nodeType === 1) {

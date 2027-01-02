@@ -239,4 +239,14 @@
   .lab-pip *, .lab-pip *::before, .lab-pip *::after,
   #panel-studio .lab-pip__banco, #panel-studio .lab-pip__banco * { animation: none !important; transition: none !important; }
   #panel-studio .lab-pip__banco[data-staccato="1"] .lab-pip__posto { visibility: hidden; }
+  /* L'utente ha scelto di animare il solo schermo premendo "chiama". */
+  :is(#panel-studio, .lab-pip__finestra) .lab-pip__coso[data-movimento="1"] .st-pixel[data-scena="striscia"] { animation: st-px-x 2.6s steps(26, jump-none) infinite, st-px-y 10.4s steps(4, jump-none) infinite !important; }
+  :is(#panel-studio, .lab-pip__finestra) .lab-pip__coso[data-movimento="1"] .st-pixel[data-scena="balla"],
+  :is(#panel-studio, .lab-pip__finestra) .lab-pip__coso[data-movimento="1"] .st-pixel[data-scena="gioca"],
+  :is(#panel-studio, .lab-pip__finestra) .lab-pip__coso[data-movimento="1"] .st-pixel[data-scena="auto"] { animation: st-px-x 1.6s steps(16, jump-none) infinite !important; }
+  :is(#panel-studio, .lab-pip__finestra) .lab-pip__coso[data-movimento="1"] .st-pixel[data-scena="lavora"],
+  :is(#panel-studio, .lab-pip__finestra) .lab-pip__coso[data-movimento="1"] .st-pixel[data-scena="parla"],
+  :is(#panel-studio, .lab-pip__finestra) .lab-pip__coso[data-movimento="1"] .st-pixel[data-scena="mangia"] { animation: st-px-x 2s steps(20, jump-none) infinite !important; }
+  :is(#panel-studio, .lab-pip__finestra) .lab-pip__coso[data-movimento="1"] .st-pixel[data-scena="dorme"],
+  :is(#panel-studio, .lab-pip__finestra) .lab-pip__coso[data-movimento="1"] .st-pixel[data-scena="guscio"] { animation: st-px-x 4s steps(40, jump-none) infinite !important; }
 }

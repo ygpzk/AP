@@ -10,4 +10,4 @@
 .st-pixel[data-scena="guscio"] { background-image: url(guscio.png); background-size: 4000% 100%; animation: st-px-x 4s steps(40, jump-none) infinite; }
 @keyframes st-px-x { from { background-position-x: 0%; } to { background-position-x: 100%; } }
 @keyframes st-px-y { from { background-position-y: 0%; } to { background-position-y: 100%; } }
-@media (prefers-reduced-motion: reduce) { .st-pixel { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .st-pixel:not(.lab-pip__coso[data-movimento="1"] .st-pixel) { animation: none !important; } }

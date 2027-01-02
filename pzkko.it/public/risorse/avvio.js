@@ -8,7 +8,10 @@ import * as chiSono from './chisono.js'
 import { monta as montaAdesso } from './adesso-dal-vivo.js'
 import { provare } from './provare.js'
 import { avvia as avviaMiniature } from './miniature/indice.js'
+import { creaStato, MIN_VISIBILE_MS } from './stato-ui.js'
+import { installaFallbackImmagini } from './media-fallback.js'
 avviaMiniature()
+installaFallbackImmagini()
 
 const $ = (s, r = document) => r.querySelector(s)
 const $$ = (s, r = document) => [...r.querySelectorAll(s)]
@@ -171,13 +174,117 @@ function statusSvg(st) {
   const ring = 'var(--ring)'
   return `<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="${ring}"/><circle cx="15" cy="15" r="10" fill="${STATUS_COLOR[st] ?? STATUS_COLOR.offline}"/>${st === 'idle' ? `<circle cx="10.5" cy="10.5" r="6.5" fill="${ring}"/>` : ''}${st === 'dnd' ? `<rect x="8.5" y="13" width="13" height="4" rx="2" fill="${ring}"/>` : ''}${st === 'offline' ? `<circle cx="15" cy="15" r="4.5" fill="${ring}"/>` : ''}</svg>`
 }
-let toastTimer
-function toast(msg) {
+const CARICAMENTO = {
+  it: {
+    apro: 'Apro…', riprova: 'Riprova',
+    erroreApri: 'Non si è aperto: controlla la connessione e riprova.',
+    caricoChat: 'Carico la chat…', erroreChat: 'La chat non si è caricata. Controlla la connessione e riprova.',
+    caricoStudio: 'Accendo lo studio…', erroreStudio: 'Lo studio non si è acceso. Controlla la connessione e riprova.',
+    caricoWidget: 'Carico i widget di Discord…', erroreWidget: 'I widget di Discord non si sono caricati.',
+    caricoRiquadro: 'Carico il riquadro…', erroreRiquadro: 'Il riquadro non si è caricato.',
+    caricoLingua: 'Carico la lingua…', linguaErrore: 'Non riesco a caricare questa lingua.',
+    nessunRisultato: (q) => `Nessun risultato per «${q}»`, svuota: 'Svuota',
+    risultati: (n) => (n === 1 ? '1 risultato' : `${n} risultati`),
+    riproduci: 'Riproduci', caricoApp: 'Carico la pagina…', aproPortafoglio: 'Apro il portafoglio…',
+  },
+  en: {
+    apro: 'Opening…', riprova: 'Try again',
+    erroreApri: 'It did not open: check your connection and try again.',
+    caricoChat: 'Loading chat…', erroreChat: 'Chat did not load. Check your connection and try again.',
+    caricoStudio: 'Waking the studio up…', erroreStudio: 'The studio did not start. Check your connection and try again.',
+    caricoWidget: 'Loading Discord widgets…', erroreWidget: 'Discord widgets did not load.',
+    caricoRiquadro: 'Loading this card…', erroreRiquadro: 'This card did not load.',
+    caricoLingua: 'Loading language…', linguaErrore: 'I could not load this language.',
+    nessunRisultato: (q) => `No results for “${q}”`, svuota: 'Clear',
+    risultati: (n) => (n === 1 ? '1 result' : `${n} results`),
+    riproduci: 'Play', caricoApp: 'Loading page…', aproPortafoglio: 'Opening wallet…',
+  },
+}
+const car = () => CARICAMENTO[lang] || CARICAMENTO.en
+
+let toastTimer, toastAzione = null
+function nascondiToast() {
   const el = $('#toast')
-  el.innerHTML = `<b aria-hidden="true">✓</b><span>${esc(msg)}</span>`
+  el?.classList.remove('is-on', 'is-errore')
+  toastAzione = null
+}
+function toast(msg, { errore = false, azione = null, durata = null } = {}) {
+  const el = $('#toast')
+  if (!el) return
+  el.innerHTML = `<b aria-hidden="true">${errore ? '!' : '✓'}</b><span>${esc(msg)}</span>${azione ? `<button type="button" class="toast__azione" data-toast-azione>${esc(azione.etichetta)}</button>` : ''}`
+  el.classList.toggle('is-errore', errore)
+  toastAzione = azione?.onClick || null
   el.classList.add('is-on')
   clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => el.classList.remove('is-on'), 1700)
+  toastTimer = setTimeout(nascondiToast, durata ?? (errore ? (azione ? 9000 : 3200) : 1700))
+}
+function toastErrore(msg, riprova, etichetta = car().riprova) {
+  toast(msg, { errore: true, azione: typeof riprova === 'function' ? { etichetta, onClick: riprova } : null })
+}
+$('#toast')?.addEventListener('click', (e) => {
+  if (!e.target.closest('[data-toast-azione]')) return
+  const f = toastAzione
+  nascondiToast()
+  f?.()
+})
+
+// Anteprima minima solo se l'apertura supera ~150 ms; il pulsante resta subito "Apro…".
+let attesaVoloEl = null, attesaVoloTimer = 0
+function fermaAttesaVolo() {
+  clearTimeout(attesaVoloTimer)
+  attesaVoloEl?.classList.remove('is-on')
+}
+function mostraAttesaVolo(testo) {
+  clearTimeout(attesaVoloTimer)
+  attesaVoloTimer = setTimeout(() => {
+    if (!attesaVoloEl) {
+      attesaVoloEl = document.createElement('div')
+      attesaVoloEl.id = 'attesa-volo'
+      attesaVoloEl.className = 'attesa-volo'
+      attesaVoloEl.setAttribute('role', 'status')
+      attesaVoloEl.setAttribute('aria-live', 'polite')
+      document.body.append(attesaVoloEl)
+    }
+    attesaVoloEl.textContent = testo
+    attesaVoloEl.classList.add('is-on')
+  }, MIN_VISIBILE_MS)
+}
+function segnaAzione(trigger, testo = car().apro) {
+  const bersaglio = trigger instanceof Element ? trigger : null
+  const controllo = bersaglio?.closest?.('button, a, [role="button"]') || null
+  const nodo = controllo || bersaglio
+  let salvato = null
+  if (nodo) {
+    salvato = {
+      html: controllo ? controllo.innerHTML : null,
+      busy: nodo.getAttribute('aria-busy'),
+      disabilitato: controllo && 'disabled' in controllo ? controllo.disabled : null,
+      attesa: nodo.classList.contains('is-attesa'),
+    }
+    nodo.classList.add('is-attesa')
+    nodo.setAttribute('aria-busy', 'true')
+    if (controllo) {
+      if ('disabled' in controllo) controllo.disabled = true
+      controllo.innerHTML = `<span class="loading-status is-attesa" role="status" aria-live="polite">${esc(testo)}</span>`
+    }
+  }
+  mostraAttesaVolo(testo)
+  let finito = false
+  return {
+    fine() {
+      if (finito) return
+      finito = true
+      fermaAttesaVolo()
+      if (!nodo?.isConnected || !salvato) return
+      nodo.classList.toggle('is-attesa', salvato.attesa)
+      if (salvato.busy == null) nodo.removeAttribute('aria-busy')
+      else nodo.setAttribute('aria-busy', salvato.busy)
+      if (controllo) {
+        controllo.innerHTML = salvato.html
+        if ('disabled' in controllo) controllo.disabled = salvato.disabilitato
+      }
+    },
+  }
 }
 async function copy(text) {
   try { await navigator.clipboard.writeText(text) } catch {
@@ -504,7 +611,7 @@ function daProvare(n = 4, tranne = []) {
   return APPS.filter((p) => !tranne.includes(p.key)).sort((a, b) => peso(a) - peso(b)).slice(0, n)
 }
 const verbo = (p) => (p.kind === 'game' ? ui().play : ui().open)
-function lancia(target, titolo = '') { if (target.startsWith('qui:')) return openHere(target.slice(4)); openApp(target, titolo) }
+function lancia(target, titolo = '', trigger = null) { if (target.startsWith('qui:')) return openHere(target.slice(4), { trigger }); return openApp(target, titolo, trigger) }
 const stampHtml = (p, s) => (provata(p, s) ? `<span class="timbro timbro--fatto">${esc(spot().provata)} ✓</span>` : isNew(p) ? `<span class="timbro timbro--nuovo">${esc(spot().nuovo)}</span>` : '')
 function flyerHtml(p, i = 0, { s = provate(), cls = '' } = {}) {
   const [label, href] = p.play[0]
@@ -676,6 +783,27 @@ $('#tabs').addEventListener('keydown', (e) => {
 })
 
 let stopBoardActivity = null
+function montaRiquadro(host, percorso, monta, errore) {
+  if (!host?.isConnected) return
+  host.setAttribute('aria-busy', 'true')
+  const seq = (host.__caricoSeq = (host.__caricoSeq || 0) + 1)
+  import(percorso).then((mod) => {
+    if (!host.isConnected || host.__caricoSeq !== seq) return
+    host.removeAttribute('aria-busy')
+    monta(mod)
+  }).catch((e) => {
+    console.error(e)
+    if (!host.isConnected || host.__caricoSeq !== seq) return
+    host.removeAttribute('aria-busy')
+    host.innerHTML = `<p class="loading-status is-errore" role="alert">${esc(errore)}</p><button type="button" class="loading-status__azione" data-riprova-riquadro>${esc(car().riprova)}</button>`
+    const b = $('[data-riprova-riquadro]', host)
+    b?.addEventListener('click', () => {
+      host.innerHTML = `<p class="loading-status is-attesa" role="status" aria-live="polite">${esc(car().caricoRiquadro)}</p>`
+      montaRiquadro(host, percorso, monta, errore)
+    })
+    b?.focus({ preventScroll: true })
+  })
+}
 function renderBoard() {
   const u = ui()
   const feat = PROJECTS.find((p) => p.featured && MEDIA[p.key]) || PROJECTS.find((p) => MEDIA[p.key]) || PROJECTS[0], tx = projText(feat.key)
@@ -709,23 +837,30 @@ function renderBoard() {
   $('[data-zero-slot]', root)?.append(zeroButton())
   wireMedia(root)
   const dw = $('#discord-widgets', root)
-  if (dw) import('./riquadri-discord.js').then((m) => {
-    if (!dw.isConnected) return
-    discordWidgets = m.monta(dw, { widgets: () => profile.widgets, lang: () => lang, api: CONFIG.gamesApi, fallback: GAMES, store, esc })
-  }).catch((e) => console.error(e))
+  if (dw) {
+    dw.innerHTML = `<p class="loading-status is-attesa" role="status" aria-live="polite">${esc(car().caricoWidget)}</p>`
+    montaRiquadro(dw, './riquadri-discord.js', (m) => {
+      discordWidgets = m.monta(dw, { widgets: () => profile.widgets, lang: () => lang, api: CONFIG.gamesApi, fallback: GAMES, store, esc })
+    }, car().erroreWidget)
+  }
   provare.monta($('#annunci', root), { APPS, provate, provata, isNew, appDi, seme, flyerHtml, tesseraHtml, spot, esc, reduced, canHover, heavy, occupato, attivo: () => activeTab === 'board', I })
   const nw = $('#now-widget', root)
   stopBoardActivity?.()
   stopBoardActivity = montaAdesso(nw, activityOptions('board'))
   const ig = $('#ig-card', root)
-  if (ig) import('./instagram.js').then((m) => m.monta(ig, { lang })).catch((e) => console.error(e))
+  if (ig) montaRiquadro(ig, './instagram.js', (m) => m.monta(ig, { lang }), car().erroreRiquadro)
   const chi = $('#chi-sono', root)
   if (chi) chiSono.monta(chi, { lang, titolo: u.aboutTitle, bio: u.aboutText, stati: t().status, stato: presence?.discord_status })
   const tt = $('#tt-card', root)
-  if (tt) import('./tiktok.js').then((m) => m.monta(tt, { lang })).catch((e) => console.error(e))
+  if (tt) montaRiquadro(tt, './tiktok.js', (m) => m.monta(tt, { lang }), car().erroreRiquadro)
   const st = $('#tools-card', root)
   if (st) import('./strumenti.js').then((m) => { if (st.isConnected) m.monta(st, { lang, titolo: u.tools, brand, luogo: (l) => vtx().luogo[l] || '', vai: (k) => { toolFilter = k; filter = 'all'; showTab('projects', { focus: true }) } }) })
-    .catch((e) => { console.error(e); st.innerHTML = `<div class="widget"><div class="widget__h"><span>${esc(u.tools)}</span></div>${rolesHtml(TOOLS)}</div>` })
+    .catch((e) => {
+      console.error(e)
+      if (!st.isConnected) return
+      st.innerHTML = `<div class="widget"><div class="widget__h"><span>${esc(u.tools)}</span></div>${rolesHtml(TOOLS)}<p class="loading-status is-errore" role="alert">${esc(car().erroreRiquadro)}</p><button type="button" class="loading-status__azione" data-riprova-board>${esc(car().riprova)}</button></div>`
+      $('[data-riprova-board]', st)?.addEventListener('click', () => renderBoard())
+    })
 }
 function projectCard(p, i, s = provate()) {
   const u = ui(), tx = projText(p.key)
@@ -793,18 +928,59 @@ function renderSocial() {
   $('#panel-social').innerHTML = `<div class="sgrid sgrid--pzkko">${SOCIALS.map(row).join('')}</div>
     ${personale ? `<p class="sgrid__title">${esc(cap({ it: 'Personale', en: 'Personal' }))}</p><div class="sgrid sgrid--personale">${personale}</div>` : ''}`
 }
-let chatMounted = false
+let chatMounted = false, chatSeq = 0
+function scheletroChat() {
+  return `<div class="dc dc--attesa" aria-hidden="true" inert><div class="dc__scheletro"><span class="skeleton skeleton-line skeleton-line--breve"></span><span class="skeleton skeleton-line"></span><span class="skeleton skeleton-line skeleton-line--media"></span><div class="dc__scheletro-righe"><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i></div></div></div>`
+}
+function erroreChat(root) {
+  root.removeAttribute('aria-busy')
+  root.innerHTML = `<div class="widget dc-errore"><p class="lab__errore" role="alert">${esc(car().erroreChat)}</p><button type="button" class="loading-status__azione" data-riprova-chat>${esc(car().riprova)}</button></div>`
+  const b = $('[data-riprova-chat]', root)
+  b?.addEventListener('click', () => { chatMounted = false; renderChat() })
+  b?.focus({ preventScroll: true })
+}
 function renderChat() {
   if (chatMounted) return
   chatMounted = true
+  const seq = ++chatSeq
   const root = $('#panel-chat')
-  root.innerHTML = '<div class="dc dc--attesa"><div class="dc__scrive"><i></i><i></i><i></i></div></div>'
-  if (!$('link[data-chat-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/messaggi/messaggi.css'; l.dataset.chatCss = '1'; document.head.prepend(l) }
-  import('./conversazione.js').then((m) => m.monta(root, { qui: openHere })).catch((e) => { console.error(e); chatMounted = false; root.innerHTML = `<p class="fine">${esc(ui().nothing)}</p>` })
+  if (!root) { chatMounted = false; return }
+  root.setAttribute('aria-busy', 'true')
+  root.innerHTML = `<p class="loading-status dc__stato is-attesa" role="status" aria-live="polite">${esc(car().caricoChat)}</p>${scheletroChat()}`
+  import('./conversazione.js').then((m) => {
+    if (seq !== chatSeq || !root.isConnected) return
+    m.monta(root, { qui: openHere })
+    root.setAttribute('aria-busy', 'false')
+  }).catch((e) => {
+    console.error(e)
+    if (seq !== chatSeq) return
+    chatMounted = false
+    erroreChat(root)
+  })
 }
 let studioMounted = false, studioLang = null, studioMod = null, studioSeq = 0
-function renderStudio() {
-  if (studioMounted && studioLang === lang) return
+function scheletroStudio() {
+  return `<div class="lab lab--scheletro" aria-hidden="true" inert>
+    <header class="lab__testa">
+      <div class="lab__h"><span class="skeleton skeleton-line skeleton-line--breve"></span><span class="skeleton skeleton-line skeleton-line--media"></span></div>
+      <span class="skeleton skeleton-line skeleton-line--media"></span>
+      <span class="skeleton skeleton-line"></span>
+    </header>
+    <div class="lab__grid">${Array.from({ length: 4 }, () => `<div class="lab__card lab__card--scheletro"><span class="skeleton skeleton-line skeleton-line--breve"></span><span class="skeleton skeleton-line skeleton-line--media"></span><span class="skeleton skeleton-box"></span></div>`).join('')}</div>
+  </div>`
+}
+function erroreStudio(root, seq) {
+  studioMounted = false
+  studioLang = null
+  studioMod = null
+  root.removeAttribute('aria-busy')
+  root.innerHTML = `<div class="widget lab__errore-blocco"><p class="lab__errore" role="alert">${esc(car().erroreStudio)}</p><button type="button" class="lab__riprova loading-status__azione" data-riprova-studio>${esc(car().riprova)}</button></div>`
+  const b = $('[data-riprova-studio]', root)
+  b?.addEventListener('click', () => { if (seq === studioSeq) renderStudio(true) })
+  b?.focus({ preventScroll: true })
+}
+function renderStudio(riprova = false) {
+  if (studioMounted && studioLang === lang && !riprova) return
   const root = $('#panel-studio')
   if (!root) return
   const seq = ++studioSeq
@@ -812,11 +988,11 @@ function renderStudio() {
   studioMod = null
   studioMounted = true
   studioLang = lang
-  root.innerHTML = `<div class="widget"><p class="cm-loading">${esc(cap({ it: 'Accendo lo studio…', en: 'Waking the studio up…' }))}</p></div>`
-  if (!$('link[data-studio-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/risorse/studio/studio.css'; l.dataset.studioCss = '1'; document.head.append(l) }
+  root.setAttribute('aria-busy', 'true')
+  root.innerHTML = `<p class="loading-status studio__stato is-attesa" role="status" aria-live="polite">${esc(car().caricoStudio)}</p>${scheletroStudio()}`
   import('./studio/indice.js').then((m) => {
     if (seq !== studioSeq) return
-    studioMod = m.monta(root, {
+    const istanza = m.monta(root, {
       lang,
       presence: () => presence,
       onPresence: (f) => {
@@ -827,12 +1003,16 @@ function renderStudio() {
       open: (key) => openProject(key),
       toast,
     })
+    studioMod = istanza
+    return Promise.resolve(istanza?.pronto)
+  }).then(() => {
+    if (seq !== studioSeq) return
+    root.setAttribute('aria-busy', 'false')
   }).catch((e) => {
     console.error(e)
     if (seq !== studioSeq) return
-    studioMounted = false
-    studioLang = null
-    root.innerHTML = `<div class="widget"><p class="lab__errore">${esc(cap({ it: 'Lo studio non si è acceso. Riprova a ricaricare.', en: 'The studio did not start. Try reloading.' }))}</p></div>`
+    try { studioMod?.distruggi?.() } catch {}
+    erroreStudio(root, seq)
   })
 }
 function renderPanel() {
@@ -845,7 +1025,7 @@ function renderPanel() {
 }
 document.addEventListener('click', (e) => {
   const ap = e.target.closest('[data-app]')
-  if (ap && !ap.closest('dialog')) { lancia(ap.dataset.app, ap.dataset.appTitle); return }
+  if (ap && !ap.closest('dialog')) { lancia(ap.dataset.app, ap.dataset.appTitle, ap); return }
   const o = e.target.closest('[data-open]')
   if (o) { openProject(o.dataset.open, { from: o.classList.contains('media') ? o : o.closest('.pcard, .hero')?.querySelector('.media') }); return }
   const g = e.target.closest('[data-goto]')
@@ -854,7 +1034,13 @@ document.addEventListener('click', (e) => {
   if (f && f.dataset.filter !== filter) { filter = f.dataset.filter; swap(renderProjects); return }
   if (e.target.closest('[data-tool-off]')) { toolFilter = null; swap(renderProjects) }
 })
-document.addEventListener('pzkko-apri', (e) => { const a = e.detail?.app; if (typeof a !== 'string' || !/^(qui:[a-z:]+|\/[a-z])/.test(a)) return; e.preventDefault(); lancia(a) })
+document.addEventListener('pzkko-apri', (e) => {
+  const a = e.detail?.app
+  if (typeof a !== 'string' || !/^(qui:[a-z:]+|\/[a-z])/.test(a)) return
+  e.preventDefault()
+  const origine = e.detail?.origine instanceof Element ? e.detail.origine : (e.target instanceof Element ? e.target : null)
+  lancia(a, e.detail?.titolo || '', origine)
+})
 
 let modal = null
 function openProject(key, { from = null, push = true } = {}) {
@@ -880,7 +1066,7 @@ function openProject(key, { from = null, push = true } = {}) {
       </div>
       ${slides.length ? `<div class="pv__stage">
         <div class="pv__strip" data-strip tabindex="0" aria-label="${esc(`${slides.length} ${u.shots}`)}">${slides.map((s, i) => `<div class="pv__slide" style="--img:url('${esc(s.img)}')">${s.video
-          ? `<video src="${esc(s.video.src)}" poster="${esc(s.img)}" muted loop playsinline ${reduced ? 'controls' : 'autoplay'} disableremoteplayback></video>`
+          ? `<video src="${esc(s.video.src)}" poster="${esc(s.img)}" muted loop playsinline ${reduced ? 'controls' : 'autoplay'} disableremoteplayback></video><button type="button" class="pv__play" data-video-play hidden>${I.play.replace('width="12" height="12"', 'width="16" height="16"')} ${esc(car().riproduci)}</button>`
           : `<img src="${esc(s.img)}" alt="${esc(cap(s.cap) || `${p.title} ${i + 1}`)}" ${s.w ? `width="${s.w}" height="${s.h}"` : ''} ${i > 1 ? 'loading="lazy"' : ''} decoding="async" draggable="false">`}</div>`).join('')}</div>
         ${slides.length > 1 ? `<button type="button" class="pv__nav pv__nav--prev" data-step="-1" aria-label="${esc(u.prev)}">${I.left}</button><button type="button" class="pv__nav pv__nav--next" data-step="1" aria-label="${esc(u.next)}">${I.right}</button>` : ''}
         <div class="pv__cap" data-cap></div>
@@ -918,8 +1104,14 @@ function openProject(key, { from = null, push = true } = {}) {
     if (capEl) capEl.innerHTML = `<b>${i + 1} / ${slides.length}</b>${esc(s.video ? u.video : cap(s.cap))}`
     const prev = $('.pv__nav--prev', root), next = $('.pv__nav--next', root)
     if (prev) { prev.disabled = i === 0; next.disabled = i === slides.length - 1 }
-    const v = $('video', root)
-    if (v && !reduced) slides[i].video ? v.play().catch(() => {}) : v.pause()
+    const v = $('video', root), play = $('[data-video-play]', root)
+    if (play) play.hidden = true
+    if (v && !reduced) {
+      if (slides[i].video) {
+        const prova = v.play()
+        if (prova?.catch) prova.catch(() => { if (index === i && play) play.hidden = false })
+      } else v.pause()
+    }
   }
   const go = (i) => strip?.scrollTo({ left: Math.max(0, Math.min(slides.length - 1, i)) * strip.clientWidth, behavior: reduced ? 'auto' : 'smooth' })
   strip?.addEventListener('scroll', () => setIndex(Math.round(strip.scrollLeft / Math.max(1, strip.clientWidth))), { passive: true })
@@ -930,8 +1122,17 @@ function openProject(key, { from = null, push = true } = {}) {
     if (d) return go(+d.dataset.go)
     const s = e.target.closest('[data-step]')
     if (s) return go(index + +s.dataset.step)
+    const play = e.target.closest('[data-video-play]')
+    if (play) {
+      const v = $('video', root)
+      v?.play().then(() => { play.hidden = true }).catch(() => {})
+      return
+    }
     const v = e.target.closest('video')
-    if (v && !v.controls) v.paused ? v.play().catch(() => {}) : v.pause()
+    if (v && !v.controls) {
+      if (v.paused) { const b = $('[data-video-play]', root); v.play().then(() => { if (b) b.hidden = true }).catch(() => {}) }
+      else { v.pause(); const b = $('[data-video-play]', root); if (b) b.hidden = false }
+    }
   })
   root.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { e.preventDefault(); closeProject() }
@@ -952,6 +1153,7 @@ function openProject(key, { from = null, push = true } = {}) {
     document.body.appendChild(root)
     document.documentElement.style.overflow = 'hidden'
     setIndex(0)
+    $('.pv__panel', root).focus({ preventScroll: true })
   }
   const stage = $('.pv__stage', root)
   const fromOk = from && stage && from.getBoundingClientRect().bottom > 0 && from.getBoundingClientRect().top < innerHeight
@@ -991,7 +1193,7 @@ function zeroButton() {
   b.className = 'chat-tasto zero'
   b.setAttribute('aria-label', 'PZK Zero')
   b.innerHTML = '<img src="/art/zero/zero-piccolo.webp" alt="" width="1344" height="776" decoding="async" draggable="false"><span class="ct-lcd" aria-hidden="true"></span><span class="ct-led" aria-hidden="true"></span>'
-  b.addEventListener('click', () => openHere('zero'))
+  b.addEventListener('click', () => openHere('zero', { trigger: b }))
   const idle = window.requestIdleCallback ?? ((f) => setTimeout(f, 600))
   idle(() => {
     import('/messaggi/messaggi.js').then((c) => c.prepara(b)).catch((e) => console.warn('cercapersone non acceso', e))
@@ -999,23 +1201,30 @@ function zeroButton() {
   }, { timeout: 2500 })
   return b
 }
-function openHere(what, { app = null, comando = null } = {}) {
+function openHere(what, { app = null, comando = null, trigger = null } = {}) {
   closeMenus(); closeSearch(); togliVolantino(true)
   for (const el of $$('.media.is-playing')) stopMedia(el)
   const target = `qui:${what}`, prima = $$('dialog[open]'), tranne = appDi(target)
   segna(target)
-  const poi = () => dopoChiusura(prima, tranne, target)
   if (what === 'chat') { if (modal) closeProject(); showTab('chat', { focus: true }); return Promise.resolve() }
-  if (TAVOLI.includes(what)) return import(`/giochi/${what}/gioco.js`).then((m) => m.apri()).then(poi).catch((e) => { console.error(e); toast(ui().nothing) })
-  if (what === 'app' || what.startsWith('app:')) return import('/telefono/schermo.js').then((m) => m.apri(what.slice(4) || app)).then(poi).catch((e) => { console.error(e); toast(ui().nothing) })
+  const azione = segnaAzione(trigger, car().apro)
+  const fallito = (e) => {
+    console.error(e)
+    azione.fine()
+    toastErrore(car().erroreApri, () => openHere(what, { app, comando }))
+  }
+  const riuscito = () => { azione.fine(); return dopoChiusura(prima, tranne, target) }
+  if (TAVOLI.includes(what)) return import(`/giochi/${what}/gioco.js`).then((m) => m.apri()).then(riuscito).catch(fallito)
+  if (what === 'app' || what.startsWith('app:')) return import('/telefono/schermo.js').then((m) => m.apri(what.slice(4) || app)).then(riuscito).catch(fallito)
   const da = zeroBtn?.isConnected && activeTab === 'board' && !modal ? zeroBtn : null
-  return import('/telefono/telefono.js').then((t) => t.apri(app, { ...(da && { da }), ...(comando && { comando }) })).then(poi).catch((e) => { console.error(e); toast(ui().nothing) })
+  return import('/telefono/telefono.js').then((t) => t.apri(app, { ...(da && { da }), ...(comando && { comando }) })).then(riuscito).catch(fallito)
 }
 
 let appWin = null
-function openApp(href, title = '') {
+function openApp(href, title = '', trigger = null) {
   if (!/^\/[a-z]/.test(href) || appWin) return
   closeMenus(); closeSearch(); togliVolantino(true)
+  const azione = segnaAzione(trigger, car().apro)
   segna(href)
   for (const el of $$('.media.is-playing')) stopMedia(el)
   $('.pv video')?.pause()
@@ -1024,24 +1233,59 @@ function openApp(href, title = '') {
   box.setAttribute('role', 'dialog')
   box.setAttribute('aria-modal', 'true')
   box.setAttribute('aria-label', title)
+  box.setAttribute('aria-busy', 'true')
   const permessi = /^\/frontiera(?:\/|$)/.test(href)
     ? 'fullscreen; autoplay; gamepad; clipboard-write; camera; microphone; midi; xr-spatial-tracking'
     : 'fullscreen; autoplay; gamepad; clipboard-write'
   box.innerHTML = `<div class="app__bar"><i class="pz-nastro" aria-hidden="true"></i><b>${esc(title)}</b><span class="app__sub">pzkko.it${esc(href.split('?')[0])}</span>
       <a class="pz-ico" href="${esc(href)}" target="_blank" rel="noopener noreferrer" title="${esc(u.open)}" aria-label="${esc(u.open)}">${I.ext.replace('width="14" height="14"', 'width="20" height="20"')}</a>
       <button type="button" class="pz-x" data-close title="${esc(u.close)}" aria-label="${esc(u.close)}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 8l18 17M25 7L8 25"/></svg></button></div>
+    <p class="app__carico loading-status is-attesa" role="status" aria-live="polite">${esc(car().caricoApp)}</p>
     <iframe class="app__frame" src="${esc(href)}" title="${esc(title)}" allow="${permessi}"></iframe>`
+  const iframe = $('iframe', box), carico = $('.app__carico', box)
+  const statoCarico = creaStato(carico, { occupato: box })
+  let pronto = false, scaduto = 0, fuocoRiprova = 0
+  const pulisci = () => { clearTimeout(scaduto); scaduto = 0; clearTimeout(fuocoRiprova); fuocoRiprova = 0 }
+  const riprovaCarico = () => {
+    if (appWin?.box !== box) return
+    pronto = false
+    pulisci()
+    statoCarico.attesa(car().caricoApp)
+    scaduto = setTimeout(segnaErrore, 15000)
+    iframe.src = href
+    iframe.focus()
+  }
+  const segnaPronto = () => {
+    if (appWin?.box !== box || pronto) return
+    pronto = true
+    pulisci()
+    statoCarico.pronto('')
+  }
+  const segnaErrore = () => {
+    if (appWin?.box !== box || pronto) return
+    pulisci()
+    statoCarico.errore(car().erroreApri, { azione: { etichetta: car().riprova, onClick: riprovaCarico } })
+    fuocoRiprova = setTimeout(() => {
+      if (appWin?.box === box && !pronto) $('.loading-status__azione', carico)?.focus({ preventScroll: true })
+    }, MIN_VISIBILE_MS + 30)
+  }
+  statoCarico.attesa(car().caricoApp)
+  iframe.addEventListener('load', segnaPronto)
+  iframe.addEventListener('error', segnaErrore)
+  scaduto = setTimeout(segnaErrore, 15000)
   box.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) closeApp() })
   history.pushState({ app: href }, '')
   document.body.appendChild(box)
   document.documentElement.style.overflow = 'hidden'
-  appWin = { box, last: document.activeElement, href }
+  appWin = { box, last: document.activeElement, href, annulla: pulisci }
+  azione.fine()
   requestAnimationFrame(() => box.classList.add('is-on'))
-  $('iframe', box).focus()
+  iframe.focus()
 }
 function closeApp({ pop = true } = {}) {
   if (!appWin) return
-  const { box, last, href } = appWin
+  const { box, last, href, annulla } = appWin
+  annulla?.()
   appWin = null
   box.classList.remove('is-on')
   setTimeout(() => { box.parentNode?.removeChild(box); if (!modal && !appWin) document.documentElement.style.overflow = '' }, 200)
@@ -1069,8 +1313,14 @@ addEventListener('hashchange', route)
 addEventListener('popstate', route)
 
 let openMenu = null
+function riposizionaMenu(el, btn) {
+  if (!el || !btn) return
+  const r = btn.getBoundingClientRect()
+  el.style.top = `${Math.max(8, Math.min(r.bottom + 8, innerHeight - el.offsetHeight - 8))}px`
+  el.style.left = `${Math.max(8, Math.min(innerWidth - el.offsetWidth - 8, r.right - el.offsetWidth))}px`
+}
 function closeMenus() { if (openMenu) { const m = openMenu; openMenu = null; m.el.classList.add('is-hidden'); m.btn.setAttribute('aria-expanded', 'false'); setTimeout(() => m.el.remove(), 130) } }
-function showMenu(btn, html, onPick) {
+function showMenu(btn, html, onPick, { onAzione, restaAperto = false } = {}) {
   if (openMenu?.btn === btn) { closeMenus(); return }
   closeMenus()
   const el = document.createElement('div')
@@ -1078,20 +1328,37 @@ function showMenu(btn, html, onPick) {
   el.setAttribute('role', 'menu')
   el.innerHTML = html
   document.body.appendChild(el)
-  const r = btn.getBoundingClientRect()
-  el.style.top = `${Math.min(r.bottom + 8, innerHeight - el.offsetHeight - 8)}px`
-  el.style.left = `${Math.max(8, Math.min(innerWidth - el.offsetWidth - 8, r.right - el.offsetWidth))}px`
+  riposizionaMenu(el, btn)
   btn.setAttribute('aria-expanded', 'true')
   openMenu = { el, btn }
   requestAnimationFrame(() => el.classList.remove('is-hidden'))
-  const items = $$('[role=menuitem]', el)
-  items[0]?.focus({ preventScroll: true })
-  el.addEventListener('click', (e) => { const it = e.target.closest('[role=menuitem]'); if (it) { closeMenus(); onPick(it.dataset.v); btn.focus({ preventScroll: true }) } })
+  $$('[role=menuitem]', el)[0]?.focus({ preventScroll: true })
+  let inCorso = false
+  el.addEventListener('click', async (e) => {
+    const az = e.target.closest('[data-menu-azione]')
+    if (az) { if (!inCorso) onAzione?.(az.dataset.menuAzione, el, btn, az); return }
+    const it = e.target.closest('[role=menuitem]')
+    if (!it || inCorso || it.getAttribute('aria-disabled') === 'true') return
+    if (!restaAperto) {
+      if (openMenu?.el === el) closeMenus()
+      btn.focus({ preventScroll: true })
+      try {
+        const esito = onPick(it.dataset.v, { item: it, menu: el, btn })
+        if (esito && typeof esito.catch === 'function') esito.catch((err) => console.error(err))
+      } catch (err) { console.error(err) }
+      return
+    }
+    inCorso = true
+    let esito
+    try { esito = await onPick(it.dataset.v, { item: it, menu: el, btn }) } finally { inCorso = false }
+    if (esito !== false) { if (openMenu?.el === el) closeMenus(); btn.focus({ preventScroll: true }) }
+  })
   el.addEventListener('keydown', (e) => {
+    const items = $$('[role=menuitem]', el)
     const i = items.indexOf(document.activeElement)
-    if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus() }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus() }
-    else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); closeMenus(); btn.focus() }
+    if (e.key === 'ArrowDown' && i >= 0) { e.preventDefault(); items[(i + 1) % items.length].focus() }
+    else if (e.key === 'ArrowUp' && i >= 0) { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus() }
+    else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); if (openMenu?.el === el) closeMenus(); btn.focus() }
   })
 }
 document.addEventListener('pointerdown', (e) => { if (openMenu && !openMenu.el.contains(e.target) && !openMenu.btn.contains(e.target)) closeMenus() })
@@ -1099,20 +1366,78 @@ addEventListener('resize', closeMenus)
 addEventListener('scroll', closeMenus, { passive: true })
 
 const flag = (f) => `/risorse/bandiere/${f}.png`
-let langSeq = 0
-const setLang = async (v) => {
-  if (!LINGUE.includes(v) || v === lang) return
+let langSeq = 0, langInCorso = false
+const vociLingua = (selezionata = lang) => LANGS.map((l) => `<button role="menuitem" tabindex="-1" data-v="${l.code}" ${l.code === selezionata ? 'aria-selected="true"' : ''}><img src="${flag(l.flag)}" alt="" width="20" height="15"><span>${esc(l.name)}</span>${l.code === selezionata ? `<span class="check">${I.check}</span>` : ''}</button>`).join('')
+const aggiornaMenuLingua = (el, errore = '') => {
+  el.innerHTML = vociLingua() + (errore ? `<div class="menu__stato" role="alert"><span>${esc(errore)}</span><button type="button" class="loading-status__azione" data-menu-azione="riprova-lingua">${esc(car().riprova)}</button></div>` : '')
+  el.removeAttribute('aria-busy')
+  if (openMenu?.el === el) riposizionaMenu(el, openMenu.btn)
+}
+const segnaLinguaInCorso = (item, menu) => {
+  for (const b of $$('[role=menuitem]', menu)) b.setAttribute('aria-disabled', 'true')
+  item.setAttribute('aria-selected', 'true')
+  item.setAttribute('aria-busy', 'true')
+  const check = item.querySelector('.check')
+  if (check) { check.className = 'check--attesa'; check.textContent = '' }
+  menu.setAttribute('aria-busy', 'true')
+  let st = menu.querySelector('.menu__stato')
+  if (!st) { st = document.createElement('p'); st.className = 'menu__stato'; menu.append(st) }
+  st.className = 'menu__stato loading-status is-attesa'
+  st.setAttribute('role', 'status')
+  st.setAttribute('aria-live', 'polite')
+  st.textContent = car().caricoLingua
+  st.hidden = false
+  if (openMenu?.el === menu) riposizionaMenu(menu, openMenu.btn)
+}
+const setLang = async (v, { item = null, menu = null } = {}) => {
+  if (!LINGUE.includes(v) || v === lang) return true
+  if (langInCorso) return false
+  langInCorso = true
   const seq = ++langSeq
-  try { await caricaLingua(v) } catch { return }
-  if (seq !== langSeq) return
-  lang = v
-  store.set(LANG_KEY, v)
-  applyLang()
-  loadCollectibles()
+  let riuscito = false
+  if (item && menu) segnaLinguaInCorso(item, menu)
+  else mostraAttesaVolo(car().caricoLingua)
+  try {
+    await caricaLingua(v)
+    if (seq !== langSeq) return false
+    lang = v
+    store.set(LANG_KEY, v)
+    applyLang()
+    loadCollectibles()
+    riuscito = true
+    return true
+  } catch (e) {
+    console.error(e)
+    if (seq !== langSeq) return false
+    if (menu?.isConnected) {
+      menu.dataset.linguaFallita = v
+      aggiornaMenuLingua(menu, car().linguaErrore)
+      $('[data-menu-azione="riprova-lingua"]', menu)?.focus({ preventScroll: true })
+    } else {
+      toastErrore(car().linguaErrore, () => setLang(v))
+    }
+    return false
+  } finally {
+    langInCorso = false
+    if (!riuscito && (!menu || !item)) fermaAttesaVolo()
+    if (riuscito && menu) menu.removeAttribute('aria-busy')
+  }
 }
 const toggleTheme = () => { theme = theme === 'dark' ? 'light' : 'dark'; if (window.pzkkoTema) window.pzkkoTema.scegli(theme); else store.set(THEME_KEY, theme); swap(applyTheme) }
 window.pzkkoTema?.segui((t) => { theme = t; swap(applyTheme) })
-$('#lang-btn').addEventListener('click', (e) => showMenu(e.currentTarget, LANGS.map((l) => `<button role="menuitem" tabindex="-1" data-v="${l.code}"><img src="${flag(l.flag)}" alt="" width="20" height="15">${esc(l.name)}${l.code === lang ? `<span class="check">${I.check}</span>` : ''}</button>`).join(''), setLang))
+$('#lang-btn').addEventListener('click', (e) => showMenu(e.currentTarget, vociLingua(), setLang, {
+  restaAperto: true,
+  onAzione: async (azione, menu, btn) => {
+    if (azione !== 'riprova-lingua') return
+    const v = menu.dataset.linguaFallita
+    if (!v) return
+    const esito = await setLang(v, { item: $(`[role=menuitem][data-v="${v}"]`, menu), menu, btn })
+    if (esito === true) {
+      if (openMenu?.el === menu) closeMenus()
+      btn.focus({ preventScroll: true })
+    }
+  },
+}))
 $('#more-btn').addEventListener('click', (e) => showMenu(e.currentTarget, `
   <button role="menuitem" tabindex="-1" data-v="user">${I.copy}${esc(ui().copyUser)}</button>
   <button role="menuitem" tabindex="-1" data-v="id">${I.copy}${esc(ui().copyId)}</button><hr>
@@ -1126,6 +1451,28 @@ $('#theme-btn').addEventListener('click', toggleTheme)
 
 let qs = null
 const norm = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+let indiceRicerca = null, indiceChiave = ''
+function chiaveRicerca() {
+  const s = provate()
+  return [lang, theme, account() ? 1 : 0, [...s].sort().join(','), APPS.length, PROJECTS.length, presence ? 1 : 0].join('|')
+}
+function indice() {
+  const k = chiaveRicerca()
+  if (!indiceRicerca || indiceChiave !== k) {
+    indiceChiave = k
+    indiceRicerca = searchItems().map((it) => ({
+      ...it,
+      _cerca: norm(`${it.label} ${it.sub || ''} ${it.words || ''} ${it.group}`),
+      _etichetta: norm(it.label),
+    }))
+  }
+  return indiceRicerca
+}
+function preparaRicerca() {
+  if (indiceRicerca) return
+  const idle = window.requestIdleCallback ?? ((f) => setTimeout(f, 500))
+  idle(() => { if (!document.hidden) { try { indice() } catch {} } }, { timeout: 3000 })
+}
 function searchItems() {
   const u = ui(), s = provate(), primi = daProvare(5).map((p) => p.key)
   const gioca = APPS.flatMap((p) => p.play.map(([label, href], i) => ({ group: spot().subito, label, sub: label === p.title ? verbo(p) : p.title, words: `${p.title} ${p.tags.map((x) => x[0]).join(' ')}`, ico: MEDIA[p.key] ? `<img src="${esc(MEDIA[p.key].cover)}" alt="">` : I[p.kind], play: true, top: i === 0 && primi.includes(p.key), giro: primi.includes(p.key) ? primi.indexOf(p.key) : 99, fresh: isNew(p) || !provata(p, s), run: () => lancia(href, label) })))
@@ -1146,7 +1493,7 @@ function searchItems() {
 function openSearch() {
   if (qs) return
   closeMenus()
-  const u = ui(), items = searchItems()
+  const u = ui(), items = indice()
   const root = document.createElement('div')
   root.className = 'qs'
   root.setAttribute('role', 'dialog')
@@ -1156,34 +1503,66 @@ function openSearch() {
     <p class="qs__hint">${esc(u.searchHint)}</p>
     <input class="qs__input" type="text" role="combobox" aria-expanded="true" aria-controls="qs-list" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="${esc(u.searchPh)}" aria-label="${esc(u.search)}">
     <ul class="qs__list" id="qs-list" role="listbox"></ul>
-    <div class="qs__foot"><span><kbd>↑</kbd> <kbd>↓</kbd> ${esc(u.kNav)}</span><span><kbd>↵</kbd> ${esc(u.kOpen)}</span><span><kbd>esc</kbd> ${esc(u.kClose)}</span></div></div>`
-  const input = $('input', root), list = $('ul', root)
-  let found = [], sel = 0
+    <p class="sr" data-conta role="status" aria-live="polite"></p>
+    <div class="qs__foot"><span><kbd>↑</kbd> <kbd>↓</kbd> ${esc(u.kNav)}</span><span><kbd>↵</kbd> ${esc(u.kOpen)}</span><span><kbd>esc</kbd> ${esc(u.kClose)}</span><span class="qs__foot-conta" data-conta-vis aria-hidden="true"></span></div></div>`
+  const input = $('input', root), list = $('ul', root), conta = $('[data-conta]', root), contaVis = $('[data-conta-vis]', root)
+  let found = [], sel = 0, debounce = 0
   const draw = () => {
-    const q = norm(input.value.trim())
-    found = items.filter((it) => !q || norm(`${it.label} ${it.sub || ''} ${it.words || ''} ${it.group}`).includes(q))
-    if (!q) found = found.filter((it) => it.group !== u.language && it.group !== u.tabs.social && (!it.play || it.top))
+    const testo = input.value.trim()
+    const q = norm(testo)
+    if (!q) found = items.filter((it) => it.group !== u.language && it.group !== u.tabs.social && (!it.play || it.top))
     else {
-      const rank = (it) => { const l = norm(it.label); return l.startsWith(q) ? 0 : l.includes(q) ? 1 : 2 }
-      const groups = [...new Set(found.map((it) => it.group))].sort((g1, g2) => Math.min(...found.filter((it) => it.group === g1).map(rank)) - Math.min(...found.filter((it) => it.group === g2).map(rank)))
+      found = items.filter((it) => it._cerca.includes(q))
+      const rank = (it) => (it._etichetta.startsWith(q) ? 0 : it._etichetta.includes(q) ? 1 : 2)
+      const rango = new Map()
+      for (const it of found) { const r = rank(it), g = rango.get(it.group); if (g == null || r < g) rango.set(it.group, r) }
+      const groups = [...rango.keys()].sort((g1, g2) => rango.get(g1) - rango.get(g2))
       found = groups.flatMap((g) => found.filter((it) => it.group === g).sort((x, y) => rank(x) - rank(y)))
     }
     sel = Math.min(sel, Math.max(0, found.length - 1))
     let group = ''
-    list.innerHTML = found.length ? found.map((it, i) => `${it.group !== group ? `<li class="qs__group" role="presentation">${esc(group = it.group)}</li>` : ''}<li role="presentation"><button type="button" class="qs__item" role="option" id="qs-${i}" data-i="${i}" aria-selected="${i === sel}" tabindex="-1"><span class="ico">${it.ico || ''}</span><span>${esc(it.label)}</span>${it.play && it.fresh ? `<span class="qs__nuovo" title="${esc(spot().mai)}" aria-hidden="true">★</span>` : ''}${it.sub ? `<span class="sub${it.play ? ' sub--play' : ''}">${it.play ? '▶ ' : ''}${esc(it.sub)}</span>` : ''}</button></li>`).join('') : `<li class="qs__empty">${esc(u.noResults)}</li>`
+    list.innerHTML = found.length
+      ? found.map((it, i) => `${it.group !== group ? `<li class="qs__group" role="presentation">${esc(group = it.group)}</li>` : ''}<li role="presentation"><button type="button" class="qs__item" role="option" id="qs-${i}" data-i="${i}" data-etichetta="${esc(it.label)}" aria-selected="${i === sel}" tabindex="-1"><span class="ico">${it.ico || ''}</span><span>${esc(it.label)}</span>${it.play && it.fresh ? `<span class="qs__nuovo" title="${esc(spot().mai)}" aria-hidden="true">★</span>` : ''}${it.sub ? `<span class="sub${it.play ? ' sub--play' : ''}">${it.play ? '▶ ' : ''}${esc(it.sub)}</span>` : ''}</button></li>`).join('')
+      : `<li class="qs__empty" role="presentation"><span>${esc(car().nessunRisultato(testo))}</span><button type="button" class="qs__svuota" data-svuota>${esc(car().svuota)}</button></li>`
     input.setAttribute('aria-activedescendant', found.length ? `qs-${sel}` : '')
+    const messaggio = q ? car().risultati(found.length) : ''
+    if (conta.textContent !== messaggio) conta.textContent = messaggio
+    contaVis.textContent = messaggio
+  }
+  const flush = () => {
+    clearTimeout(debounce)
+    debounce = 0
+    sel = 0
+    draw()
   }
   const mark = (i) => { sel = (i + found.length) % Math.max(1, found.length); for (const b of $$('.qs__item', list)) b.setAttribute('aria-selected', +b.dataset.i === sel); $(`#qs-${sel}`, list)?.scrollIntoView({ block: 'nearest' }); input.setAttribute('aria-activedescendant', `qs-${sel}`) }
   const run = (i) => { const it = found[i]; if (!it) return; closeSearch(); it.run() }
-  input.addEventListener('input', () => { sel = 0; draw() })
+  input.addEventListener('input', () => {
+    clearTimeout(debounce)
+    debounce = setTimeout(() => {
+      debounce = 0
+      sel = 0
+      draw()
+    }, 60)
+  })
   root.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { e.preventDefault(); closeSearch() }
     else if (e.key === 'ArrowDown') { e.preventDefault(); mark(sel + 1) }
     else if (e.key === 'ArrowUp') { e.preventDefault(); mark(sel - 1) }
-    else if (e.key === 'Enter') { e.preventDefault(); run(sel) }
+    else if (e.key === 'Enter') { e.preventDefault(); if (debounce) flush(); run(sel) }
     else if (e.key === 'Tab') e.preventDefault()
   })
-  root.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) return closeSearch(); const b = e.target.closest('.qs__item'); if (b) run(+b.dataset.i) })
+  root.addEventListener('click', (e) => {
+    if (e.target.closest('[data-close]')) return closeSearch()
+    if (e.target.closest('[data-svuota]')) { input.value = ''; flush(); input.focus({ preventScroll: true }); return }
+    const b = e.target.closest('.qs__item')
+    if (!b) return
+    if (debounce) {
+      const etichetta = b.dataset.etichetta
+      flush()
+      run(found.findIndex((it) => it.label === etichetta))
+    } else run(+b.dataset.i)
+  })
   list.addEventListener('pointermove', (e) => { const b = e.target.closest('.qs__item'); if (b && +b.dataset.i !== sel) mark(+b.dataset.i) })
   document.body.appendChild(root)
   qs = { root, last: document.activeElement }
@@ -1191,6 +1570,7 @@ function openSearch() {
   requestAnimationFrame(() => root.classList.add('is-on'))
   input.focus({ preventScroll: true })
 }
+
 function closeSearch() {
   if (!qs) return
   const { root, last } = qs
@@ -1225,6 +1605,7 @@ function applyLang() {
   renderCard()
   renderTabs()
   renderPanel()
+  preparaRicerca()
   if (modal) { const k = modal.key; closeProject({ instant: true, pop: false }); openProject(k, { push: false }) }
 }
 
@@ -1368,12 +1749,33 @@ const I_ACC = svg('<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d=
 const I_WALLET = svg('<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5"/><path d="M16 13.500h2"/>', { s: 16, w: 2.4 })
 let pzkMod = null
 let portafoglio = null
-const apriPortafoglio = (sezione) => (portafoglio ??= import('/portafoglio/portafoglio.js').catch((e) => { portafoglio = null; throw e }))
-  .then((m) => m.apri(sezione)).catch((e) => console.error(e))
-document.addEventListener('pzkko-wallet', (e) => apriPortafoglio(e.detail?.sezione))
+const apriPortafoglio = (sezione, trigger = null) => {
+  const azione = segnaAzione(trigger, car().aproPortafoglio)
+  return (portafoglio ??= import('/portafoglio/portafoglio.js').catch((e) => { portafoglio = null; throw e }))
+    .then((m) => m.apri(sezione))
+    .then((esito) => { azione.fine(); return esito })
+    .catch((e) => {
+      console.error(e)
+      portafoglio = null
+      azione.fine()
+      toastErrore(car().erroreApri, () => apriPortafoglio(sezione))
+    })
+}
+document.addEventListener('pzkko-wallet', (e) => apriPortafoglio(e.detail?.sezione, e.detail?.origine))
 const account = () => { if (pzkMod) return pzkMod.conto(); try { return JSON.parse(localStorage.getItem('pzkko-wallet') || 'null')?.conto ?? null } catch { return null } }
 const premiDaDecidere = () => { if (pzkMod) return pzkMod.premi(); try { return JSON.parse(localStorage.getItem('pzkko-wallet') || 'null')?.premi ?? [] } catch { return [] } }
-const access = (what, ...a) => import('/accesso/accesso.js').then((m) => m[what](...a)).catch((e) => console.error(e))
+const access = (what, ...a) => {
+  const conAttesa = what !== 'arrivo'
+  if (conAttesa) mostraAttesaVolo(car().apro)
+  const fine = () => { if (conAttesa) fermaAttesaVolo() }
+  return import('/accesso/accesso.js')
+    .then((m) => { fine(); return m[what](...a) })
+    .catch((e) => {
+      console.error(e)
+      fine()
+      toastErrore(car().erroreApri, () => access(what, ...a))
+    })
+}
 function renderAcc() {
   const b = $('#acc-btn'), c = account()
   if (!b) return
@@ -1386,18 +1788,37 @@ function renderAcc() {
 }
 $('#acc-btn').addEventListener('click', (e) => {
   const c = account()
-  if (!c) return access('accedi')
+  if (!c) {
+    const azione = segnaAzione(e.currentTarget, car().apro)
+    import('/accesso/accesso.js').then((m) => { azione.fine(); return m.accedi() }).catch((err) => {
+      console.error(err)
+      azione.fine()
+      toastErrore(car().erroreApri, () => $('#acc-btn')?.click())
+    })
+    return
+  }
   const st = c.seguo?.stato, regali = premiDaDecidere().length
   showMenu(e.currentTarget, `
     <button role="menuitem" tabindex="-1" data-v="portafoglio">${I_WALLET}${esc(acc().wallet)}</button>
     <button role="menuitem" tabindex="-1" data-v="novita">${I.search}${esc(acc().news)}</button>
     ${regali ? `<button role="menuitem" tabindex="-1" data-v="premi">${I_ACC}${esc(acc().gifts(regali))}</button>` : ''}
     ${st === 'dato' ? '' : `<button role="menuitem" tabindex="-1" data-v="premio">${I_ACC}${esc(st === 'attesa' ? acc().giftWait : acc().gift)}</button>`}<hr>
-    <button role="menuitem" tabindex="-1" data-v="esci">${I.copy}${esc(acc().out)}</button>`, async (v) => {
-    if (v === 'portafoglio') return apriPortafoglio()
+    <button role="menuitem" tabindex="-1" data-v="esci">${I.copy}${esc(acc().out)}</button>`, async (v, ctx) => {
+    if (v === 'portafoglio') return apriPortafoglio(null, ctx?.item || ctx?.btn)
     if (v !== 'esci') return access(v)
-    const p = pzkMod ?? await import('/giochi/pzk.js')
-    await p.esci(); renderAcc(); toast(acc().bye)
+    let p = pzkMod
+    if (!p) {
+      mostraAttesaVolo(car().apro)
+      p = await import('/giochi/pzk.js').catch((err) => { console.error(err); toastErrore(car().erroreApri, () => $('#acc-btn')?.click()); return null })
+      fermaAttesaVolo()
+    }
+    if (!p) return false
+    try {
+      await p.esci(); renderAcc(); toast(acc().bye)
+    } catch (err) {
+      console.error(err)
+      toastErrore(car().erroreApri, () => $('#acc-btn')?.click())
+    }
   })
 })
 addEventListener('storage', (e) => { if (e.key === 'pzkko-wallet' || e.key === null) renderAcc() })

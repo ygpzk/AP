@@ -1,4 +1,4 @@
-import { ascoltaAttivita } from './attivita.js'
+import { ascoltaAttivita, riprovaAttivita } from './attivita.js'
 import { deviceIcon } from './icone-messaggi.js'
 import { ICONS } from './icone.js'
 import { createMusic, getPalette, seedOf } from './adesso-musica.js'
@@ -17,6 +17,15 @@ const labels = {
   zh: ['此刻', '在办公室', '在外', '电脑已开机', '电脑已关机', '已打开的应用', '设备', '已连接', '未连接', '正在播放', '已暂停', '暂无活动', '使用电脑', '离开', '已返回', '会话', '耳机', '音箱', '手柄', '全屏', '充电中', '电池', '显示封面', '显示唱片'],
 }
 
+const STATO = {
+  it: { carico: 'Carico adesso…', aggiorno: 'Aggiorno…', vecchio: (h) => `Aggiornato alle ${h}`, errore: 'Adesso non è raggiungibile.', riprova: 'Riprova', musica: 'Controllo cosa suona…' },
+  en: { carico: 'Loading right now…', aggiorno: 'Refreshing…', vecchio: (h) => `Updated at ${h}`, errore: 'Right now is unreachable.', riprova: 'Try again', musica: 'Checking what is playing…' },
+  es: { carico: 'Cargando ahora…', aggiorno: 'Actualizando…', vecchio: (h) => `Actualizado a las ${h}`, errore: 'Ahora no está disponible.', riprova: 'Reintentar', musica: 'Viendo qué suena…' },
+  fr: { carico: 'Chargement de maintenant…', aggiorno: 'Actualisation…', vecchio: (h) => `Mis à jour à ${h}`, errore: 'Maintenant est injoignable.', riprova: 'Réessayer', musica: 'Je regarde ce qui joue…' },
+  de: { carico: 'Jetzt wird geladen…', aggiorno: 'Aktualisiere…', vecchio: (h) => `Aktualisiert um ${h}`, errore: 'Jetzt ist nicht erreichbar.', riprova: 'Erneut versuchen', musica: 'Ich prüfe, was läuft…' },
+  pt: { carico: 'Carregando agora…', aggiorno: 'Atualizando…', vecchio: (h) => `Atualizado às ${h}`, errore: 'Agora está indisponível.', riprova: 'Tentar de novo', musica: 'Vendo o que está tocando…' },
+}
+
 const names = new Map(Object.entries({
   'opencode-desktop': 'OpenCode', opencode: 'OpenCode', chrome: 'Chrome', msedge: 'Edge',
   'whatsapp-root': 'WhatsApp', whatsapp: 'WhatsApp', 'obs64': 'OBS Studio', 'telegram': 'Telegram',
@@ -25,6 +34,7 @@ const names = new Map(Object.entries({
 }))
 const appName = a => names.get(a.id) || a.name || a.id
 const kinds = { 'iphone-16-pro': 'phone-pro', 'iphone-se-1': 'phone-se', 'ipad-2021': 'tablet', pavilion: 'laptop', desktop: 'desktop', epson: 'printer', lg: 'tv' }
+const foregroundLabels = { it: 'In primo piano', en: 'In the foreground', es: 'En primer plano', fr: 'Au premier plan', de: 'Im Vordergrund', pt: 'Em primeiro plano', ru: 'На переднем плане', ja: '使用中', zh: '当前使用' }
 const pixel = name => `/art/adesso-pixel/${name}.png`
 const text = (e, s) => { if (e.textContent !== s) e.textContent = s }
 const node = (tag, cls, label = '') => Object.assign(document.createElement(tag), { className: cls, textContent: label })
@@ -60,6 +70,7 @@ function icon(host, app, brand) {
 export function monta(root, { lang = 'it', view = 'full', brand, assetUrl, presence = () => null, onPresence, testi = () => ({}) } = {}) {
   const [title, office, out, online, offline, apps, devices, connected, disconnected, playing, paused,
     empty, active, away, back, session, headphones, speakers, controller, fullscreen, charging, battery, showCover, showDisc] = labels[lang] || labels.en
+  const st = STATO[lang] || STATO.en
   const full = view === 'full', compact = view === 'compact'
   const heading = `adesso-${++id}`
   root.lang = lang
@@ -77,11 +88,14 @@ export function monta(root, { lang = 'it', view = 'full', brand, assetUrl, prese
         <span class="al-discord-status" hidden>${brand?.('discord') || ''}<span></span></span>
       </div>
     </header>
+    <p class="al-stato loading-status" role="status" aria-live="polite" hidden><span class="al-stato__testo"></span><button type="button" class="loading-status__azione al-stato__riprova" hidden>${st.riprova}</button></p>
+    <div class="al-scheletro" aria-hidden="true" inert hidden><span class="skeleton skeleton-line skeleton-line--breve"></span><span class="skeleton skeleton-line skeleton-line--media"></span><div class="al-scheletro__righe"><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i></div></div>
+    <p class="al-music-attesa loading-status is-attesa" role="status" aria-live="polite" hidden>${st.musica}</p>
     <section class="al-music" aria-label="Spotify" hidden></section>
     <section class="al-app" hidden>
       <div class="al-app__banner">
         <span class="al-app__logo" aria-hidden="true"></span>
-        <strong class="al-app__name"></strong>
+        <span class="al-app__text"><span class="al-app__eyebrow">${foregroundLabels[lang] || foregroundLabels.en}</span><strong class="al-app__name"></strong></span>
         <span class="al-app__time" hidden></span>
       </div>
       <div class="al-open" hidden><h3 class="al-heading">${apps} <b></b></h3><ul class="al-open-apps"></ul></div>
@@ -97,8 +111,15 @@ export function monta(root, { lang = 'it', view = 'full', brand, assetUrl, prese
   const pc = $('.al-pc'), discord = $('.al-discord-status'), place = $('.al-place')
   const sensorList = $('.al-sensors'), deviceBox = $('.al-devices'), games = $('.al-games')
   const musicBox = $('.al-music')
+  const statoBox = $('.al-stato'), statoTesto = $('.al-stato__testo'), statoRiprova = $('.al-stato__riprova')
+  const scheletro = $('.al-scheletro'), attesaMusica = $('.al-music-attesa')
+  statoRiprova.addEventListener('click', () => riprovaAttivita())
+  const fmtOra = (ms) => {
+    try { return new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' }).format(new Date(ms)) } catch { return '' }
+  }
   const music = createMusic(musicBox, { brand, playing, paused, showCover, showDisc, view })
   let visible = !('IntersectionObserver' in window), destroyed = false, snapshot
+  let ultimoMeta = { stato: 'attesa', aggiornato: 0, inCorso: false }
   let appKey, appSince, openKey, deviceKey, sensorKey, gameKey, sessionClock, sessionSince
   let gameClocks = []
   function tick(now) {
@@ -236,11 +257,15 @@ export function monta(root, { lang = 'it', view = 'full', brand, assetUrl, prese
     }))
   }
 
-  function render(value, change = false) {
+  function render(value, change = false, meta = {}) {
     snapshot = value
+    if (meta && typeof meta.stato === 'string') ultimoMeta = meta
+    let usatiVecchi = false
     const data = key => {
       const section = value?.sections?.[key]
-      return section?.fresh && section.expiresAt > Date.now() ? section.data : null
+      if (!section || section.data == null) return null
+      if (!(section.fresh && section.expiresAt > Date.now())) usatiVecchi = true
+      return section.data
     }
     const profile = presence(), status = profile?.discord_status
     const where = data('location')?.value, on = data('pc')?.online, sensors = data('sensors')
@@ -264,9 +289,45 @@ export function monta(root, { lang = 'it', view = 'full', brand, assetUrl, prese
       renderSensors(sensors)
       renderDevices(data('devices')?.items)
     }
+    const sezioneSpotify = value?.sections?.spotify
     const track = data('spotify')
-    music.update(track?.title ? track : null, value?.sections?.spotify, change)
-    $('.al-empty').hidden = !!(track?.title || !app.hidden || !games.hidden || !deviceBox.hidden || !sensorList.hidden)
+    music.update(track?.title ? track : null, sezioneSpotify, change)
+
+    const stato = ultimoMeta.stato || (value ? 'pronto' : 'attesa')
+    const inCarico = stato === 'attesa' && !value
+    const errore = stato === 'errore' && !value
+    const aggiornando = !!ultimoMeta.inCorso && !inCarico && !errore && !!value
+    const vecchio = !inCarico && !errore && !aggiornando && !!value && (stato === 'vecchio' || usatiVecchi || ultimoMeta.stato === 'errore' || ultimoMeta.stato === 'attesa')
+    root.dataset.stato = inCarico ? 'attesa' : aggiornando ? 'aggiorno' : errore ? 'errore' : vecchio ? 'vecchio' : 'pronto'
+    scheletro.hidden = !inCarico
+    if (inCarico) {
+      statoBox.hidden = false
+      statoBox.className = 'al-stato loading-status is-attesa'
+      text(statoTesto, st.carico)
+      statoRiprova.hidden = true
+    } else if (aggiornando) {
+      statoBox.hidden = false
+      statoBox.className = 'al-stato loading-status is-attesa'
+      text(statoTesto, st.aggiorno || STATO.en.aggiorno)
+      statoRiprova.hidden = true
+    } else if (errore) {
+      statoBox.hidden = false
+      statoBox.className = 'al-stato loading-status is-errore'
+      text(statoTesto, st.errore)
+      statoRiprova.hidden = false
+    } else if (vecchio) {
+      const quando = ultimoMeta.aggiornato || sezioneSpotify?.updatedAt || Math.max(0, ...Object.values(value?.sections || {}).map((s) => Number(s?.updatedAt) || 0))
+      statoBox.hidden = false
+      statoBox.className = 'al-stato loading-status'
+      text(statoTesto, st.vecchio(fmtOra(quando) || '--:--'))
+      statoRiprova.hidden = false
+    } else {
+      statoBox.hidden = true
+      statoRiprova.hidden = true
+    }
+    attesaMusica.hidden = !(stato === 'attesa' && !track?.title)
+    const vuoto = !inCarico && !errore && !track?.title && app.hidden && games.hidden && deviceBox.hidden && sensorList.hidden
+    $('.al-empty').hidden = !vuoto
     sync()
   }
   const stop = ascoltaAttivita(render)

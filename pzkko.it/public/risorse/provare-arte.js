@@ -1,17 +1,9 @@
+import { caricaFoglio } from './foglio.js'
+
 const ridotto = matchMedia('(prefers-reduced-motion: reduce)').matches
 const FICHES = ['f1', 'f5', 'f25', 'f100', 'f500']
 const vestite = new WeakSet()
-let stile = null
-function conStile() {
-  return stile ??= new Promise((ok) => {
-    const l = document.createElement('link')
-    l.rel = 'stylesheet'
-    l.href = new URL('./provare.css', import.meta.url).pathname
-    l.onload = l.onerror = () => ok()
-    document.head.appendChild(l)
-    setTimeout(ok, 2500)
-  })
-}
+function conStile() { return caricaFoglio(new URL('./provare.css', import.meta.url)) }
 const ms = (el, nome, riserva) => {
   const v = getComputedStyle(el).getPropertyValue(nome).trim(), n = parseFloat(v)
   return Number.isFinite(n) ? (/m?s$/.test(v) && !v.endsWith('ms') ? n * 1000 : n) : riserva

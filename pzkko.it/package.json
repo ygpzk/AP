@@ -5,7 +5,7 @@
   "description": "pzkko.it: il profilo di Discord dal vivo, la chat col bot pzk e i progetti veri (il muro, il cercapersone, i tavoli) che girano dentro il sito.",
   "scripts": {
     "build": "node strumenti/immagini.mjs && tailwindcss -i stili/sito.css -o public/risorse/sito.css --minify && npm run check",
-    "check": "node strumenti/controlla.mjs",
+    "check": "node strumenti/controlla.mjs && node strumenti/verifica-attese.mjs && node --test strumenti/test-foglio.mjs strumenti/test-stato-ui.mjs",
     "csp": "node strumenti/sicurezza.mjs --write",
     "dev": "node strumenti/immagini.mjs && tailwindcss -i stili/sito.css -o public/risorse/sito.css --watch",
     "media": "node strumenti/immagini.mjs",

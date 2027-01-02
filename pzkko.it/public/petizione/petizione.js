@@ -369,38 +369,53 @@ export async function apri(penna) {
     if (errore) { avviso(errore, 'no'); campo.focus({ preventScroll: true }); modulo.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-1.2%)' }, { transform: 'translateX(1%)' }, { transform: 'translateX(0)' }], { duration: 260 }); return }
     scrivendo = true
     campo.blur(); campo.disabled = true; bottone.disabled = true
+    const etichettaBottone = bottone.innerHTML
+    bottone.innerHTML = '<span class="loading-status is-attesa" role="status" aria-live="polite">Invio…</span>'
+    bottone.setAttribute('aria-busy', 'true')
+    modulo.setAttribute('aria-busy', 'true')
     nota.classList.remove('si')
+    avviso('Invio la firma…')
     righe.scrollTop = righe.scrollHeight
     const p = penne.find((x) => x.nome === scelta)
-    const attesa = Math.max(0, 2600 - (Date.now() - t0))
-    const risposta = new Promise((r) => setTimeout(r, attesa)).then(() => fetch('/api/firme/', {
+    const ripristina = () => {
+      scrivendo = false; campo.disabled = false; bottone.disabled = false
+      bottone.innerHTML = etichettaBottone
+      bottone.removeAttribute('aria-busy')
+      modulo.removeAttribute('aria-busy')
+    }
+    const risposta = fetch('/api/firme/', {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ a: 'firma', nome, penna: scelta, sito: trappola.value, aperto: t0 }),
-    })).then((r) => r.json().then((d) => ({ ok: r.ok && d.ok, d }), () => ({ ok: false, d: {} }))).catch(() => ({ ok: false, d: { errore: 'niente rete: riprova' } }))
-    const [esito] = await Promise.all([risposta, vaiAScrivere(p)])
+    }).then((r) => r.json().then((d) => ({ ok: r.ok && d.ok, d }), () => ({ ok: false, d: {} }))).catch(() => ({ ok: false, d: { errore: 'niente rete: riprova' } }))
+    const esito = await risposta
     if (chiusa) return
     if (!esito.ok) {
-      await tornaGiu(p)
-      scrivendo = false; campo.disabled = false; bottone.disabled = false
+      ripristina()
       if (esito.d?.firme) { aggiorna(esito.d); disegnaTutto() }
       avviso(esito.d?.errore || 'non è andata: riprova', 'no')
       if (matchMedia('(pointer: fine)').matches) campo.focus({ preventScroll: true })
       return
     }
     const f = esito.d.firma
+    // La risposta del server è la fonte del tempo: il successo si vede subito,
+    // poi parte la scena della penna che firma.
     campo.value = ''
     modulo.classList.add('via')
+    avviso(`grazie! hai firmato alle ${ora(f.t)}`, 'ok')
+    suona('foglio', { a: 0.4 })
+    bottone.removeAttribute('aria-busy')
+    modulo.removeAttribute('aria-busy')
+    await vaiAScrivere(p)
+    if (chiusa) return
     await scrivi(f, p)
+    if (chiusa) return
     ricorda(f)
     aperta.altro = false
     aggiorna(esito.d)
     disegnaTutto()
     righe.scrollTop = righe.scrollHeight
-    await tornaGiu(p)
     scrivendo = false
-    avviso(`grazie! hai firmato alle ${ora(f.t)}`, 'ok')
-    suona('foglio', { a: 0.4 })
-    setTimeout(() => { if (!chiusa && !scrivendo) chiudi() }, 1900)
+    await tornaGiu(p)
   }
   modulo.addEventListener('submit', (e) => { e.preventDefault(); invia() })
   bottone.addEventListener('click', invia)

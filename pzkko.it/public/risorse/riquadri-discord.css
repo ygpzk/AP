@@ -153,3 +153,18 @@
   .dw .dw-game--cover .dw-game__name { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
   .dw button:focus-visible, .dw .dw-game--cover:focus-visible { outline-color: Highlight; }
 }
+
+/* Stato, scheletri e recupero dei widget Discord. */
+.dw .dw__stato { margin: 0; padding: 6px 10px; border: 1px dashed var(--line); border-radius: 8px; background: var(--box-2); color: var(--muted); }
+.dw .dw__stato.is-errore { color: #b3121f; border-color: color-mix(in srgb, #b3121f 45%, transparent); background: color-mix(in srgb, #b3121f 7%, var(--box)); }
+.dw .dw__stato[hidden] { display: none !important; }
+.dw .dw__riprova { min-height: 30px; margin-left: auto; padding: 4px 10px; border: 1px solid currentColor; border-radius: 7px; background: transparent; color: inherit; font: 600 12px/1.2 var(--font-sans, sans-serif); cursor: pointer; }
+.dw .dw__riprova:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.dw .dw-game__media--carico { display: block; background: var(--box-3); }
+.dw .dw-game__media--carico .dw-game__scheletro { display: block; inline-size: 100%; block-size: 100%; border-radius: inherit; color: var(--muted); }
+.dw .dw-game__media--empty { display: grid; place-items: center; background: linear-gradient(135deg, var(--box-3), color-mix(in srgb, var(--p) 16%, var(--box-2))); color: var(--muted); }
+.dw .dw-game__vuota { display: grid; place-items: center; inline-size: 34px; block-size: 34px; border: 1.5px dashed currentColor; border-radius: 50%; font: 700 15px/1 var(--font-sans, sans-serif); opacity: .75; }
+.dw .dw-game__media .media-fallback { position: absolute; inset: 0; min-height: 0; border-radius: inherit; font-size: 10px; }
+.dw .dw-game__media .media-fallback b { font-size: 17px; }
+.dw .dw-game__media .media-fallback small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.dw .dw__stato .loading-status__azione { display: none; }

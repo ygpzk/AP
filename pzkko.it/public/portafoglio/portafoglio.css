@@ -107,17 +107,19 @@
 .pf-scena::after { content:""; position:absolute; left:17%; right:17%; bottom:9%; height:9%; z-index:0; border-radius:50%;
   background:radial-gradient(ellipse at center,rgba(23,21,18,.5),rgba(23,21,18,.16) 48%,transparent 72%); filter:blur(9px);
 }
-.pf-moneta3d { position:absolute; inset:0; z-index:2; width:100%; height:100%; display:block; cursor:grab; touch-action:none; filter:drop-shadow(0 12px 12px rgba(23,21,18,.22)) }
+.pf-moneta3d { position:absolute; inset:0; z-index:2; width:100%; height:100%; display:none; cursor:grab; touch-action:none; filter:drop-shadow(0 12px 12px rgba(23,21,18,.22)) }
+.pf-scena.is-3d .pf-moneta3d { display:block }
 .pf-moneta3d:active { cursor:grabbing }
 .pf-trascina { position:absolute; right:1%; bottom:9%; z-index:3; margin:0; font:400 10px/1 var(--marker); color:var(--marrone); opacity:.62; transform:rotate(-4deg); pointer-events:none; white-space:nowrap }
 .pf-borsa-riga { position:absolute; left:50%; bottom:-2px; z-index:3; margin:0; transform:translateX(-50%) rotate(.6deg); padding:4px 8px 3px; background:#fffdf4; border:1px solid var(--ink);
   font:400 10px/1 var(--mono); color:var(--ink); white-space:nowrap; box-shadow:2px 2px 0 rgba(23,21,18,.12) }
 .pf-borsa-riga b { font-weight:400; color:#0b6b2e }
 .pf-borsa-riga i { font-style:normal; color:#0b6b2e } .pf-borsa-riga i.giu { color:var(--rosso) }
-.pf-moneta-finta { display:none; position:absolute; inset:12%; z-index:2; place-items:center; border-radius:50%; color:var(--ink);
+.pf-moneta-finta { display:grid; position:absolute; inset:12%; z-index:2; place-items:center; border-radius:50%; color:var(--ink);
   background:radial-gradient(circle at 38% 30%,#ffe6a1,#e6bf6d 38%,#c99a44 72%,#91682b); border:10px solid #7e5720;
   box-shadow:inset 0 0 0 5px rgba(255,244,190,.5),0 18px 24px rgba(23,21,18,.28); font:400 15cqw/1 var(--blocco); text-shadow:0 3px 0 rgba(255,241,177,.7) }
 .pf-moneta-finta span { transform:rotate(-8deg) }
+.pf-scena.is-3d .pf-moneta-finta { display:none }
 .pf--finta .pf-moneta3d { display:none }
 .pf--finta .pf-moneta-finta { display:grid }
 .pf-schede { display:grid; grid-template-columns:1.16fr .92fr 1.02fr; gap:14px; margin-top:25px; align-items:stretch }
