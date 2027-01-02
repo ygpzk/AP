@@ -1087,9 +1087,9 @@ span.igc__srv { cursor: default; }
 .igc--tt .igc__in {
   --ig-c: 54, 49, 43;
   --ig-b: 246, 241, 228;
-  --ig-g: linear-gradient(135deg, #25f4ee, #fe2c55);
-  --ig-gt: linear-gradient(96deg, #b3121f, #8f151d 60%, #5a1117);
-  --ig-rosa: #e5214c;
+  --ig-g: linear-gradient(135deg, #8ee191, #0c9335);
+  --ig-gt: linear-gradient(96deg, #0a6b28, #0f7a2e 60%, #06451c);
+  --ig-rosa: #0b7a2c;
   --ig-a1: .12;
   --ig-a2: .13;
   background: var(--ig-ink);
@@ -1102,8 +1102,8 @@ span.igc__srv { cursor: default; }
   --ig-f: rgba(246, 241, 228, .58);
   --ig-l: rgba(246, 241, 228, .2);
   --ig-ink: #1b1916;
-  --ig-gt: linear-gradient(96deg, #ff777d, #f6f1e4 80%);
-  --ig-rosa: #fe2c55;
+  --ig-gt: linear-gradient(96deg, #b9fbb1, #f6f1e4 80%);
+  --ig-rosa: #4fd67a;
   --ig-su: #65c58b;
   --ig-giu: #ff777d;
   --ig-nota: #ffd078;
@@ -1112,9 +1112,12 @@ span.igc__srv { cursor: default; }
 .igc--tt .igc__home { background: #000; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
 .igc__tt { position: relative; display: block; width: 22px; height: 22px; }
 .igc__tt svg { position: absolute; inset: 0; }
-.igc__tt svg:nth-child(1) { color: #25f4ee; translate: -1.5px -1px; }
-.igc__tt svg:nth-child(2) { color: #fe2c55; translate: 1.5px 1px; }
+.igc__tt svg:nth-child(1) { color: #b9fbb1; translate: -1.5px -1px; }
+.igc__tt svg:nth-child(2) { color: #0c9335; translate: 1.5px 1px; }
 .igc__tt svg:nth-child(3) { color: #fff; }
+.igc--tt .igc__num { color: var(--ig-rosa); }
+.igc--tt .igc__srv.is-on::before { background: var(--ig-rosa); }
+.igc--tt .igc__go:hover { background: var(--ig-rosa); color: var(--ig-ink); }
 .st { min-width: 0; padding: 6px 2px 4px; container-type: inline-size; }
 .st__h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0 4px 2px; }
 .st__h h2 { margin: 0; font: 400 42px/1 var(--pz-fa); text-transform: lowercase; letter-spacing: .005em; color: var(--text); }
